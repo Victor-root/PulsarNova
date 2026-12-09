@@ -1,4 +1,4 @@
-<p>Supernova è una schermata Home che puoi modellare in base a come usi il telefono. Funziona completamente offline: nessun account, nessun tracciamento, nessuna pubblicità e nessuna autorizzazione di accesso a Internet.</p>
+<p>PulsarNova è una schermata Home che puoi modellare in base a come usi il telefono. Funziona completamente offline: nessun account, nessun tracciamento, nessuna pubblicità e nessuna autorizzazione di accesso a Internet.</p>
 
 <p><b>Schermata Home e dock</b></p>
 <ul>
@@ -34,3 +34,5 @@
 
 <p><b>Autorizzazioni</b></p>
 <p>Ogni autorizzazione è facoltativa e viene usata solo per la funzione che la richiede: i contatti per la ricerca e il feed, il calendario per la card del calendario, il telefono per le scorciatoie di chiamata diretta, l’accesso alle notifiche per i badge e la card multimediale, e il servizio di accessibilità o l’amministrazione del dispositivo per i gesti che bloccano lo schermo o aprono le app recenti e le impostazioni rapide.</p>
+
+<p>PulsarNova è un fork di Supernova di tanujnotes, distribuito con licenza AGPL-3.0.</p>

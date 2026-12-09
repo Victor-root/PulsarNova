@@ -1,4 +1,4 @@
-<p>Supernova est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
+<p>PulsarNova est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
 
 <p><b>Écran d’accueil et dock</b></p>
 <ul>
@@ -34,3 +34,5 @@
 
 <p><b>Autorisations</b></p>
 <p>Chaque autorisation est facultative et ne sert qu’à la fonction qui la demande : les contacts pour la recherche et le flux, le calendrier pour la carte calendrier, le téléphone pour les raccourcis d’appel direct, l’accès aux notifications pour les pastilles et la carte multimédia, et le service d’accessibilité ou l’administrateur de l’appareil pour les gestes qui verrouillent l’écran ou ouvrent les applis récentes et les réglages rapides.</p>
+
+<p>PulsarNova est un fork de Supernova par tanujnotes, distribué sous licence AGPL-3.0.</p>

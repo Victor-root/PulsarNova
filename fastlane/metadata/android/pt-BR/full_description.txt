@@ -1,4 +1,4 @@
-<p>O Supernova é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
+<p>O PulsarNova é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
 
 <p><b>Tela inicial e dock</b></p>
 <ul>
@@ -34,3 +34,5 @@
 
 <p><b>Permissões</b></p>
 <p>Todas as permissões são opcionais e usadas somente pelo recurso que as solicita: contatos para a pesquisa e o feed; agenda para o cartão de agenda; telefone para atalhos de discagem direta; acesso a notificações para os emblemas e o cartão de mídia; e o serviço de acessibilidade ou o administrador do dispositivo para gestos que bloqueiam a tela ou abrem os apps recentes e as configurações rápidas.</p>
+
+<p>O PulsarNova é um fork do Supernova, de tanujnotes, distribuído sob a licença AGPL-3.0.</p>

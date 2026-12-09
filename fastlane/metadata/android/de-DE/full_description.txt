@@ -1,4 +1,4 @@
-<p>Supernova ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
+<p>PulsarNova ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
 
 <p><b>Startbildschirm und Dock</b></p>
 <ul>
@@ -34,3 +34,5 @@
 
 <p><b>Berechtigungen</b></p>
 <p>Alle Berechtigungen sind optional und werden nur für die Funktion verwendet, die danach fragt: Kontakte für die Suche und den Feed, Kalender für die Kalenderkarte, Telefon für Direktwahl-Verknüpfungen, der Benachrichtigungszugriff für Badges und die Medienkarte und der Bedienungshilfen-Dienst oder Geräteadministrator für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen.</p>
+
+<p>PulsarNova ist ein Fork von Supernova von tanujnotes und steht unter der Lizenz AGPL-3.0.</p>

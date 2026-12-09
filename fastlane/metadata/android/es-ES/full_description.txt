@@ -1,4 +1,4 @@
-<p>Supernova es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
+<p>PulsarNova es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
 
 <p><b>Pantalla de inicio y dock</b></p>
 <ul>
@@ -34,3 +34,5 @@
 
 <p><b>Permisos</b></p>
 <p>Todos los permisos son opcionales y solo se usan para la función que los pide: contactos para la búsqueda y el feed, calendario para la tarjeta de calendario, teléfono para los accesos directos de llamada, acceso a notificaciones para las insignias y la tarjeta multimedia, y el servicio de accesibilidad o el administrador de dispositivos para los gestos que bloquean la pantalla o abren las aplicaciones recientes y los ajustes rápidos.</p>
+
+<p>PulsarNova es un fork de Supernova, de tanujnotes, publicado bajo la licencia AGPL-3.0.</p>

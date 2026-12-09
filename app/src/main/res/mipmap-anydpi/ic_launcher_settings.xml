@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Supernova Settings' entry in the drawer and on a fresh home screen: a
-     gear split red and blue like the logo's spark, on its paper. -->
+<!-- The Settings entry in the drawer and on a fresh home screen: a white gear
+     on the app icon's red ground. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/launcherIconBackground" />
+    <background android:drawable="@drawable/ic_launcher_background" />
     <foreground android:drawable="@drawable/ic_launcher_gear" />
     <monochrome android:drawable="@drawable/ic_launcher_gear" />
 </adaptive-icon>

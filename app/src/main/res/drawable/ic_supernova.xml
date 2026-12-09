@@ -1,24 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's mark as an icon of its own, for an item whose app has no icon
+     to show: the three roofs on the red ground, filling the icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#F4F0E9" android:pathData="M0,0h108v108h-108z" />
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:pathData="M0,0h120v120h-120z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="120"
+                android:endY="120"
+                android:startColor="#FF3B3B"
+                android:endColor="#8B0A1A" />
+        </aapt:attr>
+    </path>
     <group
-        android:pivotX="60"
-        android:pivotY="60"
-        android:scaleX="0.9087"
-        android:scaleY="0.9087"
-        android:translateX="-6"
-        android:translateY="-6">
+        android:scaleX="1.6667"
+        android:scaleY="1.6667"
+        android:translateX="-30"
+        android:translateY="-30">
         <path
-            android:fillColor="#3F72AF"
-            android:pathData="M60,8Q68.5,45.28 105.03,34Q77,60 105.03,86Q68.5,74.72 60,112Q51.5,74.72 14.97,86Q43,60 14.97,34Q51.5,45.28 60,8Z" />
+            android:pathData="M30,58L54,38L78,58"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
         <path
-            android:fillColor="#D4574B"
-            android:pathData="M14.97,34Q51.5,45.28 60,8Q68.5,45.28 105.03,34Q77,60 105.03,86Z" />
+            android:pathData="M38,66L54,52L70,66"
+            android:strokeAlpha="0.8"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
         <path
-            android:fillColor="#F4F0E9"
-            android:pathData="M59.21,48.01Q60,47.35 60.79,48.01L72.03,57.38Q72.65,57.9 72.65,58.7L72.65,71.84Q72.65,72.65 71.84,72.65L63.21,72.65Q62.81,72.65 62.81,72.25L62.81,64.74Q62.81,64.22 62.29,64.22L57.71,64.22Q57.19,64.22 57.19,64.74L57.19,72.25Q57.19,72.65 56.79,72.65L48.16,72.65Q47.35,72.65 47.35,71.84L47.35,58.7Q47.35,57.9 47.97,57.38L59.21,48.01Z" />
+            android:pathData="M46,74L54,67L62,74"
+            android:strokeAlpha="0.6"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
     </group>
 </vector>

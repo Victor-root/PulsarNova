@@ -1,4 +1,4 @@
-<p>Supernova to ekran główny, który możesz dopasować do tego, jak używasz telefonu. Działa całkowicie offline: bez konta, bez śledzenia, bez reklam i bez uprawnień dostępu do internetu.</p>
+<p>PulsarNova to ekran główny, który możesz dopasować do tego, jak używasz telefonu. Działa całkowicie offline: bez konta, bez śledzenia, bez reklam i bez uprawnień dostępu do internetu.</p>
 
 <p><b>Ekran główny i dock</b></p>
 <ul>
@@ -34,3 +34,5 @@
 
 <p><b>Uprawnienia</b></p>
 <p>Każde uprawnienie jest opcjonalne i służy tylko funkcji, która o nie prosi: kontakty – wyszukiwaniu i kanałowi informacji, kalendarz – karcie kalendarza, telefon – skrótom do bezpośredniego wybierania numeru, dostęp do powiadomień – plakietkom i karcie multimediów, a usługa ułatwień dostępu lub administrator urządzenia – gestom, które blokują ekran albo otwierają ostatnie aplikacje i szybkie ustawienia.</p>
+
+<p>PulsarNova jest forkiem Supernova autorstwa tanujnotes, wydanym na licencji AGPL-3.0.</p>
