@@ -120,6 +120,7 @@ import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.BottomChrome.BarSlot
+import com.supernova.launcher.ui.CellGeometry
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
@@ -2645,7 +2646,8 @@ class LauncherActivity :
         // the dock's first layout the old fixed bar height stands in;
         // behind-nav folds the navigation bar into the dock's own padding, so
         // the laid-out height counts it already.
-        val chrome = BottomChrome.layout(
+        val chrome = CellGeometry.layout(
+            dockBoxPx(prefs),
             BottomChrome.Spec(
                 density = density,
                 landscape = isLandscape,
@@ -5124,6 +5126,7 @@ class LauncherActivity :
             val box = desktopIconBoxPx(prefs) * iconSpan(item)
             iconBinding.icon.updateLayoutParams { width = box; height = box }
         }
+        CellGeometry.insetIcon(iconBinding.icon, prefs, viewModel.appCatalog())
         val displayLabel = override?.customLabel ?: item.label
         iconBinding.label.text = override?.customLabel ?: item.shownLabel
         LabelStyler.apply(
@@ -5195,8 +5198,10 @@ class LauncherActivity :
         val box = desktopIconBoxPx(prefs)
         return WorkspaceCanvas.IconFit(box, pad) { size, cellIcon, room ->
             iconBinding.icon.updateLayoutParams { width = size; height = size }
+            CellGeometry.insetIcon(iconBinding.icon, prefs, viewModel.appCatalog())
             val scale = (cellIcon / box.toFloat()).coerceAtMost(1f)
-            fitDesktopLabel(iconBinding.label, textPx * scale, linePx, lines, (room - gap).coerceAtLeast(0))
+            val labelRoom = CellGeometry.labelRoom((room - gap).coerceAtLeast(0), linePx * lines)
+            fitDesktopLabel(iconBinding.label, textPx * scale, linePx, lines, labelRoom)
         }
     }
 

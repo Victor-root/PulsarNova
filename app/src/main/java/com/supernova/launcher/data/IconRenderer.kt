@@ -137,7 +137,7 @@ class IconRenderer(context: Context) {
 
     // How far the reference shrinks an adaptive icon of this shape (the
     // platform's mask with System), and how wide the shape is at full size.
-    private fun adaptiveFootprint(shape: IconShape, customShape: CustomShapeSpec?): Pair<Float, Float> {
+    internal fun adaptiveFootprint(shape: IconShape, customShape: CustomShapeSpec?): Pair<Float, Float> {
         val size = iconSizePx
         val key = "$size|$shape|$customShape"
         adaptiveMemo?.let { (memoKey, footprint) -> if (memoKey == key) return footprint }

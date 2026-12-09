@@ -469,6 +469,11 @@ class AppCatalog(
         dominantColors.clear()
     }
 
+    // How far the reference shrinks an adaptive icon of the icons' shape.
+    fun adaptiveShrink(): Float = synchronized(renderLock) {
+        iconRenderer.adaptiveFootprint(iconShape, customShapeSpec).first
+    }
+
     fun applyIconShape(shape: IconShape, custom: CustomShapeSpec? = null) = synchronized(renderLock) {
         if (shape == iconShape && custom == customShapeSpec) return
         iconShape = shape

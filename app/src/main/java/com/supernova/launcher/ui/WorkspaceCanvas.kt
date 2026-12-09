@@ -268,7 +268,11 @@ class WorkspaceCanvas @JvmOverloads constructor(
             val params = child.layoutParams as? IconParams ?: continue
             if (child.visibility == GONE) continue
             val x = iconOrigin(params.centerX, width, child.measuredWidth)
-            val y = iconOrigin(params.centerY, height, child.measuredHeight, iconAnchorHeight(child))
+            val y = if (params.span == 1 && params.rows > 0) {
+                CellGeometry.iconTop(params, height, child.paddingTop, resources.displayMetrics.density)
+            } else {
+                iconOrigin(params.centerY, height, child.measuredHeight, iconAnchorHeight(child))
+            }
             child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
         }
     }

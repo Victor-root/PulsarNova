@@ -1,0 +1,67 @@
+package com.supernova.launcher.ui
+
+import android.view.View
+import com.supernova.launcher.data.AppCatalog
+import com.supernova.launcher.data.LauncherPrefs
+import kotlin.math.roundToInt
+
+// The home screen's lengths, measured beside the launcher this one is made
+// to look like, on two phones with the same backup. An icon's box is its size
+// setting's, but the icon inside is shrunk as that launcher shrinks an
+// adaptive icon of the phone's shape; in its cell, the box and BLOCK_EXTRA_DP
+// under it for the label are centred; the grid runs down to a band for the
+// dock, as tall as the dock's box and BAND_EXTRA_DP, the box DOCK_TOP_DP under
+// the band's top.
+internal object CellGeometry {
+
+    private const val BLOCK_EXTRA_DP = 40f
+    private const val BAND_EXTRA_DP = 37.5f
+    private const val DOCK_TOP_DP = 7.75f
+
+    // The shrink, by the shape it was worked out for.
+    private var shrink: Pair<String, Float>? = null
+
+    // The icon drawn inside its box: inset by the shrink.
+    fun insetIcon(icon: View, prefs: LauncherPrefs, catalog: AppCatalog) {
+        val side = icon.layoutParams?.width?.takeIf { it > 0 } ?: return
+        val inset = (side * (1f - shrinkOf(prefs, catalog)) / 2f).roundToInt()
+        if (icon.paddingLeft != inset || icon.paddingTop != inset) icon.setPadding(inset, inset, inset, inset)
+    }
+
+    private fun shrinkOf(prefs: LauncherPrefs, catalog: AppCatalog): Float {
+        val key = "${prefs.iconShape}|${prefs.iconShapeCustom}"
+        shrink?.let { (shape, value) -> if (shape == key) return value }
+        return catalog.adaptiveShrink().also { shrink = key to it }
+    }
+
+    // The bottom chrome: the band for a dock of its own row in portrait with
+    // no search bar, BottomChrome's for anything else.
+    fun layout(dockBoxPx: Int, s: BottomChrome.Spec): BottomChrome.Result {
+        val chrome = BottomChrome.layout(s)
+        val ownRow = s.dockEnabled && !s.dockOverlay && s.slot == null
+        val portrait = !s.landscape && !s.sideBySide
+        if (!ownRow || !portrait) return chrome
+        val bandTop = s.navInset + dockBoxPx + (BAND_EXTRA_DP * s.density).roundToInt()
+        val dockTop = bandTop - (DOCK_TOP_DP * s.density).roundToInt() + s.dockIconInset
+        val indicatorHalf = (PageIndicatorView.HEIGHT_DP * s.density / 2).roundToInt()
+        return BottomChrome.Result(
+            dockBottom = dockTop - s.dockHeight,
+            barBottom = chrome.barBottom,
+            arrowBottom = chrome.arrowBottom,
+            indicatorBottom = bandTop - indicatorHalf,
+            pagerBottom = bandTop
+        )
+    }
+
+    // The room a label has under its icon: it keeps all its lines, `linesPx`
+    // tall, whatever its cell leaves.
+    fun labelRoom(room: Int, linesPx: Int): Int = maxOf(room, linesPx)
+
+    // The top of an icon's tile, `padTop` over its box, on a canvas `height` tall.
+    fun iconTop(params: WorkspaceCanvas.IconParams, height: Int, padTop: Int, density: Float): Int {
+        val box = params.fitIconPx.takeIf { it > 0 } ?: params.fit?.boxPx ?: 0
+        val cell = height.toFloat() / params.rows
+        val block = box + BLOCK_EXTRA_DP * density
+        return (params.centerY * height - cell / 2 + (cell - block) / 2).roundToInt() - padTop
+    }
+}

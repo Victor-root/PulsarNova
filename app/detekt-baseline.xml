@@ -73,6 +73,7 @@
     <ID>CyclomaticComplexMethod:WorkspacePagerAdapter.kt$WorkspacePagerAdapter.PageViewHolder$fun bind(page: Int)</ID>
     <ID>ForEachOnRange:SearchResultsAdapter.kt$SearchResultsAdapter.RowHolder$root.childCount - 1 downTo 0</ID>
     <ID>ForEachOnRange:WorkspacePagerAdapter.kt$WorkspacePagerAdapter$0 until pageCount</ID>
+    <ID>LargeClass:AppCatalog.kt$AppCatalog</ID>
     <ID>LargeClass:DrawerController.kt$DrawerController</ID>
     <ID>LargeClass:LauncherActivity.kt$LauncherActivity : AppCompatActivityHostHostHostHost</ID>
     <ID>LargeClass:LauncherRepository.kt$LauncherRepository</ID>
