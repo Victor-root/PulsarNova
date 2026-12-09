@@ -50,7 +50,7 @@ internal object NovaLook {
         }
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
-        return home(folders(drawer(out, nova), nova), nova)
+        return NovaColors.applied(nova, home(folders(drawer(out, nova), nova), nova))
     }
 
     private fun desktop(prefs: LauncherPrefs, cells: Cells): LauncherPrefs = prefs.copy(
@@ -91,20 +91,15 @@ internal object NovaLook {
     )
 
     // The window: "mode:alpha:color:radius:shadow:name:columns:rows:scroll:...";
-    // the icon: "shape:style:...". In the dark, with Nova's night colours
-    // following the theme, window and icon take its night colour.
+    // the icon: "shape:style:...". The icon's plate takes the window's colour.
     private fun folders(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
         val window = nova["folder_window_config"]?.split(':') ?: return prefs
         val radius = window.getOrNull(WINDOW_RADIUS)?.toFloatOrNull()
         val styles = StyleConfig.decode(prefs.styleConfig)
         val style = FOLDER_STYLES[nova["folder_icon_config"]?.split(':')?.getOrNull(1)]
-        val night = nova["night_mode_bg_color"]?.toIntOrNull()
-            ?.takeIf { nova["night_mode"] != OFF && nova["night_mode_auto_folder"] == "true" }
-            ?.let { "#%08X".format(it) }
         return prefs.copy(
             folderPreviewStyle = style ?: prefs.folderPreviewStyle,
-            folderPlateColor = night ?: prefs.folderPlateColor,
-            folderBgColor = night ?: prefs.folderBgColor,
+            folderMatchWindowColor = true,
             folderMode = FolderMode.WINDOW.takeIf { window.firstOrNull() == "WINDOW" } ?: prefs.folderMode,
             folderShadow = window.getOrNull(WINDOW_SHADOW)?.toBooleanStrictOrNull() ?: prefs.folderShadow,
             folderShowName = window.getOrNull(WINDOW_NAME)?.toBooleanStrictOrNull() ?: prefs.folderShowName,
@@ -197,7 +192,6 @@ internal object NovaLook {
     }
 
     private const val NONE = "NONE"
-    private const val OFF = "OFF"
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
     private const val WINDOW_NAME = 5

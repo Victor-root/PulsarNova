@@ -11,8 +11,12 @@ import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.PaletteRole
+import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -185,7 +189,63 @@ class NovaImportTest {
         assertEquals(List(4) { 48f }, StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii)
         assertEquals("NONE", SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement)
         assertEquals(FolderPreviewStyle.RADIAL, prefs.folderPreviewStyle)
-        assertEquals("#FF303030", prefs.folderPlateColor)
-        assertEquals("#FF303030", prefs.folderBgColor)
+        assertTrue(prefs.folderMatchWindowColor)
+        assertEquals(ThemeMode.AUTO, prefs.themeMode)
+    }
+
+    private fun colours(vararg more: Pair<String, String>) =
+        NovaColors.applied(mapOf(*more), LauncherPrefs())
+
+    // Slots 2 (drawer) and 4 (folders) of a list; the others are empty.
+    private fun scheme(drawer: String, folders: String) = "::$drawer::$folders"
+
+    @Test
+    fun modeFollowsTheBackup() {
+        mapOf(
+            "DEFAULT" to ThemeMode.SYSTEM, "NEVER" to ThemeMode.LIGHT, "ALWAYS" to ThemeMode.DARK,
+            "AUTO" to ThemeMode.AUTO
+        ).forEach { (name, mode) -> assertEquals(mode, colours("night_mode" to name).themeMode) }
+        val schedule = colours("night_mode" to "CUSTOM")
+        assertEquals(ThemeMode.SCHEDULE, schedule.themeMode)
+        assertEquals(1320, schedule.themeScheduleStart)
+        assertEquals(360, schedule.themeScheduleEnd)
+        val set = colours(
+            "night_mode" to "CUSTOM", "night_mode_custom_sunrise" to "421", "night_mode_custom_sunset" to "1382"
+        )
+        assertEquals(1382, set.themeScheduleStart)
+        assertEquals(421, set.themeScheduleEnd)
+    }
+
+    @Test
+    fun paletteSourceFollowsTheBackup() {
+        assertEquals(PaletteSourceMode.SYSTEM, colours().paletteSource)
+        assertEquals(PaletteSourceMode.WALLPAPER, colours("color_palette_mode" to "1").paletteSource)
+        val custom = colours("color_palette_mode" to "-1638277")
+        assertEquals(PaletteSourceMode.CUSTOM, custom.paletteSource)
+        assertEquals("#E7007B", custom.paletteSeed)
+    }
+
+    @Test
+    fun surfacesWearTheirDayAndNightColours() {
+        // Folders: tile 2 by day, 0xFF303030 by night; drawer: a tile at alpha 0xDC, then a fixed colour.
+        val tileTwo = "{0:72057598316118018:288230376151711744:360287974481872166:360287974481872166:40:20}"
+        val grey = "{0:4281348144:288230376151711744:360287974481872166:360287974481872166:40:20}"
+        val dim = "{0:72057597728915461:4283650899:72057598316118042:72057598316118042:41:20}"
+        val fixed = "{0:360287974481872166:288230376151711744:360287974481872166:360287974481872166:40:20}"
+        val config = StyleConfig.decode(
+            colours("color_scheme_day" to scheme(dim, tileTwo), "color_scheme_night" to scheme(fixed, grey)).styleConfig
+        )
+        val folderDay = config.styleFor(SurfaceId.FOLDER)
+        assertEquals(ColorSpec(PaletteRole.PRIMARY, 90), folderDay.surface)
+        assertEquals(1f, folderDay.alpha)
+        assertEquals(ColorSpec(fixed = "#FFD64526"), folderDay.accent)
+        assertEquals(ColorSpec(), folderDay.text)
+        assertEquals(40, folderDay.minContrast)
+        assertEquals(ColorSpec(fixed = "#FF303030"), config.styleFor(SurfaceId.FOLDER, night = true).surface)
+        val drawerDay = config.styleFor(SurfaceId.DRAWER)
+        assertEquals(ColorSpec(PaletteRole.PRIMARY, 60), drawerDay.surface)
+        assertEquals(0xDC / 255f, drawerDay.alpha)
+        assertEquals(ColorSpec(fixed = "#FFD64526"), config.styleFor(SurfaceId.DRAWER, night = true).surface)
+        assertEquals(ColorSpec(PaletteRole.TERTIARY, 90), drawerDay.accent)
     }
 }
