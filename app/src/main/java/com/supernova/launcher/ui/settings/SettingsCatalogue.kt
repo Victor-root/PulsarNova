@@ -2065,6 +2065,10 @@ object SettingsCatalogue {
                 R.string.style_cards, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
             ),
             SettingItem.StyleTarget(
+                R.string.style_search_window, SurfaceId.SEARCH_WINDOW,
+                { actions.openStylePicker(SurfaceId.SEARCH_WINDOW) }
+            ),
+            SettingItem.StyleTarget(
                 R.string.desktop_search_bar, SurfaceId.SEARCH_BAR,
                 { actions.openStylePicker(SurfaceId.SEARCH_BAR) }
             ),

@@ -24,6 +24,7 @@ enum class PaletteSourceMode {
 class TonalPalette(
     val primary: IntArray,
     val secondary: IntArray,
+    val tertiary: IntArray,
     val neutral: IntArray,
     val neutralVariant: IntArray
 ) {
@@ -31,6 +32,7 @@ class TonalPalette(
         val ramp = when (role) {
             PaletteRole.PRIMARY -> primary
             PaletteRole.SECONDARY -> secondary
+            PaletteRole.TERTIARY -> tertiary
             PaletteRole.NEUTRAL -> neutral
             PaletteRole.NEUTRAL_VARIANT -> neutralVariant
         }
@@ -42,6 +44,10 @@ object PaletteFactory {
 
     // How much of the seed's saturation the secondary ramp keeps.
     private const val SECONDARY_SATURATION = 0.33f
+
+    // The tertiary ramp's hue sits 60 degrees on from the seed's, at half its saturation.
+    private const val TERTIARY_HUE_SHIFT = 60f
+    private const val TERTIARY_SATURATION = 0.5f
 
     // system_accent1_<shade> shades parallel to ToneRamp.TONES: tone 0 is
     // shade 1000, tone 100 is shade 0.
@@ -97,9 +103,21 @@ object PaletteFactory {
     )
 
     @RequiresApi(Build.VERSION_CODES.S)
+    private fun tertiaryShadeIds() = intArrayOf(
+        android.R.color.system_accent3_1000, android.R.color.system_accent3_900,
+        android.R.color.system_accent3_800, android.R.color.system_accent3_700,
+        android.R.color.system_accent3_600, android.R.color.system_accent3_500,
+        android.R.color.system_accent3_400, android.R.color.system_accent3_300,
+        android.R.color.system_accent3_200, android.R.color.system_accent3_100,
+        android.R.color.system_accent3_50, android.R.color.system_accent3_10,
+        android.R.color.system_accent3_0
+    )
+
+    @RequiresApi(Build.VERSION_CODES.S)
     private fun fromSystem(context: Context): TonalPalette = TonalPalette(
         primary = IntArray(accentShadeIds.size) { context.getColor(accentShadeIds[it]) },
         secondary = secondaryShadeIds().map(context::getColor).toIntArray(),
+        tertiary = tertiaryShadeIds().map(context::getColor).toIntArray(),
         neutral = IntArray(neutralShadeIds.size) { context.getColor(neutralShadeIds[it]) },
         neutralVariant = IntArray(neutralVariantShadeIds.size) { context.getColor(neutralVariantShadeIds[it]) }
     )
@@ -107,6 +125,7 @@ object PaletteFactory {
     fun fromSeed(seed: Int): TonalPalette = TonalPalette(
         primary = ToneRamp.ramp(seed, 1f),
         secondary = ToneRamp.ramp(seed, SECONDARY_SATURATION),
+        tertiary = ToneRamp.ramp(seed, TERTIARY_SATURATION, TERTIARY_HUE_SHIFT),
         neutral = ToneRamp.ramp(seed, 0.12f),
         neutralVariant = ToneRamp.ramp(seed, 0.25f)
     )

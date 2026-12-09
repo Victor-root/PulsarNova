@@ -744,6 +744,7 @@
     <string name="palette_seed_hint">Couleur hexadécimale, par ex. 3366FF</string>
     <string name="palette_seed_invalid">Couleur hexadécimale non valide</string>
     <string name="style_popup">Menu contextuel</string>
+    <string name="style_search_window">Fenêtre de recherche</string>
     <string name="style_cards">Cartes</string>
     <string name="style_bar_glass_note">Le verre remplace la couleur de surface. Il se règle sur la page propre à la barre.</string>
     <string name="style_slot_surface">Arrière-plan</string>

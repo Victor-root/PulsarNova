@@ -57,7 +57,7 @@ object StylePickerSheet {
     // The home bar's opacity is on its own page, with its radius.
     private val OPACITY_SURFACES = setOf(
         SurfaceId.DRAWER, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.HOME,
-        SurfaceId.CARDS
+        SurfaceId.CARDS, SurfaceId.SEARCH_WINDOW
     )
 
     private val BAR_SURFACES = setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
@@ -84,8 +84,10 @@ object StylePickerSheet {
         )
         val density = context.resources.displayMetrics.density
 
+        // The sheet edits the look of the mode in force, day or night.
+        val night = ThemeEngine.isNight(context, prefs)
         var config = StyleConfig.decode(prefs.styleConfig)
-        var style = config.styleFor(surfaceId)
+        var style = config.styleFor(surfaceId, night)
         var slot = Slot.SURFACE
 
         binding.styleTitle.setText(EnumLabels.of(surfaceId))
@@ -94,7 +96,7 @@ object StylePickerSheet {
         binding.stripAccent.background = stripDot
 
         fun persist() {
-            config = config.with(surfaceId, style)
+            config = config.with(surfaceId, style, night)
             viewModel.set(Pref.styleConfig, config.encode())
         }
 
@@ -130,7 +132,7 @@ object StylePickerSheet {
                 prefs
             }
             return Styles.resolve(
-                context, base.copy(styleConfig = config.with(surfaceId, style).encode())
+                context, base.copy(styleConfig = config.with(surfaceId, style, night).encode())
             ).of(surfaceId)
         }
 
@@ -163,7 +165,7 @@ object StylePickerSheet {
             setActiveSpec(spec)
             if (fromCustom) {
                 // The strip resolves the copy, so it can run ahead of the save.
-                config = config.with(surfaceId, style)
+                config = config.with(surfaceId, style, night)
                 persistSoon()
             } else {
                 binding.root.removeCallbacks(persistLater)

@@ -24,10 +24,10 @@ object ToneRamp {
     }
 
     // One ramp: the seed's hue at each tone stop, saturation damped by
-    // saturationFactor (1 = full chroma, ~0.12 = neutral).
-    fun ramp(seed: Int, saturationFactor: Float): IntArray {
+    // saturationFactor (1 = full chroma, ~0.12 = neutral), turned by hueShift degrees.
+    fun ramp(seed: Int, saturationFactor: Float, hueShift: Float = 0f): IntArray {
         val hsl = rgbToHsl(seed)
-        val hue = hsl[0]
+        val hue = (hsl[0] + hueShift) % 360f
         val saturation = (hsl[1] * saturationFactor).coerceIn(0f, 1f)
         return IntArray(TONES.size) { i ->
             val tone = TONES[i]

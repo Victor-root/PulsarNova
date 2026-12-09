@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui.theme
 
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Build
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconGlass
@@ -103,8 +102,7 @@ object Styles {
 
     @Synchronized
     fun resolve(context: Context, prefs: LauncherPrefs): ResolvedStyles {
-        val night = context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val night = ThemeEngine.isNight(context, prefs)
         val key = Key(
             prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
             prefs.accentColor.name, prefs.drawerBgColor, prefs.folderBgColor,
@@ -114,7 +112,7 @@ object Styles {
         cachedStyles?.let { if (key == cachedKey) return it }
 
         val palette = paletteFor(context, prefs, key)
-        val config = withThemedBars(StyleConfig.decode(prefs.styleConfig), prefs, night)
+        val config = withThemedBars(StyleConfig.decode(prefs.styleConfig).forMode(night), prefs, night)
         val accent = ThemeEngine.accentColor(context, prefs.accentColor)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -190,9 +188,10 @@ object Styles {
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,
-                SurfaceId.SEARCH_BAR to resolved(
-                    SurfaceId.SEARCH_BAR, themeSurface, themeText, null
+                SurfaceId.SEARCH_WINDOW to resolved(
+                    SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null, drawer.accent
                 ),
+                SurfaceId.SEARCH_BAR to resolved(SurfaceId.SEARCH_BAR, themeSurface, themeText, null),
                 SurfaceId.SETTINGS to resolved(
                     SurfaceId.SETTINGS, context.getColor(R.color.background), themeText, null
                 ),
