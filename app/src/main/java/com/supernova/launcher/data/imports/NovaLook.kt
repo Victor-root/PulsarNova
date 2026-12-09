@@ -2,6 +2,7 @@ package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.ReshapeLegacy
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
@@ -52,8 +53,16 @@ internal object NovaLook {
         }
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
+        out = icons(out, nova)
         return NovaColors.applied(nova, homeButton(home(folders(NovaDrawerLook.applied(out, nova), nova), nova), nova))
     }
+
+    // Legacy icons stay as they are or are reshaped, and sized to the others.
+    private fun icons(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs = prefs.copy(
+        reshapeLegacy = ReshapeLegacy.entries.firstOrNull { it.name == nova["adaptive_icon_reshape"] }?.name
+            ?: prefs.reshapeLegacy,
+        iconNormalization = nova["icon_normalization"]?.toBooleanStrictOrNull() ?: prefs.iconNormalization
+    )
 
     private fun desktop(prefs: LauncherPrefs, cells: Cells): LauncherPrefs = prefs.copy(
         iconScale = Pref.iconScale.clamped(cells.scale),

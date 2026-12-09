@@ -74,6 +74,8 @@ class NovaImportTest {
         "appsearch_default_tab" to "NEW_UPDATED",
         "drawer_search_window_radius" to "16",
         "folder_icon_config" to "DEFAULT:RADIAL_5:true:#40302:255:true:false",
+        "adaptive_icon_reshape" to "OFF",
+        "icon_normalization" to "false",
         "night_mode" to "AUTO",
         "night_mode_auto_folder" to "true",
         "night_mode_bg_color" to "-13619152"
@@ -201,6 +203,8 @@ class NovaImportTest {
         assertEquals(FolderPreviewStyle.RADIAL, prefs.folderPreviewStyle)
         assertTrue(prefs.folderMatchWindowColor)
         assertEquals(ThemeMode.AUTO, prefs.themeMode)
+        assertEquals("OFF", prefs.reshapeLegacy)
+        assertFalse(prefs.iconNormalization)
     }
 
     private fun colours(vararg more: Pair<String, String>) =

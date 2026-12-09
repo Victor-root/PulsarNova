@@ -44,7 +44,8 @@ internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, No
         // It numbers its pages by id: pages past its page count are ids,
         // and close up in their order. Its dock shows one page of its own
         // columns; rows left past them are leftovers it never draws. Its
-        // pictures are cut to their icons (NovaIcons).
+        // pictures are cut to their icons (NovaIcons), but an app shortcut's,
+        // which carries its app's badge past the icon.
         private fun shown(layout: ForeignLayout, prefs: Map<String, String>): ForeignLayout {
             val pageCount = prefs[SCREEN_COUNT]?.toIntOrNull()
             val pages = layout.items.filter { it.place == ForeignPlace.DESKTOP }.map { it.page }
@@ -55,7 +56,9 @@ internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, No
             }.map { it.id }.toSet()
             return layout.copy(
                 items = layout.items.filterNot { it.id in hidden || it.parentId in hidden }
-                    .map { it.copy(icon = NovaIcons.trimmed(it.icon)) },
+                    .map {
+                        if (it.kind == ForeignKind.APP_SHORTCUT) it else it.copy(icon = NovaIcons.trimmed(it.icon))
+                    },
                 literalPages = literal
             )
         }
