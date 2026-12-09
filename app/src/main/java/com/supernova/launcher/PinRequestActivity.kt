@@ -96,14 +96,13 @@ class PinRequestActivity : AppCompatActivity() {
             .setTitle(getString(R.string.pin_shortcut_title, label))
             .setPositiveButton(R.string.add_to_home) { _, _ ->
                 if (request.accept()) {
-                    // The shortcut's own picture (a contact's photo, say), as
-                    // the create-shortcut path keeps it; without it the icon
-                    // fell back to the app's.
-                    val icon = runCatching {
-                        getSystemService(LauncherApps::class.java)
-                            ?.getShortcutIconDrawable(shortcut, resources.displayMetrics.densityDpi)
-                    }.getOrNull()
-                    val icon64 = icon?.let { com.supernova.launcher.data.GalleryIconCodec.encode(it) }
+                    // The shortcut's own picture (a contact's photo, say) with
+                    // its app's badge; without a picture the icon falls back
+                    // to the app's.
+                    val serial = getSystemService(UserManager::class.java)
+                        ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+                    val icon64 = com.supernova.launcher.data.PinnedShortcutPicture
+                        .encoded(this, appGraph.catalog, shortcut, serial)
                     lifecycleScope.launch {
                         val placement = findPlacement(spanX = 1, spanY = 1)
                         repository.addShortcutToWorkspace(
@@ -113,8 +112,7 @@ class PinRequestActivity : AppCompatActivity() {
                                 label = label.toString(),
                                 // A work app's shortcut opens in the work
                                 // profile; saved as personal it failed to.
-                                userSerial = getSystemService(UserManager::class.java)
-                                    ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+                                userSerial = serial
                             ),
                             shortcutId = shortcut.id,
                             label = label.toString(),

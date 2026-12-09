@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.supernova.launcher.R
 import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.PinnedShortcutPicture
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
@@ -133,12 +134,9 @@ class ShortcutPlacer(
             val shortcut = pin.shortcutInfo
             if (shortcut != null && pin.accept()) {
                 val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`).toString()
-                val icon = runCatching {
-                    launcherApps.getShortcutIconDrawable(shortcut, activity.resources.displayMetrics.densityDpi)
-                }.getOrNull()
-                val icon64 = icon?.let { GalleryIconCodec.encode(it) }
                 val serial = activity.getSystemService(UserManager::class.java)
                     ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+                val icon64 = PinnedShortcutPicture.encoded(activity, viewModel().appCatalog(), shortcut, serial)
                 val owner = LaunchableApp(shortcut.`package`, shortcut.activity?.className.orEmpty(), label, serial)
                 addPinnedShortcut(owner, shortcut.id, label, icon64, cell)
             } else {
