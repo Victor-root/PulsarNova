@@ -5314,7 +5314,7 @@ class LauncherActivity :
                         swiped = true
                         if (up && opensOnSwipe && openFolder != null) {
                             cancelIconPress(v, event)
-                            nudgeIcon(v, up = true, atRest = true) { openFolder(item) }
+                            nudgeIcon(v, up = true, atStart = true) { openFolder(item) }
                         } else {
                             runIconSwipe(v, event, item, up, inFolder)
                         }
@@ -5377,7 +5377,7 @@ class LauncherActivity :
         val folderItem = com.supernova.launcher.gesture.ActionShortcut
             .decode(if (up) item.swipeAction else item.swipeActionDown)
             ?.takeIf { it.action == GestureAction.LAUNCH_FOLDER_ITEM && item.itemType == ItemType.FOLDER }
-        nudgeIcon(v, up, atRest = up && opensOnSwipe) {
+        nudgeIcon(v, up, atStart = up && opensOnSwipe) {
             inFolder?.invoke()
             when {
                 up && opensOnSwipe -> showFolderPopup(v, item)
@@ -5391,8 +5391,8 @@ class LauncherActivity :
 
     // The swiped icon moves the way the finger went and the action runs as
     // it gets there (#455), as the reference launcher plays it.
-    private fun nudgeIcon(v: View, up: Boolean, atRest: Boolean = false, action: () -> Unit) {
-        com.supernova.launcher.ui.IconSwipeNudge.play(v, up, viewModel.state.value.prefs, atRest) {
+    private fun nudgeIcon(v: View, up: Boolean, atStart: Boolean = false, action: () -> Unit) {
+        com.supernova.launcher.ui.IconSwipeNudge.play(v, up, viewModel.state.value.prefs, atStart) {
             // The launcher may have moved on while the icon nudged.
             if (!isFinishing && !isDestroyed) action()
         }

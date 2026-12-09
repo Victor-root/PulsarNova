@@ -22,10 +22,11 @@ object IconSwipeNudge {
     fun offsetPx(density: Float, up: Boolean): Float = OFFSET_DP * density * if (up) -1f else 1f
 
     // Plays the nudge on `view` and runs `then` once, as the out leg ends,
-    // or with `atRest` once the icon is back: a folder opening from the icon
-    // places itself by where the icon is on screen. With the launcher's
-    // animations off, or the view gone from the window, `then` runs at once.
-    fun play(view: View, up: Boolean, prefs: LauncherPrefs, atRest: Boolean = false, then: () -> Unit) {
+    // or with `atStart` as the nudge starts, the icon still at rest: a folder
+    // opening from the icon places itself by where the icon is on screen and
+    // opens with the jump. With the launcher's animations off, or the view
+    // gone from the window, `then` runs at once.
+    fun play(view: View, up: Boolean, prefs: LauncherPrefs, atStart: Boolean = false, then: () -> Unit) {
         // A swipe still nudging from the last flick finishes first.
         (view.getTag(R.id.tag_swipe_nudge) as? Animator)?.end()
         if (!Animations.enabled(prefs) || !view.isAttachedToWindow) {
@@ -44,7 +45,7 @@ object IconSwipeNudge {
             .setDuration(Animations.duration(prefs, OUT_MS))
         out.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
-                if (!atRest) runOnce()
+                if (!atStart) runOnce()
             }
         })
         val back = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, offset, 0f)
@@ -60,6 +61,7 @@ object IconSwipeNudge {
             }
         })
         view.setTag(R.id.tag_swipe_nudge, set)
+        if (atStart) runOnce()
         set.start()
     }
 }
