@@ -8,11 +8,14 @@ import com.supernova.launcher.data.SearchWindowTab
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.ui.DrawerBarPlacement
+import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.PaletteRole
@@ -59,6 +62,12 @@ class NovaImportTest {
         "searchbar_placement" to "NONE",
         "immersive_drawer_search" to "false",
         "drawer_searchbar_position" to "NONE",
+        "drawer_tabbar_position" to "BOTTOM",
+        "drawer_animation" to "FADE",
+        "drawer_scroll_effect" to "WIPE",
+        "drawer_predictive_apps" to "false",
+        "drawer_work_tab" to "false",
+        "drawer_search_keyboard_incognito" to "false",
         "home_button_intent" to
             "Search\$#Intent;action=a.ACTION;component=a.a/.Handler;S.LAUNCHER_ACTION=APP_SEARCH;end",
         "home_button_action_default_page_only" to "false",
@@ -203,6 +212,12 @@ class NovaImportTest {
         assertEquals(SearchWindowMode.WINDOW, prefs.searchWindowMode)
         val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
         assertEquals(DrawerBarPlacement.HIDDEN, DrawerBarPlacement.fromConfig(drawerBar))
+        assertEquals(DrawerTabBar.BOTTOM, prefs.drawerTabBar)
+        assertEquals(DrawerTransition.FADE, prefs.drawerTransition)
+        assertEquals(ScrollEffect.WIPE, prefs.drawerPageEffect)
+        assertFalse(prefs.drawerFrequentRow)
+        assertFalse(prefs.drawerWorkTab)
+        assertFalse(prefs.searchPrivateKeyboard)
         assertEquals("OPEN_SEARCH", prefs.homeButtonAction)
         assertFalse(prefs.homeButtonOnMainPage)
         assertEquals(SearchWindowTab.NEW_UPDATED, prefs.searchWindowTab)

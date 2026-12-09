@@ -10,6 +10,7 @@ import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
@@ -89,20 +90,30 @@ internal object NovaLook {
 
     private fun drawer(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs = prefs.copy(
         drawerStyle = DRAWER_STYLES[nova["drawer_style"]] ?: prefs.drawerStyle,
-        drawerTransition = DrawerTransition.SLIDE_UP.takeIf { nova["drawer_animation"] == "SLIDE" }
-            ?: prefs.drawerTransition,
+        drawerTransition = DRAWER_TRANSITIONS[nova["drawer_animation"]] ?: prefs.drawerTransition,
+        drawerTabBar = DrawerTabBar.entries.firstOrNull { it.name == nova["drawer_tabbar_position"] }
+            ?: prefs.drawerTabBar,
+        drawerPageEffect = ScrollEffect.entries.firstOrNull { it.name == nova["drawer_scroll_effect"] }
+            ?: prefs.drawerPageEffect,
         drawerPaddingH = DRAWER_SIDE_MARGIN_DP,
         drawerEvenRows = true,
         drawerFastScroller = nova["drawer_fastscroll"]?.toBooleanStrictOrNull() ?: prefs.drawerFastScroller,
         drawerFoldersFirst = nova["drawer_folders_before_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFoldersFirst,
         drawerAutoClose = nova["drawer_autoclose"]?.toBooleanStrictOrNull() ?: prefs.drawerAutoClose,
-        smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders,
+        drawerFrequentRow = nova["drawer_predictive_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFrequentRow,
+        drawerWorkTab = nova["drawer_work_tab"]?.toBooleanStrictOrNull() ?: prefs.drawerWorkTab,
+        smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders
+    ).let { drawerSearch(it, nova) }.let { searchWindowCorners(it, nova) }
+
+    private fun drawerSearch(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs = prefs.copy(
         searchWindowMode = SearchWindowMode.WINDOW.takeIf { nova["immersive_drawer_search"] == "false" }
             ?: prefs.searchWindowMode,
         searchBarConfig = drawerSearchBar(prefs, nova),
         searchWindowTab = SearchWindowTab.entries.firstOrNull { it.name == nova["appsearch_default_tab"] }
-            ?: prefs.searchWindowTab
-    ).let { searchWindowCorners(it, nova) }
+            ?: prefs.searchWindowTab,
+        searchPrivateKeyboard = nova["drawer_search_keyboard_incognito"]?.toBooleanStrictOrNull()
+            ?: prefs.searchPrivateKeyboard
+    )
 
     // The search window's corners, in the style of its surface.
     private fun searchWindowCorners(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
@@ -112,11 +123,11 @@ internal object NovaLook {
         return prefs.copy(styleConfig = styles.with(SurfaceId.SEARCH_WINDOW, style).encode())
     }
 
-    // The drawer's own search field, which a backup can place nowhere.
+    // The drawer's own search field: at the top, at the bottom, or nowhere.
     private fun drawerSearchBar(prefs: LauncherPrefs, nova: Map<String, String>): String {
-        if (nova["drawer_searchbar_position"] != NONE) return prefs.searchBarConfig
+        val placement = DRAWER_BARS[nova["drawer_searchbar_position"]] ?: return prefs.searchBarConfig
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        return bars.copy(drawer = bars.drawer.copy(placement = DrawerBarPlacement.HIDDEN.name)).encode()
+        return bars.copy(drawer = bars.drawer.copy(placement = placement.name)).encode()
     }
 
     // The home button's second press, when the backup names one of the launcher's
@@ -244,6 +255,20 @@ internal object NovaLook {
     private const val CORNERS = 4
     // The drawer's own margin at each side, which the backup has no setting for.
     private const val DRAWER_SIDE_MARGIN_DP = 8
-    private val DRAWER_STYLES = mapOf("VERTICAL" to DrawerStyle.VERTICAL_GRID, "HORIZONTAL" to DrawerStyle.PAGED_GRID)
+    private val DRAWER_STYLES = mapOf(
+        "VERTICAL" to DrawerStyle.VERTICAL_GRID,
+        "HORIZONTAL" to DrawerStyle.PAGED_GRID,
+        "LIST" to DrawerStyle.VERTICAL_LIST
+    )
+    private val DRAWER_TRANSITIONS = mapOf(
+        "SLIDE" to DrawerTransition.SLIDE_UP,
+        "ZOOM" to DrawerTransition.ZOOM,
+        "FADE" to DrawerTransition.FADE
+    )
+    private val DRAWER_BARS = mapOf(
+        "TOP" to DrawerBarPlacement.TOP,
+        "BOTTOM" to DrawerBarPlacement.BOTTOM,
+        NONE to DrawerBarPlacement.HIDDEN
+    )
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
 }
