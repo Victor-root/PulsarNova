@@ -8,7 +8,7 @@ import android.graphics.Outline
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
-import androidx.core.view.children
+import android.view.animation.PathInterpolator
 import com.supernova.launcher.R
 import kotlin.math.min
 
@@ -16,7 +16,7 @@ import kotlin.math.min
 //
 // It starts as a round tile over the icon, at the icon's size, and opens out
 // into the card. Its edges and corners move on their own, as its outline, so
-// nothing in it is stretched, and its contents fade in on the way. The
+// nothing in it is stretched, and it stays whole and opaque all the way. The
 // shadow follows the outline.
 //
 // card: laid out, and where it rests. cornerPx: its own corners, the
@@ -31,7 +31,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     private val iconY: Float
     private val iconPx: Float
 
-    // 0 in the icon, 1 the open card; a little past 1 on the way.
+    // 0 in the icon, 1 the open card.
     private var progress = 0f
     private var running: ValueAnimator? = null
 
@@ -80,7 +80,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     }
 
     fun open(durationMs: Long, onOpen: () -> Unit) {
-        run(1f, durationMs, SPRING) {
+        run(1f, durationMs, CURVE) {
             // The card's own background shapes it again, as it resizes.
             card.outlineProvider = ViewOutlineProvider.BACKGROUND
             card.clipToOutline = false
@@ -96,7 +96,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         if (progress >= 1f) restY = card.translationY
         card.outlineProvider = outline
         card.clipToOutline = true
-        return run(0f, durationMs, CLOSE) {}
+        return run(0f, durationMs, CURVE) {}
     }
 
     private fun run(to: Float, durationMs: Long, curve: TimeInterpolator, onEnd: () -> Unit): ValueAnimator =
@@ -131,43 +131,20 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         // taken out of it.
         card.translationX = mix(iconX - card.left - card.width / 2f, restX, value)
         card.translationY = mix(iconY - card.top - card.height / 2f, restY, value)
-        val contents = ((value - CONTENTS_FROM) / (CONTENTS_TO - CONTENTS_FROM)).coerceIn(0f, 1f)
-        card.children.forEach { it.alpha = contents }
         card.invalidateOutline()
     }
 
     companion object {
-        const val OPEN_MS = 340L
-        const val CLOSE_MS = 220L
+        const val OPEN_MS = 200L
+        const val CLOSE_MS = 200L
 
         private const val FALLBACK_ICON_DP = 48
 
-        // The part of the way over which the contents fade in, or out.
-        private const val CONTENTS_FROM = 0.15f
-        private const val CONTENTS_TO = 0.65f
-
         private fun mix(from: Float, to: Float, at: Float) = from + (to - from) * at
 
-        // Quick away, and one small step past the end (about 1.5%) before it
-        // settles. Halfway by about a fifth of its time, so the growth shows.
-        private val SPRING = TimeInterpolator { t -> FolderSpring.at(t) }
-
-        // Away at once, without being over in the first few frames.
-        private val CLOSE = android.view.animation.DecelerateInterpolator()
-    }
-}
-
-// The opening's curve: a damped spring let go at 0, settling on 1.
-object FolderSpring {
-    private const val DECAY = 6.2
-    private const val SWING = 4.65
-
-    fun at(t: Float): Float = when {
-        t <= 0f -> 0f
-        t >= 1f -> 1f
-        else -> {
-            val swing = kotlin.math.cos(SWING * t) + DECAY / SWING * kotlin.math.sin(SWING * t)
-            (1.0 - kotlin.math.exp(-DECAY * t) * swing).toFloat()
-        }
+        // Away at once and eased into place, both ways, as measured on the
+        // reference's own folder: halfway in about a fifth of the time.
+        private const val CURVE_X1 = 0.2f
+        private val CURVE = PathInterpolator(CURVE_X1, 0f, 0f, 1f)
     }
 }

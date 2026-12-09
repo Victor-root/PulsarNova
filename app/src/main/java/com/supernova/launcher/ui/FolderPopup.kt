@@ -267,15 +267,19 @@ class FolderPopup(private val context: Context) {
             binding.root.animate().cancel()
             binding.folderCard.animate().cancel()
             val closeMs = (FolderReveal.CLOSE_MS * speed).toLong()
-            // The card keeps its color most of the way, so it is seen to go
-            // back into the icon, and fades as it gets there. A full-screen
-            // card's dimming goes with it.
+            // A window card goes back into its icon whole. A full-screen
+            // card's dimming fades with it, after most of the way.
             val fade = ObjectAnimator.ofFloat(binding.root, View.ALPHA, 0f).apply {
                 startDelay = (closeMs * FADE_AFTER).toLong()
                 duration = closeMs - startDelay
             }
             return AnimatorSet().apply {
-                reveal?.let { playTogether(it.close(closeMs), fade) } ?: play(fade)
+                val back = reveal?.close(closeMs)
+                when {
+                    back == null -> play(fade)
+                    immersive -> playTogether(back, fade)
+                    else -> play(back)
+                }
             }
         }
         if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
@@ -349,8 +353,12 @@ class FolderPopup(private val context: Context) {
             // to come up, and most of the opening was over before it showed.
             binding.root.doOnPreDraw {
                 if (closing) return@doOnPreDraw
-                binding.root.animate().alpha(1f).setInterpolator(Motion.OUT)
-                    .setDuration((SCRIM_MS * speed).toLong()).start()
+                if (immersive) {
+                    binding.root.animate().alpha(1f).setInterpolator(Motion.OUT)
+                        .setDuration((SCRIM_MS * speed).toLong()).start()
+                } else {
+                    binding.root.alpha = 1f
+                }
                 opening.open((FolderReveal.OPEN_MS * speed).toLong(), ::clearKeyboard)
             }
         }
@@ -530,8 +538,8 @@ class FolderPopup(private val context: Context) {
         // the height it does not have for the width it does.
         private const val LANDSCAPE_EXTRA_COLUMNS = 2
 
-        // The card takes over from its icon, and a full-screen card's
-        // dimming comes in. The card's own motion is FolderReveal's.
+        // A full-screen card's dimming comes in. The card's own motion is
+        // FolderReveal's.
         private const val SCRIM_MS = 100L
 
         // How far into the close the card starts to fade.
