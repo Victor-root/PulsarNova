@@ -20,7 +20,6 @@ internal class NovaItems(private val backup: NovaBackup?, private val phone: Lay
         val down = action(row.swipeDown)
         return (if (folder) folderIcon(row, placed) else placed).copy(
             swipeToOpen = swipeToOpen,
-            previewIcon = swipeToOpen && !row.firstItemIcon,
             swipeAction = up?.first ?: placed.swipeAction,
             swipeLabel = up?.second ?: placed.swipeLabel,
             swipeActionDown = down?.first ?: placed.swipeActionDown,

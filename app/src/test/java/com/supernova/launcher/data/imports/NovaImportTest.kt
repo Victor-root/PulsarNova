@@ -112,7 +112,7 @@ class NovaImportTest {
                 // Opens on a swipe, drawn as its first item.
                 row(
                     10, 2, -100, "screen" to 3L, "cellX" to 0.0, "cellY" to 0.0, "title" to "Cover",
-                    "options" to 8L, "novaFlags" to 6L, "flingUpIntent" to action("FIRST_ITEM_IN_FOLDER"),
+                    "novaFlags" to 6L, "flingUpIntent" to action("FIRST_ITEM_IN_FOLDER"),
                     "flingDownIntent" to "ECOVACS\$${app("x.x/.X")}"
                 ),
                 row(11, 0, 10, "rank" to 0L, "intent" to app("a.a/.A")),
@@ -122,13 +122,13 @@ class NovaImportTest {
                     "novaFlags" to 2L, "icon" to byteArrayOf(1), "flingUpIntent" to action("FIRST_ITEM_IN_FOLDER")
                 ),
                 row(21, 0, 20, "rank" to 0L, "intent" to app("b.b/.B")),
-                // An icon the user picked.
+                // An icon the user picked, opening on a swipe.
                 row(
                     30, 2, -100, "screen" to 3L, "cellX" to 2.0, "cellY" to 0.0, "novaFlags" to 7L,
                     "icon" to byteArrayOf(1)
                 ),
                 row(31, 0, 30, "rank" to 0L, "intent" to app("c.c/.C")),
-                // Opens on a swipe.
+                // Opens on a tap whatever its options say.
                 row(
                     40, 2, -100, "screen" to 3L, "cellX" to 3.0, "cellY" to 0.0, "title" to "Remotes",
                     "options" to 8L, "novaFlags" to 2L
@@ -150,9 +150,8 @@ class NovaImportTest {
         assertEquals(ActionShortcut.encode(GestureAction.LAUNCH_FOLDER_ITEM, "0"), grid.swipeAction)
         val picked = folders.getValue("")
         assertEquals("icon", picked.iconBase64)
-        // Opens on a swipe without the first-item flag: it keeps its preview.
-        assertTrue(folders.getValue("Remotes").swipeToOpen)
-        assertTrue(folders.getValue("Remotes").previewIcon)
+        assertTrue(picked.swipeToOpen)
+        assertFalse(folders.getValue("Remotes").swipeToOpen)
     }
 
     @Test

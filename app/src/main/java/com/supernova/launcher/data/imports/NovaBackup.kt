@@ -1,7 +1,7 @@
 package com.supernova.launcher.data.imports
 
 // What a .novabackup says beyond the layout: its settings, and per placed row
-// the folder options, flags, swipe actions and picked icon's app it keeps in
+// the flags, swipe actions and picked icon's app it keeps in
 // its own columns and table.
 internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, NovaRow>) {
 
@@ -30,7 +30,6 @@ internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, No
             val rows = table.mapNotNull { row ->
                 row.long("_id")?.let { id ->
                     id to NovaRow(
-                        options = row.int("options") ?: 0,
                         flags = row.int(FLAGS) ?: 0,
                         swipeUp = row.text("flingUpIntent"),
                         swipeDown = row.text("flingDownIntent"),
@@ -64,7 +63,6 @@ internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, No
 }
 
 internal class NovaRow(
-    val options: Int,
     val flags: Int,
     val swipeUp: String?,
     val swipeDown: String?,
@@ -72,18 +70,14 @@ internal class NovaRow(
     val iconApp: String? = null
 ) {
     // Tap opens the first item, a swipe opens the folder.
-    val swipeToOpen: Boolean get() = options and SWIPE_TO_OPEN != 0
+    val swipeToOpen: Boolean get() = flags and SWIPE_TO_OPEN != 0
 
     // The icon kept with the row is one the user picked; otherwise it is
     // only its cached drawing.
     val customIcon: Boolean get() = flags and CUSTOM_ICON != 0
 
-    // The folder's icon is its first item's, not its preview.
-    val firstItemIcon: Boolean get() = flags and FIRST_ITEM_ICON != 0
-
     private companion object {
-        const val SWIPE_TO_OPEN = 8
+        const val SWIPE_TO_OPEN = 4
         const val CUSTOM_ICON = 1
-        const val FIRST_ITEM_ICON = 4
     }
 }
