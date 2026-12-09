@@ -85,7 +85,7 @@ class SearchController(
     private var suppressQueryEvents = false
     private var windowMotion: SearchWindowMotion? = null
     private val keyboard = KeyboardGate { overlay?.root }
-    private var tab = com.supernova.launcher.data.SearchWindowTab.RECENT
+    private var tab = com.supernova.launcher.data.SearchWindowTab.NEW_UPDATED
     private var windowCorner = 0f
     private val headerStyle = SearchHeaderStyle(binding.root)
 
@@ -376,6 +376,7 @@ class SearchController(
         )
         ui.searchTabs.onSelected = { selected ->
             tab = selected
+            viewModel.set(com.supernova.launcher.data.Pref.searchWindowTab, selected)
             showZeroState()
         }
         ui.searchPlay.setOnClickListener {

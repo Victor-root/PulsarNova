@@ -21,7 +21,7 @@ class SearchWindowTabs @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
 
     var onSelected: (SearchWindowTab) -> Unit = {}
-    var selectedTab = SearchWindowTab.RECENT
+    var selectedTab = SearchWindowTab.NEW_UPDATED
         private set
 
     private val density = resources.displayMetrics.density

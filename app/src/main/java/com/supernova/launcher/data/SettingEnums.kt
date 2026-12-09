@@ -48,7 +48,7 @@ enum class SearchWindowTab {
     RECENT,
     NEW_UPDATED;
 
-    object Names : SettingEnumSerializer<SearchWindowTab>("SearchWindowTab", entries, RECENT)
+    object Names : SettingEnumSerializer<SearchWindowTab>("SearchWindowTab", entries, NEW_UPDATED)
 }
 
 // Whether search opens over the whole screen or in a window.
