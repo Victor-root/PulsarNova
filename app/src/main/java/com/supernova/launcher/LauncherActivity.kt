@@ -4507,6 +4507,8 @@ class LauncherActivity :
 
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
+        val surface = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+            .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -4515,12 +4517,9 @@ class LauncherActivity :
             columnsOverride = prefs.folderColumns,
             mode = prefs.folderMode,
             scroll = prefs.folderScroll,
-            surfaceColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).surface,
-            textColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).text,
-            cornerRadiiDp = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).cornerRadiiDp,
+            surfaceColor = surface.surface,
+            textColor = surface.text,
+            cornerRadiiDp = surface.cornerRadiiDp,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
@@ -5165,8 +5164,9 @@ class LauncherActivity :
             drag.arm(v, DragPayload.ExistingItem(item.id)) { showWorkspaceItemMenu(v, item) }
             true
         }
-        // A swipe-to-open folder's tap opens its first app instead.
-        if (item.itemType == ItemType.FOLDER && !swipeToOpen) {
+        // A swipe-to-open folder's tap opens its first app instead, but its
+        // swipe opens the card, which is made ready as the finger lands.
+        if (item.itemType == ItemType.FOLDER) {
             iconBinding.root.onTouched = { down -> onFolderTouched(item, down) }
         }
         attachIconSwipe(iconBinding.root, item)

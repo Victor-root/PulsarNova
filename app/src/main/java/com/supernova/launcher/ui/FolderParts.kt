@@ -40,12 +40,13 @@ class FolderParts(private val context: Context) {
         }
     }
 
-    // A finger is on a folder of this many. It waits for the press to show,
-    // and for a scroll to take the touch first.
+    // A finger is on a folder of this many. The first view is made as the
+    // press lands: a swipe opens the folder within a few frames, too soon to
+    // wait for anything else.
     fun prepare(count: Int) {
         wanted = count.coerceIn(0, MAX_TILES)
         handler.removeCallbacks(next)
-        handler.postDelayed(next, START_MS)
+        handler.post(next)
     }
 
     // The finger is up, or a scroll has the touch.
@@ -67,8 +68,6 @@ class FolderParts(private val context: Context) {
     private fun newTile(parent: ViewGroup) = ItemIconBinding.inflate(LayoutInflater.from(context), parent, false)
 
     private companion object {
-        const val START_MS = 40L
-
         // About a screenful; a longer folder makes the rest as it scrolls.
         const val MAX_TILES = 16
     }
