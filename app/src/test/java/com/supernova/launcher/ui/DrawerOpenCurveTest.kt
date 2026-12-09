@@ -19,8 +19,14 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.homeShift(1f), 0f)
         assertEquals(0f, DrawerOpenCurve.contentAlpha(0f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(1f), 0f)
-        assertEquals(0f, DrawerOpenCurve.scrimAlpha(0f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(1f), 0f)
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(0f, 0f), 0f)
+        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(1f, 1f), 0f)
+    }
+
+    @Test
+    fun opaqueSheetLeavesTheWallpaperUndimmed() {
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(1f, 0f), 0f)
+        assertEquals(DrawerOpenCurve.SCRIM_MAX / 2, DrawerOpenCurve.scrimAlpha(1f, 0.5f), 1e-6f)
     }
 
     @Test
@@ -31,8 +37,8 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.homeShift(1.5f), 0f)
         assertEquals(0f, DrawerOpenCurve.contentAlpha(-1f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(2f), 0f)
-        assertEquals(0f, DrawerOpenCurve.scrimAlpha(-1f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(2f), 0f)
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(-1f, 1f), 0f)
+        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(2f, 1f), 0f)
     }
 
     @Test
@@ -54,7 +60,7 @@ class DrawerOpenCurveTest {
         steps.zipWithNext { a, b ->
             assertTrue(DrawerOpenCurve.homeAlpha(b) <= DrawerOpenCurve.homeAlpha(a))
             assertTrue(DrawerOpenCurve.contentAlpha(b) >= DrawerOpenCurve.contentAlpha(a))
-            assertTrue(DrawerOpenCurve.scrimAlpha(b) >= DrawerOpenCurve.scrimAlpha(a))
+            assertTrue(DrawerOpenCurve.scrimAlpha(b, 1f) >= DrawerOpenCurve.scrimAlpha(a, 1f))
         }
     }
 

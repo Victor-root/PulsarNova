@@ -1552,6 +1552,10 @@ class DrawerController(
         }
     }
 
+    // How much of the wallpaper the sheet's surface lets through, which the
+    // scrim dims.
+    private var sheetTranslucency = 0f
+
     private fun drawHome() {
         val p = maxOf(drawerHomeProgress, searchHold)
         if (p == homeProgress) return
@@ -1567,7 +1571,7 @@ class DrawerController(
         // full-screen view at half opacity otherwise takes every frame the
         // drawer draws (scrolling included).
         scrim.forceHasOverlappingRendering(false)
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
+        scrim.alpha = DrawerOpenCurve.scrimAlpha(p, sheetTranslucency)
         scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
     }
 
@@ -2801,6 +2805,7 @@ class DrawerController(
             bubbleText = context.getColor(R.color.onAccent)
         )
         (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        sheetTranslucency = 1f - (resolvedDrawer.surface ushr 24) / OPAQUE_ALPHA
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
@@ -3277,6 +3282,7 @@ class DrawerController(
         const val KEYBOARD_CHECKS = 2
         // Launcher3's MAX_TRACK_ALPHA.
         const val FAST_SCROLL_TRACK_ALPHA = 30
+        const val OPAQUE_ALPHA = 255f
         // Narrowest a drawer cell is allowed to get when the column count is
         // derived from the width rather than set, and the ceiling on the
         // count landscape scaling may reach.

@@ -40,6 +40,7 @@ class DrawerPreviewView(
         setPadding(paddingLeft, paddingBottom, paddingRight, paddingBottom)
     }
     private val sheet: FrameLayout
+    private val sheetTranslucency: Float
     private val speed = prefs.animationSpeed.factor
     private var transition = DrawerTransition.SLIDE_UP
     private val clock = PreviewClock(this, ::onFrame)
@@ -47,6 +48,7 @@ class DrawerPreviewView(
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val look = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
+        sheetTranslucency = 1f - (look.surface ushr ALPHA_SHIFT) / OPAQUE_ALPHA
         val corner = SHEET_CORNER_DP * density
         val pill = View(context).apply {
             background = GradientDrawable().apply {
@@ -121,7 +123,7 @@ class DrawerPreviewView(
         val travel = height.toFloat()
         home.alpha = DrawerOpenCurve.homeAlpha(p)
         home.translationY = -DrawerOpenCurve.homeShift(p) * travel
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
+        scrim.alpha = DrawerOpenCurve.scrimAlpha(p, sheetTranslucency)
         sheet.visibility = if (p > 0f) VISIBLE else INVISIBLE
         if (transition == DrawerTransition.SLIDE_UP) {
             sheet.translationY = (1f - p) * travel
@@ -149,5 +151,7 @@ class DrawerPreviewView(
         const val PILL_MARGIN_DP = 12f
         const val PILL_ALPHA = 0x24000000
         const val RGB = 0xFFFFFF
+        const val ALPHA_SHIFT = 24
+        const val OPAQUE_ALPHA = 255f
     }
 }
