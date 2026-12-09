@@ -78,8 +78,12 @@ internal class NovaRow(
     // only its cached drawing.
     val customIcon: Boolean get() = flags and CUSTOM_ICON != 0
 
+    // The folder's icon is its first item's, not its preview.
+    val firstItemIcon: Boolean get() = flags and FIRST_ITEM_ICON != 0
+
     private companion object {
         const val SWIPE_TO_OPEN = 8
         const val CUSTOM_ICON = 1
+        const val FIRST_ITEM_ICON = 4
     }
 }

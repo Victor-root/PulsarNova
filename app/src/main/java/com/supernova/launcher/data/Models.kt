@@ -73,6 +73,10 @@ data class LauncherItem(
     // app in the folder and a swipe up opens it. A swipe-up action the folder
     // holds is kept, unused, until this goes off again.
     val swipeToOpen: Boolean = false,
+    // Folders only, with swipeToOpen on: the icon stays the folder preview
+    // instead of the first app's. Off by default, so older folders decode as
+    // they were drawn.
+    val previewIcon: Boolean = false,
     // Widgets only, per-widget padding: this widget's inset in dp
     // inside its cells. Null follows the Widget padding setting.
     val widgetPadding: Int? = null,

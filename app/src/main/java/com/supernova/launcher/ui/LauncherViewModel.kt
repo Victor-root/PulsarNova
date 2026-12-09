@@ -769,6 +769,9 @@ class LauncherViewModel(
 
     fun setFolderSwipeToOpen(folderId: String, on: Boolean) = persist { repository.setFolderSwipeToOpen(folderId, on) }
 
+    fun setFolderPreviewIcon(folderId: String, preview: Boolean) =
+        persist { repository.setFolderPreviewIcon(folderId, preview) }
+
     // What overlaps a placed item from below and above on its page.
     fun stacking(item: LauncherItem): WorkspaceGeometry.Stacking {
         val current = state.value

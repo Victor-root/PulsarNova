@@ -8,8 +8,8 @@ import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 
 // A placed item as the backup's own columns say it: a folder opens on a swipe
-// or on a tap, its icon is a picture the user picked or its preview, and
-// icons carry swipes.
+// or on a tap, its icon is a picture the user picked, its first item or its
+// preview, and icons carry swipes.
 internal class NovaItems(private val backup: NovaBackup?, private val phone: LayoutConverter.Phone) {
 
     fun item(source: ForeignItem, placed: LauncherItem): LauncherItem {
@@ -20,6 +20,7 @@ internal class NovaItems(private val backup: NovaBackup?, private val phone: Lay
         val down = action(row.swipeDown)
         return (if (folder) folderIcon(row, placed) else placed).copy(
             swipeToOpen = swipeToOpen,
+            previewIcon = swipeToOpen && !row.firstItemIcon,
             swipeAction = up?.first ?: placed.swipeAction,
             swipeLabel = up?.second ?: placed.swipeLabel,
             swipeActionDown = down?.first ?: placed.swipeActionDown,

@@ -612,7 +612,21 @@ class LauncherRepository(private val context: Context) {
         mutate { current ->
             current.copy(
                 items = current.items.map {
-                    if (it.id == folderId && it.itemType == ItemType.FOLDER) it.copy(swipeToOpen = on) else it
+                    if (it.id == folderId && it.itemType == ItemType.FOLDER) {
+                        it.copy(swipeToOpen = on, previewIcon = false)
+                    } else {
+                        it
+                    }
+                }
+            )
+        }
+    }
+
+    suspend fun setFolderPreviewIcon(folderId: String, preview: Boolean) {
+        mutate { current ->
+            current.copy(
+                items = current.items.map {
+                    if (it.id == folderId && it.itemType == ItemType.FOLDER) it.copy(previewIcon = preview) else it
                 }
             )
         }

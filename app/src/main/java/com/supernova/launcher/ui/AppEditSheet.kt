@@ -267,7 +267,7 @@ typealias PhotoPicker = (fromFiles: Boolean, onPicked: (android.net.Uri?) -> Uni
 // sources: Default, every installed app's own icon, a photo, each icon pack.
 object IconPickerSheet {
 
-    // Three callers, each passing only what it has; the optional pair has defaults.
+    // Three callers, each passing only what it has; the optional ones have defaults.
     @Suppress("LongParameterList")
     fun show(
         context: Context,
@@ -281,6 +281,9 @@ object IconPickerSheet {
         // A folder's apps (#255): their own icons lead the App icons grid,
         // and their pack icons lead each pack's grid.
         folderApps: List<LaunchableApp> = emptyList(),
+        // A swipe-to-open folder's own: its preview, which Default (the
+        // first app) replaces.
+        onPickPreview: (() -> Unit)? = null,
         onPick: (pack: String?, name: String?) -> Unit
     ) {
         val leaders = forApp?.let(::listOf) ?: folderApps
@@ -290,6 +293,7 @@ object IconPickerSheet {
             // App icons come first after Default: the built-in source.
             val entries = buildList<Pair<String, () -> Unit>> {
                 add(context.getString(R.string.option_default) to { onPick(null, null) })
+                if (onPickPreview != null) add(context.getString(R.string.folder_preview) to onPickPreview)
                 add(
                     context.getString(R.string.icon_source_apps) to { showAppGrid(context, viewModel, leaders, onPick) }
                 )

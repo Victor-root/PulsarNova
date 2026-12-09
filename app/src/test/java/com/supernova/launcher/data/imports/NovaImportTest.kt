@@ -116,16 +116,20 @@ class NovaImportTest {
         val folders = result.items.filter { it.itemType == ItemType.FOLDER }.associateBy { it.label }
         val cover = folders.getValue("Cover")
         assertTrue(cover.swipeToOpen)
+        assertFalse(cover.previewIcon)
         assertNull(cover.swipeAction)
         assertEquals("x.x/x.x.X", cover.swipeActionDown)
         assertEquals("ECOVACS", cover.swipeLabelDown)
         val grid = folders.getValue("Grid")
         assertFalse(grid.swipeToOpen)
+        assertFalse(grid.previewIcon)
         assertNull(grid.iconBase64)
         assertEquals(ActionShortcut.encode(GestureAction.LAUNCH_FOLDER_ITEM, "0"), grid.swipeAction)
         val picked = folders.getValue("")
         assertEquals("icon", picked.iconBase64)
+        // Opens on a swipe without the first-item flag: it keeps its preview.
         assertTrue(folders.getValue("Remotes").swipeToOpen)
+        assertTrue(folders.getValue("Remotes").previewIcon)
     }
 
     @Test

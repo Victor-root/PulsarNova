@@ -161,7 +161,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         )
             ?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
+        val first = if (folder.swipeToOpen && !folder.previewIcon) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
             firstItemCover(first, onLate, late)
         } else {

@@ -257,6 +257,7 @@
     <string name="no_icons_in_pack">Aucune icône trouvée dans ce pack</string>
     <string name="search_icons_hint">Rechercher des icônes</string>
     <string name="option_default">Par défaut</string>
+    <string name="folder_preview">Aperçu du dossier</string>
     <string name="folder_shape_match_icons">Identique aux icônes</string>
     <string name="option_none">Aucune</string>
     <string name="drawer_all">Tout</string>

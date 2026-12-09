@@ -266,6 +266,7 @@
     <string name="no_icons_in_pack">No icons found in this pack</string>
     <string name="search_icons_hint">Search icons</string>
     <string name="option_default">Default</string>
+    <string name="folder_preview">Folder preview</string>
     <string name="folder_shape_match_icons">Same as icons</string>
     <!-- A choice that picks nothing. -->
     <string name="option_none">None</string>
