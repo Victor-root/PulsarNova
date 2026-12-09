@@ -81,13 +81,9 @@ internal class NovaRow(
     // The folder's icon is its first item's, not its preview.
     val firstItemIcon: Boolean get() = flags and FIRST_ITEM_ICON != 0
 
-    // The title was typed by the user, not the app's own.
-    val customTitle: Boolean get() = flags and CUSTOM_TITLE != 0
-
     private companion object {
         const val SWIPE_TO_OPEN = 8
         const val CUSTOM_ICON = 1
-        const val CUSTOM_TITLE = 2
         const val FIRST_ITEM_ICON = 4
     }
 }

@@ -1,7 +1,6 @@
 package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.AppIconSource
-import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
@@ -10,22 +9,16 @@ import com.supernova.launcher.gesture.GestureAction
 
 // A placed item as the backup's own columns say it: a folder opens on a swipe
 // or on a tap, its icon is a picture the user picked, its first item or its
-// preview, an app's name is its own or the user's, and icons carry swipes.
+// preview, and icons carry swipes.
 internal class NovaItems(private val backup: NovaBackup?, private val phone: LayoutConverter.Phone) {
 
     fun item(source: ForeignItem, placed: LauncherItem): LauncherItem {
         val row = backup?.rows?.get(source.id) ?: return placed
         val folder = placed.itemType == ItemType.FOLDER
         val swipeToOpen = folder && row.swipeToOpen
-        val app = placed.itemType == ItemType.APP
         val up = action(row.swipeUp).takeUnless { swipeToOpen }
         val down = action(row.swipeDown)
-        val named = when {
-            folder -> folderIcon(row, placed)
-            app -> appName(row, placed)
-            else -> placed
-        }
-        return named.copy(
+        return (if (folder) folderIcon(row, placed) else placed).copy(
             swipeToOpen = swipeToOpen,
             previewIcon = swipeToOpen && !row.firstItemIcon,
             swipeAction = up?.first ?: placed.swipeAction,
@@ -33,19 +26,6 @@ internal class NovaItems(private val backup: NovaBackup?, private val phone: Lay
             swipeActionDown = down?.first ?: placed.swipeActionDown,
             swipeLabelDown = down?.second ?: placed.swipeLabelDown
         )
-    }
-
-    // An app keeps following its own label; a title the user typed stays as
-    // that copy's rename.
-    private fun appName(row: NovaRow, app: LauncherItem): LauncherItem {
-        val own = app.packageName?.let { pkg ->
-            app.className?.let { phone.appLabel(pkg, it, app.userSerial) }
-        }
-        return when {
-            row.customTitle -> app.copy(label = own ?: app.label, appEdit = AppOverride(customLabel = app.label))
-            own != null -> app.copy(label = own)
-            else -> app
-        }
     }
 
     // A folder's icon: none but its preview unless one was picked; a picked
