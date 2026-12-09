@@ -7,6 +7,7 @@
          its padding before any room was taken from it (LabelFit). -->
     <item name="tag_label_fit" type="id" />
     <item name="tag_label_padding" type="id" />
+    <item name="tag_label_uncapped" type="id" />
     <!-- View tag: the LauncherItem id a workspace child renders, so the
          reorder preview can find the views to shift aside. -->
     <item name="tag_item_id" type="id" />

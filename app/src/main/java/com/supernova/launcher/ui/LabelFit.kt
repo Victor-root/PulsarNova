@@ -39,6 +39,9 @@ object LabelFit {
 
     fun on(view: TextView): Boolean = view.getTag(R.id.tag_label_fit) == true
 
+    // A label whose room is its tile's, whatever its lines (the drawer's).
+    fun uncap(view: TextView) = view.setTag(R.id.tag_label_uncapped, true)
+
     // The label's own padding, from before any room was taken from it.
     private class Padding(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
@@ -50,12 +53,8 @@ object LabelFit {
                 .also { view.setTag(R.id.tag_label_padding, it) }
         val width = View.MeasureSpec.getSize(widthSpec)
         val density = view.resources.displayMetrics.density
-        val twoLines = view.maxLines > 1
-        val cap = if (twoLines) density * TWO_LINES_DP else Float.MAX_VALUE
         val top = own.top + (GAP_DP * density).roundToInt()
-        val extra = if (width <= 0) 0 else ceil(width - own.left - own.right - cap).coerceAtLeast(0f).toInt()
-        val left = if (twoLines) own.left + extra / 2 else 0
-        val right = if (twoLines) own.right + extra - extra / 2 else 0
+        val (left, right) = sides(view, own, width, density)
         if (view.paddingLeft != left || view.paddingTop != top || view.paddingRight != right) {
             view.setPadding(left, top, right, own.bottom)
         }
@@ -64,5 +63,18 @@ object LabelFit {
         measure.textScaleX = 1f
         val full = Layout.getDesiredWidth(view.text, measure)
         view.textScaleX = if (width > 0 && full > room) maxOf((room - SLACK_PX) / full, SQUEEZE) else 1f
+    }
+
+    // The label's left and right padding: a name of one line takes the
+    // whole width, one of two lines no more than TWO_LINES_DP of it (its
+    // tile's whole room when uncapped).
+    private fun sides(view: TextView, own: Padding, width: Int, density: Float): Pair<Int, Int> {
+        val cap = density * TWO_LINES_DP
+        val extra = if (width <= 0) 0 else ceil(width - own.left - own.right - cap).coerceAtLeast(0f).toInt()
+        return when {
+            view.maxLines <= 1 -> 0 to 0
+            view.getTag(R.id.tag_label_uncapped) == true -> own.left to own.right
+            else -> (own.left + extra / 2) to (own.right + extra - extra / 2)
+        }
     }
 }

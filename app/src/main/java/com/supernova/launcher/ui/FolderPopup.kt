@@ -103,8 +103,8 @@ class FolderPopup(private val context: Context) {
             )
         } else {
             surfaceColor?.let { color ->
-                // The card shares bg_drawer's constant state with the drawer
-                // sheet; mutate before recoloring so the sheet keeps its color.
+                // The stock drawable's constant state is shared; mutate before
+                // recoloring so only this card takes the color.
                 (binding.folderCard.background?.mutate() as? GradientDrawable)?.setColor(color)
             }
         }

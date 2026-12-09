@@ -10,7 +10,6 @@
     android:gravity="center_horizontal"
     android:minHeight="98dp"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/space_xs"
     android:paddingVertical="@dimen/space_ms"
     android:clipChildren="false"
     android:clipToPadding="false">
@@ -27,7 +26,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/icon_label_gap"
-        android:paddingHorizontal="@dimen/space_xxs"
+        android:paddingHorizontal="1.5dp"
+        android:paddingBottom="2dp"
         android:gravity="center"
         android:maxLines="2"
         android:textColor="@color/textPrimary"

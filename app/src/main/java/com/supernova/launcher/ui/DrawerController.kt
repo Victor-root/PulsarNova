@@ -781,9 +781,16 @@ class DrawerController(
         // page cut in pageRows both measure inside it).
         val prefs = viewModel.state.value.prefs
         val sidePad = context.dp(prefs.drawerPaddingH)
-        val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
+        val (endTop, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
         val sheet = binding.drawerSheet
-        binding.drawerSheet.setPadding(barInsets.left, barInsets.top + liftedRow, barInsets.right, keyboardInset)
+        val underBar = isGridUnderBar()
+        // With nothing above it the grid runs up under the status bar, its
+        // first row a set height in from the status bar's bottom.
+        val topPad = if (underBar) endTop + barInsets.top - context.dp(GRID_TOP_RISE_DP) else endTop
+        // The status bar's room is the grid's own padding, not the sheet's, when
+        // nothing is above the grid.
+        val sheetTop = if (underBar) 0 else barInsets.top
+        binding.drawerSheet.setPadding(barInsets.left, sheetTop + liftedRow, barInsets.right, keyboardInset)
         // The results pad past a keyboard that covers them (the field at the
         // top): a list that nearly fit couldn't be dragged, so the drag that
         // drops the keyboard never came and its last rows stayed under it
@@ -792,7 +799,8 @@ class DrawerController(
         binding.drawerSearchResults.setPadding(0, 0, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
-        binding.drawerRecycler.setPadding(sidePad, topPad, sidePad, context.dp(18) + listInset + bottomPad)
+        val restPad = if (currentStyle == DrawerStyle.VERTICAL_GRID) 0 else context.dp(18)
+        binding.drawerRecycler.setPadding(sidePad, topPad, sidePad, restPad + listInset + bottomPad)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
@@ -802,19 +810,61 @@ class DrawerController(
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
         for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {
-            list.fadeTop = context.dp(LIST_FADE_DP)
-            list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
+            list.fadeTop = if (underBar) 0 else context.dp(LIST_FADE_DP)
+            list.fadeBottom = if (underBar) 0 else context.dp(LIST_FADE_DP) + listInset
         }
-        binding.drawerFastScroller.setPadding(0, context.dp(12) + topPad, 0, context.dp(12) + listInset + bottomPad)
-        // A 44dp field, on the line the old 52dp one was centred on.
-        binding.drawerSearchRow.setPadding(
-            context.dp(16),
-            context.dp(16),
-            context.dp(16),
-            context.dp(10) + if (rowOnNavBar) barInsets.bottom else 0
-        )
+        padFastScroller(underBar, topPad, listInset + bottomPad)
+        padSearchRow(rowOnNavBar)
+        updateStatusScrim()
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
         binding.drawerTabs.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
+    }
+
+    private fun padFastScroller(underBar: Boolean, topPad: Int, bottomPad: Int) {
+        val edge = context.dp(12)
+        if (underBar) {
+            binding.drawerFastScroller.setPadding(0, barInsets.top, 0, bottomPad)
+        } else {
+            binding.drawerFastScroller.setPadding(0, edge + topPad, 0, edge + bottomPad)
+        }
+    }
+
+    // A 44dp field, on the line the old 52dp one was centred on; no field
+    // leaves no row.
+    private fun padSearchRow(onNavBar: Boolean) {
+        val row = binding.drawerSearchRow
+        if (!searchFieldVisible) {
+            row.setPadding(0, 0, 0, 0)
+            return
+        }
+        row.setPadding(
+            context.dp(16),
+            context.dp(16),
+            context.dp(16),
+            context.dp(10) + if (onNavBar) barInsets.bottom else 0
+        )
+    }
+
+    // Nothing above the grid: no search field at the top and no tab bar.
+    private fun isGridUnderBar(): Boolean {
+        val sheet = binding.drawerSheet
+        val tabsAbove = binding.drawerTabs.visibility == View.VISIBLE &&
+            sheet.indexOfChild(binding.drawerTabs) < sheet.indexOfChild(binding.drawerListContainer)
+        return currentStyle == DrawerStyle.VERTICAL_GRID && !(searchFieldVisible && !searchAtBottom) && !tabsAbove
+    }
+
+    // Rows scrolled under the status bar are dimmed there.
+    private val statusScrim = android.graphics.drawable.ColorDrawable(STATUS_SCRIM_COLOR)
+
+    private var scrimShown = false
+
+    private fun updateStatusScrim() {
+        val sheet = binding.drawerSheet
+        val wanted = isGridUnderBar() && barInsets.top > 0 && binding.drawerRecycler.canScrollVertically(-1)
+        if (wanted) statusScrim.setBounds(0, 0, sheet.width, barInsets.top)
+        if (wanted == scrimShown) return
+        scrimShown = wanted
+        if (wanted) sheet.overlay.add(statusScrim) else sheet.overlay.remove(statusScrim)
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
@@ -2347,7 +2397,7 @@ class DrawerController(
         }
         val baseDp = if (currentStyle == DrawerStyle.VERTICAL_LIST) ROW_ICON_DP else TILE_ICON_DP
         val iconSizePx = (context.dp(baseDp) * drawnIconScale(prefs)).toInt()
-            .coerceAtMost((gridWidthPx() / columns - context.dp(TILE_SIDE_PADDING_DP)).coerceAtLeast(1))
+            .coerceAtMost((gridWidthPx() / columns).coerceAtLeast(1))
         return iconSizePx to 1f
     }
 
@@ -2788,10 +2838,9 @@ class DrawerController(
         syncPages()
         adapter.notifyDataSetChanged()
 
-        // Mutate the shape's color rather than replacing the background, so
-        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
-        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
-        // style override exists.
+        // Mutate the shape's color rather than replacing the background. The
+        // resolved DRAWER surface reproduces the legacy
+        // drawerBgColor/drawerBgOpacity pair when no style override exists.
         val resolvedDrawer = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         // Fast scrollbar: the thumb and its letter bubble follow the accent
         // (or a fixed color from the pref, "Scroll accent color"), the
@@ -3199,32 +3248,37 @@ class DrawerController(
         updateFrequentRow()
     }
 
-    // The height the rows share out. A keyboard pushing the list up (a
-    // search field at the bottom, or the lifted row before API 30) shrank
-    // every row while it showed, and they stayed shrunk once it went
-    // (#268): the rows take the height the list has without it.
+    // The height the rows share out (nominalGridHeight).
     private fun gridRowsHeight(): Int {
-        val recycler = binding.drawerRecycler
-        val laidOut = recycler.height - recycler.paddingTop - recycler.paddingBottom
-        gridInnerHeightPx = laidOut
-        val keyboardUp = imeVisible || keyboardHeight > 0 || searchRowLifted
-        if (!keyboardUp && laidOut > 0) keyboardFreeHeightPx = laidOut
-        return if (keyboardUp && keyboardFreeHeightPx > 0) keyboardFreeHeightPx else laidOut
+        val height = nominalGridHeight()
+        gridInnerHeightPx = height
+        return height
     }
 
-    // The list's height inside its padding when refreshGridRows last ran,
-    // and the last one taken with no keyboard up.
-    private var gridInnerHeightPx = 0
-    private var keyboardFreeHeightPx = 0
+    // The room the rows share out: the sheet between the system bars, plus
+    // the strip a search field would have taken when there is none. The tab
+    // bar takes nothing off it.
+    private fun nominalGridHeight(): Int {
+        val sheet = binding.drawerSheet
+        if (sheet.height <= 0) return 0
+        val fieldZone = if (searchFieldVisible) 0 else context.dp(SEARCH_ZONE_DP)
+        return (sheet.height - barInsets.top - barInsets.bottom + fieldZone).coerceAtLeast(0)
+    }
 
-    // The rows share out the list's height, so they follow it: insets,
-    // tab and private bars, the window. A refresh only ran on a setting
-    // change before, so a height taken mid-change stayed until the next
-    // one, a sort change for instance (#268).
+    // The room the rows shared out when refreshGridRows last ran.
+    private var gridInnerHeightPx = 0
+
+    // The rows share out the sheet's height, so they follow it: insets,
+    // the window. A refresh only ran on a setting change before, so a
+    // height taken mid-change stayed until the next one, a sort change for
+    // instance (#268).
     private fun watchGridHeight() {
         val recycler = binding.drawerRecycler
-        recycler.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val inner = recycler.height - recycler.paddingTop - recycler.paddingBottom
+        recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = updateStatusScrim()
+        })
+        binding.drawerSheet.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val inner = nominalGridHeight()
             if (inner > 0 && inner != gridInnerHeightPx && currentStyle == DrawerStyle.VERTICAL_GRID) {
                 gridInnerHeightPx = inner
                 recycler.post { refreshGridRows(viewModel.state.value.prefs) }
@@ -3290,6 +3344,12 @@ class DrawerController(
         const val WIDE_CELL_DP = 96f
         // The icon box and the minimum height item_drawer_app declares.
         const val TILE_ICON_DP = 48
+        // How far above the status bar's bottom the grid's first row starts
+        // with nothing over it, and the height a search field's strip gives
+        // the rows when there is no field.
+        const val GRID_TOP_RISE_DP = 15
+        const val SEARCH_ZONE_DP = 77
+        const val STATUS_SCRIM_COLOR = 0x40000000
         const val TILE_MIN_HEIGHT_DP = 98
         // The icon box item_drawer_app_row declares.
         const val ROW_ICON_DP = 40
@@ -3301,8 +3361,6 @@ class DrawerController(
         // How far in from the list's top and bottom edges its rows fade.
         const val LIST_FADE_DP = 32
         const val FIELD_END_WITH_BUTTONS_DP = 4
-        // item_drawer_app's 4dp side padding, both sides.
-        const val TILE_SIDE_PADDING_DP = 8
         const val MAX_COLUMNS = 12
         // A switched-to tab's list starts a quarter of its width aside and
         // settles in this long (before the animation speed pref).

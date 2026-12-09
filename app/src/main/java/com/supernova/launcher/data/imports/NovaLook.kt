@@ -91,6 +91,8 @@ internal object NovaLook {
         drawerStyle = DRAWER_STYLES[nova["drawer_style"]] ?: prefs.drawerStyle,
         drawerTransition = DrawerTransition.SLIDE_UP.takeIf { nova["drawer_animation"] == "SLIDE" }
             ?: prefs.drawerTransition,
+        drawerPaddingH = DRAWER_SIDE_MARGIN_DP,
+        drawerEvenRows = true,
         drawerFastScroller = nova["drawer_fastscroll"]?.toBooleanStrictOrNull() ?: prefs.drawerFastScroller,
         drawerFoldersFirst = nova["drawer_folders_before_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFoldersFirst,
         drawerAutoClose = nova["drawer_autoclose"]?.toBooleanStrictOrNull() ?: prefs.drawerAutoClose,
@@ -240,6 +242,8 @@ internal object NovaLook {
     private const val WINDOW_NAME = 5
     private const val WINDOW_SCROLL = 8
     private const val CORNERS = 4
+    // The drawer's own margin at each side, which the backup has no setting for.
+    private const val DRAWER_SIDE_MARGIN_DP = 8
     private val DRAWER_STYLES = mapOf("VERTICAL" to DrawerStyle.VERTICAL_GRID, "HORIZONTAL" to DrawerStyle.PAGED_GRID)
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
 }

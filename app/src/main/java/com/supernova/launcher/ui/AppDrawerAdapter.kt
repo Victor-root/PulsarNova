@@ -189,8 +189,7 @@ class AppDrawerAdapter(
     fun tileLook(context: android.content.Context): TileLook? {
         if (tileHeightPx <= 0 || tileContentPx <= 0) return null
         val density = context.resources.displayMetrics.density
-        val side = (TILE_PADDING_H_DP * density).toInt()
-        val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), side, side, keepInsideTile = true)
+        val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), 0, 0, keepInsideTile = true)
         return TileLook(tileHeightPx, box, tileFit(density, box))
     }
 
@@ -512,7 +511,10 @@ class AppDrawerAdapter(
     }
 
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
-        ItemDrawerAppBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
+        ItemDrawerAppBinding.inflate(inflater, parent, false).also {
+            PressScale.attachIcon(it.appIcon)
+            LabelFit.uncap(it.appLabel)
+        }
 
     private fun rowBinding(inflater: LayoutInflater, parent: ViewGroup) =
         ItemDrawerAppRowBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
@@ -573,6 +575,7 @@ class AppDrawerAdapter(
         val root = tile.root
         val box = iconBoxPx(baseIconPx, root.paddingLeft, root.paddingRight, keepInsideTile = true)
         DrawerTileFit.apply(tile, tileHeightPx, box, tileFit(root.resources.displayMetrics.density, box))
+        labelPrefs?.let { CellGeometry.insetIcon(tile.appIcon, it, appCatalog) }
     }
 
     // Hosts the drawer's header view; there is one such view, so a rebind
@@ -785,9 +788,8 @@ class AppDrawerAdapter(
     } ?: 0
 
     companion object {
-        // item_drawer_app's paddingVertical and paddingHorizontal.
+        // item_drawer_app's paddingVertical.
         const val TILE_PADDING_V_DP = 12
-        const val TILE_PADDING_H_DP = 4
         // item_drawer_app's icon box.
         const val TILE_ICON_DP = 48
         private const val TYPE_TILE = 0

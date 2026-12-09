@@ -120,7 +120,7 @@
         android:id="@+id/drawerSheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_drawer"
+        android:background="@drawable/bg_drawer_sheet"
         android:clickable="true"
         android:elevation="12dp"
         android:orientation="vertical"
