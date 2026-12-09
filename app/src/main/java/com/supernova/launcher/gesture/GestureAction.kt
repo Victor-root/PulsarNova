@@ -147,11 +147,7 @@ object GestureDefaults {
     // only from the folder's own swipe rows, and a saved search only ever
     // from a pinned search - listed here, it showed up as a second
     // "Open search" that saved as Nothing.
-    val pickerActions: List<GestureAction> = GestureAction.entries.filterNot {
-        it == GestureAction.NONE || it == GestureAction.LAUNCH_APP || it == GestureAction.LAUNCH_SHORTCUT ||
-            it == GestureAction.LAUNCH_INTENT || it == GestureAction.LAUNCH_FOLDER_ITEM ||
-            it == GestureAction.SEARCH_QUERY
-    }
+    val pickerActions: List<GestureAction> = ActionShortcut.homeChoices
 
     // Whether a swipe up on the home screen pulls the drawer in, the gesture
     // the Open App Drawer options (the swipe indicator, the haptic tick)

@@ -500,6 +500,7 @@
             android:background="@drawable/bg_sheet_handle" />
 
         <LinearLayout
+            android:id="@+id/editWidgetHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -522,7 +523,7 @@
                 android:layout_marginStart="@dimen/space_md"
                 android:text="@string/edit_widgets_title"
                 android:textColor="@color/textPrimary"
-                android:textSize="@dimen/text_title" />
+                android:textSize="@dimen/text_body" />
         </LinearLayout>
 
         <!-- No saved state, as with drawerSearch. -->

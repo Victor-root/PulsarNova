@@ -23,23 +23,23 @@
 
         <ImageView
             android:id="@+id/editHomeMarker"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:background="@drawable/bg_add_page_button"
             android:contentDescription="@string/edit_home_page"
             android:elevation="6dp"
-            android:padding="@dimen/space_ms"
+            android:padding="6dp"
             android:src="@drawable/ic_edit_home" />
 
         <ImageView
             android:id="@+id/editRemovePage"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_marginStart="32dp"
             android:background="@drawable/bg_add_page_button"
             android:contentDescription="@string/remove_page"
             android:elevation="6dp"
-            android:padding="@dimen/space_md"
+            android:padding="6dp"
             android:src="@drawable/ic_menu_remove"
             android:visibility="gone"
             app:tint="#FF11161D" />
@@ -47,15 +47,16 @@
 
     <LinearLayout
         android:id="@+id/editChips"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
+        android:layout_gravity="bottom"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/editChipWallpapers"
-            android:layout_width="150dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -63,8 +64,8 @@
             android:padding="@dimen/space_sm">
 
             <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_wallpaper"
                 app:tint="@android:color/white" />
@@ -77,22 +78,22 @@
                 android:shadowRadius="6"
                 android:text="@string/home_action_wallpaper"
                 android:textColor="@android:color/white"
-                android:textSize="@dimen/text_body" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/editChipSettings"
-            android:layout_width="150dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_lg"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:padding="@dimen/space_sm">
 
             <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_tab_settings"
                 app:tint="@android:color/white" />
@@ -105,7 +106,7 @@
                 android:shadowRadius="6"
                 android:text="@string/home_action_settings"
                 android:textColor="@android:color/white"
-                android:textSize="@dimen/text_body" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -33,25 +33,25 @@ object ActionShortcut {
     // pickable targets by the UI, not from this list.
     val choices: List<GestureAction> = listOf(
         GestureAction.OPEN_DRAWER,
-        GestureAction.OPEN_SEARCH,
         GestureAction.EXPAND_NOTIFICATIONS,
         GestureAction.QUICK_SETTINGS,
         GestureAction.RECENTS,
         GestureAction.LOCK_SCREEN,
-        GestureAction.OPEN_SETTINGS,
-        GestureAction.DEFAULT_PAGE,
-        GestureAction.TOGGLE_DOCK,
-        GestureAction.TOGGLE_STATUS_BAR,
-        GestureAction.DESKTOP_PREVIEWS,
+        GestureAction.OPEN_SEARCH,
         GestureAction.OPEN_FEED,
         GestureAction.ASSISTANT,
+        GestureAction.TOGGLE_STATUS_BAR,
+        GestureAction.TOGGLE_DOCK,
+        GestureAction.DEFAULT_PAGE,
+        GestureAction.DESKTOP_PREVIEWS,
+        GestureAction.OPEN_SETTINGS,
         GestureAction.VOICE_SEARCH,
         GestureAction.PRIVATE_SPACE
     )
 
-    // The home-screen shortcut list and the icon-swipe picker: the same,
-    // with Jump to page after Go to home page, where the reference lists it.
-    // Its page is picked when it is added.
+    // The home-screen shortcut list, the icon-swipe picker and the gesture and
+    // Home button pickers: the same, with Jump to page after Go to home page,
+    // where the reference lists it. Its page is picked when it is added.
     val homeChoices: List<GestureAction> = choices.flatMap {
         if (it == GestureAction.DEFAULT_PAGE) listOf(it, GestureAction.JUMP_TO_PAGE) else listOf(it)
     }

@@ -139,7 +139,8 @@ class HomeEditController(
                 }
             }
 
-            override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
+            override fun onSlide(bottomSheet: View, slideOffset: Float) =
+                binding.showWidgetSearch(slideOffset > SEARCH_FROM)
         })
     }
 
@@ -224,30 +225,31 @@ class HomeEditController(
         fitSheetHeight()
         behavior.peekHeight = peek
         val chips = ov.editChips
-        (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(12)
+        (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(CHIPS_GAP_DP)
         chips.requestLayout()
         chips.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(binding.root.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         val chipHeight = chips.measuredHeight.takeIf { it > 0 } ?: activity.dp(100)
         refreshMarker()
 
         val pager = binding.workspacePager
-        // The page's top edge moves down to clear the marker; its bottom must
-        // clear the chips, which fixes the scale.
-        val markerBottom = (ov.editPageButtons.layoutParams as FrameLayout.LayoutParams).topMargin +
-            ov.editHomeMarker.layoutParams.height
-        val shift = (markerBottom + activity.dp(10) - pager.top).coerceAtLeast(0)
-        val chipsTop = rootHeight - peek - activity.dp(12) - chipHeight
-        val available = chipsTop - activity.dp(16) - (pager.top + shift)
+        // The page's top edge sits level with the marker's centre; its bottom
+        // must clear the chips, which fixes the scale.
+        val markerCentre = (ov.editPageButtons.layoutParams as FrameLayout.LayoutParams).topMargin +
+            ov.editHomeMarker.layoutParams.height / 2
+        val shift = (markerCentre - pager.top).coerceAtLeast(0)
+        val chipsTop = rootHeight - peek - activity.dp(CHIPS_GAP_DP) - chipHeight
+        val available = chipsTop - activity.dp(PAGE_CHIPS_GAP_DP) - (pager.top + shift)
         val scale = (available.toFloat() / pager.height.coerceAtLeast(1)).coerceIn(MIN_SCALE, MAX_SCALE)
 
         val prefs = viewModel.state.value.prefs
         val duration = Animations.duration(prefs, ZOOM_MS)
         pager.pivotX = pager.width / 2f
         pager.pivotY = 0f
-        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration).start()
+        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration)
+            .setInterpolator(Motion.OUT).start()
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
@@ -277,6 +279,7 @@ class HomeEditController(
         paintWidgetSheetInk(binding, adapter, WidgetPickerSheet.readableContext(activity, surface))
 
         binding.editWidgetSearch.setText("")
+        binding.showWidgetSearch(false)
         behavior.state = BottomSheetBehavior.STATE_COLLAPSED
 
         activity.lifecycleScope.launch {
@@ -321,7 +324,8 @@ class HomeEditController(
         }
         host.setAddPageSlot(false)
         val duration = Animations.duration(prefs, ZOOM_MS)
-        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration).start()
+        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
+            .setInterpolator(Motion.OUT).start()
         fadeHomeChrome(1f, fadeMs)
         // Mirror applySystemChrome's resting nav-bar state.
         activity.window.navigationBarColor =
@@ -376,12 +380,23 @@ class HomeEditController(
     private companion object {
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 0.84f
-        const val PEEK_FRACTION = 0.22f
-        const val ZOOM_MS = 220L
-        const val FADE_MS = 150L
+        const val PEEK_FRACTION = 0.172f
+        // How far up the sheet's pull the search takes the title's place.
+        const val SEARCH_FROM = 0.5f
+        // The chips' room above the sheet, and the page's above the chips.
+        const val CHIPS_GAP_DP = 32
+        const val PAGE_CHIPS_GAP_DP = 8
+        const val ZOOM_MS = 150L
+        const val FADE_MS = 100L
         const val OPAQUE = 0xFF
         const val LIGHT_SURFACE = 0.5
     }
+}
+
+// The sheet at its peek is titled; pulled up, the search takes the title's place.
+private fun ActivityLauncherBinding.showWidgetSearch(search: Boolean) {
+    editWidgetHeader.visibility = if (search) View.GONE else View.VISIBLE
+    editWidgetSearch.visibility = if (search) View.VISIBLE else View.GONE
 }
 
 // What comes and goes eases out, quicker than the page's zoom, which moves
