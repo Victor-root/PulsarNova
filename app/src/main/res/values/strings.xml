@@ -494,6 +494,7 @@
     <string name="popup_action_icons_summary">Menu actions as one row of icons</string>
     <string name="popup_group_shortcuts_summary">Shortcuts and notifications in their own tiles</string>
     <string name="popup_style">Long-press menu style</string>
+    <string name="popup_corner_radius">Menu corner radius</string>
     <!-- Looks of the long-press menu. Android 12 is the Android version. -->
     <string name="popup_style_block">Block</string>
     <string name="popup_style_pills">Pills</string>

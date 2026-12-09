@@ -58,6 +58,7 @@ class NovaImportTest {
         "drawer_cellspecs" to "1.25:true:13.0:#40302:false:sans-serif-condensed:false:true",
         "folder_cellspecs" to "0.7:true:13.0:262914:false:sans-serif-condensed:false:true",
         "folder_window_config" to "WINDOW:255:-26624:48:true:false:3:4:VERTICAL:true",
+        "popup_menu_style_config" to "false:false:24:-1:262914",
         "desktop_width_margin" to "NONE",
         "desktop_scroll_indicator" to "LINE",
         "searchbar_placement" to "NONE",
@@ -161,6 +162,7 @@ class NovaImportTest {
     fun lookComesOver() {
         val prefs = convert(listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))).prefs
         assertEquals(1.3030567f, prefs.iconScale)
+        assertEquals(24, prefs.popupCornerRadius)
         assertEquals(13, prefs.labelSize)
         assertTrue(prefs.labelShadow)
         assertFalse(prefs.labelSingleLine)

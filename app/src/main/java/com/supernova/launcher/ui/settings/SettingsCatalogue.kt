@@ -1764,6 +1764,15 @@ object SettingsCatalogue {
                     { it.popupStyle }, { EnumLabels.of(it) },
                     onPick = { viewModel.set(Pref.popupStyle, it) }
                 ),
+                SettingItem.Slider(
+                    R.string.popup_corner_radius,
+                    min = 0, max = 28,
+                    get = { it.popupCornerRadius },
+                    set = { viewModel.set(Pref.popupCornerRadius, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) }
+                ).hiddenWhen {
+                    dependsOn(R.string.popup_style, it.popupStyle != com.supernova.launcher.ui.PopupMenuStyle.BLOCK)
+                },
                 SettingItem.Toggle(
                     R.string.popup_group_shortcuts,
                     get = { it.popupGroupShortcuts },

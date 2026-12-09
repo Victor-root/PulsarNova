@@ -23,6 +23,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import android.os.Build
@@ -114,22 +115,26 @@ class SupernovaPopupMenu(
     private val context: Context,
     surface: ResolvedSurface,
     // Animations.factor; 0 and the menu neither grows in nor shrinks away.
-    private val speed: Float = 1f,
-    // popupCardBg pref: app-shortcut rows render inside a rounded inner card
-    // instead of behind a divider.
-    private val cardBackground: Boolean = false,
-    private val style: PopupMenuStyle = PopupMenuStyle.BLOCK,
-    // "Visually group shortcuts": the shortcut and notification groups
-    // leave the menu's slab for tile groups of their own (newTileGroup).
-    groupShortcuts: Boolean = false
+    private val speed: Float,
+    // Its popup prefs: popupCardBg (app-shortcut rows render inside a
+    // rounded inner card instead of behind a divider), popupStyle,
+    // popupGroupShortcuts ("Visually group shortcuts": the shortcut and
+    // notification groups leave the menu's slab for tile groups of their
+    // own, newTileGroup) and popupCornerRadius (the slab's outer corners in
+    // the classic layout; the others keep their own).
+    prefs: LauncherPrefs
 ) {
+
+    private val cardBackground = prefs.popupCardBg
+    private val style = prefs.popupStyle
+    private val cornerRadiusDp = prefs.popupCornerRadius
 
     // popupActionIcons: addRow's rows go into rows of icons instead. Set
     // before any row is added.
     var actionIcons: Boolean = false
 
     private val surfaceColor = surface.surface
-    private val grouped = groupShortcuts && style.canGroup
+    private val grouped = prefs.popupGroupShortcuts && style.canGroup
 
     private enum class Group { NOTIFICATION, MAIN, SHORTCUT }
 
@@ -145,11 +150,13 @@ class SupernovaPopupMenu(
             // Pills carry the surface per row; the container stays bare.
             PopupMenuStyle.PILLS -> setPadding(0, context.dp(2), 0, context.dp(2))
             PopupMenuStyle.BLOCK, PopupMenuStyle.ANDROID12 -> {
-                setPadding(0, context.dp(if (style == PopupMenuStyle.ANDROID12) 10 else 8), 0, context.dp(if (style == PopupMenuStyle.ANDROID12) 10 else 8))
+                // The classic slab runs its rows edge to edge, top to bottom.
+                val android12 = style == PopupMenuStyle.ANDROID12
+                if (android12) setPadding(0, context.dp(ANDROID12_PAD_DP), 0, context.dp(ANDROID12_PAD_DP))
                 background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                     surface.surface,
                     null,
-                    context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
+                    context.dp(if (android12) ANDROID12_CORNER_DP else cornerRadiusDp).toFloat()
                 )
                 clipToOutline = true
             }
@@ -334,7 +341,18 @@ class SupernovaPopupMenu(
         val buttons = places.keys.toList()
         val perRow = (buttons.size + actionStrips.size - 1) / actionStrips.size
         actionStrips.forEach { it.removeAllViews() }
-        buttons.forEachIndexed { index, button -> actionStrips[index / perRow].addView(button) }
+        buttons.forEachIndexed { index, button ->
+            val strip = actionStrips[index / perRow]
+            strip.addView(stretch())
+            strip.addView(button)
+            if (button === buttons.last() || (index + 1) % perRow == 0) strip.addView(stretch())
+        }
+    }
+
+    // The room round an icon, shared equally: the icons of a row stand
+    // evenly apart whatever their number.
+    private fun stretch(): View = View(context).apply {
+        layoutParams = LinearLayout.LayoutParams(0, 0, 1f)
     }
 
     // An action as an icon alone: its name is its tooltip (held) and what a
@@ -343,7 +361,8 @@ class SupernovaPopupMenu(
         val strip = actionStrip?.takeIf { it.childCount < ACTION_ICONS_PER_ROW } ?: LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(context.dp(8), context.dp(2), context.dp(8), context.dp(2))
+            val vPad = context.dp((ROW_HEIGHT_DP - ACTION_ICON_DP) / 2)
+            setPadding(0, vPad, 0, vPad)
             if (style == PopupMenuStyle.PILLS) {
                 background = GradientDrawable().apply {
                     setColor(surfaceColor)
@@ -429,8 +448,8 @@ class SupernovaPopupMenu(
         ).apply {
             leftMargin = context.dp(GROUP_INSET_DP)
             rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = if (content.childCount > 0) context.dp(6) else 0
-            bottomMargin = context.dp(2)
+            topMargin = if (content.childCount > 0) context.dp(GROUP_GAP_DP) else 0
+            bottomMargin = context.dp(GROUP_GAP_DP)
         }
         content.addView(this)
     }
@@ -470,8 +489,8 @@ class SupernovaPopupMenu(
         ).apply {
             leftMargin = context.dp(GROUP_INSET_DP)
             rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = context.dp(6)
-            bottomMargin = context.dp(2)
+            topMargin = context.dp(GROUP_GAP_DP)
+            bottomMargin = context.dp(GROUP_GAP_DP)
         }
         content.addView(this)
         shortcutCard = this
@@ -600,7 +619,10 @@ class SupernovaPopupMenu(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val vPad = if (style == PopupMenuStyle.ANDROID12) 13 else 11
+            // A notification line is as tall as its text; the other rows
+            // are a full-size touch target.
+            val vPad = if (!sub) 0 else if (style == PopupMenuStyle.ANDROID12) 13 else 11
+            minimumHeight = if (sub) 0 else context.dp(ROW_HEIGHT_DP)
             setPaddingRelative(
                 MenuIcon.rowStart(iconView), context.dp(vPad),
                 context.dp(MenuIcon.ROW_END_DP), context.dp(vPad)
@@ -674,13 +696,19 @@ class SupernovaPopupMenu(
         // gutter is transparent and may hang off the screen.
         private const val ELEVATION_DP = 8
         private const val SHADOW_PAD_DP = 22
-        // The action icons: a 48dp touch target round a 20dp glyph, five a row.
+        // A row, and the strip of action icons: 56dp tall.
+        private const val ROW_HEIGHT_DP = 56
+        private const val ANDROID12_PAD_DP = 10
+        private const val ANDROID12_CORNER_DP = 28
+        // The action icons: a 48dp touch target round a 24dp glyph, five a row.
         private const val ACTION_ICON_DP = 48
-        private const val ACTION_ICON_PAD_DP = 14
+        private const val ACTION_ICON_PAD_DP = 12
         private const val ACTION_ICONS_PER_ROW = 5
         private const val NOTIFICATION_ICON_DP = 18
         private const val DIMMED_ALPHA = 0.38f
         // How far the shortcut card and tile groups sit in from the edge.
         private const val GROUP_INSET_DP = 8
+        // The room above and below a card or tile group of the slab.
+        private const val GROUP_GAP_DP = 6
     }
 }

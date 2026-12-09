@@ -54,6 +54,7 @@ internal object NovaLook {
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
         out = icons(out, nova)
+        out = popup(out, nova)
         return NovaColors.applied(nova, homeButton(home(folders(NovaDrawerLook.applied(out, nova), nova), nova), nova))
     }
 
@@ -89,6 +90,14 @@ internal object NovaLook {
             config = config.with(context, override)
         }
         return config.encode()
+    }
+
+    // The popup menu: "card:group shortcuts:corner radius:...". Only its
+    // corner radius is carried over; its card and group switches are the
+    // menu's look, which this launcher draws its own way.
+    private fun popup(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
+        val radius = nova["popup_menu_style_config"]?.split(':')?.getOrNull(POPUP_RADIUS)?.toIntOrNull()
+        return prefs.copy(popupCornerRadius = radius?.let(Pref.popupCornerRadius::clamped) ?: prefs.popupCornerRadius)
     }
 
     // The home button's second press, when the backup names one of the launcher's
@@ -216,6 +225,7 @@ internal object NovaLook {
     }
 
     private const val NONE = "NONE"
+    private const val POPUP_RADIUS = 2
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
     private const val WINDOW_NAME = 5

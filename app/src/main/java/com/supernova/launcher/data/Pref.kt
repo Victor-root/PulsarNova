@@ -128,6 +128,7 @@ object Pref {
     private const val DESKTOP_PADDING_MAX = 48
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_RADIUS_MAX = 32
+    private const val POPUP_RADIUS_MAX = 28
     private const val DOCK_BG_RADIUS_MAX = 24
     private const val LABEL_SIZE_MIN = 9
     private const val LABEL_SIZE_MAX = 18
@@ -326,6 +327,7 @@ object Pref {
     val popupGroupShortcuts = bool("popup_group_shortcuts")
     val popupActionIcons = bool("popup_action_icons")
     val popupStyle = choice("popup_style", PopupMenuStyle.entries)
+    val popupCornerRadius = int("popup_corner_radius", 0..POPUP_RADIUS_MAX)
     val popupItemsHome = text("popup_items_home")
     val popupItemsDrawer = text("popup_items_drawer")
     val dropTargets = bool("drop_targets")

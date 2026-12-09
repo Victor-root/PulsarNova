@@ -26,13 +26,13 @@ sealed interface MenuIcon {
         // ALPHA as an image's, for a glyph on a button of its own.
         const val IMAGE_ALPHA = 0x80
 
-        const val GLYPH_DP = 20
-        private const val ART_DP = 24
+        const val GLYPH_DP = 24
+        private const val ART_DP = 28
 
         // From the menu's edge. The end padding matches the space before
         // a glyph, so a row is as clear on both sides.
         private const val CENTER_DP = 28
-        private const val LABEL_START_DP = 61
+        private const val LABEL_START_DP = 52
         const val ROW_END_DP = CENTER_DP - GLYPH_DP / 2
 
         fun view(context: Context, icon: MenuIcon, tint: Int): ImageView = ImageView(context).apply {

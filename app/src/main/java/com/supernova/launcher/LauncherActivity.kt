@@ -3331,10 +3331,7 @@ class LauncherActivity :
     // a row of icons (popupActionIcons); the smaller menus keep their labels.
     private fun newItemPopup(forItem: Boolean = false): SupernovaPopupMenu {
         val menu = SupernovaPopupMenu(
-            this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
-            cardBackground = viewModel.state.value.prefs.popupCardBg,
-            style = viewModel.state.value.prefs.popupStyle,
-            groupShortcuts = viewModel.state.value.prefs.popupGroupShortcuts
+            this, popupSurface(), Animations.factor(viewModel.state.value.prefs), viewModel.state.value.prefs
         )
         menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
         // Same dismiss contract PopupMenu had; the armed-drag interplay

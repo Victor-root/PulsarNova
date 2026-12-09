@@ -465,6 +465,7 @@
     <string name="popup_action_icons_summary">Actions du menu sur une seule rangée d’icônes</string>
     <string name="popup_group_shortcuts_summary">Raccourcis et notifications dans leurs propres tuiles</string>
     <string name="popup_style">Style du menu d’appui long</string>
+    <string name="popup_corner_radius">Arrondi des coins du menu</string>
     <string name="popup_style_block">Bloc</string>
     <string name="popup_style_pills">Pilules</string>
     <string name="popup_style_android12">Android 12</string>

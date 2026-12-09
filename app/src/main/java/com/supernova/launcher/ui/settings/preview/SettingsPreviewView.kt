@@ -449,8 +449,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The long-press menu as the popup settings build it; inert.
     private fun popupPreview(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>): View {
         val menu = com.supernova.launcher.ui.SupernovaPopupMenu(
-            context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
-            cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
+            context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f, prefs = prefs
         )
         menu.actionIcons = prefs.popupActionIcons
         if (prefs.popupNotifications) {
