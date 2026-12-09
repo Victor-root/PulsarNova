@@ -29,6 +29,7 @@ import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -60,7 +61,7 @@ class SearchController(
     // The drawer's grid tile with Rows set (its row height, icon box and
     // fit), which the app tiles copy so their rows sit as close as the
     // drawer's; null keeps the tiles at their own height.
-    private val drawerTiles: (() -> AppDrawerAdapter.TileLook?)? = null,
+    private val drawerTiles: ((rowPx: Int) -> AppDrawerAdapter.TileLook?)? = null,
     // The overlay has opened, full screen or as the inset window.
     private val onShown: (fullScreen: Boolean) -> Unit = {},
     // The overlay has closed.
@@ -488,15 +489,11 @@ class SearchController(
     private fun styleSurface(surface: Surface) {
         val prefs = viewModel.state.value.prefs
         val columns = gridColumns()
-        // The window's rows are the reference's own height. Not in the key: the
-        // submit that follows every call rebinds the tiles.
-        surface.adapter.tileLook = drawerTiles?.invoke()?.let { look ->
-            if (surface === overlaySurface && windowMode()) {
-                AppDrawerAdapter.TileLook(binding.root.dp(WINDOW_ROW_DP), look.iconPx, look.fit)
-            } else {
-                look
-            }
-        }
+        surface.adapter.windowed = surface === overlaySurface && windowMode()
+        // The window's rows are the reference's own height, the drawer's tile fitted to it. Not in
+        // the key: the submit that follows every call rebinds the tiles.
+        val rowPx = if (surface.adapter.windowed) (binding.root.dp(WINDOW_ROW_DP)).roundToInt() else 0
+        surface.adapter.tileLook = drawerTiles?.invoke(rowPx)
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
@@ -819,7 +816,7 @@ class SearchController(
         const val WINDOW_SIDE_DP = 8f
         const val WINDOW_CORNER_DP = 16f
         const val WINDOW_ROWS = 2
-        const val WINDOW_ROW_DP = 108
+        const val WINDOW_ROW_DP = 107.67f
         const val WINDOW_BAR_ALONE_DP = 43
         const val TOP_HIT_MIN_CHARS = 3
     }

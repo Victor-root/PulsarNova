@@ -131,6 +131,10 @@ class SearchResultsAdapter(
     // row height and fit. Null keeps them at their own height.
     var tileLook: AppDrawerAdapter.TileLook? = null
 
+    // The surface is the search window, whose tiles sit nearer its edges
+    // than the drawer's columns do.
+    var windowed = false
+
     init {
         setHasStableIds(true)
     }
@@ -424,6 +428,7 @@ class SearchResultsAdapter(
             while (grid.childCount < count) {
                 val tile = ItemDrawerAppBinding.inflate(inflater, grid, false)
                 PressScale.attachIcon(tile.appIcon)
+                LabelFit.uncap(tile.appLabel)
                 grid.addView(tile.root)
             }
             folders.forEachIndexed { index, folder ->
@@ -479,6 +484,7 @@ class SearchResultsAdapter(
             val pad = (AppDrawerAdapter.TILE_PADDING_V_DP * density).toInt()
             val icon = (AppDrawerAdapter.TILE_ICON_DP * density).roundToInt()
             DrawerTileFit.apply(tile, 0, icon, DrawerTileFit.of(0, pad, 0, 0))
+            insetIcon(tile)
             return
         }
         val grid = tile.root.parent as? SearchGridView
@@ -486,6 +492,11 @@ class SearchResultsAdapter(
         val room = cell - tile.root.paddingLeft - tile.root.paddingRight
         val icon = if (room > 0) minOf(look.iconPx, room) else look.iconPx
         DrawerTileFit.apply(tile, look.rowPx, icon, look.fit)
+        insetIcon(tile)
+    }
+
+    private fun insetIcon(tile: ItemDrawerAppBinding) {
+        prefs?.let { CellGeometry.insetIcon(tile.appIcon, it, appCatalog) }
     }
 
     private inner class ShortcutsHolder(private val flow: FlowLayout) : RecyclerView.ViewHolder(flow) {
@@ -781,10 +792,12 @@ class SearchResultsAdapter(
     }
 
     // The app grid's sides, and the frequent row's that lines up with it.
-    private fun gridSideDp(): Int = maxOf(GRID_SIDE_DP, prefs?.drawerPaddingH ?: 0)
+    private fun gridSideDp(): Int =
+        if (windowed) WINDOW_SIDE_DP else maxOf(GRID_SIDE_DP, prefs?.drawerPaddingH ?: 0)
 
     private companion object {
         const val GRID_SIDE_DP = 8
+        const val WINDOW_SIDE_DP = 2
         const val ACTION_TAG = "contact-action"
         const val TYPE_ROW = 0
         const val TYPE_CALC = 1

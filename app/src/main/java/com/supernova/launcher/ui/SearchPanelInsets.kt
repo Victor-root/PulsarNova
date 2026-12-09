@@ -40,9 +40,8 @@ object SearchPanelInsets {
             val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
                 ?: view.resources.displayMetrics.heightPixels
             ui.searchResults.maxHeight = (screen - top - pill - reserve).coerceAtLeast(0)
-            // The last row's own spacing already sits under it; the card
-            // ends a step below, near its side margins.
-            ui.searchResults.setPadding(0, 0, 0, (WINDOW_FOOT_DP * density).toInt())
+            // The card ends with its last row.
+            ui.searchResults.setPadding(0, 0, 0, 0)
             return
         }
         // Navigation buttons (tappableElement; 0 for a gesture handle)
@@ -58,7 +57,6 @@ object SearchPanelInsets {
 
     private const val WINDOW_BOTTOM_DP = 160f
     private const val WINDOW_IME_GAP_DP = 8f
-    private const val WINDOW_FOOT_DP = 8f
     private const val WINDOW_TOP_GAP_DP = 9f
     private const val RESULTS_FOOT_DP = 24f
 }

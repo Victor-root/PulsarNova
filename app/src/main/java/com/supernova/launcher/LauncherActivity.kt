@@ -1704,7 +1704,7 @@ class LauncherActivity :
             // A card launch from search hides the overlay, as every result does.
             cardBinder = cards.binder(afterLaunch = { search.hide() }),
             drawerColumns = { drawer.columns() },
-            drawerTiles = { drawer.tileLook() },
+            drawerTiles = { rowPx -> drawer.tileLook(rowPx) },
             onShown = ::holdHomeUnderSearch,
             // A widget card it showed took the feed card's widget view.
             onHidden = {

@@ -2941,8 +2941,8 @@ class DrawerController(
     fun columns(): Int = columnCount(viewModel.state.value.prefs)
 
     // And sit in rows as close as its own (the vertical grid with Rows set).
-    fun tileLook(): AppDrawerAdapter.TileLook? =
-        if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
+    fun tileLook(rowPx: Int): AppDrawerAdapter.TileLook? =
+        if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context, rowPx) else null
 
     // The drawer's own icon size, or the desktop's when it follows that.
     // This is the size asked for: the grid is laid out against it, so a

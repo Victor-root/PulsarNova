@@ -171,9 +171,9 @@ class AppDrawerAdapter(
         return intArrayOf(content, measured())
     }
 
-    // How a grid tile with an `iconPx` icon box sits in its row now.
-    private fun tileFit(density: Float, iconPx: Int): DrawerTileFit = DrawerTileFit.of(
-        tileHeightPx,
+    // How a grid tile with an `iconPx` icon box sits in a row `rowPx` tall.
+    private fun tileFit(density: Float, iconPx: Int, rowPx: Int): DrawerTileFit = DrawerTileFit.of(
+        rowPx,
         (TILE_PADDING_V_DP * density).toInt(),
         tileContentPx,
         tileCompactPx,
@@ -186,11 +186,13 @@ class AppDrawerAdapter(
     // tile, or while its rows are the tiles' own height.
     class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit)
 
-    fun tileLook(context: android.content.Context): TileLook? {
-        if (tileHeightPx <= 0 || tileContentPx <= 0) return null
+    // `rowPx` is a row of another height than the drawer's own, 0 for that.
+    fun tileLook(context: android.content.Context, rowPx: Int = 0): TileLook? {
+        val row = rowPx.takeIf { it > 0 } ?: tileHeightPx
+        if (row <= 0 || tileContentPx <= 0) return null
         val density = context.resources.displayMetrics.density
         val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), 0, 0, keepInsideTile = true)
-        return TileLook(tileHeightPx, box, tileFit(density, box))
+        return TileLook(row, box, tileFit(density, box, row))
     }
 
     // A grid's spare tiles: RecyclerView keeps five of a kind by default, and
@@ -574,7 +576,7 @@ class AppDrawerAdapter(
     private fun applyTileFit(tile: ItemDrawerAppBinding, baseIconPx: Int) {
         val root = tile.root
         val box = iconBoxPx(baseIconPx, root.paddingLeft, root.paddingRight, keepInsideTile = true)
-        DrawerTileFit.apply(tile, tileHeightPx, box, tileFit(root.resources.displayMetrics.density, box))
+        DrawerTileFit.apply(tile, tileHeightPx, box, tileFit(root.resources.displayMetrics.density, box, tileHeightPx))
         labelPrefs?.let { CellGeometry.insetIcon(tile.appIcon, it, appCatalog) }
     }
 
