@@ -786,7 +786,7 @@ class DrawerController(
         val underBar = isGridUnderBar()
         // With nothing above it the grid runs up under the status bar, its
         // first row a set height in from the status bar's bottom.
-        val topPad = if (underBar) endTop + barInsets.top - context.dp(GRID_TOP_RISE_DP) else endTop
+        val topPad = gridTopPad(underBar, endTop)
         // The status bar's room is the grid's own padding, not the sheet's, when
         // nothing is above the grid.
         val sheetTop = if (underBar) 0 else barInsets.top
@@ -820,10 +820,17 @@ class DrawerController(
         binding.drawerTabs.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
     }
 
+    private fun gridTopPad(underBar: Boolean, endTop: Int): Int = when {
+        underBar -> endTop + barInsets.top - context.dp(GRID_TOP_RISE_DP)
+        searchFieldVisible && !searchAtBottom -> endTop + context.dp(FIELD_GAP_DP)
+        else -> endTop
+    }
+
     private fun padFastScroller(underBar: Boolean, topPad: Int, bottomPad: Int) {
         val edge = context.dp(12)
         if (underBar) {
-            binding.drawerFastScroller.setPadding(0, barInsets.top, 0, bottomPad)
+            val rise = if (searchFieldVisible) context.dp(SCROLLER_RISE_DP) else 0
+            binding.drawerFastScroller.setPadding(0, barInsets.top - rise, 0, bottomPad)
         } else {
             binding.drawerFastScroller.setPadding(0, edge + topPad, 0, edge + bottomPad)
         }
@@ -3348,6 +3355,10 @@ class DrawerController(
         // with nothing over it, and the height a search field's strip gives
         // the rows when there is no field.
         const val GRID_TOP_RISE_DP = 15
+        // The grid's first row under a search field, and how far above the
+        // status bar's bottom the fast scroller's track starts beside a field.
+        const val FIELD_GAP_DP = 6
+        const val SCROLLER_RISE_DP = 17
         const val SEARCH_ZONE_DP = 77
         const val STATUS_SCRIM_COLOR = 0x40000000
         const val TILE_MIN_HEIGHT_DP = 98

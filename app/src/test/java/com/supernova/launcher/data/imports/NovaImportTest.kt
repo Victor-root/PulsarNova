@@ -196,6 +196,7 @@ class NovaImportTest {
         assertTrue(prefs.drawerMatchDesktop)
         assertEquals(8, prefs.drawerPaddingH)
         assertTrue(prefs.drawerEvenRows)
+        assertFalse(prefs.drawerAutoKeyboard)
         assertTrue(prefs.folderMatchDesktop)
         val labels = LabelConfig.decode(prefs.labelConfig)
         assertEquals(true, labels.dock.singleLine)

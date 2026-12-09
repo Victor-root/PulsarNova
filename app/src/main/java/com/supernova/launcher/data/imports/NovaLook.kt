@@ -97,6 +97,8 @@ internal object NovaLook {
             ?: prefs.drawerPageEffect,
         drawerPaddingH = DRAWER_SIDE_MARGIN_DP,
         drawerEvenRows = true,
+        // Off as in the reference, whose backup has no entry for it.
+        drawerAutoKeyboard = false,
         drawerFastScroller = nova["drawer_fastscroll"]?.toBooleanStrictOrNull() ?: prefs.drawerFastScroller,
         drawerFoldersFirst = nova["drawer_folders_before_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFoldersFirst,
         drawerAutoClose = nova["drawer_autoclose"]?.toBooleanStrictOrNull() ?: prefs.drawerAutoClose,
