@@ -182,6 +182,7 @@ class NovaImportTest {
         assertEquals(IndicatorStyle.LINE, prefs.pageIndicatorStyle)
         assertFalse(prefs.folderShowName)
         assertEquals(FolderScroll.VERTICAL, prefs.folderScroll)
+        assertEquals(0, prefs.folderColumns)
         assertEquals(List(4) { 48f }, StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii)
         assertEquals("NONE", SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement)
         assertEquals(SearchWindowMode.WINDOW, prefs.searchWindowMode)

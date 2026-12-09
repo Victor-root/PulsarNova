@@ -1470,7 +1470,7 @@ object SettingsCatalogue {
                 ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
                 SettingItem.Slider(
                     R.string.folder_window_radius,
-                    min = 0, max = 32,
+                    min = 0, max = 48,
                     step = 2,
                     get = {
                         com.supernova.launcher.ui.theme.StyleConfig.decode(it.styleConfig)

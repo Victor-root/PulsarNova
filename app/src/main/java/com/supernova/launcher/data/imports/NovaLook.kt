@@ -107,17 +107,24 @@ internal object NovaLook {
         )
     }
 
-    // The window: "mode:alpha:color:radius:shadow:name:columns:rows:scroll:...";
+    // The window: "mode:alpha:color:radius:shadow:name:rows:columns:scroll:...";
     // the icon: "shape:style:...". The icon's plate takes the window's colour.
+    // Its grid is only the full-screen mode's: a window sizes itself.
     private fun folders(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
         val window = nova["folder_window_config"]?.split(':') ?: return prefs
         val radius = window.getOrNull(WINDOW_RADIUS)?.toFloatOrNull()
         val styles = StyleConfig.decode(prefs.styleConfig)
         val style = FOLDER_STYLES[nova["folder_icon_config"]?.split(':')?.getOrNull(1)]
+        val mode = FolderMode.entries.firstOrNull { it.name == window.firstOrNull() } ?: prefs.folderMode
         return prefs.copy(
             folderPreviewStyle = style ?: prefs.folderPreviewStyle,
             folderMatchWindowColor = true,
-            folderMode = FolderMode.WINDOW.takeIf { window.firstOrNull() == "WINDOW" } ?: prefs.folderMode,
+            folderMode = mode,
+            folderColumns = if (mode == FolderMode.IMMERSIVE) {
+                window.getOrNull(WINDOW_COLUMNS)?.toIntOrNull()?.let(Pref.folderColumns::clamped) ?: prefs.folderColumns
+            } else {
+                0
+            },
             folderShadow = window.getOrNull(WINDOW_SHADOW)?.toBooleanStrictOrNull() ?: prefs.folderShadow,
             folderShowName = window.getOrNull(WINDOW_NAME)?.toBooleanStrictOrNull() ?: prefs.folderShowName,
             folderScroll = FolderScroll.entries.firstOrNull { it.name == window.getOrNull(WINDOW_SCROLL) }
@@ -212,6 +219,7 @@ internal object NovaLook {
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
     private const val WINDOW_NAME = 5
+    private const val WINDOW_COLUMNS = 7
     private const val WINDOW_SCROLL = 8
     private const val CORNERS = 4
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
