@@ -35,7 +35,6 @@ import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
-import com.supernova.launcher.ui.theme.ThemeEngine
 
 // Renders one PreviewKind from a LauncherPrefs snapshot. bind() rebuilds the
 // tree and resolves surface colors (committed prefs only); tick() runs on
@@ -885,8 +884,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 outlineWidthPx = 2f * resources.displayMetrics.density,
                 prioritizeFirst = prefs.folderPrioritizeFirst,
                 glass = FolderIconDrawable.glassFor(prefs),
-                shadow = prefs.iconShadow,
-                rimColor = FolderIconDrawable.rimColor(ThemeEngine.isNight(context, prefs))
+                shadow = prefs.iconShadow
             )
         // Badge folders: the members' count on the folder's icon.
         val first = sample.firstOrNull()?.first
