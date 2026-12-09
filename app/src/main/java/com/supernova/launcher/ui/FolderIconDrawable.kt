@@ -84,12 +84,15 @@ class FolderIconDrawable(
     // how much of it shows.
     private val paneColor = plateColor or OPAQUE_ALPHA
 
-    // The plate, its shadow and rim, painted once per size and drawn from
-    // here every frame: a blur and a pane are too slow for draw(). It runs
-    // `margin` past the bounds on every side, room for the shadow.
+    // The plate with its shadow, and the rim that goes over the icons, painted
+    // once per size and drawn from here every frame: a blur and a pane are too
+    // slow for draw(). The plate runs `margin` past the bounds on every side,
+    // room for the shadow.
     private var plate: Bitmap? = null
+    private var rim: Bitmap? = null
     private var margin = 0
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val hasRim = glass != IconGlass.OFF || rimPaint.color != 0
 
     private val outlinePaint: Paint? = if (outlineColor != 0 && outlineWidthPx > 0f) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -129,6 +132,8 @@ class FolderIconDrawable(
         }
         plate?.recycle()
         plate = null
+        rim?.recycle()
+        rim = null
     }
 
     override fun draw(canvas: Canvas) {
@@ -140,6 +145,10 @@ class FolderIconDrawable(
 
         if (members.isNotEmpty()) {
             canvas.withClip(platePath) { drawMembers(this) }
+        }
+        if (hasRim) {
+            val edge = rim ?: paintRim().also { rim = it }
+            canvas.drawBitmap(edge, bounds.left.toFloat(), bounds.top.toFloat(), bitmapPaint)
         }
 
         outlinePaint?.let { canvas.drawPath(platePath, it) }
@@ -161,14 +170,14 @@ class FolderIconDrawable(
         }
     }
 
-    // Shadow first, then the plate over it: plateColor, or the glass pane and
-    // its rim. The shadow is kept only outside the plate, as a glass icon's
-    // is - seen through a pane or a translucent plate it just muddies it. It
-    // is the icons' (IconRenderer.withShadow): 30% black, blurred 2dp and
-    // dropped 1dp at the 48dp base size, scaled with the plate.
+    // Shadow first, then the plate over it: plateColor, or the glass pane. The
+    // shadow is kept only outside the plate, as a glass icon's is - seen
+    // through a pane or a translucent plate it just muddies it. It is the
+    // icons' (IconRenderer.withShadow): 30% black, blurred 2dp and dropped 1dp
+    // at the 48dp base size, scaled with the plate.
     private fun paintPlate(): Bitmap {
         val size = bounds.width()
-        val local = Path(platePath).apply { offset(-bounds.left.toFloat(), -bounds.top.toFloat()) }
+        val local = localPlatePath()
         val blur = size * SHADOW_BLUR / BASE_SIZE
         val drop = size * SHADOW_DROP / BASE_SIZE
         margin = if (shadow) ceil(blur + drop).toInt() else 0
@@ -185,19 +194,33 @@ class FolderIconDrawable(
             }
             if (glass == IconGlass.OFF) {
                 drawPath(local, platePaint)
-                if (rimPaint.color != 0) {
-                    // Twice the width, clipped to the plate: the ring sits on
-                    // its outer edge and the plate is not inset.
-                    rimPaint.strokeWidth = 2f * size * RIM_WIDTH / BASE_SIZE
-                    withClip(local) { drawPath(local, rimPaint) }
-                }
             } else {
                 withClip(local) { painter.drawPane(this, glass, paneColor, size, bounds.height()) }
-                painter.drawEdge(this, local, glass, size, bounds.height())
             }
         }
         return bitmap
     }
+
+    // The plate's edge, drawn over the icons: the thin ring of a plain plate,
+    // or the glass pane's lit rim.
+    private fun paintRim(): Bitmap {
+        val size = bounds.width()
+        val local = localPlatePath()
+        val bitmap = createBitmap(size, bounds.height())
+        val canvas = Canvas(bitmap)
+        if (glass == IconGlass.OFF) {
+            // Twice the width, clipped to the plate: the ring sits on its
+            // outer edge and the plate is not inset.
+            rimPaint.strokeWidth = 2f * size * RIM_WIDTH / BASE_SIZE
+            canvas.withClip(local) { drawPath(local, rimPaint) }
+        } else {
+            painter.drawEdge(canvas, local, glass, size, bounds.height())
+        }
+        return bitmap
+    }
+
+    private fun localPlatePath() =
+        Path(platePath).apply { offset(-bounds.left.toFloat(), -bounds.top.toFloat()) }
 
     // The System shape: the platform's own icon mask at this size.
     private fun systemMask(size: Int): Path {
