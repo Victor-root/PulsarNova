@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import android.graphics.Paint
+import android.text.Layout
+import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
 import android.widget.TextView
@@ -19,14 +21,14 @@ import kotlin.math.roundToInt
 object LabelFit {
 
     private const val SQUEEZE = 0.9f
-    private const val TWO_LINES_DP = 54.9f
+    private const val TWO_LINES_DP = 56.3f
     // Kept between a squeezed name and its room, so it never wraps by a rounding.
-    private const val SLACK_PX = 0.5f
+    private const val SLACK_PX = 1.5f
     private const val GAP_DP = 2f
 
     // The label's paint at full width, to measure with: its own carries the
     // squeeze it was last given.
-    private val measure = Paint()
+    private val measure = TextPaint()
 
     fun style(view: TextView) {
         if (on(view)) return
@@ -60,7 +62,7 @@ object LabelFit {
         val room = width - view.paddingLeft - view.paddingRight
         measure.set(view.paint)
         measure.textScaleX = 1f
-        val full = measure.measureText(view.text, 0, view.text.length)
+        val full = Layout.getDesiredWidth(view.text, measure)
         view.textScaleX = if (width > 0 && full > room) maxOf((room - SLACK_PX) / full, SQUEEZE) else 1f
     }
 }
