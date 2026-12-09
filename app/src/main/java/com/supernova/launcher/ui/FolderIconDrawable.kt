@@ -26,6 +26,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @kotlinx.serialization.Serializable(with = FolderPreviewStyle.Names::class)
@@ -98,7 +99,7 @@ class FolderIconDrawable(
     // draw() runs every frame; slice the member lists once.
     private val shownFour = members.take(4)
     private val shownThree = members.take(3)
-    private val shownSeven = members.take(7)
+    private val shownFive = members.take(RING_MEMBERS)
     private val shownNine = members.take(9)
 
     // Plate path rebuilt only when bounds change, never in draw().
@@ -149,7 +150,7 @@ class FolderIconDrawable(
             FolderPreviewStyle.STACK -> drawStack(canvas)
             FolderPreviewStyle.FAN -> drawFan(canvas)
             FolderPreviewStyle.LINE -> drawLine(canvas)
-            FolderPreviewStyle.RADIAL -> drawRadial(canvas, shownSeven, ringScale = 0.26f, centerScale = 0.34f)
+            FolderPreviewStyle.RADIAL -> drawRing(canvas)
             FolderPreviewStyle.RADIAL_DENSE -> drawRadial(canvas, shownNine, ringScale = 0.22f, centerScale = 0.30f)
             FolderPreviewStyle.GRID_3X3 -> drawGrid3x3(canvas)
         }
@@ -285,6 +286,22 @@ class FolderIconDrawable(
         }
     }
 
+    // Up to five apps on a ring round the plate's centre, as the reference
+    // launcher draws its radial preview: larger the fewer they are, cut by the
+    // plate's edge, in the apps' order.
+    private fun drawRing(canvas: Canvas) {
+        val ring = RINGS.getOrNull(shownFive.size - 1) ?: return
+        val plate = bounds.width().toFloat()
+        val size = (plate * ring.size).roundToInt()
+        shownFive.forEachIndexed { index, drawable ->
+            val angle = Math.toRadians(ring.angles[index].toDouble())
+            val x = (bounds.exactCenterX() + plate * ring.radius * cos(angle) - size / 2f).roundToInt()
+            val y = (bounds.exactCenterY() + plate * ring.radius * sin(angle) - size / 2f).roundToInt()
+            drawable.setBounds(x, y, x + size, y + size)
+            drawable.draw(canvas)
+        }
+    }
+
     // One center icon with the rest evenly spaced on a ring around it,
     // starting at 12 o'clock. Positions are trig-computed per icon; nothing
     // allocates.
@@ -342,8 +359,24 @@ class FolderIconDrawable(
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
+    // An icon ring's measurements, shares of the plate: the icons' size, the
+    // ring's radius, and each icon's angle in degrees, clockwise from the right.
+    private class Ring(val size: Float, val radius: Float, vararg val angles: Float)
+
     companion object {
         const val DEFAULT_PLATE_COLOR = 0x59FFFFFF
+
+        private const val RING_MEMBERS = 5
+
+        // By how many apps show.
+        private val RINGS = listOf(
+            Ring(0.455f, 0f, 0f),
+            // Two sit where three's lower ones do, raised to the middle line.
+            Ring(0.455f, 0.257f, 180f, 0f),
+            Ring(0.455f, 0.296f, -90f, 30f, 150f),
+            Ring(0.42f, 0.33f, -90f, 0f, 180f, 90f),
+            Ring(0.375f, 0.352f, 198f, -90f, -18f, 126f, 54f)
+        )
 
         // The plate: the folder window's colour when matched, else the
         // picked one (Default = see-through white).
