@@ -96,13 +96,11 @@ class PinRequestActivity : AppCompatActivity() {
             .setTitle(getString(R.string.pin_shortcut_title, label))
             .setPositiveButton(R.string.add_to_home) { _, _ ->
                 if (request.accept()) {
-                    // The shortcut's own picture (a contact's photo, say) with
-                    // its app's badge; without a picture the icon falls back
-                    // to the app's.
+                    // The shortcut's own picture (a contact's photo, say);
+                    // without it the icon falls back to the app's.
                     val serial = getSystemService(UserManager::class.java)
                         ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-                    val icon64 = com.supernova.launcher.data.PinnedShortcutPicture
-                        .encoded(this, appGraph.catalog, shortcut, serial)
+                    val icon64 = com.supernova.launcher.data.PinnedShortcutPicture.encoded(this, shortcut)
                     lifecycleScope.launch {
                         val placement = findPlacement(spanX = 1, spanY = 1)
                         repository.addShortcutToWorkspace(

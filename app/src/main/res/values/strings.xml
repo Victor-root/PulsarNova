@@ -231,6 +231,8 @@
     <string name="drawer_hide_all_tab">Hide the All tab</string>
     <string name="edit">Edit</string>
     <string name="hide_label">Hide label</string>
+    <string name="edit_badge">Badge</string>
+    <string name="edit_change_badge_hidden">Badge hidden</string>
     <string name="change_icon">Change icon</string>
     <string name="select_apps">Select apps</string>
     <string name="checklist_hide_placed">Hide apps in other groups</string>

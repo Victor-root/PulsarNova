@@ -150,6 +150,23 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/badgeRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/edit_badge" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/badgeSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:contentDescription="@string/edit_badge" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/iconRow"
                 style="@style/SheetRow">
 

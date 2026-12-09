@@ -3868,7 +3868,8 @@ class LauncherActivity :
                 preview = { edit ->
                     itemIcons.intentItemIcon(item.copy(shortcutEdit = edit))
                         ?: app?.let { viewModel.appCatalog().iconFor(it) }
-                }
+                },
+                hasBadge = item.shortcutId != null
             ) { label, edit -> viewModel.editShortcut(item.id, label, edit) }
         }
         if (app == null && shortcut == null) return

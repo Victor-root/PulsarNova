@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import androidx.core.view.isVisible
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.LinearLayout
@@ -54,6 +55,7 @@ internal class AppEditDraft(
         return AppOverride(
             customLabel = typed.takeIf { it.isNotEmpty() && it != defaultLabel },
             hideLabel = binding.hideLabelSwitch.isChecked,
+            hideBadge = binding.badgeRow.isVisible && !binding.badgeSwitch.isChecked,
             iconShape = shape,
             iconPackPackage = if (icon != null) pack else null,
             iconDrawableName = icon,
@@ -73,6 +75,7 @@ internal class AppEditDraft(
         variant = icon.iconVariant
         binding.editLabel.setText(defaultLabel)
         binding.hideLabelSwitch.isChecked = false
+        binding.badgeSwitch.isChecked = true
         binding.variantGroup.check(VARIANT_IDS[variant] ?: R.id.variantDefault)
         refresh()
     }
@@ -86,6 +89,7 @@ internal class AppEditDraft(
         bindShapes()
         binding.editLabel.doAfterTextChanged { refresh() }
         binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> refresh() }
+        binding.badgeSwitch.setOnCheckedChangeListener { _, _ -> refresh() }
         savedEdit = edit()
         refresh()
     }
@@ -132,6 +136,7 @@ internal class AppEditDraft(
             val typed = typedLabel
             if (typed.isNotEmpty() && typed != defaultLabel) add(context.getString(R.string.edit_change_renamed))
             if (binding.hideLabelSwitch.isChecked) add(context.getString(R.string.edit_change_hidden))
+            if (edit().hideBadge) add(context.getString(R.string.edit_change_badge_hidden))
             binding.iconValue.text.takeIf { photo != null || icon != null }
                 ?.let { add(context.getString(R.string.edit_change_icon, it)) }
             VARIANT_NAMES[variant]?.let { add(context.getString(it)) }
@@ -164,6 +169,7 @@ internal class AppEditDraft(
         val count = listOf(
             now.customLabel != before.customLabel,
             now.hideLabel != before.hideLabel,
+            now.hideBadge != before.hideBadge,
             now.iconPackPackage != before.iconPackPackage || now.iconDrawableName != before.iconDrawableName ||
                 now.iconBase64 != before.iconBase64,
             now.iconVariant != before.iconVariant,

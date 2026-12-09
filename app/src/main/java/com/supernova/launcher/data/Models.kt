@@ -139,12 +139,14 @@ data class AppOverride(
     val iconBase64: String? = null,
     // Per-app icon variant when no explicit icon is set: THEMED (system
     // monochrome) or ORIGINAL (the app's own icon, unshaped); null = default.
-    val iconVariant: String? = null
+    val iconVariant: String? = null,
+    // An app shortcut's picture without its app's badge.
+    val hideBadge: Boolean = false
 ) {
     fun isEmpty(): Boolean =
         customLabel == null && !hideLabel && iconShape == null &&
             iconPackPackage == null && iconDrawableName == null && iconBase64 == null &&
-            iconVariant == null
+            iconVariant == null && !hideBadge
 }
 
 const val CURRENT_MODEL_VERSION = 6

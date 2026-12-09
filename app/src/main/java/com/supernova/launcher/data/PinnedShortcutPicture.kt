@@ -11,7 +11,8 @@ import kotlin.math.roundToInt
 
 // An app shortcut's picture as a home icon holds it, measured beside the
 // launcher this one copies: the art whole in a square, not cut to the icon's
-// shape, and its app's icon as a badge past the square's lower right corner.
+// shape, and (withBadge) its app's icon as a badge past the square's lower
+// right corner.
 object PinnedShortcutPicture {
 
     private const val SIDE_PX = GalleryIconCodec.ICON_SIZE
@@ -20,22 +21,25 @@ object PinnedShortcutPicture {
     private const val BADGE_CENTER = 0.8f
     private const val BADGE_SIZE = 0.4f
 
-    // What a pinned shortcut stores: its picture and its app's badge, encoded;
-    // null for one with no picture of its own, which shows its app's icon.
-    fun encoded(context: Context, catalog: AppCatalog, shortcut: ShortcutInfo, userSerial: Long): String? {
+    // What a pinned shortcut stores: its picture, encoded; null for one with
+    // no picture of its own, which shows its app's icon.
+    fun encoded(context: Context, shortcut: ShortcutInfo): String? {
         val art = runCatching {
             context.getSystemService(LauncherApps::class.java)
                 ?.getShortcutIconDrawable(shortcut, context.resources.displayMetrics.densityDpi)
         }.getOrNull() ?: return null
-        val owner = catalog.mainActivityFor(shortcut.`package`, userSerial, shortcut.activity?.className)
-        return GalleryIconCodec.encode(compose(art, owner?.let(catalog::iconFor)))
+        val picture = createBitmap(SIDE_PX, SIDE_PX)
+        draw(Canvas(picture), art, ART_START + ART_SIZE / 2, ART_SIZE)
+        return GalleryIconCodec.encode(picture)
     }
 
-    private fun compose(art: Drawable, appIcon: Drawable?): Bitmap {
-        val picture = createBitmap(SIDE_PX, SIDE_PX)
+    // The stored picture with the app's icon as its badge.
+    fun withBadge(stored: Bitmap, appIcon: Drawable): Bitmap {
+        val picture = stored.copy(Bitmap.Config.ARGB_8888, true)
+        val scale = picture.width / SIDE_PX.toFloat()
         val canvas = Canvas(picture)
-        draw(canvas, art, ART_START + ART_SIZE / 2, ART_SIZE)
-        appIcon?.let { draw(canvas, it, BADGE_CENTER, BADGE_SIZE) }
+        canvas.scale(scale, scale)
+        draw(canvas, appIcon, BADGE_CENTER, BADGE_SIZE)
         return picture
     }
 

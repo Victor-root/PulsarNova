@@ -1,5 +1,6 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -262,7 +263,9 @@ internal object LayoutConverter {
                     packageName = pkg,
                     className = phone.activityFor(pkg, item.intent?.component?.second, item.userSerial),
                     shortcutId = id,
-                    iconBase64 = item.icon?.let(phone.encodeIcon)
+                    iconBase64 = item.icon?.let(phone.encodeIcon),
+                    // Its picture holds its badge, or lacks it, as it was.
+                    shortcutEdit = AppOverride(hideBadge = true)
                 )
             }
         }

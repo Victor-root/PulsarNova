@@ -136,7 +136,7 @@ class ShortcutPlacer(
                 val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`).toString()
                 val serial = activity.getSystemService(UserManager::class.java)
                     ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-                val icon64 = PinnedShortcutPicture.encoded(activity, viewModel().appCatalog(), shortcut, serial)
+                val icon64 = PinnedShortcutPicture.encoded(activity, shortcut)
                 val owner = LaunchableApp(shortcut.`package`, shortcut.activity?.className.orEmpty(), label, serial)
                 addPinnedShortcut(owner, shortcut.id, label, icon64, cell)
             } else {

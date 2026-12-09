@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import androidx.core.view.isVisible
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
@@ -35,6 +36,8 @@ object AppEditSheet {
         val originalLabel: String?,
         // The shortcut's icon drawn with an edit, for the preview.
         val preview: ((AppOverride) -> android.graphics.drawable.Drawable?)? = null,
+        // An app shortcut: its picture carries its app's badge, to show or not.
+        val hasBadge: Boolean = false,
         val onSave: (label: String, edit: AppOverride) -> Unit
     )
 
@@ -77,6 +80,9 @@ object AppEditSheet {
         binding.hideLabelSwitch.isChecked = current.hideLabel
         // The whole row toggles it, as the sheet's other switch rows do.
         binding.hideLabelRow.setOnClickListener { binding.hideLabelSwitch.toggle() }
+        binding.badgeRow.isVisible = shortcut?.hasBadge == true
+        binding.badgeSwitch.isChecked = !current.hideBadge
+        binding.badgeRow.setOnClickListener { binding.badgeSwitch.toggle() }
 
         // The name with no edit: shown when the field is cleared, and saved
         // when it's left empty or matches.
