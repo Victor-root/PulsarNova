@@ -1363,6 +1363,16 @@ class LauncherViewModel(
     // in.
     fun recentApps(limit: Int): List<LaunchableApp> = DrawerOrder.recentRow(visibleApps(), usage(), limit)
 
+    // The window's Frequent tab.
+    fun frequentApps(limit: Int): List<LaunchableApp> = DrawerOrder.mostUsedRow(visibleApps(), usage(), limit)
+
+    // The window's New/Updated tab, read off the main thread: each app's
+    // update time comes from the package manager.
+    suspend fun newestApps(limit: Int): List<LaunchableApp> {
+        val apps = visibleApps()
+        return withContext(Dispatchers.Default) { DrawerOrder.newest(apps, catalog::changedAt, limit) }
+    }
+
     fun noteLaunch(app: LaunchableApp) = persist { preferences.recordLaunch(hiddenKey(app)) }
 
     fun personalApps(): List<LaunchableApp> = visibleApps().filterNot { it.work }

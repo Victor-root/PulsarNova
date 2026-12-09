@@ -10,6 +10,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.SearchWindowMode
+import com.supernova.launcher.data.SearchWindowTab
 import kotlin.math.roundToInt
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.BadgeStyle
@@ -1167,6 +1168,18 @@ object SettingsCatalogue {
                         }
                     }
                 ) { viewModel.set(Pref.searchWindowMode, it) },
+                rows.choice(
+                    R.string.search_window_tab, SearchWindowTab.entries,
+                    { it.searchWindowTab },
+                    {
+                        when (it) {
+                            SearchWindowTab.FREQUENT -> R.string.search_tab_frequent
+                            SearchWindowTab.RECENT -> R.string.search_tab_recent
+                            SearchWindowTab.NEW_UPDATED -> R.string.search_tab_new_updated
+                        }
+                    },
+                    visibleIf = { it.searchWindowMode == SearchWindowMode.WINDOW }
+                ) { viewModel.set(Pref.searchWindowTab, it) },
                 SettingItem.Toggle(
                     R.string.search_apps_one_row,
                     get = { it.searchAppsOneRow },

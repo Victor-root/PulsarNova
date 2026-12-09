@@ -681,6 +681,12 @@ class AppCatalog(
         )
     }
 
+    // When the app was installed, or last updated if that came later.
+    fun changedAt(app: LaunchableApp): Long {
+        val updated = runCatching { pm.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        return maxOf(app.installTime, updated)
+    }
+
     // ApplicationInfo.category for Smart Folders; UNDEFINED when the package
     // is missing (e.g. a work-profile-only app not visible to plain PM).
     fun appCategory(packageName: String): Int = runCatching {

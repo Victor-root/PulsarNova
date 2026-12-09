@@ -555,6 +555,12 @@
     <string name="search_window_mode">Style de la fenêtre de recherche</string>
     <string name="search_window_immersive">Immersif</string>
     <string name="search_window_window">Fenêtre</string>
+    <string name="search_window_tab">Premier onglet de la fenêtre de recherche</string>
+    <string name="search_tab_frequent">Fréquent</string>
+    <string name="search_tab_recent">Récent</string>
+    <string name="search_tab_new_updated">Nouveau/Mis à jour</string>
+    <string name="search_window_hint">Rechercher…</string>
+    <string name="search_play_store">Rechercher sur le Play Store</string>
     <string name="search_apps_one_row">Limiter les applis à une ligne</string>
     <string name="search_apps_one_row_summary">Résultats d’applis sur une ligne à défilement latéral</string>
     <string name="contact_call">Appeler</string>

@@ -41,6 +41,16 @@ enum class LockMethod {
     object Names : SettingEnumSerializer<LockMethod>("LockMethod", entries, ACCESSIBILITY)
 }
 
+// The apps the search window shows while nothing is typed.
+@kotlinx.serialization.Serializable(with = SearchWindowTab.Names::class)
+enum class SearchWindowTab {
+    FREQUENT,
+    RECENT,
+    NEW_UPDATED;
+
+    object Names : SettingEnumSerializer<SearchWindowTab>("SearchWindowTab", entries, RECENT)
+}
+
 // Whether search opens over the whole screen or in a window.
 @kotlinx.serialization.Serializable(with = SearchWindowMode.Names::class)
 enum class SearchWindowMode {

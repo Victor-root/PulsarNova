@@ -3,6 +3,7 @@ package com.supernova.launcher.data.imports
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.SearchWindowMode
+import com.supernova.launcher.data.SearchWindowTab
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
@@ -96,8 +97,18 @@ internal object NovaLook {
         smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders,
         searchWindowMode = SearchWindowMode.WINDOW.takeIf { nova["immersive_drawer_search"] == "false" }
             ?: prefs.searchWindowMode,
-        searchBarConfig = drawerSearchBar(prefs, nova)
-    )
+        searchBarConfig = drawerSearchBar(prefs, nova),
+        searchWindowTab = SearchWindowTab.entries.firstOrNull { it.name == nova["appsearch_default_tab"] }
+            ?: prefs.searchWindowTab
+    ).let { searchWindowCorners(it, nova) }
+
+    // The search window's corners, in the style of its surface.
+    private fun searchWindowCorners(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
+        val radius = nova["drawer_search_window_radius"]?.toFloatOrNull() ?: return prefs
+        val styles = StyleConfig.decode(prefs.styleConfig)
+        val style = styles.styleFor(SurfaceId.SEARCH_WINDOW).copy(cornerRadii = List(CORNERS) { radius })
+        return prefs.copy(styleConfig = styles.with(SurfaceId.SEARCH_WINDOW, style).encode())
+    }
 
     // The drawer's own search field, which a backup can place nowhere.
     private fun drawerSearchBar(prefs: LauncherPrefs, nova: Map<String, String>): String {

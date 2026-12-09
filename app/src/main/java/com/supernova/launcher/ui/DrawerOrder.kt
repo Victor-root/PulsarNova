@@ -39,8 +39,14 @@ object DrawerOrder {
         return mostUsedRow(apps, usage, limit)
     }
 
+    // The apps installed or updated last, newest first.
+    fun newest(apps: List<LaunchableApp>, changedAt: (LaunchableApp) -> Long, limit: Int): List<LaunchableApp> {
+        val times = apps.associateWith(changedAt)
+        return byName(apps).sortedByDescending { times.getValue(it) }.take(limit)
+    }
+
     // Only apps opened at least once: a never-opened app is not "most used".
-    private fun mostUsedRow(apps: List<LaunchableApp>, usage: AppUsage, limit: Int): List<LaunchableApp> =
+    fun mostUsedRow(apps: List<LaunchableApp>, usage: AppUsage, limit: Int): List<LaunchableApp> =
         byName(apps.filter { usage.count(it) > 0 }).sortedByDescending(usage::count).take(limit)
 
     // The recently opened apps newest first, then the rest by how often they
