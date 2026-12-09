@@ -26,7 +26,7 @@ internal object BackupLayouts {
 
     // Tables that mark an archive as a layout this can read, and those of
     // the app drawer's tabs and folders.
-    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES
+    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES + NovaBackup.TABLES
 
     // Null when the archive holds no layout table this knows.
     fun layout(contents: BackupContents): ForeignLayout? {
@@ -36,7 +36,7 @@ internal object BackupLayouts {
             SplitLayout.TABLES.take(2).all { it in contents.tables } -> SplitLayout(contents).read()
             else -> null
         }
-        return layout?.copy(groups = DrawerGroupTables.read(contents))
+        return layout?.copy(groups = DrawerGroupTables.read(contents))?.let { NovaBackup.read(it, contents) }
     }
 
     // A work profile carries its serial number; anything below 1 is the

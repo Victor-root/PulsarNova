@@ -99,5 +99,7 @@ internal data class ForeignLayout(
     val unread: Int = 0,
     // The app drawer's tabs and folders; null where the backup holds no
     // table of them.
-    val groups: List<ForeignGroup>? = null
+    val groups: List<ForeignGroup>? = null,
+    // What a .novabackup says beyond the layout.
+    val nova: NovaBackup? = null
 )

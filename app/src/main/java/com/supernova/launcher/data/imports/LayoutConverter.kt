@@ -60,6 +60,7 @@ internal object LayoutConverter {
         var skipped = 0
         var halfCells = false
         val pages = pageNumbers()
+        val nova = NovaItems(layout.nova, maker.phone)
         val cols = gridSize(layout.grid.cols ?: base.gridCols, desktop.maxOfOrNull { it.x + it.spanX })
         val rows = gridSize(layout.grid.rows ?: base.gridRows, desktop.maxOfOrNull { it.y + it.spanY })
         val dockCount = Pref.dockCount.clamped(
@@ -118,7 +119,7 @@ internal object LayoutConverter {
                 smartFolders = base.smartFolders && groups == null,
                 drawerGroups = groups?.let { DrawerGroupConverter.merged(it, base.drawerGroups, maker.phone) }
                     ?: base.drawerGroups
-            )
+            ).let { layout.nova?.let { backup -> NovaLook.applied(backup.prefs, it) } ?: it }
         }
 
         // Page numbers as Supernova counts them. Ids that only order the
@@ -148,7 +149,7 @@ internal object LayoutConverter {
             if (placed == null) {
                 skipped += 1 + inside.size
             } else {
-                out += placed
+                out += nova.item(source, placed)
                 val made = inside.sortedWith(compareBy({ it.rank }, { it.y }, { it.x }))
                     .mapNotNull { member -> member.takeIf { it.kind !in NOT_IN_FOLDERS }?.let(maker::make) }
                 skipped += inside.size - made.size
@@ -291,7 +292,7 @@ internal object LayoutConverter {
     // The launcher's own settings screen is named after it, so by its ending.
     // Its page jump keeps its 0-based page; one with no page goes to the
     // home page, as it does there.
-    private fun ownAction(name: String, page: String?): String? {
+    fun ownAction(name: String, page: String?): String? {
         if (name == GOTO_SCREEN) {
             val index = page?.toIntOrNull()?.coerceAtLeast(0)
             return if (index == null) {
@@ -321,9 +322,9 @@ internal object LayoutConverter {
     private val NOT_IN_FOLDERS = setOf(ForeignKind.FOLDER, ForeignKind.WIDGET)
     private const val EDGE = 0.05f
     private const val HALF = 0.5f
-    private const val OWN_ACTION = "LAUNCHER_ACTION"
+    const val OWN_ACTION = "LAUNCHER_ACTION"
     private const val GOTO_SCREEN = "GOTO_SCREEN"
-    private const val PAGE_NUMBER = "PAGE_NUMBER"
+    const val PAGE_NUMBER = "PAGE_NUMBER"
     private const val ACTION_MAIN = "android.intent.action.MAIN"
     private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
 }
