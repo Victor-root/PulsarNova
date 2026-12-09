@@ -3,10 +3,10 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = DrawerStyle.Names::class)
-enum class DrawerStyle {
-    VERTICAL_GRID,
-    PAGED_GRID,
-    VERTICAL_LIST;
+enum class DrawerStyle(val sideMarginDp: Int) {
+    VERTICAL_GRID(SIDE_MARGIN_DP),
+    PAGED_GRID(PAGES_SIDE_MARGIN_DP),
+    VERTICAL_LIST(SIDE_MARGIN_DP);
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerStyle>("DrawerStyle", entries, VERTICAL_GRID)
@@ -15,6 +15,13 @@ enum class DrawerStyle {
         fun fromName(name: String): DrawerStyle = Names.parse(name)
     }
 }
+
+// The room the drawer keeps at each side of its columns, whatever the
+// settings; the sides padding adds to it.
+private const val SIDE_MARGIN_DP = 8
+private const val PAGES_SIDE_MARGIN_DP = 16
+
+fun com.supernova.launcher.data.LauncherPrefs.drawerSideDp(): Int = drawerStyle.sideMarginDp + drawerPaddingH
 
 @kotlinx.serialization.Serializable(with = DrawerSort.Names::class)
 enum class DrawerSort {

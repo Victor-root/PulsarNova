@@ -6,6 +6,7 @@ import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IconFitRoom
+import com.supernova.launcher.ui.drawerSideDp
 
 // The note under an Icon size row when icons at that size don't fit their
 // grid cells and are drawn smaller (IconFitRoom), so a larger size seemingly
@@ -38,7 +39,7 @@ class IconFitHint(private val context: Context) {
         if (prefs.drawerStyle == DrawerStyle.VERTICAL_LIST) return false
         val metrics = context.resources.displayMetrics
         val window = minOf(metrics.widthPixels, metrics.heightPixels)
-        val width = (window - 2 * dp(prefs.drawerPaddingH)).coerceAtLeast(1)
+        val width = (window - 2 * dp(prefs.drawerSideDp())).coerceAtLeast(1)
         val columns = prefs.drawerColumns.takeIf { it > 0 } ?: run {
             val cellDp = if (DeviceProfile.isWide(context)) WIDE_CELL_DP else MIN_CELL_DP
             (window / (density * cellDp * scale.coerceAtLeast(1f)).toInt().coerceAtLeast(1)).coerceAtLeast(MIN_COLUMNS)

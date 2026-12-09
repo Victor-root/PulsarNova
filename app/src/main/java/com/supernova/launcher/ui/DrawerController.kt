@@ -12,6 +12,7 @@ import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
@@ -273,7 +274,7 @@ class DrawerController(
     // it, so the tab comes in with the finger the way a home page does. A
     // list of its own in the list's container, a width to that side; the
     // sheet stops clipping the container meanwhile, so it shows there.
-    private var peekList: EdgeFadeRecyclerView? = null
+    private var peekList: RecyclerView? = null
     private var peekAdapter: AppDrawerAdapter? = null
     private var peekIndex = -1
     // The All tab's list header height (top row, sort strip), as last laid
@@ -294,7 +295,7 @@ class DrawerController(
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
     }
 
-    private fun showTabPeek(index: Int): EdgeFadeRecyclerView {
+    private fun showTabPeek(index: Int): RecyclerView {
         val peek = peekList ?: newTabPeek()
         binding.drawerSheet.clipChildren = false
         if (index != peekIndex || peek.visibility != View.VISIBLE) {
@@ -316,9 +317,9 @@ class DrawerController(
         if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, false)
     }
 
-    private fun newTabPeek(): EdgeFadeRecyclerView {
+    private fun newTabPeek(): RecyclerView {
         val recycler = binding.drawerRecycler
-        val peek = EdgeFadeRecyclerView(context).apply {
+        val peek = RecyclerView(context).apply {
             layoutParams = android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
             )
@@ -423,15 +424,13 @@ class DrawerController(
 
     // The tab's apps, laid out as the drawer's list lays them out, from the
     // top, as a tab picked shows them.
-    private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?) {
+    private fun bindTabPeek(peek: RecyclerView, tab: Any?) {
         val prefs = viewModel.state.value.prefs
         val list = binding.drawerRecycler
         val adapter = peekAdapter ?: return
         val columns = if (currentStyle == DrawerStyle.VERTICAL_GRID) columnCount(prefs) else 1
         val header = bindPeekHeader(adapter, tab, prefs)
         peek.setPadding(list.paddingLeft, list.paddingTop + header, list.paddingRight, list.paddingBottom)
-        peek.fadeTop = list.fadeTop
-        peek.fadeBottom = list.fadeBottom
         adapter.displayMode = this.adapter.displayMode
         adapter.tileWidthPx = this.adapter.tileWidthPx
         adapter.tileHeightPx = this.adapter.tileHeightPx
@@ -780,7 +779,7 @@ class DrawerController(
         // top and bottom the rows (the share-out in refreshGridRows and the
         // page cut in pageRows both measure inside it).
         val prefs = viewModel.state.value.prefs
-        val sidePad = context.dp(prefs.drawerPaddingH)
+        val sidePad = context.dp(prefs.drawerSideDp())
         val (endTop, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
         val sheet = binding.drawerSheet
         val underBar = isGridUnderBar()
@@ -805,13 +804,6 @@ class DrawerController(
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
         binding.drawerPager.setPadding(0, topPad, 0, listInset + bottomPad)
-        // Rows fade out towards both ends of the list. The bottom fade takes
-        // in the navigation bar the list scrolls under, so a row is all but
-        // gone by the time it is behind the buttons.
-        for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {
-            list.fadeTop = if (underBar) 0 else context.dp(LIST_FADE_DP)
-            list.fadeBottom = if (underBar) 0 else context.dp(LIST_FADE_DP) + listInset
-        }
         padFastScroller(underBar, topPad, listInset + bottomPad)
         padSearchRow(rowOnNavBar)
         updateStatusScrim()
@@ -860,7 +852,7 @@ class DrawerController(
     }
 
     // Rows scrolled under the status bar are dimmed there.
-    private val statusScrim = android.graphics.drawable.ColorDrawable(STATUS_SCRIM_COLOR)
+    private val statusScrim = android.graphics.drawable.ColorDrawable(DARK_SCRIM_COLOR)
 
     private var scrimShown = false
 
@@ -2860,6 +2852,12 @@ class DrawerController(
         )
         (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
         sheetTranslucency = 1f - (resolvedDrawer.surface ushr 24) / OPAQUE_ALPHA
+        // Black over a dark sheet, white over a light one.
+        statusScrim.color = if (ColorUtils.calculateLuminance(resolvedDrawer.surface) > LIGHT_SURFACE) {
+            LIGHT_SCRIM_COLOR
+        } else {
+            DARK_SCRIM_COLOR
+        }
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
@@ -2913,7 +2911,7 @@ class DrawerController(
         return (metrics.widthPixels - barInsets.left - barInsets.right - sides).coerceAtLeast(1)
     }
 
-    private fun sidePaddingPx(): Int = context.dp(viewModel.state.value.prefs.drawerPaddingH)
+    private fun sidePaddingPx(): Int = context.dp(viewModel.state.value.prefs.drawerSideDp())
 
     // Columns for the current window. Landscape has a grid of its own, as
     // the reference does (#472): a landscape count set there is used as it
@@ -3361,15 +3359,15 @@ class DrawerController(
         const val FIELD_GAP_DP = 6
         const val SCROLLER_RISE_DP = 17
         const val SEARCH_ZONE_DP = 77
-        const val STATUS_SCRIM_COLOR = 0x40000000
+        const val DARK_SCRIM_COLOR = 0x40000000
+        const val LIGHT_SCRIM_COLOR = 0x66FFFFFF
+        const val LIGHT_SURFACE = 0.5
         const val TILE_MIN_HEIGHT_DP = 98
         // The search field's end inset alone, and beside its action buttons
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
         // The row at rest away from the navigation bar: 16 + the 48dp field + 10.
         const val SEARCH_ROW_HEIGHT_DP = 74
-        // How far in from the list's top and bottom edges its rows fade.
-        const val LIST_FADE_DP = 32
         const val FIELD_END_WITH_BUTTONS_DP = 4
         const val MAX_COLUMNS = 12
         // A switched-to tab's list starts a quarter of its width aside and

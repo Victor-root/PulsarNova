@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.drawerSideDp
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -71,7 +72,7 @@ class NovaImportTest {
         "home_button_intent" to
             "Search\$#Intent;action=a.ACTION;component=a.a/.Handler;S.LAUNCHER_ACTION=APP_SEARCH;end",
         "home_button_action_default_page_only" to "false",
-        "appsearch_default_tab" to "NEW_UPDATED",
+        "appsearch_default_tab" to "RECENT",
         "drawer_search_window_radius" to "16",
         "folder_icon_config" to "DEFAULT:RADIAL_5:true:#40302:255:true:false",
         "adaptive_icon_reshape" to "OFF",
@@ -168,7 +169,7 @@ class NovaImportTest {
         assertTrue(prefs.dockLabels)
         assertTrue(prefs.dockMatchDesktop)
         assertTrue(prefs.drawerMatchDesktop)
-        assertEquals(8, prefs.drawerPaddingH)
+        assertEquals(8, prefs.drawerSideDp())
         assertTrue(prefs.drawerEvenRows)
         assertFalse(prefs.drawerAutoKeyboard)
         assertTrue(prefs.folderMatchDesktop)
@@ -196,7 +197,7 @@ class NovaImportTest {
         assertFalse(prefs.searchPrivateKeyboard)
         assertEquals("OPEN_SEARCH", prefs.homeButtonAction)
         assertFalse(prefs.homeButtonOnMainPage)
-        assertEquals(SearchWindowTab.NEW_UPDATED, prefs.searchWindowTab)
+        assertEquals(SearchWindowTab.RECENT, prefs.searchWindowTab)
         assertEquals(
             List(4) { 16f },
             StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.SEARCH_WINDOW).cornerRadii

@@ -29,7 +29,6 @@ internal object NovaDrawerLook {
             ?: prefs.drawerTabBar,
         drawerPageEffect = ScrollEffect.entries.firstOrNull { it.name == nova["drawer_scroll_effect"] }
             ?: prefs.drawerPageEffect,
-        drawerPaddingH = if (style == DrawerStyle.PAGED_GRID) PAGES_SIDE_MARGIN_DP else DRAWER_SIDE_MARGIN_DP,
         drawerEvenRows = true,
         // Off as in the reference, whose backup has no entry for it.
         drawerAutoKeyboard = false,
@@ -66,9 +65,6 @@ internal object NovaDrawerLook {
         return bars.copy(drawer = bars.drawer.copy(placement = placement.name)).encode()
     }
 
-    // The drawer's own margin at each side, which the backup has no setting for.
-    private const val DRAWER_SIDE_MARGIN_DP = 8
-    private const val PAGES_SIDE_MARGIN_DP = 16
     private val DRAWER_STYLES = mapOf(
         "VERTICAL" to DrawerStyle.VERTICAL_GRID,
         "HORIZONTAL" to DrawerStyle.PAGED_GRID,

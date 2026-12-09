@@ -30,6 +30,7 @@ import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.cellSize
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.drawerSideDp
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -1463,7 +1464,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // bar moves in with the rows: the gap goes outside it, and the rows drop
     // theirs on that side (#353).
     private fun applyDrawerPadding(prefs: LauncherPrefs) {
-        val side = dp(prefs.drawerPaddingH)
+        val side = dp(prefs.drawerSideDp())
         val end = dp(prefs.drawerPaddingV)
         val tabs = drawerTabsView
         val top = if (tabs != null && !drawerTabsBelow) 0 else end
