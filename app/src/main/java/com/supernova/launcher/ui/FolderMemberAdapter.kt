@@ -36,6 +36,10 @@ class FolderMemberAdapter(
     // null falls back to its app's icon. Set before the first bind.
     var shortcutIcon: (LauncherItem) -> Drawable? = { null }
 
+    // The lines a label may take: its tile keeps room for all of them.
+    val labelLines: Int =
+        if (labelPrefs != null && LabelStyler.singleLineFor(LabelContext.FOLDER, labelPrefs)) 1 else 2
+
     // Tile width in px, set by FolderPopup from the grid width and column
     // count. A fixed width (not match_parent) keeps horizontal paging at
     // `columns` tiles per page; 0 falls back to match_parent.

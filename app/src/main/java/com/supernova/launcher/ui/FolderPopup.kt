@@ -165,7 +165,7 @@ class FolderPopup(private val context: Context) {
             screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
         } ?: 0
         adapter.cellWidthPx = gridWidth / columns
-        adapter.cellHeightPx = cellHeightPx(context, adapter.iconScale)
+        adapter.cellHeightPx = cellHeightPx(context, adapter.iconScale, adapter.labelLines)
 
         when (scroll) {
             FolderScroll.VERTICAL -> {
@@ -479,16 +479,16 @@ class FolderPopup(private val context: Context) {
 
         // A member's icon box grows with the folder's icon size
         // (FolderMemberAdapter), and its cell with the box: wider by
-        // CELL_SIDE_DP up to CELL_WIDTH_CAP_DP, taller by CELL_LABEL_ROOM_DP
-        // for the label, as measured beside the launcher this one copies.
+        // CELL_SIDE_DP up to CELL_WIDTH_CAP_DP, taller by the room for the
+        // label and each line it may take, as measured beside the launcher this one copies.
         private fun iconBoxPx(context: Context, iconScale: Float): Int =
             (context.dp(ICON_BOX_DP) * iconScale).toInt()
 
         private fun cellWidthPx(context: Context, iconScale: Float): Int =
             min(iconBoxPx(context, iconScale) + context.dp(CELL_SIDE_DP).toInt(), context.dp(CELL_WIDTH_CAP_DP))
 
-        fun cellHeightPx(context: Context, iconScale: Float): Int =
-            iconBoxPx(context, iconScale) + context.dp(CELL_LABEL_ROOM_DP).toInt()
+        fun cellHeightPx(context: Context, iconScale: Float, labelLines: Int): Int =
+            iconBoxPx(context, iconScale) + context.dp(CELL_LABEL_BASE_DP + labelLines * CELL_LABEL_LINE_DP).toInt()
 
         // The member grid's width: a cell per column, as wide as the icon
         // size needs, held inside the screen. The settings preview draws
@@ -533,7 +533,8 @@ class FolderPopup(private val context: Context) {
         private const val ICON_BOX_DP = 48
         private const val CELL_SIDE_DP = 29.33f
         private const val CELL_WIDTH_CAP_DP = 80
-        private const val CELL_LABEL_ROOM_DP = 55.67f
+        private const val CELL_LABEL_BASE_DP = 19f
+        private const val CELL_LABEL_LINE_DP = 18.33f
 
         // Columns a landscape folder gains over its portrait count, trading
         // the height it does not have for the width it does.
