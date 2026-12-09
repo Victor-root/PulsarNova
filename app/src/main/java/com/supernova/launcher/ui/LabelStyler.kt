@@ -98,6 +98,7 @@ object LabelStyler {
         val targetMax = if (singleLineFor(context, prefs)) 1 else surfaceMax
         if (view.maxLines != targetMax) view.maxLines = targetMax
         reserveLines(view, if (inGrid && evenRows(context, prefs)) targetMax else 0)
+        if (inGrid) LabelFit.style(view)
     }
 
     // Whether a surface draws its labels on one line. The dock is a row of

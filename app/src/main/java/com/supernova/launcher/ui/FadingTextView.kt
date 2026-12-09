@@ -38,7 +38,8 @@ import kotlin.math.min
 // just overflows, so a name a pixel too wide is not dimmed for two letters.
 //
 // Lines are capped with maxLines; singleLine would scroll the text sideways
-// instead. An ellipsize from XML, a style or code is ignored. Compound
+// instead. An ellipsize from XML, a style or code is ignored, except for a tile
+// label (LabelFit), which ends in an ellipsis instead of a fade. Compound
 // drawables don't draw while the text fades; labels here have none.
 class FadingTextView @JvmOverloads constructor(
     context: Context,
@@ -58,7 +59,12 @@ class FadingTextView @JvmOverloads constructor(
     private var fadePaint: Paint? = null
 
     override fun setEllipsize(where: TextUtils.TruncateAt?) {
-        super.setEllipsize(null)
+        super.setEllipsize(where.takeIf { LabelFit.on(this) })
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        LabelFit.fit(this, widthMeasureSpec)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -74,8 +80,8 @@ class FadingTextView @JvmOverloads constructor(
         val tail = tailOf(layout, last)
         val overflow = tail.getLineWidth(0) - room
         // More lines but a short rest: a line break in the text, nothing to
-        // fade.
-        if (overflow <= 0f) {
+        // fade. A tile label has an ellipsis in place of the fade.
+        if (overflow <= 0f || LabelFit.on(this)) {
             super.onDraw(canvas)
             return
         }
