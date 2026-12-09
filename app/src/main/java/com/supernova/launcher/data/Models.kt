@@ -500,12 +500,12 @@ data class LauncherPrefs(
     // compat: homeButtonAction supersedes it ("" derives from this flag).
     val homeSearch: Boolean = false,
     // Home re-press action (HomeButtonAction); "" = derive from homeSearch.
-    // The app drawer by default.
-    val homeButtonAction: String = "OPEN_DRAWER",
+    // Search by default.
+    val homeButtonAction: String = "OPEN_SEARCH",
     // On: the first home press returns to the main page and only a second one
-    // runs the action (the behavior before this pref existed). Off runs the
-    // action straight away, wherever the workspace was.
-    val homeButtonOnMainPage: Boolean = true,
+    // runs the action. Off (the default) runs the action straight away,
+    // wherever the workspace was.
+    val homeButtonOnMainPage: Boolean = false,
     // On (the default): Home from an app, from recents or the screen turning
     // off goes to the default page. Off keeps the page the user left (#317).
     val homeReturnToDefaultPage: Boolean = true,

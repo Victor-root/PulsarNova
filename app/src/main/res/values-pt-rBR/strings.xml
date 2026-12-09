@@ -5,9 +5,6 @@
     <string name="add_page">Adicionar página</string>
     <string name="remove_page">Remover esta página</string>
     <string name="page_removed">Página removida</string>
-    <string name="set_default_page">Definir como página principal</string>
-    <string name="move_page_left">Mover página para a esquerda</string>
-    <string name="move_page_right">Mover página para a direita</string>
     <string name="settings_title">Configurações do launcher</string>
     <string name="search_apps">Pesquisar apps</string>
     <string name="drawer_search_hint">Pesquisar</string>

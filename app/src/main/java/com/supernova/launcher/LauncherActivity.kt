@@ -95,7 +95,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.AppEditSheet
-import com.supernova.launcher.ui.DesktopPreviewsOverlay
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
 import com.supernova.launcher.ui.PopupRows
@@ -139,7 +138,6 @@ import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -228,7 +226,7 @@ class LauncherActivity :
                 override fun toggleDock() = this@LauncherActivity.toggleDock()
                 override fun showMainDockPage() =
                     this@LauncherActivity.showMainDockPage(Animations.scrollPages(viewModel.state.value.prefs))
-                override fun showDesktopPreviews() = desktopPreviews.show()
+                override fun showDesktopPreviews() = editMode.enter()
                 override fun openFeed() = feed.open()
                 override fun openPrivateSpace(anchor: View?) = privateSpaceCard.open(anchor)
             }
@@ -246,7 +244,7 @@ class LauncherActivity :
                 override fun dockTopOnScreen(): Int? = this@LauncherActivity.dockTopOnScreen()
 
                 override fun homeIsClear(): Boolean =
-                    !drawer.isVisible && !search.isOpen && !feed.isOpen && !desktopPreviews.isShowing &&
+                    !drawer.isVisible && !search.isOpen && !feed.isOpen &&
                         activeFolderPopup == null && drag.activeItemPopup == null && homeMenuDialog == null &&
                         !(::editMode.isInitialized && editMode.isOpen)
 
@@ -628,58 +626,6 @@ class LauncherActivity :
         }
     }
 
-    // Desktop previews overlay (DESKTOP_PREVIEWS action). Lazy: costs nothing
-    // until the action first runs; views exist only while shown.
-    private val desktopPreviews by lazy {
-        val animationMs = { baseMs: Long -> Animations.duration(viewModel.state.value.prefs, baseMs) }
-        DesktopPreviewsOverlay(this, binding.root, animationMs, object : DesktopPreviewsOverlay.Host {
-            override fun pageCount(): Int = workspaceAdapter.realPageCount
-            override fun currentPage(): Int = viewModel.state.value.currentPage
-            override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
-            override fun pageViewFor(page: Int): View? = attachedPageView(page)
-            override fun accentColor(): Int =
-                ThemeEngine.accentColor(this@LauncherActivity, viewModel.state.value.prefs.accentColor)
-            override fun jumpToPage(page: Int) {
-                binding.workspacePager.setCurrentItem(
-                    workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
-                )
-            }
-            // Lock layout refuses here as it does in edit mode.
-            override fun addPage() {
-                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                viewModel.addPage()
-                refreshPreviewsSoon()
-            }
-            override fun removePage(page: Int) {
-                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                if (viewModel.workspaceItems(page).isEmpty()) {
-                    viewModel.removePage(page)
-                } else {
-                    removePageWithUndo(page, onUndo = ::refreshPreviewsSoon)
-                }
-                refreshPreviewsSoon()
-            }
-            override fun movePage(from: Int, to: Int) {
-                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                viewModel.movePage(from, to)
-                refreshPreviewsSoon()
-            }
-            override fun setDefaultPage(page: Int) {
-                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                viewModel.setDefaultPage(page)
-                refreshPreviewsSoon()
-            }
-        })
-    }
-
-    // Page ops round-trip through DataStore; rebuild once the model lands.
-    private fun refreshPreviewsSoon() {
-        lifecycleScope.launch {
-            delay(200)
-            if (desktopPreviews.isShowing) desktopPreviews.rebuild()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         liveLaunchers.removeAll { it.get() == null }
@@ -712,7 +658,6 @@ class LauncherActivity :
                 // whatever else is open.
                 widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
                 ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
-                desktopPreviews.isShowing -> desktopPreviews.dismiss()
                 ::search.isInitialized && search.isOpen -> search.hide()
                 // Feed before drawer: the pane overlays the workspace, so back
                 // must close it before it can ever reach the (hidden) drawer.
@@ -795,7 +740,6 @@ class LauncherActivity :
         activeFolderPopup?.dismiss(animate = false)
         activeFolderPopup = null
         widgets.dismissResizeFrame()
-        if (desktopPreviews.isShowing) desktopPreviews.dismiss(instant = true)
         // Edit mode's page zoom, sheet height and chip row were all worked
         // out for the old window; left open, the page sat off-centre under
         // a sheet covering half a landscape screen.
@@ -1144,11 +1088,7 @@ class LauncherActivity :
         if ((::drawer.isInitialized && drawer.isVisible && !drawer.isClosing) ||
             (::search.isInitialized && search.isOpen) ||
             // Edit mode: sheet drags and chip taps must not read as gestures.
-            (::editMode.isInitialized && editMode.isOpen) ||
-            // Desktop previews: its thumbnails take their own taps and
-            // drags; a swipe there pulled the shade or opened the drawer
-            // behind them, and a double tap ran the double-tap action.
-            desktopPreviews.isShowing
+            (::editMode.isInitialized && editMode.isOpen)
         ) {
             return super.dispatchTouchEvent(ev)
         }
@@ -1413,7 +1353,6 @@ class LauncherActivity :
         if (::feed.isInitialized && feed.isOpen) return false
         if (::search.isInitialized && search.isOpen) return false
         if (::editMode.isInitialized && editMode.isOpen) return false
-        if (desktopPreviews.isShowing) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
         return GestureDefaults.swipeUpOpensDrawer(viewModel.state.value.prefs.gestureBindings)
     }
@@ -1439,7 +1378,6 @@ class LauncherActivity :
         if (prefs.infiniteScroll && workspaceAdapter.realPageCount > 1) return false
         if (workspaceAdapter.realPage(binding.workspacePager.currentItem) != 0) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
-        if (desktopPreviews.isShowing) return false
         if (::editMode.isInitialized && editMode.isOpen) return false
         val dockTop = if (binding.dockBar.visibility == View.VISIBLE) binding.dockBar.top else binding.root.height
         return y >= binding.workspacePager.top && y < dockTop && x >= 0f
@@ -1882,7 +1820,7 @@ class LauncherActivity :
                 !((::drawer.isInitialized && drawer.isVisible) ||
                     (::search.isInitialized && search.isOpen) ||
                     (::editMode.isInitialized && editMode.isOpen) ||
-                    feed.isOpen || desktopPreviews.isShowing)
+                    feed.isOpen)
             }
         )
         // A launch from the drawer leaves it open behind the app (unless Close
@@ -2854,8 +2792,8 @@ class LauncherActivity :
     }
 
     // Everything the home screen can have standing over its default page:
-    // menus, popups, edit mode, the page previews, a widget resize frame, the
-    // feed, the drawer, search and move mode - then the page itself. Two
+    // menus, popups, edit mode, a widget resize frame, the feed, the drawer,
+    // search and move mode - then the page itself. Two
     // callers: the home press, and the screen turning off (which keeps the
     // page, as does a press made in another app).
     //
@@ -2891,10 +2829,6 @@ class LauncherActivity :
         activeFolderPopup = null
         if (::editMode.isInitialized && editMode.isOpen) {
             editMode.exit(animate)
-            closed = true
-        }
-        if (desktopPreviews.isShowing) {
-            desktopPreviews.dismiss(instant = !animate)
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
@@ -4062,8 +3996,8 @@ class LauncherActivity :
     // A page goes with everything on it (#215). Its widgets keep their host
     // ids while the Undo bar shows, so Undo brings the same widgets back;
     // they go once the bar ends without one. `onRemoved` runs once the page
-    // has gone, `onUndo` once Undo is tapped.
-    private fun removePageWithUndo(page: Int, onUndo: () -> Unit = {}, onRemoved: () -> Unit = {}) {
+    // has gone.
+    private fun removePageWithUndo(page: Int, onRemoved: () -> Unit = {}) {
         val count = workspaceAdapter.realPageCount
         viewModel.removePageWithItems(page) { removed ->
             onRemoved()
@@ -4076,10 +4010,7 @@ class LauncherActivity :
                 .setAction(R.string.undo) {
                     viewModel.restorePage(removed)
                     followRemovedPages(count, removed.page)
-                    onUndo()
                 }
-            // Over the Desktop previews scrim, so Undo isn't a tap on the scrim.
-            if (desktopPreviews.isShowing) snackbar.view.elevation = dp(OVER_PREVIEWS_ELEVATION_DP)
             // In edit mode, over the peeking Widgets sheet rather than under it.
             when {
                 ::editMode.isInitialized && editMode.isOpen -> snackbar.anchorView = binding.editWidgetSheet
@@ -4152,7 +4083,7 @@ class LauncherActivity :
         viewModel.state.value.prefs.removeEmptyPages &&
             !drag.isArmed && !drag.isActive && drag.settlingItemId == null &&
             !(::editMode.isInitialized && editMode.isOpen) &&
-            !desktopPreviews.isShowing && pendingEditAddPage == null && undoSnackbar == null &&
+            pendingEditAddPage == null && undoSnackbar == null &&
             binding.workspacePager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE &&
             workspaceAdapter.realPageCount > 1 && !workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
 
@@ -5683,7 +5614,7 @@ class LauncherActivity :
     // Only a tap the home screen itself is showing for. Edit mode's own tap
     // closes edit mode, and a tap with a widget's resize frame up takes the
     // frame down (onCanvasTap): the launcher acted on those, so they are not
-    // the wallpaper's. The drawer, search, the feed and the previews sit over
+    // the wallpaper's. The drawer, search and the feed sit over
     // the page and take its touches themselves, and a swipe that opens one
     // cancels the page's stream mid-gesture - but one that is already coming
     // in as the finger lifts must not slip a tap through underneath it, as
@@ -5691,7 +5622,6 @@ class LauncherActivity :
     private fun wallpaperTakesTaps(): Boolean =
         !(::editMode.isInitialized && editMode.isOpen) &&
             widgets.activeResizeFrame == null &&
-            !desktopPreviews.isShowing &&
             !(::drawer.isInitialized && drawer.isVisible) &&
             !(::search.isInitialized && search.isOpen) &&
             !feedOpen
@@ -5734,8 +5664,6 @@ class LauncherActivity :
         // Above the drawer (12dp), the edit sheet (14dp) and the search
         // window (16dp); below the drop targets (20dp).
         private const val OVER_OVERLAYS_ELEVATION_DP = 18f
-        // Above the Desktop previews scrim (24dp).
-        private const val OVER_PREVIEWS_ELEVATION_DP = 26f
         // How close to rest a settling page lets a press through as a press.
         private const val SETTLE_TAP_THROUGH_DP = 48
 

@@ -1092,17 +1092,6 @@
 
     <issue
         id="UseKtx"
-        message="Use the KTX function `createBitmap` instead?"
-        errorLine1="        val bitmap = Bitmap.createBitmap("
-        errorLine2="                     ^">
-        <location
-            file="src/main/java/com/supernova/launcher/ui/DesktopPreviewsOverlay.kt"
-            line="241"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
         message="Use the KTX extension function `Canvas.withTranslation` instead?"
         errorLine1="                canvas.save()"
         errorLine2="                ~~~~~~~~~~~~~">
@@ -1726,28 +1715,6 @@
             file="src/main/java/com/supernova/launcher/ui/AppEditSheet.kt"
             line="74"
             column="42"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="                    text = (page + 1).toString()"
-        errorLine2="                            ~~~~~~~~">
-        <location
-            file="src/main/java/com/supernova/launcher/ui/DesktopPreviewsOverlay.kt"
-            line="170"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Number formatting does not take into account locale settings. Consider using `String.format` instead."
-        errorLine1="                    text = (page + 1).toString()"
-        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/supernova/launcher/ui/DesktopPreviewsOverlay.kt"
-            line="170"
-            column="28"/>
     </issue>
 
     <issue

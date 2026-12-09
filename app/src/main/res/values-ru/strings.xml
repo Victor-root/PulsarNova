@@ -5,9 +5,6 @@
     <string name="add_page">Добавить страницу</string>
     <string name="remove_page">Удалить эту страницу</string>
     <string name="page_removed">Страница удалена</string>
-    <string name="set_default_page">Сделать главной страницей</string>
-    <string name="move_page_left">Сдвинуть страницу влево</string>
-    <string name="move_page_right">Сдвинуть страницу вправо</string>
     <string name="settings_title">Настройки лаунчера</string>
     <string name="search_apps">Поиск приложений</string>
     <string name="drawer_search_hint">Поиск</string>

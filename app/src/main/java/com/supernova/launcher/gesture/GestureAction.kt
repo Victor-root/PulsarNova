@@ -82,17 +82,6 @@ enum class GestureAction {
 // target of an app or shortcut to open after it (#394); "" derives from the legacy homeSearch boolean so
 // pre-phase-4 configurations keep behaving identically.
 object HomeButtonAction {
-
-    // The launcher actions its picker offers: the ones that make sense for a
-    // home re-press (nothing that needs the accessibility service). Nothing,
-    // the apps and their shortcuts are the picker's own.
-    val choices = listOf(
-        GestureAction.OPEN_SEARCH,
-        GestureAction.OPEN_DRAWER,
-        GestureAction.EXPAND_NOTIFICATIONS,
-        GestureAction.DEFAULT_PAGE
-    )
-
     fun effective(homeButtonAction: String, homeSearch: Boolean): GestureBinding =
         if (homeButtonAction.isEmpty()) {
             GestureBinding(if (homeSearch) GestureAction.OPEN_SEARCH else GestureAction.NONE)
@@ -114,10 +103,10 @@ object GestureDefaults {
         Gesture.SWIPE_UP to GestureBinding(GestureAction.OPEN_DRAWER),
         Gesture.SWIPE_DOWN to GestureBinding(GestureAction.EXPAND_NOTIFICATIONS),
         Gesture.DOUBLE_TAP to GestureBinding(GestureAction.NONE),
-        Gesture.PINCH_IN to GestureBinding(GestureAction.NONE),
-        Gesture.PINCH_OUT to GestureBinding(GestureAction.NONE),
-        Gesture.TWO_FINGER_SWIPE_UP to GestureBinding(GestureAction.NONE),
-        Gesture.TWO_FINGER_SWIPE_DOWN to GestureBinding(GestureAction.NONE),
+        Gesture.PINCH_IN to GestureBinding(GestureAction.DESKTOP_PREVIEWS),
+        Gesture.PINCH_OUT to GestureBinding(GestureAction.RECENTS),
+        Gesture.TWO_FINGER_SWIPE_UP to GestureBinding(GestureAction.OPEN_SETTINGS),
+        Gesture.TWO_FINGER_SWIPE_DOWN to GestureBinding(GestureAction.OPEN_SEARCH),
         Gesture.SWIPE_LEFT to GestureBinding(GestureAction.NONE),
         Gesture.SWIPE_RIGHT to GestureBinding(GestureAction.NONE),
         Gesture.DOUBLE_TAP_SWIPE_UP to GestureBinding(GestureAction.NONE),

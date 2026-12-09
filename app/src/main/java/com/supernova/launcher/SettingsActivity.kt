@@ -574,7 +574,8 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             editHomeButton = {
-                showActionPicker(getString(R.string.home_button_action), HomeButtonAction.choices, ::saveHomeButton)
+                val title = getString(R.string.home_button_action)
+                showActionPicker(title, GestureDefaults.pickerActions, ::saveHomeButton)
             },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,

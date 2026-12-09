@@ -120,7 +120,11 @@ internal object LayoutConverter {
                 smartFolders = base.smartFolders && groups == null,
                 drawerGroups = groups?.let { DrawerGroupConverter.merged(it, base.drawerGroups, maker.phone) }
                     ?: base.drawerGroups
-            ).let { layout.nova?.let { backup -> NovaLook.applied(backup.prefs, it) } ?: it }
+            ).let {
+                layout.nova?.let { backup ->
+                    NovaGestures.applied(backup.prefs, NovaLook.applied(backup.prefs, it), maker.phone)
+                } ?: it
+            }
         }
 
         // Page numbers as Supernova counts them. Ids that only order the
@@ -320,7 +324,8 @@ internal object LayoutConverter {
         "GOTO_DEFAULT_SCREEN" to GestureAction.DEFAULT_PAGE,
         "TOGGLE_DOCK" to GestureAction.TOGGLE_DOCK,
         "TOGGLE_STATUS_BAR" to GestureAction.TOGGLE_STATUS_BAR,
-        "ASSIST" to GestureAction.ASSISTANT
+        "ASSIST" to GestureAction.ASSISTANT,
+        "NOVA_NOW" to GestureAction.OPEN_FEED
     )
     private val NOT_IN_FOLDERS = setOf(ForeignKind.FOLDER, ForeignKind.WIDGET)
     private const val EDGE = 0.05f
@@ -328,8 +333,8 @@ internal object LayoutConverter {
     const val OWN_ACTION = "LAUNCHER_ACTION"
     private const val GOTO_SCREEN = "GOTO_SCREEN"
     const val PAGE_NUMBER = "PAGE_NUMBER"
-    private const val ACTION_MAIN = "android.intent.action.MAIN"
-    private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
+    internal const val ACTION_MAIN = "android.intent.action.MAIN"
+    internal const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
 }
 
 // A count the backup states, held to the setting's range; the setting as it

@@ -5,9 +5,6 @@
     <string name="add_page">Ajouter une page</string>
     <string name="remove_page">Supprimer cette page</string>
     <string name="page_removed">Page supprimée</string>
-    <string name="set_default_page">Définir comme page d’accueil</string>
-    <string name="move_page_left">Déplacer la page vers la gauche</string>
-    <string name="move_page_right">Déplacer la page vers la droite</string>
     <string name="settings_title">Paramètres du lanceur</string>
     <string name="search_apps">Rechercher des applis</string>
     <string name="drawer_search_hint">Rechercher</string>
