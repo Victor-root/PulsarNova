@@ -139,6 +139,10 @@ class AppDrawerAdapter(
     var tileContentPx: Int = 0
     var tileCompactPx: Int = 0
 
+    // Whether a two-line label has its tile's whole room, not the narrower
+    // one the pages' and the home screen's labels keep.
+    var fullWidthLabels = true
+
     // A tile's content height at the current icon size and label style
     // (tileContentPx, then tileCompactPx), taken from the app whose label
     // runs longest, the likeliest to wrap; null with no apps or no column
@@ -515,7 +519,7 @@ class AppDrawerAdapter(
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
         ItemDrawerAppBinding.inflate(inflater, parent, false).also {
             PressScale.attachIcon(it.appIcon)
-            LabelFit.uncap(it.appLabel)
+            if (fullWidthLabels) LabelFit.uncap(it.appLabel)
         }
 
     private fun rowBinding(inflater: LayoutInflater, parent: ViewGroup) =

@@ -799,13 +799,13 @@ class DrawerController(
         binding.drawerSearchResults.setPadding(0, 0, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
-        val restPad = if (currentStyle == DrawerStyle.VERTICAL_GRID) 0 else context.dp(18)
+        val restPad = if (currentStyle == DrawerStyle.VERTICAL_LIST) context.dp(18) else 0
         binding.drawerRecycler.setPadding(sidePad, topPad, sidePad, restPad + listInset + bottomPad)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
-        binding.drawerPager.setPadding(0, topPad, 0, context.dp(18) + listInset + bottomPad)
+        binding.drawerPager.setPadding(0, topPad, 0, restPad + listInset + bottomPad)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -852,12 +852,12 @@ class DrawerController(
         )
     }
 
-    // Nothing above the grid: no search field at the top and no tab bar.
+    // Nothing above the grid or the pages: no search field at the top and no tab bar.
     private fun isGridUnderBar(): Boolean {
         val sheet = binding.drawerSheet
         val tabsAbove = binding.drawerTabs.visibility == View.VISIBLE &&
             sheet.indexOfChild(binding.drawerTabs) < sheet.indexOfChild(binding.drawerListContainer)
-        return currentStyle == DrawerStyle.VERTICAL_GRID && !(searchFieldVisible && !searchAtBottom) && !tabsAbove
+        return currentStyle != DrawerStyle.VERTICAL_LIST && !(searchFieldVisible && !searchAtBottom) && !tabsAbove
     }
 
     // Rows scrolled under the status bar are dimmed there.
@@ -3056,7 +3056,10 @@ class DrawerController(
     private inner class PageHolder(private val recycler: RecyclerView) :
         RecyclerView.ViewHolder(recycler) {
 
-        private val pageAdapter = newCellAdapter().also { recycler.adapter = it }
+        private val pageAdapter = newCellAdapter().also {
+            it.fullWidthLabels = false
+            recycler.adapter = it
+        }
 
         init {
             // A page's worth of spare tiles: a page bound to another slice
