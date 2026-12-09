@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dots of the app search logo, without its magnifier; tinted by the caller. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M0.10000000000000009,8.3a2.6,2.6 0,1 0,5.2,0a2.6,2.6 0,1 0,-5.2,0zM9.9,8.3a2.6,2.6 0,1 0,5.2,0a2.6,2.6 0,1 0,-5.2,0zM0.10000000000000009,18.3a2.6,2.6 0,1 0,5.2,0a2.6,2.6 0,1 0,-5.2,0zM9.9,18.3a2.6,2.6 0,1 0,5.2,0a2.6,2.6 0,1 0,-5.2,0zM19.7,18.3a2.6,2.6 0,1 0,5.2,0a2.6,2.6 0,1 0,-5.2,0z" />
+</vector>

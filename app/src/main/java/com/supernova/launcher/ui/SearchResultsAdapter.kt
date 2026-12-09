@@ -258,6 +258,14 @@ class SearchResultsAdapter(
         notifyRowsChanged()
     }
 
+    // The search window's empty state: a tab's apps in the grid, nothing else.
+    fun submitWindowApps(prefs: LauncherPrefs, apps: List<LaunchableApp>) {
+        this.prefs = prefs
+        rows.clear()
+        if (apps.isNotEmpty()) rows.add(Row.AppGrid(apps.map { SearchResult.App(it) }, emptyList()))
+        notifyRowsChanged()
+    }
+
     override fun getItemCount(): Int = rows.size
 
     override fun getItemViewType(position: Int): Int = when (val row = rows[position]) {
