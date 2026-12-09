@@ -53,6 +53,7 @@ enum class FolderPreviewStyle {
 // else the icons'), and can carry an accent outline; member icons are kept
 // inside the plate. It is dressed as the icons are: a glass pane for
 // iconGlass, the icons' drop shadow for iconShadow.
+@Suppress("LongParameterList")
 class FolderIconDrawable(
     private val members: List<Drawable>,
     private val sizePx: Int,
@@ -69,12 +70,19 @@ class FolderIconDrawable(
     // gets; OFF fills it with plateColor.
     private val glass: IconGlass = IconGlass.OFF,
     // The icons' drop shadow, cast by the plate's outline.
-    private val shadow: Boolean = false
+    private val shadow: Boolean = false,
+    // The thin ring on the plate's edge (see rimColor); 0 draws none.
+    rimColor: Int = 0
 ) : Drawable() {
 
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = plateColor
     }
+    private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = rimColor
+        this.style = Paint.Style.STROKE
+    }
+
     // The plate's pane takes the colour without its alpha; the glass sets
     // how much of it shows.
     private val paneColor = plateColor or OPAQUE_ALPHA
@@ -180,6 +188,12 @@ class FolderIconDrawable(
             }
             if (glass == IconGlass.OFF) {
                 drawPath(local, platePaint)
+                if (rimPaint.color != 0) {
+                    // Twice the width, clipped to the plate: the ring sits on
+                    // its outer edge and the plate is not inset.
+                    rimPaint.strokeWidth = 2f * size * RIM_WIDTH / BASE_SIZE
+                    withClip(local) { drawPath(local, rimPaint) }
+                }
             } else {
                 withClip(local) { painter.drawPane(this, glass, paneColor, size, bounds.height()) }
                 painter.drawEdge(this, local, glass, size, bounds.height())
@@ -399,11 +413,19 @@ class FolderIconDrawable(
 
         fun glassFor(prefs: LauncherPrefs): IconGlass = prefs.iconGlass
 
+        // The plate's ring: grey in the dark, white in the light.
+        fun rimColor(night: Boolean): Int = if (night) RIM_DARK else RIM_LIGHT
+
         private const val OPAQUE_ALPHA = 0xFF000000.toInt()
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
         private const val SHADOW_BLUR = 2f
         private const val SHADOW_DROP = 1f
+
+        // About 2.5 px at density 3, so 0.83 dp at the 48 dp base size.
+        private const val RIM_WIDTH = 0.83f
+        private const val RIM_DARK = 0xFF80868B.toInt()
+        private const val RIM_LIGHT = Color.WHITE
         private val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
         // Stateless apart from its grain tile, which every plate can share.
         private val painter = GlassPainter()

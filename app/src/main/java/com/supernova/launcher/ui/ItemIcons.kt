@@ -20,6 +20,7 @@ import com.supernova.launcher.notification.BadgeTarget
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemeEngine
 
 // The icons the launcher draws beyond an app's own: a folder's preview (or
 // the picture or pack icon picked for it), a shortcut's stored picture, and
@@ -362,7 +363,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             outlineWidthPx = 2f * context.resources.displayMetrics.density,
             prioritizeFirst = prefs.folderPrioritizeFirst,
             glass = FolderIconDrawable.glassFor(prefs),
-            shadow = prefs.iconShadow
+            shadow = prefs.iconShadow,
+            rimColor = FolderIconDrawable.rimColor(ThemeEngine.isNight(context, prefs))
         )
     }
 

@@ -1891,7 +1891,10 @@ class SettingsActivity : AppCompatActivity() {
                     outlineWidthPx = 2f * resources.displayMetrics.density,
                     prioritizeFirst = prefs.folderPrioritizeFirst,
                     glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
-                    shadow = prefs.iconShadow
+                    shadow = prefs.iconShadow,
+                    rimColor = com.supernova.launcher.ui.FolderIconDrawable.rimColor(
+                        com.supernova.launcher.ui.theme.ThemeEngine.isNight(this, prefs)
+                    )
                 )
             )
         }
