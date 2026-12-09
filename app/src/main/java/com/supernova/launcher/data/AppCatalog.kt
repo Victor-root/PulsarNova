@@ -856,6 +856,13 @@ class AppCatalog(
         return className?.takeIf { activities.isEmpty() || it in activities } ?: activities.firstOrNull()
     }
 
+    // The label the app's activity carries now, null when it is not here.
+    fun appLabel(packageName: String, className: String, userSerial: Long): String? {
+        val user = userForSerial(userSerial) ?: return null
+        return runCatching { launcherApps.getActivityList(packageName, user) }.getOrDefault(emptyList())
+            .firstOrNull { it.componentName.className == className }?.label?.toString()?.takeIf { it.isNotBlank() }
+    }
+
     fun isInstalled(packageName: String, userSerial: Long): Boolean {
         val user = userForSerial(userSerial) ?: return false
         return runCatching { launcherApps.isPackageEnabled(packageName, user) }.getOrDefault(false)

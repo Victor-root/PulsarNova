@@ -34,10 +34,13 @@ internal object LayoutConverter {
     )
 
     // What the conversion has to ask the phone.
+    @Suppress("LongParameterList")
     class Phone(
         // The activity to launch for an app whose own is gone or unnamed.
         val activityFor: (packageName: String, className: String?, userSerial: Long) -> String? =
             { _, className, _ -> className },
+        // The app's label as it is now, null where the app is not installed.
+        val appLabel: (packageName: String, className: String, userSerial: Long) -> String? = { _, _, _ -> null },
         // A kept icon as the text LauncherItem.iconBase64 holds.
         val encodeIcon: (ByteArray) -> String? = { null },
         // The widget's name, null where its app is not installed.

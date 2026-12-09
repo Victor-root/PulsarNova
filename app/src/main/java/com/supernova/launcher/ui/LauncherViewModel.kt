@@ -1837,6 +1837,7 @@ class LauncherViewModel(
                 preferences.snapshot(),
                 LayoutConverter.Phone(
                     activityFor = catalog::launchActivity,
+                    appLabel = catalog::appLabel,
                     encodeIcon = { bytes ->
                         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                             ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)

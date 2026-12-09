@@ -133,6 +133,33 @@ class NovaImportTest {
     }
 
     @Test
+    fun appsFollowTheirLabelUnlessRenamed() {
+        val labelled = LayoutConverter.Phone(
+            encodeIcon = { "icon" },
+            newId = { "id${nextId++}" },
+            appLabel = { pkg, _, _ -> mapOf("a.a" to "Calendar", "b.b" to "Mail")[pkg] }
+        )
+        val rows = listOf(
+            row(1, 0, -100, "screen" to 3L, "title" to "Agenda", "intent" to app("a.a/.A")),
+            row(
+                2, 0, -100, "screen" to 3L, "cellX" to 1.0, "title" to "Post", "novaFlags" to 2L,
+                "intent" to app("b.b/.B")
+            ),
+            row(3, 0, -100, "screen" to 3L, "cellX" to 2.0, "title" to "Gone", "intent" to app("c.c/.C"))
+        )
+        val items = LayoutConverter.convert(
+            BackupLayouts.layout(BackupContents(tables = mapOf("favorites" to rows), prefs = prefs))!!,
+            LauncherPrefs(),
+            labelled
+        ).items.associateBy { it.packageName }
+        assertEquals("Calendar", items.getValue("a.a").label)
+        assertNull(items.getValue("a.a").appEdit)
+        assertEquals("Mail", items.getValue("b.b").label)
+        assertEquals("Post", items.getValue("b.b").appEdit?.customLabel)
+        assertEquals("Gone", items.getValue("c.c").label)
+    }
+
+    @Test
     fun lookComesOver() {
         val prefs = convert(listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))).prefs
         assertEquals(1.3030567f, prefs.iconScale)
