@@ -2,6 +2,12 @@ package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.SearchWindowMode
+import com.supernova.launcher.gesture.ActionShortcut
+import com.supernova.launcher.gesture.GestureBinding
+import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.HomeButtonAction
+import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderMode
@@ -50,7 +56,7 @@ internal object NovaLook {
         }
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
-        return NovaColors.applied(nova, home(folders(drawer(out, nova), nova), nova))
+        return NovaColors.applied(nova, homeButton(home(folders(drawer(out, nova), nova), nova), nova))
     }
 
     private fun desktop(prefs: LauncherPrefs, cells: Cells): LauncherPrefs = prefs.copy(
@@ -87,8 +93,34 @@ internal object NovaLook {
         drawerFastScroller = nova["drawer_fastscroll"]?.toBooleanStrictOrNull() ?: prefs.drawerFastScroller,
         drawerFoldersFirst = nova["drawer_folders_before_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFoldersFirst,
         drawerAutoClose = nova["drawer_autoclose"]?.toBooleanStrictOrNull() ?: prefs.drawerAutoClose,
-        smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders
+        smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders,
+        searchWindowMode = SearchWindowMode.WINDOW.takeIf { nova["immersive_drawer_search"] == "false" }
+            ?: prefs.searchWindowMode,
+        searchBarConfig = drawerSearchBar(prefs, nova)
     )
+
+    // The drawer's own search field, which a backup can place nowhere.
+    private fun drawerSearchBar(prefs: LauncherPrefs, nova: Map<String, String>): String {
+        if (nova["drawer_searchbar_position"] != NONE) return prefs.searchBarConfig
+        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        return bars.copy(drawer = bars.drawer.copy(placement = DrawerBarPlacement.HIDDEN.name)).encode()
+    }
+
+    // The home button's second press, when the backup names one of the launcher's
+    // own actions the button offers, and whether it needs the default page.
+    private fun homeButton(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
+        val extras = IntentText.parse(nova["home_button_intent"])?.extras.orEmpty()
+        val action = extras[LayoutConverter.OWN_ACTION]
+            ?.let { LayoutConverter.ownAction(it, extras[LayoutConverter.PAGE_NUMBER]) }
+            ?.let(ActionShortcut::decode)?.action
+            ?.takeIf { it in HomeButtonAction.choices }
+        val stored = action?.let { GestureDefaults.encodeBinding(GestureBinding(it)) }
+        return prefs.copy(
+            homeButtonAction = stored ?: prefs.homeButtonAction,
+            homeButtonOnMainPage = nova["home_button_action_default_page_only"]?.toBooleanStrictOrNull()
+                ?: prefs.homeButtonOnMainPage
+        )
+    }
 
     // The window: "mode:alpha:color:radius:shadow:name:columns:rows:scroll:...";
     // the icon: "shape:style:...". The icon's plate takes the window's colour.

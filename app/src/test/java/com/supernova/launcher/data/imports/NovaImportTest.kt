@@ -3,8 +3,10 @@ package com.supernova.launcher.data.imports
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.IndicatorStyle
@@ -54,6 +56,11 @@ class NovaImportTest {
         "desktop_width_margin" to "NONE",
         "desktop_scroll_indicator" to "LINE",
         "searchbar_placement" to "NONE",
+        "immersive_drawer_search" to "false",
+        "drawer_searchbar_position" to "NONE",
+        "home_button_intent" to
+            "Search\$#Intent;action=a.ACTION;component=a.a/.Handler;S.LAUNCHER_ACTION=APP_SEARCH;end",
+        "home_button_action_default_page_only" to "false",
         "folder_icon_config" to "DEFAULT:RADIAL_5:true:#40302:255:true:false",
         "night_mode" to "AUTO",
         "night_mode_auto_folder" to "true",
@@ -188,6 +195,11 @@ class NovaImportTest {
         assertEquals(FolderScroll.VERTICAL, prefs.folderScroll)
         assertEquals(List(4) { 48f }, StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii)
         assertEquals("NONE", SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement)
+        assertEquals(SearchWindowMode.WINDOW, prefs.searchWindowMode)
+        val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        assertEquals(DrawerBarPlacement.HIDDEN, DrawerBarPlacement.fromConfig(drawerBar))
+        assertEquals("OPEN_SEARCH", prefs.homeButtonAction)
+        assertFalse(prefs.homeButtonOnMainPage)
         assertEquals(FolderPreviewStyle.RADIAL, prefs.folderPreviewStyle)
         assertTrue(prefs.folderMatchWindowColor)
         assertEquals(ThemeMode.AUTO, prefs.themeMode)
