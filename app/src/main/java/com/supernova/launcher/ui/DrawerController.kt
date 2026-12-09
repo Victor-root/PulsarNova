@@ -799,13 +799,12 @@ class DrawerController(
         binding.drawerSearchResults.setPadding(0, 0, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
-        val restPad = if (currentStyle == DrawerStyle.VERTICAL_LIST) context.dp(18) else 0
-        binding.drawerRecycler.setPadding(sidePad, topPad, sidePad, restPad + listInset + bottomPad)
+        binding.drawerRecycler.setPadding(sidePad, topPad, sidePad, listInset + bottomPad)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
-        binding.drawerPager.setPadding(0, topPad, 0, restPad + listInset + bottomPad)
+        binding.drawerPager.setPadding(0, topPad, 0, listInset + bottomPad)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -857,7 +856,7 @@ class DrawerController(
         val sheet = binding.drawerSheet
         val tabsAbove = binding.drawerTabs.visibility == View.VISIBLE &&
             sheet.indexOfChild(binding.drawerTabs) < sheet.indexOfChild(binding.drawerListContainer)
-        return currentStyle != DrawerStyle.VERTICAL_LIST && !(searchFieldVisible && !searchAtBottom) && !tabsAbove
+        return !(searchFieldVisible && !searchAtBottom) && !tabsAbove
     }
 
     // Rows scrolled under the status bar are dimmed there.
@@ -2402,8 +2401,7 @@ class DrawerController(
         if (tileLook != null) {
             return (tileLook.iconPx * tileLook.fit.iconScale).roundToInt().coerceAtLeast(1) to tileLook.fit.labelScale
         }
-        val baseDp = if (currentStyle == DrawerStyle.VERTICAL_LIST) ROW_ICON_DP else TILE_ICON_DP
-        val iconSizePx = (context.dp(baseDp) * drawnIconScale(prefs)).toInt()
+        val iconSizePx = (context.dp(TILE_ICON_DP) * drawnIconScale(prefs)).toInt()
             .coerceAtMost((gridWidthPx() / columns).coerceAtLeast(1))
         return iconSizePx to 1f
     }
@@ -3365,8 +3363,6 @@ class DrawerController(
         const val SEARCH_ZONE_DP = 77
         const val STATUS_SCRIM_COLOR = 0x40000000
         const val TILE_MIN_HEIGHT_DP = 98
-        // The icon box item_drawer_app_row declares.
-        const val ROW_ICON_DP = 40
         // The search field's end inset alone, and beside its action buttons
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16

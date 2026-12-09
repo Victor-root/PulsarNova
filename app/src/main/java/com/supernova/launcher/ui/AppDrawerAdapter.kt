@@ -653,6 +653,7 @@ class AppDrawerAdapter(
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
+            labelPrefs?.let { CellGeometry.insetIcon(binding.appIcon, it, appCatalog) }
             bindIcon(binding.appIcon, app)
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
@@ -697,6 +698,7 @@ class AppDrawerAdapter(
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
+            labelPrefs?.let { CellGeometry.insetIcon(binding.appIcon, it, appCatalog) }
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
             binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
