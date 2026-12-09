@@ -1034,7 +1034,7 @@ class SettingsActivity : AppCompatActivity() {
         return buildRootItems(shown).also { rootList = key to it }
     }
 
-    // The root list, grouped: Default launcher on a card of its own,
+    // The root list, grouped: Prime and Default launcher on cards of their own,
     // then the sections in three labelled cards. A section no group names
     // (a new one) joins the last card, so it is never lost from the list.
     private fun buildRootItems(shown: List<SettingsSection>): List<SettingItem> {
@@ -1053,6 +1053,7 @@ class SettingsActivity : AppCompatActivity() {
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
+            add(primeLink())
             add(
                 SettingItem.SectionLink(
                     R.string.default_launcher,
@@ -1092,6 +1093,16 @@ class SettingsActivity : AppCompatActivity() {
             add(restartLink())
         }
     }
+
+    // The joke entry heading the list, on a card of its own.
+    private fun primeLink(): SettingItem.SectionLink =
+        SettingItem.SectionLink(
+            R.string.prime_title,
+            icon = R.drawable.ic_prime_crown,
+            subtitle = { getString(R.string.prime_subtitle) },
+            onClick = { startActivity(Intent(this, PrimeActivity::class.java)) },
+            prime = true
+        )
 
     // Last in the App card, under Labs (#293): a launcher is hard to
     // restart from outside, so the root list offers it directly.

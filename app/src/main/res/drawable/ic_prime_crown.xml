@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Prime crown, filled; tinted by its user. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,8 L7.5,12 L12,5 L16.5,12 L21,8 L19.5,18 H4.5 Z M4.5,19.5 H19.5 V21 H4.5 Z" />
+</vector>

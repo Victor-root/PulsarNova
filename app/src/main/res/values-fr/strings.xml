@@ -1151,4 +1151,22 @@
     <string name="a11y_taller">Agrandir en hauteur</string>
     <string name="a11y_shorter">Réduire en hauteur</string>
     <string name="a11y_no_room">Aucun emplacement libre ici</string>
+
+    <string name="prime_title">PulsarNova Prime</string>
+    <string name="prime_subtitle">Débloquez tout le potentiel</string>
+    <string name="prime_tag">PRIME</string>
+    <string name="prime_tagline">Vous l\'avez déjà. Vous l\'avez toujours eu.</string>
+    <string name="prime_price">0,00 €</string>
+    <string name="prime_price_period">/ pour toujours</string>
+    <string name="prime_perk_options">Toutes les options, sans exception</string>
+    <string name="prime_perk_features">Gestes, pastilles, groupes du tiroir : inclus</string>
+    <string name="prime_perk_privacy">Aucune pub, aucun traceur, aucun compte</string>
+    <string name="prime_perk_subscription">Pas d\'abonnement, pas de clé à installer</string>
+    <string name="prime_perk_open">Le code est ouvert, vérifiez vous-même</string>
+    <string name="prime_dont_buy">Ne pas acheter Prime</string>
+    <string name="prime_reply_1">Excellent choix. Vous gardez Prime quand même.</string>
+    <string name="prime_reply_2">Achat non effectué avec succès. 0,00 € non débités.</string>
+    <string name="prime_reply_3">Vous avez économisé 0,00 €. Encore.</string>
+    <string name="prime_reply_4">Impossible de ne pas l\'avoir : Prime est déjà là. Une étoile sur le projet, peut-être ?</string>
+    <string name="prime_footer">PulsarNova est un logiciel libre (AGPL‑3.0). La version de base est déjà la version premium.</string>
 </resources>

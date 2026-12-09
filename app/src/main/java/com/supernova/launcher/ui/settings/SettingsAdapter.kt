@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Outline
 import android.view.LayoutInflater
 import android.view.View
@@ -9,7 +10,9 @@ import android.view.ViewOutlineProvider
 import android.widget.CompoundButton
 import android.widget.SeekBar
 import androidx.annotation.StringRes
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ItemSettingAccordionBinding
@@ -107,7 +110,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         isGroupCard(position) && (!isGroupCard(position + 1) || breaksBefore(position + 1))
 
     private fun breaksBefore(position: Int): Boolean =
-        visible[position] is SettingItem.Accordion
+        visible[position] is SettingItem.Accordion ||
+            (visible.getOrNull(position - 1) as? SettingItem.SectionLink)?.prime == true
 
     private val openHere: MutableSet<Int>
         get() = expandedAccordions.getOrPut(page) { mutableSetOf() }
@@ -684,6 +688,15 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.SectionLink, prefs: LauncherPrefs) {
             binding.sectionTitle.setText(item.title)
+            binding.sectionTag.isVisible = item.prime
+            binding.sectionTile.setBackgroundResource(
+                if (item.prime) R.drawable.bg_prime_rounded else R.drawable.bg_settings_tile
+            )
+            binding.root.setBackgroundResource(if (item.prime) R.drawable.bg_prime_row else 0)
+            binding.sectionIcon.imageTintList = ColorStateList.valueOf(
+                if (item.prime) Color.WHITE
+                else MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent)
+            )
             if (item.icon != 0) {
                 binding.sectionIcon.setImageResource(item.icon)
             } else {

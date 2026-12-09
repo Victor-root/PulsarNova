@@ -85,4 +85,8 @@
     <color name="onboardingTextQuiet">#9EFFFFFF</color>
     <color name="onboardingTrack">#38FFFFFF</color>
     <color name="onboardingSummary">#B8FFFFFF</color>
+    <!-- PulsarNova Prime: the gold entry and its red page header. -->
+    <color name="primeGold">#C9962B</color>
+    <color name="primeRedStart">#FF3B3B</color>
+    <color name="primeRedEnd">#8B0A1A</color>
 </resources>

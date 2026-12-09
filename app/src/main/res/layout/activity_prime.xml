@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/primeRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- The red header runs under the status bar; its top padding is
+                 the bar's height plus the design's, set from the insets. -->
+            <LinearLayout
+                android:id="@+id/primeHero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_prime_gradient"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingBottom="@dimen/space_ml"
+                android:paddingTop="@dimen/space_xl">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_prime_crown" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/prime_title"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/text_headline"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:gravity="center"
+                    android:text="@string/prime_tagline"
+                    android:textColor="#E6FFFFFF"
+                    android:textSize="@dimen/text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/prime_price"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/text_display"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:text="@string/prime_price_period"
+                        android:textColor="#D9FFFFFF"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingVertical="@dimen/space_md">
+
+                <include layout="@layout/item_prime_perk" android:id="@+id/perkOptions" />
+                <include layout="@layout/item_prime_perk" android:id="@+id/perkFeatures" />
+                <include layout="@layout/item_prime_perk" android:id="@+id/perkPrivacy" />
+                <include layout="@layout/item_prime_perk" android:id="@+id/perkSubscription" />
+                <include layout="@layout/item_prime_perk" android:id="@+id/perkOpen" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/primeButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_ml"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:background="@drawable/bg_prime_rounded"
+                android:minHeight="48dp"
+                android:text="@string/prime_dont_buy"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_body"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingBottom="@dimen/space_ml"
+                android:text="@string/prime_footer"
+                android:textColor="@color/settingsTextSecondary"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

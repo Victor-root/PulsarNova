@@ -28,4 +28,5 @@
     <color name="settingsWarn">#FFB077</color>
     <color name="settingsWarnTile">#29FFB077</color>
     <color name="settingsOk">#5FD3A6</color>
+    <color name="primeGold">#E0B04A</color>
 </resources>

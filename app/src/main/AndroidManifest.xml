@@ -196,6 +196,12 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.settings" />
 
+        <!-- The joke page behind Settings' Prime entry. -->
+        <activity
+            android:name=".PrimeActivity"
+            android:exported="false"
+            android:label="@string/prime_title" />
+
         <!-- The "Supernova Settings" entry in Supernova's own drawer
              (OwnSettings), hideable via Hide apps. No LAUNCHER filter: other
              launchers and pickers see one entry for the app, Supernova itself,

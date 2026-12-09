@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prime red on rounded corners: the entry's 40dp tile and the page's button. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="12dp" />
+    <gradient
+        android:angle="315"
+        android:endColor="@color/primeRedEnd"
+        android:startColor="@color/primeRedStart" />
+</shape>

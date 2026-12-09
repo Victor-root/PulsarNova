@@ -170,7 +170,9 @@ sealed class SettingItem {
         @DrawableRes val icon: Int,
         val subtitle: (LauncherPrefs) -> CharSequence? = { null },
         val onClick: () -> Unit,
-        override val visibleIf: (LauncherPrefs) -> Boolean = { true }
+        override val visibleIf: (LauncherPrefs) -> Boolean = { true },
+        // The Prime entry: a gold tag and wash, and a card of its own.
+        val prime: Boolean = false
     ) : SettingItem()
 
     // A group's label, over the card of rows after it. Ends any accordion

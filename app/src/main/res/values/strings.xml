@@ -1273,4 +1273,23 @@
     <string name="a11y_taller">Make taller</string>
     <string name="a11y_shorter">Make shorter</string>
     <string name="a11y_no_room">No free spot there</string>
+
+    <!-- The joke page at the top of Settings: the app is free and has no paid tier. -->
+    <string name="prime_title">PulsarNova Prime</string>
+    <string name="prime_subtitle">Unlock the full potential</string>
+    <string name="prime_tag">PRIME</string>
+    <string name="prime_tagline">You already have it. You always did.</string>
+    <string name="prime_price">€0.00</string>
+    <string name="prime_price_period">/ forever</string>
+    <string name="prime_perk_options">Every option, no exceptions</string>
+    <string name="prime_perk_features">Gestures, badges, drawer groups: included</string>
+    <string name="prime_perk_privacy">No ads, no trackers, no account</string>
+    <string name="prime_perk_subscription">No subscription, no key to install</string>
+    <string name="prime_perk_open">The code is open, check for yourself</string>
+    <string name="prime_dont_buy">Don\'t buy Prime</string>
+    <string name="prime_reply_1">Excellent choice. You keep Prime anyway.</string>
+    <string name="prime_reply_2">Purchase successfully not made. €0.00 not charged.</string>
+    <string name="prime_reply_3">You saved €0.00. Again.</string>
+    <string name="prime_reply_4">You can\'t not have it: Prime is already here. Maybe star the project?</string>
+    <string name="prime_footer">PulsarNova is free software (AGPL-3.0). The basic version already is the premium version.</string>
 </resources>

@@ -16,6 +16,7 @@
     android:paddingEnd="@dimen/space_xs">
 
     <FrameLayout
+        android:id="@+id/sectionTile"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_settings_tile">
@@ -25,8 +26,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            app:tint="?attr/colorAccent" />
+            android:importantForAccessibility="no" />
     </FrameLayout>
 
     <LinearLayout
@@ -53,6 +53,21 @@
             android:textSize="@dimen/text_secondary"
             android:visibility="gone" />
     </LinearLayout>
+
+    <!-- Prime's tag; hidden on every other entry. -->
+    <TextView
+        android:id="@+id/sectionTag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_sm"
+        android:background="@drawable/bg_prime_tag"
+        android:fontFamily="sans-serif-medium"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:text="@string/prime_tag"
+        android:textColor="@color/primeGold"
+        android:textSize="@dimen/text_caption"
+        android:visibility="gone" />
 
     <!-- Centred in the 48dp control slot, 4dp in from the card. -->
     <ImageView
