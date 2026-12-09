@@ -14,7 +14,6 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ItemIconBinding
-import kotlin.math.roundToInt
 
 class FolderMemberAdapter(
     private val appCatalog: AppCatalog,
@@ -124,21 +123,7 @@ class FolderMemberAdapter(
             binding.label.visibility =
                 if (showLabels && ownEdit(item)?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
-            // icon out past its box, where the tile's padding cut it square
-            // and the label, drawn after it, covered its bottom. The tile now
-            // measures what it draws, so the label sits below the icon. The
-            // box stays inside the tile, so more columns than the icons fit
-            // shrink them instead of clipping them.
-            var box = (baseIconPx * iconScale).toInt()
-            val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
-            if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
-            binding.icon.updateLayoutParams { width = box; height = box }
-            // The picture is a little smaller than its box, and starts at the
-            // tile's top: the box rises by the room it leaves.
-            val inset = (box * (1f - PICTURE_FIT) / 2f).roundToInt()
-            binding.icon.setPadding(inset, inset, inset, inset)
-            binding.icon.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = -inset }
+            sizeIcon()
             val app = item.packageName?.let { pkg ->
                 item.className?.let { cls -> LaunchableApp(pkg, cls, item.label, item.userSerial) }
             }
@@ -161,6 +146,26 @@ class FolderMemberAdapter(
             // A recycled tile drops the last member's swipe first.
             binding.root.setOnTouchListener(null)
             attachSwipe?.invoke(binding.root, item)
+        }
+
+        // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
+        // icon out past its box, where the tile's padding cut it square
+        // and the label, drawn after it, covered its bottom. The tile now
+        // measures what it draws, so the label sits below the icon. The
+        // box stays inside the tile, so more columns than the icons fit
+        // shrink them instead of clipping them. The picture is as big as
+        // on the home screen, and starts PICTURE_TOP_DP under the tile's
+        // top: the box rises by the room it leaves, less that.
+        private fun sizeIcon() {
+            var box = (baseIconPx * iconScale).toInt()
+            val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
+            if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
+            binding.icon.updateLayoutParams { width = box; height = box }
+            labelPrefs?.let { CellGeometry.insetIcon(binding.icon, it, appCatalog) }
+            val top = (PICTURE_TOP_DP * binding.root.resources.displayMetrics.density).toInt()
+            binding.icon.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = top - binding.icon.paddingTop
+            }
         }
 
         // A member's own Edit, as on the home screen (overrideFor): a
@@ -194,8 +199,7 @@ class FolderMemberAdapter(
     }
 
     private companion object {
-        // How much of its box a member's picture fills, measured beside the
-        // launcher this one copies.
-        const val PICTURE_FIT = 0.958f
+        // Measured beside the launcher this one copies.
+        const val PICTURE_TOP_DP = 1
     }
 }
