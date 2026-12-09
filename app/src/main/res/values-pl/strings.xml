@@ -183,6 +183,10 @@
     <string name="drawer_grid">Siatka menu aplikacji</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">Wiersze dzielą między siebie całą wysokość menu aplikacji; przy ustawieniu „Automatycznie” są blisko siebie</string>
+    <string name="drawer_grid_value_land">%1$s, poziomo %2$s</string>
+    <string name="drawer_grid_land_note">W poziomie tryb Auto używa siatki pionowej, poszerzonej do ekranu</string>
+    <string name="grid_portrait">Pionowo</string>
+    <string name="grid_landscape">Poziomo</string>
     <string name="drawer_auto_keyboard">Pokazuj klawiaturę po otwarciu</string>
     <string name="drawer_swipe_indicator">Wskaźnik przesunięcia</string>
     <string name="drawer_swipe_indicator_summary">Umieść małą strzałkę nad dockiem</string>
@@ -311,6 +315,7 @@
     <string name="label_size">Rozmiar etykiety</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Kolor etykiety</string>
+    <string name="style_home_label_color">Kolor etykiet ekranu głównego</string>
     <string name="label_shadow">Cień etykiety</string>
     <string name="icon_shadow">Cień ikony</string>
     <string name="icon_glass">Szklane tło</string>

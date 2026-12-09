@@ -174,6 +174,10 @@
     <string name="drawer_grid">Griglia del cassetto</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">Le righe si dividono l’altezza del cassetto; con “Auto” restano ravvicinate</string>
+    <string name="drawer_grid_value_land">%1$s, orizzontale %2$s</string>
+    <string name="drawer_grid_land_note">In orizzontale, Auto usa la griglia verticale, allargata per adattarsi</string>
+    <string name="grid_portrait">Verticale</string>
+    <string name="grid_landscape">Orizzontale</string>
     <string name="drawer_auto_keyboard">Mostra la tastiera all’apertura</string>
     <string name="drawer_swipe_indicator">Indicatore di scorrimento</string>
     <string name="drawer_swipe_indicator_summary">Aggiunge una piccola freccia sopra il dock</string>
@@ -299,6 +303,7 @@
     <string name="label_size">Dimensione delle etichette</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Colore delle etichette</string>
+    <string name="style_home_label_color">Colore etichette della schermata Home</string>
     <string name="label_shadow">Ombra delle etichette</string>
     <string name="icon_shadow">Ombra delle icone</string>
     <string name="icon_glass">Sfondo in vetro</string>

@@ -174,6 +174,10 @@
     <string name="drawer_grid">Grille du tiroir</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">Les lignes se partagent la hauteur du tiroir ; Auto les garde rapprochées</string>
+    <string name="drawer_grid_value_land">%1$s, paysage %2$s</string>
+    <string name="drawer_grid_land_note">En mode Auto, le paysage reprend la grille portrait, élargie pour remplir l\'écran</string>
+    <string name="grid_portrait">Portrait</string>
+    <string name="grid_landscape">Paysage</string>
     <string name="drawer_auto_keyboard">Afficher le clavier à l’ouverture</string>
     <string name="drawer_swipe_indicator">Indicateur de balayage</string>
     <string name="drawer_swipe_indicator_summary">Afficher une petite flèche au-dessus du dock</string>
@@ -299,6 +303,7 @@
     <string name="label_size">Taille des libellés</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Couleur des libellés</string>
+    <string name="style_home_label_color">Couleur des libellés de l\'écran d\'accueil</string>
     <string name="label_shadow">Ombre des libellés</string>
     <string name="icon_shadow">Ombre des icônes</string>
     <string name="icon_glass">Fond vitré</string>

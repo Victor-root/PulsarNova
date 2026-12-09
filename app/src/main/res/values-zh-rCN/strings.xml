@@ -156,6 +156,10 @@
     <string name="drawer_grid">抽屉网格</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">各行平分抽屉的高度；设为“自动”时，各行紧密排列</string>
+    <string name="drawer_grid_value_land">%1$s，横屏 %2$s</string>
+    <string name="drawer_grid_land_note">横屏时“自动”沿用竖屏网格并加宽以适应屏幕</string>
+    <string name="grid_portrait">竖屏</string>
+    <string name="grid_landscape">横屏</string>
     <string name="drawer_auto_keyboard">打开时显示键盘</string>
     <string name="drawer_swipe_indicator">滑动指示箭头</string>
     <string name="drawer_swipe_indicator_summary">在 Dock 栏上方显示一个小箭头</string>
@@ -275,6 +279,7 @@
     <string name="label_size">名称大小</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">名称颜色</string>
+    <string name="style_home_label_color">主屏幕标签颜色</string>
     <string name="label_shadow">名称阴影</string>
     <string name="icon_shadow">图标阴影</string>
     <string name="icon_glass">玻璃背景</string>
