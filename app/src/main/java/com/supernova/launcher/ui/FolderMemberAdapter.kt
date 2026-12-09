@@ -14,6 +14,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ItemIconBinding
+import kotlin.math.roundToInt
 
 class FolderMemberAdapter(
     private val appCatalog: AppCatalog,
@@ -40,6 +41,10 @@ class FolderMemberAdapter(
     // count. A fixed width (not match_parent) keeps horizontal paging at
     // `columns` tiles per page; 0 falls back to match_parent.
     var cellWidthPx: Int = 0
+
+    // Tile height in px, the same for every tile: a row is as tall with
+    // one-line labels as with two-line ones. 0 wraps the tile's content.
+    var cellHeightPx: Int = 0
 
     // A home or dock folder's member swipes (#224): the host attaches its
     // icon-swipe listener to each tile it binds. Unset elsewhere (drawer
@@ -88,7 +93,9 @@ class FolderMemberAdapter(
         // layout wraps its content for the workspace and dock.
         binding.root.layoutParams = binding.root.layoutParams.apply {
             width = if (cellWidthPx > 0) cellWidthPx else ViewGroup.LayoutParams.MATCH_PARENT
+            if (cellHeightPx > 0) height = cellHeightPx
         }
+        binding.root.setPadding(0, 0, 0, 0)
         // The grid stretches every tile in a row to the tallest one, and
         // item_icon centres its content: a one-line label's icon sat lower
         // than a two-line neighbour's (#346). Icons share the row's top and
@@ -127,6 +134,11 @@ class FolderMemberAdapter(
             val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
             if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
             binding.icon.updateLayoutParams { width = box; height = box }
+            // The picture is a little smaller than its box, and starts at the
+            // tile's top: the box rises by the room it leaves.
+            val inset = (box * (1f - PICTURE_FIT) / 2f).roundToInt()
+            binding.icon.setPadding(inset, inset, inset, inset)
+            binding.icon.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = -inset }
             val app = item.packageName?.let { pkg ->
                 item.className?.let { cls -> LaunchableApp(pkg, cls, item.label, item.userSerial) }
             }
@@ -179,5 +191,11 @@ class FolderMemberAdapter(
             if (!swipes || attachSwipe == null || labelPrefs?.iconSwipeIndicator == false) return null
             return SwipeIndicatorDrawable(binding.root.resources.displayMetrics.density, binding.label.currentTextColor)
         }
+    }
+
+    private companion object {
+        // How much of its box a member's picture fills, measured beside the
+        // launcher this one copies.
+        const val PICTURE_FIT = 0.958f
     }
 }

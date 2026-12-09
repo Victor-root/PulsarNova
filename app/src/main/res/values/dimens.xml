@@ -27,6 +27,10 @@
     <!-- Between an app's icon and its label, the same wherever the launcher
          draws one over the other (#398). -->
     <dimen name="icon_label_gap">2dp</dimen>
+    <!-- A folder card: the room over its first row, and the row of its name
+         under the last one. -->
+    <dimen name="folder_card_top">8dp</dimen>
+    <dimen name="folder_title_row">37.33dp</dimen>
     <!-- Widget picker: tallest a preview is drawn (it shows at its own size
          below that), and the size of the app icon that stands in for one. -->
     <dimen name="picker_card_radius">18dp</dimen>

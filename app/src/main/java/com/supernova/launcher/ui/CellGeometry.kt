@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 // the band's top.
 internal object CellGeometry {
 
-    private const val BLOCK_EXTRA_DP = 40f
+    const val BLOCK_EXTRA_DP = 40f
     private const val BAND_EXTRA_DP = 37.5f
     private const val DOCK_TOP_DP = 7.75f
 

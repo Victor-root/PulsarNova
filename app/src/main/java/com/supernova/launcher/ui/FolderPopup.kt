@@ -127,7 +127,7 @@ class FolderPopup(private val context: Context) {
         binding.folderCount.setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(text, COUNT_ALPHA))
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
         binding.folderAction.setTextColor(text)
-        binding.folderTitle.visibility = if (showTitle) View.VISIBLE else View.GONE
+        binding.folderTitleRow.visibility = if (showTitle) View.VISIBLE else View.GONE
         if (!titleEditable) {
             binding.folderTitle.apply {
                 isFocusable = false
@@ -142,9 +142,8 @@ class FolderPopup(private val context: Context) {
         val metrics = context.resources.displayMetrics
         val columns = columnsFor(context, members.size, columnsOverride, immersive, adapter.iconScale)
 
-        // Cells are wide enough for a typical label at 12sp, and the grid
-        // width is fixed so GridLayoutManager centres each tile in its span
-        // instead of packing wrap_content tiles against the left edge.
+        // The grid width is fixed so GridLayoutManager centres each tile in
+        // its span instead of packing wrap_content tiles against the left edge.
         val gridWidth = gridWidthPx(context, columns, adapter.iconScale)
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
@@ -166,6 +165,7 @@ class FolderPopup(private val context: Context) {
             screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
         } ?: 0
         adapter.cellWidthPx = gridWidth / columns
+        adapter.cellHeightPx = cellHeightPx(context, adapter.iconScale)
 
         when (scroll) {
             FolderScroll.VERTICAL -> {
@@ -177,7 +177,7 @@ class FolderPopup(private val context: Context) {
                 }
             }
             FolderScroll.HORIZONTAL -> {
-                val cellHeight = measureCellHeight(adapter, members, gridWidth / columns)
+                val cellHeight = adapter.cellHeightPx
                 val visibleRows = rowsNeeded.coerceAtMost((maxGridHeight / cellHeight).coerceAtLeast(1))
                 // Pages filled row by row, the order the preview reads.
                 binding.folderGrid.layoutManager = PagedGridLayoutManager(columns, visibleRows)
@@ -366,10 +366,10 @@ class FolderPopup(private val context: Context) {
         binding.folderCard.doOnLayout { card ->
             if (!immersive) {
                 // The folder expands in place: the card sits centred
-                // over its own icon, clamped inside the screen with a small
-                // margin. Positioned via translation - a margin change here
-                // would need a second layout pass, and requestLayout from
-                // inside a layout listener is unreliable.
+                // over its icon's cell, clamped inside the screen with a
+                // small margin. Positioned via translation - a margin change
+                // here would need a second layout pass, and requestLayout
+                // from inside a layout listener is unreliable.
                 val anchorAt = IntArray(2).also(anchor::getLocationOnScreen)
                 val rootAt = IntArray(2).also(binding.root::getLocationOnScreen)
                 // Wide enough for the card's own shadow to fade out inside
@@ -379,9 +379,9 @@ class FolderPopup(private val context: Context) {
                 val left = (anchorAt[0] - rootAt[0] + (anchor.width - card.width) / 2)
                     .coerceIn(margin, (binding.root.width - card.width - margin).coerceAtLeast(margin))
                 // Its bottom stays above the dock, when there is one.
-                val bottom = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
+                val bottom = keepAboveScreenY?.let { y -> y - rootAt[1] }
                     ?.coerceAtMost(binding.root.height - margin) ?: (binding.root.height - margin)
-                val top = (anchorAt[1] - rootAt[1] + (anchor.height - card.height) / 2)
+                val top = (cellCenterY(anchor) - rootAt[1] - card.height / 2)
                     .coerceIn(margin, (bottom - card.height).coerceAtLeast(margin))
                 card.translationX = left.toFloat()
                 restingY = top.toFloat()
@@ -428,10 +428,6 @@ class FolderPopup(private val context: Context) {
     }
 
 
-    // Real height of one member tile at the cell width, from a probe holder
-    // bound off-screen with the longest label (the one most likely to wrap)
-    // and its icon box sized as every member's is. Horizontal paging needs
-    // it to size a viewport of whole rows.
     // Horizontal folders page by the viewport: a whole page of columns per
     // swipe, settling with its columns square to the edges. PagerSnapHelper
     // centred a single column instead, so with an even column count the
@@ -468,16 +464,14 @@ class FolderPopup(private val context: Context) {
         })
     }
 
-    private fun measureCellHeight(adapter: FolderMemberAdapter, members: List<LauncherItem>, cellWidth: Int): Int {
-        val sample = members.maxByOrNull { it.shownLabel.length } ?: return context.dp(72)
-        adapter.submit(listOf(sample))
-        val holder = adapter.createViewHolder(FrameLayout(context), 0)
-        adapter.bindViewHolder(holder, 0)
-        holder.itemView.measure(
-            View.MeasureSpec.makeMeasureSpec(cellWidth, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        return holder.itemView.measuredHeight.coerceAtLeast(1)
+    // The centre of the home cell the anchor's icon sits in: the icon's box
+    // and the label's room under it, centred. An anchor without an icon is
+    // its own cell.
+    private fun cellCenterY(anchor: View): Int {
+        val icon = anchor.findViewById<View>(com.supernova.launcher.R.id.icon)
+            ?: return IntArray(2).also(anchor::getLocationOnScreen)[1] + anchor.height / 2
+        val iconTop = IntArray(2).also(icon::getLocationOnScreen)[1]
+        return iconTop + (icon.height + context.dp(CellGeometry.BLOCK_EXTRA_DP).toInt()) / 2
     }
 
     companion object {
@@ -485,11 +479,17 @@ class FolderPopup(private val context: Context) {
         private const val COUNT_ALPHA = 0xB3
 
         // A member's icon box grows with the folder's icon size
-        // (FolderMemberAdapter), so its cell grows with it, as the drawer's
-        // automatic cell does; a smaller icon keeps the base cell for its
-        // label.
+        // (FolderMemberAdapter), and its cell with the box: wider by
+        // CELL_SIDE_DP up to CELL_WIDTH_CAP_DP, taller by CELL_LABEL_ROOM_DP
+        // for the label, as measured beside the launcher this one copies.
+        private fun iconBoxPx(context: Context, iconScale: Float): Int =
+            (context.dp(ICON_BOX_DP) * iconScale).toInt()
+
         private fun cellWidthPx(context: Context, iconScale: Float): Int =
-            (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
+            min(iconBoxPx(context, iconScale) + context.dp(CELL_SIDE_DP).toInt(), context.dp(CELL_WIDTH_CAP_DP))
+
+        fun cellHeightPx(context: Context, iconScale: Float): Int =
+            iconBoxPx(context, iconScale) + context.dp(CELL_LABEL_ROOM_DP).toInt()
 
         // The member grid's width: a cell per column, as wide as the icon
         // size needs, held inside the screen. The settings preview draws
@@ -497,7 +497,7 @@ class FolderPopup(private val context: Context) {
         fun gridWidthPx(context: Context, columns: Int, iconScale: Float): Int =
             min(
                 columns * cellWidthPx(context, iconScale),
-                context.resources.displayMetrics.widthPixels - context.dp(48)
+                context.resources.displayMetrics.widthPixels - 2 * context.dp(CARD_MARGIN_DP)
             )
 
         // How many columns a folder of `count` apps opens with. The preview
@@ -519,8 +519,8 @@ class FolderPopup(private val context: Context) {
             return if (metrics.widthPixels <= metrics.heightPixels) {
                 portraitColumns
             } else {
-                val fitsWidth = ((metrics.widthPixels - context.dp(48)) / cellWidthPx(context, iconScale))
-                    .coerceAtLeast(2)
+                val roomPx = metrics.widthPixels - 2 * context.dp(CARD_MARGIN_DP)
+                val fitsWidth = (roomPx / cellWidthPx(context, iconScale)).coerceAtLeast(2)
                 (portraitColumns + LANDSCAPE_EXTRA_COLUMNS)
                     .coerceAtMost(fitsWidth)
                     .coerceAtMost(count.coerceAtLeast(2))
@@ -530,9 +530,11 @@ class FolderPopup(private val context: Context) {
         // 70%-black dim behind the immersive card (#B3000000).
         private const val IMMERSIVE_SCRIM = -0x4D000000
 
-        // Member tile width at the base icon size: the 48dp icon plus room
-        // for a one-line 12sp label.
-        private const val CELL_WIDTH_DP = 76
+        // item_icon's icon box, before the size setting scales it.
+        private const val ICON_BOX_DP = 48
+        private const val CELL_SIDE_DP = 29.33f
+        private const val CELL_WIDTH_CAP_DP = 80
+        private const val CELL_LABEL_ROOM_DP = 55.67f
 
         // Columns a landscape folder gains over its portrait count, trading
         // the height it does not have for the width it does.
@@ -551,17 +553,16 @@ class FolderPopup(private val context: Context) {
 
         // Room left between the card's title row and the keyboard's top.
         private const val KEYBOARD_GAP_DP = 12
-        // A window card's distance from the screen's edges, wide enough for
-        // its shadow to fade out inside the window.
-        private const val CARD_MARGIN_DP = 20
+        // A window card's distance from the screen's edges.
+        private const val CARD_MARGIN_DP = 8
         // Between a card and the dock it stays above.
         private const val DOCK_GAP_DP = 8
         // Estimates for sizing the grid above the dock before the card is
         // measured: the status bar, the title row with the card's padding,
         // the padding alone, and the least grid left to scroll in.
         private const val STATUS_ROOM_DP = 48
-        private const val CARD_CHROME_DP = 88
-        private const val CARD_PADDING_DP = 32
+        private const val CARD_CHROME_DP = 46
+        private const val CARD_PADDING_DP = 8
         private const val MIN_GRID_DP = 96
     }
 }
