@@ -4,24 +4,28 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
-import android.graphics.Outline
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
+import androidx.core.animation.doOnStart
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 import android.view.animation.PathInterpolator
 import com.supernova.launcher.R
 import kotlin.math.min
 
-// A folder's card coming out of its icon, and going back into it.
+// A folder's card coming out of its icon, and going back into it, as measured
+// on the reference's own folder.
 //
-// It starts as a round tile over the icon, at the icon's size, and opens out
-// into the card. Its edges and corners move on their own, as its outline, so
-// nothing in it is stretched, and it stays whole and opaque all the way. The
-// shadow follows the outline.
+// The card is laid out as it ends up and grows from the icon's size with its
+// content, which is there from the first frame; its background comes in from
+// half clear. Going back, the content is gone from the first frame: the
+// folder's icon alone stays in the card, which shrinks into the icon fading.
 //
-// card: laid out, and where it rests. cornerPx: its own corners, the
-// smallest of them, so the outline never cuts into what it ends as.
-class FolderReveal(private val card: ViewGroup, anchor: View, private val cornerPx: Float) {
+// card: laid out, and where it rests. content: what goes at once when it
+// closes (the grid, the name).
+class FolderReveal(private val card: ViewGroup, anchor: View, private val content: List<View>) {
 
     private val restX = card.translationX
     private var restY = card.translationY
@@ -31,8 +35,13 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     private val iconY: Float
     private val iconPx: Float
 
+    // The folder's icon, which the card holds alone while it closes.
+    private val iconView: View?
+    private var iconPicture: Drawable? = null
+
     // 0 in the icon, 1 the open card.
     private var progress = 0f
+    private var closing = false
     private var running: ValueAnimator? = null
 
     // The card moves on its own until it is open.
@@ -49,6 +58,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         // centre.
         val fromX = at[0] + from.width * from.scaleX / 2f
         val fromY = at[1] + from.height * from.scaleY / 2f
+        iconView = icon
         val fallback = card.resources.displayMetrics.density * FALLBACK_ICON_DP
         iconPx = icon?.let { min(it.width, it.height).toFloat() }?.takeIf { it > 0f } ?: fallback
         val parentAt = IntArray(2).also((card.parent as View)::getLocationOnScreen)
@@ -56,36 +66,11 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         iconY = fromY - parentAt[1]
     }
 
-    private val outline = object : ViewOutlineProvider() {
-        override fun getOutline(view: View, outline: Outline) {
-            val shape = progress.coerceIn(0f, 1f)
-            val side = min(view.width, view.height).toFloat()
-            val halfWidth = mix(side, view.width.toFloat(), shape) / 2f
-            val halfHeight = mix(side, view.height.toFloat(), shape) / 2f
-            val centerX = view.width / 2f
-            val centerY = view.height / 2f
-            outline.setRoundRect(
-                (centerX - halfWidth).toInt(), (centerY - halfHeight).toInt(),
-                (centerX + halfWidth).toInt(), (centerY + halfHeight).toInt(),
-                mix(side / 2f, cornerPx, shape)
-            )
-        }
-    }
-
     // In the icon, for the frames before open().
-    fun prepare() {
-        card.outlineProvider = outline
-        card.clipToOutline = true
-        apply(0f)
-    }
+    fun prepare() = apply(0f)
 
     fun open(durationMs: Long, onOpen: () -> Unit) {
-        run(1f, durationMs, CURVE) {
-            // The card's own background shapes it again, as it resizes.
-            card.outlineProvider = ViewOutlineProvider.BACKGROUND
-            card.clipToOutline = false
-            onOpen()
-        }.start()
+        run(1f, durationMs, CURVE, onOpen).start()
     }
 
     // Back into the icon, from wherever the card is: still opening, or
@@ -94,9 +79,20 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         running?.cancel()
         // Only an open card is ever lifted.
         if (progress >= 1f) restY = card.translationY
-        card.outlineProvider = outline
-        card.clipToOutline = true
-        return run(0f, durationMs, CURVE) {}
+        return run(0f, durationMs, CURVE) {}.apply {
+            // With its first frame, not before: the card is still whole till then.
+            doOnStart {
+                closing = true
+                content.forEach { it.visibility = View.INVISIBLE }
+                iconPicture = snapshotOfIcon()?.also { card.overlay.add(it) }
+            }
+        }
+    }
+
+    private fun snapshotOfIcon(): Drawable? = iconView?.takeIf { it.width > 0 && it.height > 0 }?.let { view ->
+        val picture = createBitmap(view.width, view.height)
+        view.draw(Canvas(picture))
+        picture.toDrawable(card.resources)
     }
 
     private fun run(to: Float, durationMs: Long, curve: TimeInterpolator, onEnd: () -> Unit): ValueAnimator =
@@ -131,14 +127,25 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         // taken out of it.
         card.translationX = mix(iconX - card.left - card.width / 2f, restX, value)
         card.translationY = mix(iconY - card.top - card.height / 2f, restY, value)
-        card.invalidateOutline()
+        // Half clear coming out; clear going back, after the content is.
+        card.background?.alpha = ((if (closing) value else mix(HALF, 1f, value)) * FULL_ALPHA).toInt()
+        iconPicture?.takeIf { closing }?.let { picture ->
+            // The icon keeps its own size on the screen while the card shrinks.
+            val half = (iconPx / scale / 2f).toInt()
+            val centerX = card.width / 2
+            val centerY = card.height / 2
+            picture.setBounds(centerX - half, centerY - half, centerX + half, centerY + half)
+        }
     }
 
     companion object {
-        const val OPEN_MS = 200L
-        const val CLOSE_MS = 200L
+        const val OPEN_MS = 170L
+        const val CLOSE_MS = 100L
 
         private const val FALLBACK_ICON_DP = 48
+
+        private const val HALF = 0.5f
+        private const val FULL_ALPHA = 255
 
         private fun mix(from: Float, to: Float, at: Float) = from + (to - from) * at
 

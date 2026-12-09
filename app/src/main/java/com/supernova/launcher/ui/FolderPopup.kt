@@ -345,8 +345,7 @@ class FolderPopup(private val context: Context) {
                 binding.root.alpha = 1f
                 return
             }
-            val corner = (cornerRadiiDp?.min() ?: DEFAULT_CORNER_DP).coerceAtLeast(0f)
-            val opening = FolderReveal(binding.folderCard, anchor, context.dp(corner))
+            val opening = FolderReveal(binding.folderCard, anchor, listOf(binding.folderGrid, binding.folderTitleRow))
             reveal = opening
             opening.prepare()
             // With its first frame, as the menus do: a new window takes a few
@@ -547,8 +546,6 @@ class FolderPopup(private val context: Context) {
         // How far into the close the card starts to fade.
         private const val FADE_AFTER = 0.45f
 
-        // bg_folder's corners.
-        private const val DEFAULT_CORNER_DP = 24f
         private const val LIFT_MS = 200L
 
         // Room left between the card's title row and the keyboard's top.
