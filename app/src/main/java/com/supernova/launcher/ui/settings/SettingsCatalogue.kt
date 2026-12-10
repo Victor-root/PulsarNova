@@ -1258,6 +1258,12 @@ object SettingsCatalogue {
                     set = { on -> rows.editDesktopBar { it.copy(logoMonochrome = on) } },
                     subtitle = R.string.search_bar_monochrome_summary
                 ).waitsOnDesktopBar(),
+                SettingItem.Toggle(
+                    R.string.search_bar_google_app,
+                    get = { SearchBarPrefs.desktopBar(it).googleApp },
+                    set = { on -> rows.editDesktopBar { it.copy(googleApp = on) } },
+                    subtitle = R.string.search_bar_google_app_summary
+                ).waitsOnDesktopBar(),
                 SettingItem.Header(R.string.search_bar_chips)
                 // The same buttons as the drawer field's, in the same order,
                 // then the ones the home bar alone has.

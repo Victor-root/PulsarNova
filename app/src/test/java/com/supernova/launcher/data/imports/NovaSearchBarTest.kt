@@ -28,6 +28,7 @@ class NovaSearchBarTest {
         assertEquals(22, bar.radius)
         assertEquals(true, bar.logoMonochrome)
         assertEquals(SearchBarLogo.GOOGLE.name, bar.logo)
+        assertTrue(bar.googleApp)
         assertEquals(listOf(SearchBarChip.VOICE.name), bar.chips)
     }
 
@@ -39,6 +40,7 @@ class NovaSearchBarTest {
         assertEquals(true, bar.wireframe)
         assertEquals(false, bar.logoMonochrome)
         assertEquals(SearchBarLogo.APPS.name, bar.logo)
+        assertEquals(false, bar.googleApp)
     }
 
     @Test

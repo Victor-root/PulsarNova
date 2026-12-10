@@ -130,6 +130,7 @@ import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
+import com.supernova.launcher.ui.GoogleApp
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
@@ -1699,9 +1700,7 @@ class LauncherActivity :
         // A drawer field that is hidden, or hands its taps to the search
         // window, would leave a plain drawer with nothing to type in: the
         // bar opens the search window then too (#520).
-        binding.desktopSearchBar.onTap = {
-            if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) search.open() else openDrawer(forSearch = true)
-        }
+        binding.desktopSearchBar.onTap = ::openHomeBarSearch
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
         binding.desktopSearchBar.onChip = ::runHomeBarChip
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
@@ -5159,6 +5158,16 @@ class LauncherActivity :
     // Whether the home search bar opens the search window rather than the
     // drawer: in Window style, or where the drawer's field can't be typed
     // in (hidden, or handing its taps to the search window) (#520).
+    private fun openHomeBarSearch() {
+        val prefs = viewModel.state.value.prefs
+        val direct = SearchBarConfig.decode(prefs.searchBarConfig).desktop.googleApp
+        when {
+            direct && GoogleApp.open(this) -> Unit
+            homeBarOpensSearchWindow(prefs) -> search.open()
+            else -> openDrawer(forSearch = true)
+        }
+    }
+
     private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean {
         val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
         val drawerTypable = !drawerBar.globalOnTap &&

@@ -866,6 +866,8 @@
     <string name="search_bar_logo_apps">Recherche d’applis</string>
     <string name="search_bar_monochrome">Monochrome</string>
     <string name="search_bar_monochrome_summary">Dessiner le logo et les boutons dans la couleur du texte de la barre</string>
+    <string name="search_bar_google_app">Ouvrir directement l’appli Google</string>
+    <string name="search_bar_google_app_summary">Un appui sur la barre ouvre l’appli Google au lieu de la recherche du lanceur</string>
     <string name="search_bar_assistant_gemini">Icône Gemini</string>
     <string name="search_bar_assistant_gemini_summary">Afficher la marque Gemini sur le bouton Assistant</string>
     <string name="search_bar_date_format">Format de la date</string>

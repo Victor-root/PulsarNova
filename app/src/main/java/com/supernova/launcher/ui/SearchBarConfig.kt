@@ -67,6 +67,9 @@ data class DesktopSearchBarConfig(
     val logo: String = "SEARCH",
     // The logo and the buttons in the bar's text colour, or in their own.
     val logoMonochrome: Boolean = true,
+    // A tap on the bar opens the Google app, when the phone has it, in place
+    // of this launcher's search.
+    val googleApp: Boolean = false,
     // The Assistant button wears the Gemini mark.
     val assistantGemini: Boolean = false,
     // SearchBarDate name: how the Date button reads.

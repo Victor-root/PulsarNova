@@ -9,7 +9,8 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import kotlin.math.roundToInt
 
 // The desktop search bar of a .novabackup: its placement, the style
-// "{wireframe:shadow:#aarrggbb:radius}:monochrome:{logo}:{buttons}", the date
+// "{wireframe:shadow:#aarrggbb:radius}:monochrome:{logo}:{buttons}" (a Google
+// search logo is the bar opening the Google app), the date
 // format and the Assistant icon. The colour's alpha is the bar's opacity, and
 // the radius a share of the 22dp a full pill takes. The buttons come last
 // first, as the bar draws them from the right.
@@ -33,6 +34,7 @@ internal object NovaSearchBar {
             radius = (fields[RADIUS].toFloat() * DesktopSearchBarConfig.MAX_RADIUS).roundToInt(),
             logoMonochrome = fields[MONOCHROME].toBoolean(),
             logo = logo(fields[LOGO]).name,
+            googleApp = fields[LOGO].contains(GOOGLE_SEARCH),
             chips = BUTTON.findAll(fields[BUTTONS_FIELD]).mapNotNull { BUTTONS[it.groupValues[1]] }
                 .toList().reversed().map { it.name }
         )
@@ -40,7 +42,7 @@ internal object NovaSearchBar {
 
     private fun logo(raw: String): SearchBarLogo = when {
         raw.contains(MAGNIFIER) -> SearchBarLogo.SEARCH
-        raw.contains("GOOGLE_SEARCH") -> SearchBarLogo.GOOGLE
+        raw.contains(GOOGLE_SEARCH) -> SearchBarLogo.GOOGLE
         else -> SearchBarLogo.APPS
     }
 
@@ -55,6 +57,7 @@ internal object NovaSearchBar {
     private const val MONOCHROME = 5
     private const val LOGO = 6
     private const val BUTTONS_FIELD = 7
+    private const val GOOGLE_SEARCH = "GOOGLE_SEARCH"
     private const val MAGNIFIER = "ic_qsb_fatter_search"
     private const val GEMINI = "GOOGLE_GEMINI"
     private const val HEX = 16
