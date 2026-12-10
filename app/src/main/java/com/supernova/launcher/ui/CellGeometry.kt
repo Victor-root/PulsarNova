@@ -10,12 +10,13 @@ import kotlin.math.roundToInt
 // setting's, but the icon inside is shrunk as that launcher shrinks an
 // adaptive icon of the phone's shape; in its cell, the box and BLOCK_EXTRA_DP
 // under it for the label are centred; the grid runs down to a band for the
-// dock, as tall as the dock's box and BAND_EXTRA_DP, the box DOCK_TOP_DP under
-// the band's top.
+// dock, as tall as the dock's box and BAND_EXTRA_DP (BAND_EXTRA_BARE_DP when
+// its labels are off), the box DOCK_TOP_DP under the band's top.
 internal object CellGeometry {
 
     const val BLOCK_EXTRA_DP = 40f
     private const val BAND_EXTRA_DP = 37.5f
+    private const val BAND_EXTRA_BARE_DP = 16f
     private const val DOCK_TOP_DP = 7.75f
 
     // The shrink, by the shape it was worked out for.
@@ -50,10 +51,11 @@ internal object CellGeometry {
     // The bottom chrome: the band for a dock that has one, BottomChrome's for
     // anything else. A dock with a background is held to its band, from the
     // top of the band to where it rests.
-    fun layout(dockBoxPx: Int, s: BottomChrome.Spec): BottomChrome.Result {
+    fun layout(dockBoxPx: Int, dockLabels: Boolean, s: BottomChrome.Spec): BottomChrome.Result {
         val chrome = BottomChrome.layout(s)
         if (!onBand(s.dockEnabled, s.dockOverlay, s.slot, s.landscape, s.sideBySide)) return chrome
-        val bandTop = s.navInset + dockBoxPx + (BAND_EXTRA_DP * s.density).roundToInt()
+        val bandExtra = if (dockLabels) BAND_EXTRA_DP else BAND_EXTRA_BARE_DP
+        val bandTop = s.navInset + dockBoxPx + (bandExtra * s.density).roundToInt()
         val dockTop = bandTop - dockTopPx(s.density) + s.dockIconInset
         val indicatorHalf = (PageIndicatorView.HEIGHT_DP * s.density / 2).roundToInt()
         return BottomChrome.Result(

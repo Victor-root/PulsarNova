@@ -2591,6 +2591,7 @@ class LauncherActivity :
         // the laid-out height counts it already.
         val chrome = CellGeometry.layout(
             dockBoxPx(prefs),
+            prefs.dockLabels,
             BottomChrome.Spec(
                 density = density,
                 landscape = isLandscape,
