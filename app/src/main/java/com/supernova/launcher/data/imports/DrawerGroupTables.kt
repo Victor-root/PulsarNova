@@ -19,6 +19,13 @@ internal object DrawerGroupTables {
         }
     }
 
+    // The apps kept out of the drawer, in the table that holds the groups'
+    // members under a group number of -1; none where the backup has no such table.
+    fun hidden(contents: BackupContents): List<ForeignApp> =
+        contents.tables[GroupsAndApps.MEMBERS].orEmpty()
+            .filter { it.long("groupId") == GroupsAndApps.HIDDEN }
+            .mapNotNull { app(it.text("component")) }
+
     // "package/class#user", the user a number that may be missing.
     fun app(key: String?): ForeignApp? {
         val flat = key?.substringBeforeLast('#')
@@ -37,6 +44,7 @@ private object GroupsAndApps {
     const val MEMBERS = "appgroups"
     val TABLES = listOf(GROUPS, MEMBERS)
 
+    const val HIDDEN = -1L
     private const val TAB = "TAB_APP_GROUP"
     private const val FOLDER = "FOLDER_APP_GROUP"
     private const val HELD_FOLDER = "FOLDER:"

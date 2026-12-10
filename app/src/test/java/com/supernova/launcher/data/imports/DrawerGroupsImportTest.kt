@@ -32,6 +32,21 @@ class DrawerGroupsImportTest {
     }
 
     @Test
+    fun appsOfGroupMinusOneAreTheHiddenOnes() {
+        val hidden = DrawerGroupTables.hidden(
+            BackupContents(
+                tables = mapOf(
+                    "appgroups" to listOf(
+                        row("groupId" to -1L, "component" to "com.a/com.a.Main#-1"),
+                        row("groupId" to 7L, "component" to "com.b/com.b.Main#-1")
+                    )
+                )
+            )
+        )
+        assertEquals(listOf(ForeignApp("com.a", "com.a.Main", 0)), hidden)
+    }
+
+    @Test
     fun drawerFolderAppsComeInTheOrderTheFolderShowsThem() {
         fun placed(cls: String, x: Float, y: Float) = row(
             "container" to -207L, "cellX" to x, "cellY" to y,

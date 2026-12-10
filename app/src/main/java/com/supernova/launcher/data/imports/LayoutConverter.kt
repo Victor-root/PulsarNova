@@ -118,6 +118,7 @@ internal object LayoutConverter {
                 drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawerRowsLand),
                 folderColumns = grid.folderCols?.let { Pref.folderColumns.clamped(max(1, it)) } ?: base.folderColumns,
                 smartFolders = base.smartFolders && groups == null,
+                hiddenApps = base.hiddenApps + DrawerGroupConverter.hidden(layout.hidden, maker.phone),
                 drawerGroups = groups?.let { DrawerGroupConverter.merged(it, base.drawerGroups, maker.phone) }
                     ?: base.drawerGroups
             ).let {

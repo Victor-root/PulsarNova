@@ -23,6 +23,10 @@ internal object DrawerGroupConverter {
         return kept.toSet() + made.map { it.encode() }
     }
 
+    // The keys of the apps on this phone that the drawer keeps out of its list.
+    fun hidden(apps: List<ForeignApp>, phone: LayoutConverter.Phone): Set<String> =
+        apps.mapNotNull { key(it, phone) }.toSet()
+
     fun convert(groups: List<ForeignGroup>, phone: LayoutConverter.Phone): List<DrawerGroup> {
         val apps = groups.associate { group -> group.id to group.apps.mapNotNull { key(it, phone) }.distinct() }
         val byId = groups.filter { it.folder }.associateBy { it.id }
