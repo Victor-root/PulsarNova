@@ -150,11 +150,7 @@ internal object NovaLook {
             infiniteScroll = nova["desktop_infinite_scroll"]?.toBooleanStrictOrNull() ?: prefs.infiniteScroll,
             widgetCornerRadius = nova["widget_corner_radius"]?.toIntOrNull()?.let(Pref.widgetCornerRadius::clamped)
                 ?: prefs.widgetCornerRadius,
-            searchBarConfig = if (nova["searchbar_placement"] == NONE) {
-                bars.copy(desktop = bars.desktop.copy(placement = NONE)).encode()
-            } else {
-                prefs.searchBarConfig
-            }
+            searchBarConfig = NovaSearchBar.applied(nova, bars).encode()
         )
     }
 
