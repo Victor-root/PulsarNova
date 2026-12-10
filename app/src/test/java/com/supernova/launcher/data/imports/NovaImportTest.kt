@@ -15,6 +15,7 @@ import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.drawerSideDp
@@ -175,6 +176,22 @@ class NovaImportTest {
         assertEquals(ItemType.APP, only.itemType)
         assertEquals(ContainerType.WORKSPACE, only.container)
         assertEquals(1, only.cellX)
+    }
+
+    @Test
+    fun launchRotationAndWallpaperScrollingComeOver() {
+        fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
+        assertEquals(LaunchAnimation.SYSTEM, applied("activity_animation" to "SYSTEM").launchAnimation)
+        assertEquals(LaunchAnimation.ADAPTIVE_ICON, applied("activity_animation" to "PSEUDO_PIE").launchAnimation)
+        assertEquals(LaunchAnimation.REVEAL, applied("activity_animation" to "MARSHMALLOW").launchAnimation)
+        assertEquals(LaunchAnimation.ZOOM, applied("activity_animation" to "JELLYBEAN").launchAnimation)
+        assertEquals(LaunchAnimation.BLINK, applied("activity_animation" to "ICS").launchAnimation)
+        assertEquals(LaunchAnimation.SLIDE_LEFT, applied("activity_animation" to "SLIDE").launchAnimation)
+        assertEquals("AUTO_ROTATE", applied("screen_orientation" to "UNSPECIFIED").homeOrientation)
+        assertEquals("DEFAULT", applied("screen_orientation" to "NOSENSOR").homeOrientation)
+        assertEquals("LANDSCAPE", applied("screen_orientation" to "LANDSCAPE").homeOrientation)
+        assertEquals("REVERSE", applied("wallpaper_scrolling" to "REVERSE").wallpaperScrollMode)
+        assertEquals("OFF", applied("wallpaper_scrolling" to "OFF").wallpaperScrollMode)
     }
 
     @Test

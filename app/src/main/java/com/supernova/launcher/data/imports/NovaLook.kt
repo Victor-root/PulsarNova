@@ -6,13 +6,16 @@ import com.supernova.launcher.data.ReshapeLegacy
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
+import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelOverride
+import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
@@ -135,7 +138,11 @@ internal object NovaLook {
             desktopPaddingV = 0,
             iconSwipeIndicator = false,
             scrollEffect = ScrollEffect.entries.firstOrNull { it.name == nova["scroll_effect"] } ?: prefs.scrollEffect,
-            wallpaperScroll = nova["wallpaper_scrolling"]?.let { it == "ON" } ?: prefs.wallpaperScroll,
+            wallpaperScrollMode = nova["wallpaper_scrolling"]
+                ?.takeIf { raw -> WallpaperScrollMode.entries.any { it.name == raw } }
+                ?: prefs.wallpaperScrollMode,
+            launchAnimation = LAUNCH_ANIMATIONS[nova["activity_animation"]] ?: prefs.launchAnimation,
+            homeOrientation = ORIENTATIONS[nova["screen_orientation"]] ?: prefs.homeOrientation,
             pageIndicatorStyle = INDICATORS[nova["desktop_scroll_indicator"]] ?: prefs.pageIndicatorStyle,
             infiniteScroll = nova["desktop_infinite_scroll"]?.toBooleanStrictOrNull() ?: prefs.infiniteScroll,
             dockEnabled = nova["dock_enable"]?.toBooleanStrictOrNull() ?: prefs.dockEnabled,
@@ -213,6 +220,22 @@ internal object NovaLook {
     private const val WINDOW_SCROLL = 8
     private const val CORNERS = 4
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
+    private val LAUNCH_ANIMATIONS = mapOf(
+        "SYSTEM" to LaunchAnimation.SYSTEM,
+        "PSEUDO_PIE" to LaunchAnimation.ADAPTIVE_ICON,
+        "CIRCLE" to LaunchAnimation.CIRCLE,
+        "MARSHMALLOW" to LaunchAnimation.REVEAL,
+        "SLIDE_UP" to LaunchAnimation.SLIDE_UP,
+        "JELLYBEAN" to LaunchAnimation.ZOOM,
+        "ICS" to LaunchAnimation.BLINK,
+        "SLIDE" to LaunchAnimation.SLIDE_LEFT
+    )
+    private val ORIENTATIONS = mapOf(
+        "NOSENSOR" to HomeOrientation.DEFAULT.name,
+        "UNSPECIFIED" to HomeOrientation.AUTO_ROTATE.name,
+        "PORTRAIT" to HomeOrientation.PORTRAIT.name,
+        "LANDSCAPE" to HomeOrientation.LANDSCAPE.name
+    )
     private val INDICATORS = mapOf(
         NONE to IndicatorStyle.NONE,
         "DOT" to IndicatorStyle.DOTS,
