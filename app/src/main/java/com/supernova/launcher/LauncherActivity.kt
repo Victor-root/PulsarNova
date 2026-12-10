@@ -3489,7 +3489,7 @@ class LauncherActivity :
         // to be put on the home screen); held, it drags out onto the home
         // screen unless that takes nothing new. The card or search window it
         // came from closes as after any launch from them.
-        viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
+        viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(MENU_SHORTCUTS).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                 menuShortcutIcon(shortcut),
@@ -3627,18 +3627,36 @@ class LauncherActivity :
     private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): SupernovaPopupMenu {
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
+        // An app's menu, or a swipe-to-open folder's, which is its first
+        // app's as well: what its icon launches is what the menu is about.
+        val appItem = when (item.itemType) {
+            ItemType.APP, ItemType.SHORTCUT -> item
+            ItemType.FOLDER -> if (item.swipeToOpen) swipeFolderApp(item) else null
+            else -> null
+        }
+        val appShortcuts = appItem?.packageName?.let {
+            viewModel.appCatalog().appShortcuts(it, appItem.userSerial).take(MENU_SHORTCUTS)
+        }.orEmpty()
+        // Its actions are a bar of icons beside shortcuts, and in a swipe-to-open folder's menu.
+        if (appShortcuts.isNotEmpty() || (item.itemType == ItemType.FOLDER && item.swipeToOpen)) menu.actionIcons = true
+        menu.anchored = item.itemType != ItemType.WIDGET
         if (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) {
             addNotificationRows(menu, item.packageName, item.userSerial)
         }
 
         when (item.itemType) {
             ItemType.FOLDER -> {
-                // Select apps, Sort, Edit, Remove. The icon is changed in
-                // Edit, as an app's is.
+                // Remove, the first app's Widgets and App info for a
+                // swipe-to-open folder, Select apps, Sort, Edit. The icon is
+                // changed in Edit, as an app's is.
                 if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
+                    addWidgetsRow(menu, appItem)
+                }
+                addAppInfoRow(menu, appItem)
+                if (!locked) {
                     menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
                         showFolderChecklist(item)
                     }
@@ -3648,6 +3666,7 @@ class LauncherActivity :
                     addIconSizeRow(menu, item)
                 }
                 addMoveToDrawerRow(menu, item)
+                addExportPngRow(menu, anchor, item.label)
                 // Folder Edit: name, icon, Swipe to open folder and the swipe
                 // actions in one sheet, as an app's Edit holds its label, icon
                 // and swipes - and like an app's, it keeps the name and icon
@@ -3658,7 +3677,6 @@ class LauncherActivity :
                         onEditSwipe = { down, onPicked -> showSwipeActionPicker(item, down) { onPicked(it) } }
                     )
                 }
-                addExportPngRow(menu, anchor, item.label)
             }
             ItemType.WIDGET -> {
                 if (!locked) {
@@ -3707,32 +3725,17 @@ class LauncherActivity :
             }
             ItemType.APP,
             ItemType.SHORTCUT -> {
-                // Four rows: Widgets, Edit, App info, Remove. Everything
-                // configurable (swipe gestures, label, icon) lives in Edit; the
-                // per-context "extra" rows are opt-in through settings.
+                // Remove, Widgets, App info, Edit. Everything configurable
+                // (swipe gestures, label, icon) lives in Edit; the per-context
+                // "extra" rows are opt-in through settings.
                 if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
+                    addWidgetsRow(menu, item)
                 }
-                if (item.itemType == ItemType.APP && !locked &&
-                    item.packageName?.let { com.supernova.launcher.ui.WidgetPickerGroups.offersAny(this, it) } == true
-                ) {
-                    menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
-                        widgets.showPickerFor(item.packageName)
-                    }
-                }
+                addAppInfoRow(menu, item)
                 if (!locked) addIconSizeRow(menu, item)
-                // A launcher action or a picked activity has no package, and
-                // the row did nothing for it.
-                item.packageName?.let { pkg ->
-                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-                        viewModel.appCatalog().openAppInfo(pkg, item.className, item.userSerial)
-                    }
-                }
-                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                    showItemEditSheet(item, allowSwipe = !locked)
-                }
                 item.toLaunchableApp()?.let { app ->
                     addExtraRows(
                         menu,
@@ -3743,16 +3746,19 @@ class LauncherActivity :
                     )
                 }
                 addExportPngRow(menu, anchor, item.label)
-                // Workspace semantics: tapping a shortcut launches it.
-                item.packageName?.let { pkg ->
-                    viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
-                        menu.addShortcut(
-                            shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                            menuShortcutIcon(shortcut, item.appEdit),
-                            onLongPress = shortcutDrag(menu, pkg, shortcut, item.userSerial).takeUnless { locked }
-                        ) { launchShortcut(pkg, shortcut.id, item.userSerial) }
-                    }
+                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+                    showItemEditSheet(item, allowSwipe = !locked)
                 }
+            }
+        }
+        // Workspace semantics: tapping a shortcut launches it.
+        appItem?.packageName?.let { pkg ->
+            appShortcuts.forEach { shortcut ->
+                menu.addShortcut(
+                    shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
+                    menuShortcutIcon(shortcut, appItem.appEdit),
+                    onLongPress = shortcutDrag(menu, pkg, shortcut, appItem.userSerial).takeUnless { locked }
+                ) { launchShortcut(pkg, shortcut.id, appItem.userSerial) }
             }
         }
 
@@ -3763,6 +3769,32 @@ class LauncherActivity :
 
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    // The app a swipe-to-open folder's icon launches, when it is one with a
+    // package: its first member.
+    private fun swipeFolderApp(folder: LauncherItem): LauncherItem? =
+        viewModel.folderFirstMember(folder.id)?.takeIf {
+            (it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT) && it.packageName != null
+        }
+
+    // The widgets an app offers, for the Widgets row of its menu or of its
+    // swipe-to-open folder's.
+    private fun addWidgetsRow(menu: SupernovaPopupMenu, app: LauncherItem?) {
+        val pkg = app?.takeIf { it.itemType == ItemType.APP }?.packageName ?: return
+        if (!com.supernova.launcher.ui.WidgetPickerGroups.offersAny(this, pkg)) return
+        menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
+            widgets.showPickerFor(pkg)
+        }
+    }
+
+    // A launcher action or a picked activity has no package, and the row did
+    // nothing for it.
+    private fun addAppInfoRow(menu: SupernovaPopupMenu, app: LauncherItem?) {
+        val pkg = app?.packageName ?: return
+        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
+            viewModel.appCatalog().openAppInfo(pkg, app.className, app.userSerial)
+        }
     }
 
     // Large icon / Normal icon, for an icon or folder on the desktop: a large
@@ -5682,6 +5714,8 @@ class LauncherActivity :
         // Above the drawer (12dp), the edit sheet (14dp) and the search
         // window (16dp); below the drop targets (20dp).
         private const val OVER_OVERLAYS_ELEVATION_DP = 18f
+        // How many of an app's own shortcuts its menus list.
+        private const val MENU_SHORTCUTS = 4
         // How close to rest a settling page lets a press through as a press.
         private const val SETTLE_TAP_THROUGH_DP = 48
 
