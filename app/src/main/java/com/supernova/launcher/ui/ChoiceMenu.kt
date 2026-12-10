@@ -323,11 +323,12 @@ object ChoiceMenu {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(ROW_HEIGHT_DP)
-            val icon = option.icon?.let { MenuIcon.view(context, it, surface.text) }
-            if (icon == null) {
+            val optionIcon = option.icon
+            if (optionIcon == null) {
                 setPadding(dp(16), dp(4), dp(4), dp(4))
             } else {
-                setPaddingRelative(MenuIcon.rowStart(icon), dp(4), dp(MenuIcon.ROW_END_DP), dp(4))
+                val icon = MenuIcon.view(context, optionIcon, surface.text)
+                setPaddingRelative(MenuIcon.rowStart(optionIcon, icon), dp(4), dp(MenuIcon.ROW_END_DP), dp(4))
                 addView(icon)
             }
             isClickable = true
@@ -360,7 +361,7 @@ object ChoiceMenu {
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )
             // The slot stays on every row so the labels wrap alike.
-            if (icon == null) {
+            if (optionIcon == null) {
                 addView(
                     tick(context, surface, checked, density),
                     LinearLayout.LayoutParams(dp(TICK_SLOT_DP), dp(20)).apply { marginStart = dp(8) }

@@ -518,12 +518,14 @@ data class LauncherPrefs(
     // "Visually group shortcuts": the shortcut and notification rows
     // stand apart from the menu as tiles of their own.
     val popupGroupShortcuts: Boolean = false,
-    // The menu's own actions (Remove, Widgets, App info...) as one row of
-    // icons, named by their tooltips, instead of a labelled row each.
+    // The menu's own actions (Remove, Widgets, App info...) as a bar of
+    // icons, named by their tooltips, instead of a labelled row each. An item
+    // with app shortcuts, or a swipe-to-open folder, has the bar whatever this
+    // is.
     val popupActionIcons: Boolean = false,
     // Long-press menu layout (ui/PopupMenuStyle name): BLOCK/PILLS/ANDROID12.
     val popupStyle: PopupMenuStyle = PopupMenuStyle.BLOCK,
-    // The classic menu's outer corner radius, in dp.
+    // The classic menu's outer corner radius, and the bubbles', in dp.
     val popupCornerRadius: Int = 8,
     // Optional popup rows (ui/SupernovaPopupMenu PopupRows tokens, comma
     // joined). "" = defaults; "NONE" = explicitly none.

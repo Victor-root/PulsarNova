@@ -25,14 +25,16 @@ internal class ListedShortcuts(
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val drawn = LruCache<String, Drawable>(MAX_ICONS)
 
-    // What a package publishes, dynamic or manifest; `flags` asks for more.
-    // Only the default home app may ask: none, otherwise.
+    // What a package publishes, dynamic or manifest, in the order a menu lists
+    // them: the manifest's first, each by the rank its app gave it. `flags`
+    // asks for more. Only the default home app may ask: none, otherwise.
     fun of(packageName: String, user: UserHandle, flags: Int = 0): List<ShortcutInfo> {
         val query = LauncherApps.ShortcutQuery().setPackage(packageName).setQueryFlags(
             LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
                 LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or flags
         )
         return runCatching { launcherApps.getShortcuts(query, user) }.getOrNull().orEmpty()
+            .sortedWith(compareBy({ !it.isDeclaredInManifest }, { it.rank }))
     }
 
     // Null for a shortcut published without an icon. In the system's shape

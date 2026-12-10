@@ -495,7 +495,7 @@
     <string name="popup_corner_radius">Menu corner radius</string>
     <!-- Looks of the long-press menu. Android 12 is the Android version. -->
     <string name="popup_style_block">Block</string>
-    <string name="popup_style_pills">Pills</string>
+    <string name="popup_style_pills">Bubbles</string>
     <string name="popup_style_android12">Android 12</string>
     <string name="folder_show_name">Show folder name</string>
     <string name="folder_show_count">Show app count</string>
