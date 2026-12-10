@@ -8,9 +8,9 @@ data class BadgeTarget(val appKey: String, val shortcutId: String? = null)
 // Launcher3's rules:
 // - a notification the app (or the user, per channel) set not to badge
 //   doesn't count;
-// - a group summary doesn't count while its group has children, badged or
-//   not: they are the messages, and counting both showed a chat's two
-//   messages as 3 (a summary posted alone, with no children, still counts);
+// - a group summary never counts: the children are the messages, and
+//   counting both showed a chat's two messages as 3, while a summary posted
+//   alone is only the app's own line about them;
 // - neither does an ongoing notification on the "miscellaneous" channel
 //   (an app from before channels: its foreground service, a sync), nor a
 //   notification with no title and no text. An ongoing notification on a
@@ -42,10 +42,7 @@ object BadgeCounting {
     )
 
     // The candidates that count, in their order.
-    fun badged(candidates: List<Candidate>): List<Candidate> {
-        val groupsWithChildren = candidates.filterNot { it.isGroupSummary }.mapTo(HashSet()) { it.groupKey }
-        return candidates.filter { eligible(it) && (!it.isGroupSummary || it.groupKey !in groupsWithChildren) }
-    }
+    fun badged(candidates: List<Candidate>): List<Candidate> = candidates.filter(::eligible)
 
     fun counts(candidates: List<Candidate>): Map<String, Int> {
         val counts = HashMap<String, Int>()
@@ -65,9 +62,9 @@ object BadgeCounting {
         return counts
     }
 
-    // Everything but the summary rule, which needs the whole group.
     private fun eligible(candidate: Candidate): Boolean =
         candidate.canShowBadge &&
+            !candidate.isGroupSummary &&
             !(candidate.ongoing && candidate.defaultChannel) &&
             candidate.hasContent
 }

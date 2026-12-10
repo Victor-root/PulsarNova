@@ -1672,11 +1672,11 @@ object SettingsCatalogue {
                             context.getString(R.string.badge_color_icon)
                         } else {
                             colorLabel(
-                                context, prefs.badgeColor, com.supernova.launcher.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
+                                context, prefs.badgeColor, com.supernova.launcher.ui.BadgeDrawable.DEFAULT_NUMERIC_COLOR
                             )
                         }
                     },
-                    default = com.supernova.launcher.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
+                    default = com.supernova.launcher.ui.BadgeDrawable.DEFAULT_NUMERIC_COLOR
                 ) { viewModel.set(Pref.badgeColor, it) }.hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) == BadgeStyle.DYNAMIC)
                 }.waitsOn(R.string.badges, badgesOff),

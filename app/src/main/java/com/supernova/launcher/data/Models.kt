@@ -368,8 +368,8 @@ data class LauncherPrefs(
     // Numeric dots' number color; "" = white.
     val badgeTextColor: String = "",
     // Numeric dots' corners, 0 = square .. 100 = round (Corner radius).
-    val badgeCornerRadius: Int = BadgeLimits.CORNER_ROUND,
-    // A thin dark ring around every badge (Outline).
+    val badgeCornerRadius: Int = BadgeLimits.CORNER_DEFAULT,
+    // A thin pale ring inside every pill's edge (Outline).
     val badgeOutline: Boolean = true,
     // The badge centred near the icon's corner, half outside it (#250).
     val badgeOnCorner: Boolean = false,
@@ -594,6 +594,8 @@ object BadgeLimits {
     // badgeCornerRadius at its roundest: a circle, the look before the
     // setting existed.
     const val CORNER_ROUND = 100
+    // Half way: a rounded square.
+    const val CORNER_DEFAULT = 50
 }
 
 // How a drawer group renders: a filter tab (the original behavior) or a

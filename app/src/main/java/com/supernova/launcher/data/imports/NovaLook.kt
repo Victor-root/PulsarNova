@@ -51,7 +51,8 @@ internal object NovaLook {
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
         out = icons(out, nova)
         out = popup(out, nova)
-        return NovaColors.applied(nova, home(folders(NovaDrawerLook.applied(out, nova), nova), nova))
+        out = NovaBadges.applied(nova, home(folders(NovaDrawerLook.applied(out, nova), nova), nova))
+        return NovaColors.applied(nova, out)
     }
 
     // Legacy icons stay as they are or are reshaped, and sized to the others.

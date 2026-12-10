@@ -50,15 +50,15 @@ object BadgeReport {
             }
         }
 
-    // Every rule a dropped notification failed; a group summary with
-    // children is the one left when none did.
+    // Every rule a dropped notification failed.
     internal fun reasons(seen: Seen): List<String> {
         val c = seen.candidate
         val out = mutableListOf<String>()
         if (!c.canShowBadge) out += if (seen.dndHidesBadge) "dnd hides badge" else "system says no badge"
         if (c.ongoing && c.defaultChannel) out += "ongoing, no channel"
         if (!c.hasContent) out += "no title/text"
-        if (out.isEmpty()) out += if (c.isGroupSummary) "group summary" else "other"
+        if (c.isGroupSummary) out += "group summary"
+        if (out.isEmpty()) out += "other"
         if (!seen.ranked) out += "unranked"
         return out
     }

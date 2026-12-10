@@ -53,7 +53,7 @@ internal object NovaColors {
 
     // "{a:surface:text:accent:e:contrast:accentContrast}" per slot, the
     // unused ones empty, joined by colons: the numbers of the block, or null.
-    private fun blocks(raw: String?): List<List<Long>?> {
+    internal fun blocks(raw: String?): List<List<Long>?> {
         val out = mutableListOf<List<Long>?>()
         var depth = 0
         val current = StringBuilder()
@@ -90,7 +90,7 @@ internal object NovaColors {
 
     // A colour as a style slot: a plain ARGB, a fixed one, or a tile of the
     // system palette. Automatic and the other text swatches are the default.
-    private fun spec(value: Long): ColorSpec = when {
+    internal fun spec(value: Long): ColorSpec = when {
         value < TOKEN -> ColorSpec(fixed = argb(value))
         value ushr TYPE_SHIFT == FIXED -> ColorSpec(fixed = argb(value))
         value ushr TYPE_SHIFT == TILE -> tile((value and TILE_MASK).toInt()) ?: ColorSpec()
@@ -114,8 +114,8 @@ internal object NovaColors {
         return ColorSpec(role = role, tone = TONES[index % TILES_PER_PALETTE])
     }
 
-    private const val SURFACE = 1
-    private const val TEXT = 2
+    internal const val SURFACE = 1
+    internal const val TEXT = 2
     private const val ACCENT = 3
     private const val TEXT_CONTRAST = 5
     private const val BLOCK_FIELDS = 7

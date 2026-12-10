@@ -31,19 +31,10 @@ class BadgeCountingTest {
     }
 
     @Test
-    fun aSummaryPostedAloneStillCounts() {
-        assertEquals(mapOf("0/com.chat" to 1), BadgeCounting.counts(listOf(chat.copy(isGroupSummary = true))))
-        // Its children belong to another group: this summary is alone in its.
+    fun aSummaryPostedAloneDoesNotCount() {
+        assertEquals(emptyMap<String, Int>(), BadgeCounting.counts(listOf(chat.copy(isGroupSummary = true))))
         val mixed = listOf(chat.copy(isGroupSummary = true, groupKey = "a"), chat.copy(groupKey = "b"))
-        assertEquals(mapOf("0/com.chat" to 2), BadgeCounting.counts(mixed))
-    }
-
-    // Children that don't badge themselves (a progress bar, dots off for
-    // their channel) still make the summary theirs, as in Launcher3.
-    @Test
-    fun aSummaryOfChildrenThatDontBadgeStaysUncounted() {
-        val group = listOf(chat.copy(isGroupSummary = true), chat.copy(canShowBadge = false))
-        assertEquals(emptyMap<String, Int>(), BadgeCounting.counts(group))
+        assertEquals(mapOf("0/com.chat" to 1), BadgeCounting.counts(mixed))
     }
 
     @Test

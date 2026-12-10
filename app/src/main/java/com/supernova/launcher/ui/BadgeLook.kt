@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.LruCache
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import com.supernova.launcher.data.BadgeLimits
 import com.supernova.launcher.data.LauncherPrefs
@@ -51,17 +52,23 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
             return bitmap
         }
 
-        // A set badge color wins for Dots and Numeric; unset, Dots take the
-        // icon's color as on Android 8+ and Numeric stays red.
+        // A set badge color wins for Dots and Numeric; unset, Dots take a
+        // paler shade of the icon's color as on Android 8+ and Numeric stays
+        // a pale plate.
         fun colorFor(style: BadgeStyle, prefs: LauncherPrefs, iconColor: Int?): Int {
             val chosen = prefs.badgeColor.takeIf { it.isNotBlank() }
                 ?.let { LabelStyler.parseColor(it, BadgeDrawable.DEFAULT_BADGE_COLOR) }
             return when (style) {
-                BadgeStyle.NUMERIC -> chosen ?: BadgeDrawable.DEFAULT_BADGE_COLOR
-                BadgeStyle.DOTS -> chosen ?: iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR
-                BadgeStyle.DYNAMIC -> iconColor ?: chosen ?: BadgeDrawable.DEFAULT_BADGE_COLOR
+                BadgeStyle.NUMERIC -> chosen ?: BadgeDrawable.DEFAULT_NUMERIC_COLOR
+                BadgeStyle.DOTS -> chosen ?: iconColor?.let(::paler) ?: BadgeDrawable.DEFAULT_BADGE_COLOR
+                BadgeStyle.DYNAMIC -> iconColor?.let(::paler) ?: chosen ?: BadgeDrawable.DEFAULT_BADGE_COLOR
             }
         }
+
+        // An icon's color as its badge wears it: about half way to white.
+        fun paler(color: Int): Int = ColorUtils.blendARGB(color, Color.WHITE, PALER)
+
+        private const val PALER = 0.535f
     }
 }
 
@@ -106,8 +113,8 @@ class BadgeFaces(private val context: Context) {
             drawCentreCropped(picture, canvas)
         } else if (glyph != null) {
             val tint = face.color.takeIf { it != Notification.COLOR_DEFAULT && Color.alpha(it) != 0 }
-            canvas.drawColor(tint ?: fallbackColor)
-            glyph.setTint(Color.WHITE)
+            canvas.drawColor(tint ?: BadgeLook.paler(fallbackColor))
+            glyph.setTint(if (tint != null) Color.WHITE else fallbackColor)
             val inset = (SIZE_PX * GLYPH_INSET).toInt()
             glyph.setBounds(inset, inset, SIZE_PX - inset, SIZE_PX - inset)
             glyph.draw(canvas)
@@ -161,6 +168,6 @@ class BadgeFaces(private val context: Context) {
     private companion object {
         const val SIZE_PX = 96
         const val CACHE_ENTRIES = 48
-        const val GLYPH_INSET = 0.22f
+        const val GLYPH_INSET = 0.25f
     }
 }
