@@ -1210,7 +1210,7 @@ object SettingsCatalogue {
                 desktopBarPlacement(R.string.search_bar_placement),
                 SettingItem.Header(R.string.group_appearance),
                 SettingItem.Slider(
-                    R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 2,
+                    R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 1,
                     get = { SearchBarPrefs.desktopBar(it).radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS) },
                     set = { v -> rows.editDesktopBar { it.copy(radius = v) } },
                     display = { context.getString(R.string.padding_dp_value, it) },

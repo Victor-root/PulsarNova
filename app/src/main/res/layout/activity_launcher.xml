@@ -82,7 +82,7 @@
     <com.supernova.launcher.ui.SearchBarView
         android:id="@+id/desktopSearchBar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="44dp"
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="@dimen/space_md"

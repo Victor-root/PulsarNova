@@ -16,6 +16,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
+import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FolderIconDrawable
@@ -500,7 +501,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchBar = bar
         addView(
             bar,
-            LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP)).apply {
+            LayoutParams(LayoutParams.MATCH_PARENT, dp(BottomChrome.SEARCH_BAR_HEIGHT_DP)).apply {
                 val inset = dp(SEARCH_BAR_INSET_DP)
                 val pad = dp(SEARCH_BAR_PAD_DP)
                 setMargins(inset, pad, inset, pad)

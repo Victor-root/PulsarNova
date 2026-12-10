@@ -35,8 +35,8 @@ enum class SearchBarChip {
 data class DesktopSearchBarConfig(
     // SearchBarPlacement name; tolerated free-form, unknown decodes as NONE.
     val placement: String = "NONE",
-    // Pill corner radius in dp (0..24; 24 on the 48dp bar = full pill).
-    val radius: Int = 24,
+    // Pill corner radius in dp (0..22; 22 on the 44dp bar = full pill).
+    val radius: Int = 22,
     // Background opacity 0..1.
     val alpha: Float = 1f,
     // Outline-only rendering: transparent fill, text-colored stroke.
@@ -59,8 +59,8 @@ data class DesktopSearchBarConfig(
     // fresh install starts on FRESH instead.
     companion object {
         // Half the bar's height: rounder than this is the same pill. A
-        // radius saved when the bar was 52dp tall (up to 26) draws as it.
-        const val MAX_RADIUS = 24
+        // radius saved when the bar was taller (up to 26) draws as it.
+        const val MAX_RADIUS = 22
 
         // The bar as a fresh install shows it: under the dock, with a
         // shadow, Voice search on the right and no text.
