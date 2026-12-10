@@ -140,6 +140,8 @@ internal object NovaLook {
             desktopPaddingH = margin(nova["desktop_width_margin"]) ?: 0,
             desktopPaddingV = margin(nova["desktop_height_margin"]) ?: 0,
             iconSwipeIndicator = false,
+            desktopLocked = nova["desktop_lock"]?.toBooleanStrictOrNull() ?: false,
+            autoAddApps = nova["auto_add_shortcuts"]?.toBooleanStrictOrNull() ?: false,
             scrollEffect = ScrollEffect.fromImport(nova["scroll_effect"]) ?: prefs.scrollEffect,
             wallpaperScrollMode = nova["wallpaper_scrolling"]
                 ?.takeIf { raw -> WallpaperScrollMode.entries.any { it.name == raw } }

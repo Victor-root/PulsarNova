@@ -375,4 +375,15 @@ class NovaImportTest {
         assertEquals(24, applied("dock_width_margin" to "LARGE").dockPaddingH)
         assertEquals(0, applied("dock_width_margin" to "AUTO").dockPaddingH)
     }
+
+    @Test
+    fun theLockAndNewAppsSwitchesAreRead() {
+        fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
+        val on = applied("desktop_lock" to "true", "auto_add_shortcuts" to "true")
+        assertTrue(on.desktopLocked)
+        assertTrue(on.autoAddApps)
+        val off = applied()
+        assertFalse(off.desktopLocked)
+        assertFalse(off.autoAddApps)
+    }
 }
