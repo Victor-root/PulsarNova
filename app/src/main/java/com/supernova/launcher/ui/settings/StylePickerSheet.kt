@@ -348,11 +348,11 @@ object StylePickerSheet {
         }
 
         if (surfaceId == SurfaceId.HOME) {
-            // A background behind the icons: a color and how much of the
-            // wallpaper it hides, and nothing that needs text.
-            listOf(
-                binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow
-            ).forEach { it.visibility = android.view.View.GONE }
+            // A background behind the icons, a color and how much of the
+            // wallpaper it hides, and the accent of the page indicator;
+            // nothing needs text.
+            listOf(binding.slotText, binding.stripText, binding.contrastRow)
+                .forEach { it.visibility = android.view.View.GONE }
         }
         if (surfaceId == SurfaceId.DOCK) {
             // The dock's Text colours its labels on a plate; nothing on it

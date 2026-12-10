@@ -10,7 +10,10 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.animation.doOnEnd
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.floor
 
 @kotlinx.serialization.Serializable(with = IndicatorStyle.Names::class)
@@ -231,6 +234,11 @@ class PageIndicatorView @JvmOverloads constructor(
     }
 
     companion object {
+        // Its own color, or the Home surface's accent.
+        fun colorFor(context: Context, prefs: LauncherPrefs): Int = LabelStyler.parseColor(
+            prefs.pageIndicatorColor, Styles.resolve(context, prefs).of(SurfaceId.HOME).accent
+        )
+
         // How far the style's marks sit over the strip's resting line, in px.
         fun lift(style: IndicatorStyle, density: Float): Int =
             if (style == IndicatorStyle.DOTS || style == IndicatorStyle.CIRCLE) (DOT_LIFT_DP * density).toInt() else 0

@@ -25,6 +25,7 @@ import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -341,5 +342,13 @@ class NovaImportTest {
         assertEquals(0xDC / 255f, drawerDay.alpha)
         assertEquals(ColorSpec(fixed = "#FFD64526"), config.styleFor(SurfaceId.DRAWER, night = true).surface)
         assertEquals(ColorSpec(PaletteRole.TERTIARY, 90), drawerDay.accent)
+    }
+
+    @Test
+    fun homeScreenKeepsItsAccentOnly() {
+        // Slot 1: a white fixed text, a palette tile 7 accent.
+        val home = "{0:0:360287974484606975:72057598316118023:72057598316118023:40:20}"
+        val config = StyleConfig.decode(colours("color_scheme_day" to ":$home").styleConfig)
+        assertEquals(SurfaceStyle(accent = ColorSpec(PaletteRole.PRIMARY, 40)), config.styleFor(SurfaceId.HOME))
     }
 }

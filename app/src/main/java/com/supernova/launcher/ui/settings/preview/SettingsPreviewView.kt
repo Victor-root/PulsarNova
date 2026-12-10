@@ -640,10 +640,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             val indicator = com.supernova.launcher.ui.PageIndicatorView(context)
             indicator.configure(
                 prefs.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
-                LabelStyler.parseColor(
-                    prefs.pageIndicatorColor.ifEmpty { prefs.labelColor },
-                    context.getColor(R.color.onWallpaper)
-                ),
+                com.supernova.launcher.ui.PageIndicatorView.colorFor(context, prefs),
                 0f
             )
             addView(indicator, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_INDICATOR_DP), Gravity.BOTTOM))

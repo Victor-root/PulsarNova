@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.theme
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconGlass
@@ -63,6 +64,8 @@ object Styles {
     private var cachedPalette: TonalPalette? = null
 
     const val DOCK_BASE_RGB = 0x1A2230
+    // The Home surface's accent unless picked: the primary palette's tone 40.
+    private const val ACCENT_TONE = 40
     private const val DRAWER_FIELD_ALPHA = 0x24
     // Below this opacity (above 70% transparency) the drawer's labels and
     // text default to the wallpaper's light ones.
@@ -196,7 +199,7 @@ object Styles {
                     SurfaceId.SETTINGS, context.getColor(R.color.background), themeText, null
                 ),
                 SurfaceId.HOME to resolved(
-                    SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null
+                    SurfaceId.HOME, Color.TRANSPARENT, onWallpaper, null, palette.tone(PaletteRole.PRIMARY, ACCENT_TONE)
                 )
             )
         )

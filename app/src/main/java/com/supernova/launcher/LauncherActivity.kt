@@ -2033,15 +2033,12 @@ class LauncherActivity :
                         viewModel.writeAutoBackupOnce()
                         viewModel.repinShortcutsOnce()
                     }
-                    // Its own color, or the labels' as the swipe arrow has.
+                    // Its own color, or the Home surface's accent.
                     binding.pageIndicator.configure(
                         state.prefs.pageIndicatorStyle,
                         workspaceAdapter.realPageCount,
                         state.prefs.pageIndicatorAutoHide,
-                        LabelStyler.parseColor(
-                            state.prefs.pageIndicatorColor.ifEmpty { state.prefs.labelColor },
-                            getColor(R.color.onWallpaper)
-                        ),
+                        PageIndicatorView.colorFor(this@LauncherActivity, state.prefs),
                         Animations.factor(state.prefs)
                     )
                     // Edit mode's "+" page asked for a page; it exists now, so
