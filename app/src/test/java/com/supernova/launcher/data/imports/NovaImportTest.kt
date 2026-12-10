@@ -163,22 +163,6 @@ class NovaImportTest {
     }
 
     @Test
-<<<<<<< HEAD
-    fun aFolderHoldingOneItemIsThatItem() {
-        val result = convert(
-            listOf(
-                row(10, 2, -100, "screen" to 3L, "cellX" to 1.0, "cellY" to 0.0, "title" to "Alone"),
-                row(11, 0, 10, "rank" to 0L, "intent" to app("a.a/.A")),
-                row(20, 2, -100, "screen" to 3L, "cellX" to 2.0, "cellY" to 0.0, "title" to "Empty")
-            )
-        )
-        val only = result.items.single()
-        assertEquals(ItemType.APP, only.itemType)
-        assertEquals(ContainerType.WORKSPACE, only.container)
-        assertEquals(1, only.cellX)
-    }
-
-    @Test
     fun launchRotationAndWallpaperScrollingComeOver() {
         fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
         assertEquals(LaunchAnimation.SYSTEM, applied("activity_animation" to "SYSTEM").launchAnimation)
@@ -235,8 +219,6 @@ class NovaImportTest {
     }
 
     @Test
-=======
->>>>>>> parent of 4a210db (Home screen: pinned shortcuts their app no longer has are dropped, and a folder left with one item (or imported with one) is that item, as in the reference)
     fun lookComesOver() {
         val prefs = convert(listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))).prefs
         assertEquals(1.3030567f, prefs.iconScale)
