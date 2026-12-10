@@ -29,6 +29,9 @@ internal object BottomChrome {
         val dockFullBleed: Boolean,
         // As laid out, padding included.
         val dockHeight: Int,
+        // The dock's height margin over its default, signed: the icons stand
+        // this far higher and the grid's floor twice as far.
+        val dockLift: Int = 0,
         // From the dock's top edge down to its icons' top.
         val dockIconInset: Int,
         // No background: the dock's padding is empty space.
@@ -42,7 +45,10 @@ internal object BottomChrome {
         // A phone in landscape: the bar and the dock share one row, side by
         // side, so the grid loses one row's height to them instead of two.
         val sideBySide: Boolean = false
-    )
+    ) {
+        // Behind the navigation bar the dock runs to the window's edge: no lift.
+        val lift: Int get() = if (dockBehindNav) 0 else dockLift
+    }
 
     class Result(
         val dockBottom: Int,
@@ -74,7 +80,7 @@ internal object BottomChrome {
         // instead of margin: the slab runs to the window edge, the icons stay
         // above the bar.
         val sharedRow = s.sideBySide && slot != null
-        val dockBottom = when {
+        val dockBottom = s.lift + when {
             sharedRow -> dp(10) + s.navInset
             slot == BarSlot.BELOW_DOCK -> barMargin + dp(SEARCH_BAR_HEIGHT_DP) + barToDock + s.navInset
             s.dockBehindNav -> 0
@@ -82,8 +88,9 @@ internal object BottomChrome {
             else -> dp(10) + s.navInset
         }
         // Where the dock's top edge sits, and the one number everything
-        // stacked on the dock is spaced from.
-        val dockTop = dockBottom + s.dockHeight
+        // stacked on the dock is spaced from: the margin counts again over
+        // the dock's own height.
+        val dockTop = dockBottom + s.dockHeight + s.lift
 
         // Every bottom margin carries the navigation bar on top of its design
         // value, except the above-dock bar's: it clears the dock, which
@@ -156,7 +163,7 @@ internal object BottomChrome {
         val barOnTop = barReservesSpace && barTop == chromeTop && arrowSpace == 0
         val clearance = dp(INDICATOR_CLEARANCE_DP) + markHalf
         val indicatorCenter = when {
-            bareDockUnder -> dockTop - s.dockIconInset + dp(INDICATOR_OVER_ICONS_DP)
+            bareDockUnder -> dockTop - s.lift - s.dockIconInset + dp(INDICATOR_OVER_ICONS_DP)
             barOnTop -> chromeTop + maxOf(0, clearance - bandAbove)
             visibleTop > 0 -> visibleTop + arrowSpace + clearance
             // Nothing under it: it rests on the navigation bar.

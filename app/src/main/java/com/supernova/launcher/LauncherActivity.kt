@@ -70,6 +70,7 @@ import com.supernova.launcher.ui.toLaunchableApp
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DOCK_MARGIN_DEFAULT_DP
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerTarget
 import com.supernova.launcher.data.FolderToDrawer
@@ -2575,17 +2576,19 @@ class LauncherActivity :
         // held to it. Elsewhere it wraps the icons, with room above and
         // below, so they don't touch its edges.
         val onBand = CellGeometry.onBand(prefs.dockEnabled, prefs.dockOverlay, slot, isLandscape, sideBySide)
+        val dockLift = dp(prefs.dockPaddingV) - dp(DOCK_MARGIN_DEFAULT_DP)
         val bgPadTop = when {
             prefs.dockBgStyle == DockBgStyle.NONE -> 0
-            onBand -> CellGeometry.dockTopPx(density) - dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
+            onBand -> (CellGeometry.dockTopPx(density, dockLift) - dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP))
+                .coerceAtLeast(0)
             else -> dp(DOCK_BG_PADDING_V_DP)
         }
         val bgPadBottom = if (prefs.dockBgStyle == DockBgStyle.NONE || onBand) 0 else dp(DOCK_BG_PADDING_V_DP)
         binding.dockBar.setPadding(
             dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.left else 0,
-            dp(prefs.dockPaddingV) + bgPadTop,
+            bgPadTop,
             dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.right else 0,
-            dp(prefs.dockPaddingV) + bgPadBottom + if (dockBehindNav) systemInsets.bottom else 0
+            bgPadBottom + if (dockBehindNav) systemInsets.bottom else 0
         )
         val arrowWanted = swipeArrowWanted(prefs)
         val arrow = if (arrowWanted) {
@@ -2610,6 +2613,7 @@ class LauncherActivity :
                 dockBehindNav = dockBehindNav,
                 dockFullBleed = dockFullBleed,
                 dockHeight = dockHeightPx.takeIf { it > 0 } ?: dp(72),
+                dockLift = dockLift,
                 dockIconInset = binding.dockBar.paddingTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
                 dockBare = prefs.dockBgStyle == DockBgStyle.NONE,
                 slot = slot,

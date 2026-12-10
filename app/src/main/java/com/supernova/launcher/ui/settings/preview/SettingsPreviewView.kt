@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DOCK_MARGIN_DEFAULT_DP
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -709,8 +710,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val bar = newRow()
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         bar.setPadding(
-            dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV,
-            dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV + if (behindNav) nav else 0
+            dp(prefs.dockPaddingH), bgPadV,
+            dp(prefs.dockPaddingH), bgPadV + if (behindNav) nav else 0
         )
         dockBackground(prefs, resolved)?.let { drawable ->
             surfaceBg = drawable
@@ -735,7 +736,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             behindNav -> 0
             bg -> nav
             else -> nav + dp(DOCK_SIDE_MARGIN_DP)
-        })
+        } + if (behindNav) 0 else dp(prefs.dockPaddingV) - dp(DOCK_MARGIN_DEFAULT_DP))
     }
 
     // The dock's own first page when it has anything on it, an empty slot

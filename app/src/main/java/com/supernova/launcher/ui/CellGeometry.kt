@@ -18,6 +18,7 @@ internal object CellGeometry {
     private const val BAND_EXTRA_DP = 37.5f
     private const val BAND_EXTRA_BARE_DP = 16f
     private const val DOCK_TOP_DP = 7.75f
+    private const val BAND_RISE_ABOVE_DEFAULT = 1.8f
 
     // With a bar, as measured on the reference: the bar's band is
     // BottomChrome.BAR_BAND_DP; the grid ends 83dp over the dock's band, 7dp
@@ -44,8 +45,16 @@ internal object CellGeometry {
         return catalog.adaptiveShrink().also { shrink = key to it }
     }
 
-    // Where the box of a dock icon starts under the band's top.
-    fun dockTopPx(density: Float): Int = (DOCK_TOP_DP * density).roundToInt()
+    // How far the dock's height margin over its default (`lift`, signed) raises
+    // the band's top, as measured: twice the margin below the default, 1.8
+    // times it above, where the grid's floor stops following.
+    private fun bandRise(lift: Int): Int =
+        if (lift > 0) (lift * BAND_RISE_ABOVE_DEFAULT).roundToInt() else 2 * lift
+
+    // Where the box of a dock icon starts under the band's top: the margin
+    // raises the icons by it, and the band as bandRise says.
+    fun dockTopPx(density: Float, lift: Int): Int =
+        (DOCK_TOP_DP * density).roundToInt() + bandRise(lift) - lift
 
     // Whether the dock has a band of its own: a dock of its own row in
     // portrait with no search bar.
@@ -81,8 +90,9 @@ internal object CellGeometry {
         barred: Boolean
     ): BottomChrome.Result {
         val bandExtra = if (dockLabels) BAND_EXTRA_DP else BAND_EXTRA_BARE_DP
-        val bandTop = s.navInset + dockBoxPx + (bandExtra * s.density).roundToInt()
-        val dockTop = bandTop - dockTopPx(s.density) + s.dockIconInset
+        val lift = s.lift
+        val bandTop = s.navInset + dockBoxPx + (bandExtra * s.density).roundToInt() + bandRise(lift)
+        val dockTop = bandTop - dockTopPx(s.density, lift) + s.dockIconInset
         val indicatorHalf = (PageIndicatorView.HEIGHT_DP * s.density / 2).roundToInt()
         if (barred) return underBar(chrome, s, bandTop, dockTop - s.dockHeight, indicatorHalf)
         return BottomChrome.Result(

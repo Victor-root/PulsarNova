@@ -167,6 +167,9 @@ data class LauncherModel(
     val feedOrder: List<String> = emptyList()
 )
 
+// The dock's height margin when none is chosen, in dp.
+const val DOCK_MARGIN_DEFAULT_DP = 8
+
 @Serializable
 data class LauncherPrefs(
     // Phone grid, 5 columns by 6 rows (see DeviceProfile).
@@ -448,9 +451,10 @@ data class LauncherPrefs(
     val dockOverlay: Boolean = false,
     val dockAutoClose: Boolean = false,
     val dockRememberPosition: Boolean = false,
-    // Extra padding inside the dock bar, in dp per axis.
+    // The dock's side margins, and the height margin: how far its icons stand
+    // over the screen's foot, the grid's floor twice as far.
     val dockPaddingH: Int = 0,
-    val dockPaddingV: Int = 0,
+    val dockPaddingV: Int = DOCK_MARGIN_DEFAULT_DP,
     // Global search: web engine (WebProvider name) and per-provider toggles.
     val searchWebProvider: WebProvider = WebProvider.GOOGLE,
     // The search URL for the Custom engine, %s where the query goes.

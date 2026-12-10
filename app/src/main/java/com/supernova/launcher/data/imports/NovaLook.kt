@@ -2,6 +2,7 @@ package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.CornerCut
 import com.supernova.launcher.data.CustomShapeSpec
+import com.supernova.launcher.data.DOCK_MARGIN_DEFAULT_DP
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.ReshapeLegacy
@@ -196,6 +197,7 @@ internal object NovaLook {
             dockRememberPosition = nova["dock_remember_position"]?.toBooleanStrictOrNull()
                 ?: prefs.dockRememberPosition,
             dockPaddingH = dockWidthMargin(nova["dock_width_margin"]),
+            dockPaddingV = margin(nova["dock_height_margin"]) ?: DOCK_MARGIN_DEFAULT_DP,
             dockBgStyle = background?.style ?: prefs.dockBgStyle,
             dockBgCorners = background?.corners?.encode() ?: prefs.dockBgCorners,
             dockBgPadding = background?.padded ?: prefs.dockBgPadding,
