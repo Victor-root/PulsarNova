@@ -3033,7 +3033,7 @@ class LauncherActivity :
     // disable-animations switch apply everywhere. [launch] starts the app
     // with the icon's screen bounds and the transition's options, and says
     // whether it did. Circle and Adaptive icon play their launcher-side part
-    // first (LaunchPrelude) and launch as it ends.
+    // (LaunchPrelude): the circle's from the launch, the icon's before it.
     private fun launchWithAnimation(item: View?, launch: (Rect?, android.os.Bundle?) -> Boolean) {
         // A tap while another launch's prelude plays.
         if (launchPrelude.isBusy) return
@@ -3066,9 +3066,10 @@ class LauncherActivity :
         val root = IntArray(2).also { binding.root.getLocationOnScreen(it) }
         val rect = android.graphics.RectF(bounds).apply { offset(-root[0].toFloat(), -root[1].toFloat()) }
         if (style == LaunchAnimation.CIRCLE) {
-            val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
-            launchPrelude.circle(rect.centerX(), rect.centerY(), color, Animations.duration(prefs, CIRCLE_FILL_MS)) {
-                if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
+            val color = com.supernova.launcher.data.DominantColor.vivid(snapshot)
+                ?: viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
+            if (launch(bounds, launchOptions(style, anchor))) {
+                launchPrelude.circle(rect.centerX(), rect.centerY(), color, Animations.duration(prefs, CIRCLE_FILL_MS))
             }
         } else {
             // A search result's press ripple would stay behind as a gray
@@ -3089,7 +3090,7 @@ class LauncherActivity :
     }
 
     // Each style's options. Circle's is the fade the
-    // app opens with once its circle has filled the screen; Adaptive icon
+    // app opens with over its growing circle; Adaptive icon
     // falls back to the plain scale-up when its icon can't be pictured.
     private fun launchOptions(style: LaunchAnimation, anchor: View): android.os.Bundle = when (style) {
         LaunchAnimation.SYSTEM, LaunchAnimation.REVEAL -> android.app.ActivityOptions

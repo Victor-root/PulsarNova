@@ -14,6 +14,8 @@ object DominantColor {
     private const val MIN_SATURATION = 0.35f
     private const val MIN_VALUE = 0.15f
     private const val HSV = 3
+    private const val VIVID_SAMPLE = 48
+    private const val HUES = 360
 
     fun of(bitmap: Bitmap?): Int? {
         bitmap ?: return null
@@ -33,6 +35,34 @@ object DominantColor {
         sample.recycle()
         return saturated.average() ?: all.average()
     }
+
+    // The Circle launch animation's color: the most common exact color among
+    // the pixels of the icon's dominant hue, hues weighted by their saturation
+    // and value, so a blue mark on white gives its blue and not a pale blend.
+    // Null when nothing in the icon is saturated.
+    fun vivid(bitmap: Bitmap?): Int? {
+        val sample = bitmap?.scale(VIVID_SAMPLE, VIVID_SAMPLE, filter = false) ?: return null
+        val hsv = FloatArray(HSV)
+        val weights = FloatArray(HUES)
+        val vivid = ArrayList<Pair<Int, Int>>()
+        for (y in 0 until VIVID_SAMPLE) {
+            for (x in 0 until VIVID_SAMPLE) {
+                val pixel = sample[x, y]
+                Color.colorToHSV(pixel, hsv)
+                if (Color.alpha(pixel) >= OPAQUE_ALPHA && hsv[1] >= MIN_SATURATION && hsv[2] >= MIN_VALUE) {
+                    val hue = hsv[0].toInt() % HUES
+                    weights[hue] += hsv[1] * hsv[2]
+                    vivid += hue to (pixel or OPAQUE_MASK)
+                }
+            }
+        }
+        sample.recycle()
+        val dominant = weights.indices.maxByOrNull { weights[it] }
+        return vivid.filter { it.first == dominant }.groupingBy { it.second }.eachCount()
+            .maxByOrNull { it.value }?.key
+    }
+
+    private const val OPAQUE_MASK = 0xFF000000.toInt()
 
     private class Sum {
         var r = 0L

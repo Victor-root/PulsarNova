@@ -62,8 +62,8 @@ enum class LaunchAnimation {
     // Launcher3's own launch, the clip reveal from the icon: the same
     // launch as REVEAL.
     SYSTEM,
-    // The icon's color fills the screen from it as a circle, then the app
-    // fades in (LaunchPrelude.circle).
+    // The icon's color fills the screen from it as a circle while the app
+    // fades in over it (LaunchPrelude.circle).
     CIRCLE,
     // The icon lifts toward the screen's center and fades, and the system
     // scales the app up out of it (LaunchPrelude.liftIcon). One UI plays

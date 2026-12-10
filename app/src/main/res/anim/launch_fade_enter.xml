@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Circle: the app fades in over the icon-colored circle. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/accelerate_cubic"
+    android:interpolator="@android:anim/linear_interpolator"
     android:shareInterpolator="true">
     <alpha
         android:duration="150"

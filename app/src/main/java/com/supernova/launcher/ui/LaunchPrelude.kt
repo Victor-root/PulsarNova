@@ -43,35 +43,23 @@ class LaunchPrelude(private val root: ViewGroup) {
     // launch waits it out rather than stacking another over it.
     val isBusy: Boolean get() = animator != null || circle != null
 
-    // Circle: a circle of [color] grows from [centerX, centerY] over the
-    // whole root, then [onFilled] starts the app, which fades in over it.
+    // Circle: with the app already started, a circle of [color] grows from
+    // [centerX, centerY] over the whole root while the app fades in over it.
     // The circle stays until the app covers the launcher (clear, on stop).
-    fun circle(centerX: Float, centerY: Float, color: Int, durationMs: Long, onFilled: () -> Unit) {
+    fun circle(centerX: Float, centerY: Float, color: Int, durationMs: Long) {
         clear()
         val drawable = CircleDrawable(centerX, centerY, color)
         drawable.setBounds(0, 0, root.width, root.height)
         root.overlay.add(drawable)
         circle = drawable
-        launched = false
+        launched = true
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = durationMs
             interpolator = DecelerateInterpolator()
             addUpdateListener { drawable.progress = it.animatedValue as Float }
             addListener(object : AnimatorListenerAdapter() {
-                private var cancelled = false
-
-                override fun onAnimationCancel(animation: Animator) {
-                    cancelled = true
-                }
-
                 override fun onAnimationEnd(animation: Animator) {
                     animator = null
-                    if (cancelled) {
-                        clear()
-                        return
-                    }
-                    launched = true
-                    onFilled()
                     // An app that never hides the launcher (a translucent or
                     // floating one) mustn't leave it painted over.
                     root.postDelayed(clearLater, COVER_HOLD_MS)

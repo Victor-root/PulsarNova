@@ -7,8 +7,8 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -39,7 +39,7 @@ internal class LaunchStage(
 
     private val decelerate = DecelerateInterpolator(DECELERATE)
     private val aggressive = PathInterpolator(AGGRESSIVE_X1, 0f, 0f, 1f)
-    private val accelerateCubic = AccelerateInterpolator(ACCELERATE_CUBIC)
+    private val linear = LinearInterpolator()
 
     init {
         val match = FrameLayout.LayoutParams.MATCH_PARENT
@@ -132,15 +132,15 @@ internal class LaunchStage(
         }
     }
 
-    // The icon's colour fills the screen as a circle from it, then the app
-    // fades in (launch_fade_enter).
+    // The icon's colour fills the screen as a circle from it while the app
+    // fades in over it (launch_fade_enter).
     private fun circle(o: Long, icon: Rect) {
         circle.visibility = View.VISIBLE
         circle.cx = icon.exactCenterX()
         circle.cy = icon.exactCenterY()
         val far = hypot(max(circle.cx, host.width - circle.cx), max(circle.cy, host.height - circle.cy))
         circle.radius = far * fraction(o, CIRCLE_MS, decelerate)
-        window.alpha = fraction(o - CIRCLE_MS, FADE_MS, accelerateCubic)
+        window.alpha = fraction(o, FADE_MS, linear)
     }
 
     private fun lerp(a: Float, b: Float, f: Float): Float = a + (b - a) * f
@@ -191,7 +191,6 @@ internal class LaunchStage(
         const val CIRCLE_MS = 280L
         const val FADE_MS = 150L
         const val DECELERATE = 1.5f
-        const val ACCELERATE_CUBIC = 1.5f
         const val BAR_DP = 28
         const val APP_ICON_DP = 48
         const val APP_TINT = 0.14f

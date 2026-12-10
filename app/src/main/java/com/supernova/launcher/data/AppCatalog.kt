@@ -421,7 +421,8 @@ class AppCatalog(
         return dominantColors["$userSerial/$packageName/$className"]
     }
 
-    // The Circle launch animation's and the motion previews' color.
+    // The average color of a bitmap's saturated pixels: what the cache holds,
+    // and the Circle launch animation's color for an icon with no vivid hue.
     fun dominantColorOf(bitmap: android.graphics.Bitmap?): Int? = DominantColor.of(bitmap)
 
     // Renders every app's icon into the cache off the main thread, so binds
