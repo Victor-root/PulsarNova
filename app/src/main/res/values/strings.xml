@@ -927,6 +927,19 @@
     <string name="contacts_permission_needed">Grant contacts permission to search contacts</string>
     <string name="chip_play_store" translatable="false">Play Store</string>
     <string name="search_bar_chip_store">App store</string>
+    <string name="search_bar_chip_drawer">App drawer</string>
+    <string name="search_bar_chip_search">App search</string>
+    <string name="search_bar_chip_lens">Lens</string>
+    <string name="search_bar_logo">Logo</string>
+    <string name="search_bar_logo_search">Magnifier</string>
+    <string name="search_bar_logo_google">Google</string>
+    <string name="search_bar_logo_apps">App search</string>
+    <string name="search_bar_monochrome">Monochrome</string>
+    <string name="search_bar_monochrome_summary">Draw the logo and buttons in the bar’s text colour</string>
+    <string name="search_bar_assistant_gemini">Gemini icon</string>
+    <string name="search_bar_assistant_gemini_summary">Show the Gemini mark on the Assistant button</string>
+    <string name="search_bar_date_format">Date format</string>
+    <string name="search_bar_date_icon">Icon</string>
     <!-- The Maps app. -->
     <string name="chip_maps">Maps</string>
     <string name="chip_youtube" translatable="false">YouTube</string>

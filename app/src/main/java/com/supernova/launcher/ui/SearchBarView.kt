@@ -35,7 +35,8 @@ class SearchBarView @JvmOverloads constructor(
     private val hint = TextView(context)
     // Rebuilt from the config's chip list on every style change; the date
     // chip is remembered so midnight refreshes can find it.
-    private var dateChip: TextView? = null
+    private var dateChip: View? = null
+    private var dateStyle = SearchBarDate.MONTH_DAY
     private var applied: List<Any>? = null
 
 
@@ -51,7 +52,7 @@ class SearchBarView @JvmOverloads constructor(
             field = value
             if (value != null) {
                 (value.parent as? android.view.ViewGroup)?.removeView(value)
-                // Sized like a chip: its icon in the magnifier's 20dp box.
+                // Sized like a chip: its icon in a 20dp box.
                 (value as? ImageView)?.scaleType = ImageView.ScaleType.FIT_CENTER
                 value.setPadding(dp(CHIP_PAD_DP), dp(CHIP_PAD_DP), dp(CHIP_PAD_DP), dp(CHIP_PAD_DP))
                 addView(value, LayoutParams(dp(CHIP_DP), dp(CHIP_DP)).apply { marginStart = dp(2) })
@@ -61,7 +62,6 @@ class SearchBarView @JvmOverloads constructor(
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16), 0, dp(10), 0)
         background = pill
         isClickable = true
         isFocusable = true
@@ -70,9 +70,8 @@ class SearchBarView @JvmOverloads constructor(
         PressScale.attach(this)
         setOnLongClickListener { onLongPress?.invoke(it); onLongPress != null }
 
-        searchIcon.setImageResource(R.drawable.ic_search)
         searchIcon.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        addView(searchIcon, LayoutParams(dp(20), dp(20)))
+        addView(searchIcon, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
 
         hint.setText(R.string.search_hint)
         hint.textSizeOf(R.dimen.text_body)
@@ -89,16 +88,17 @@ class SearchBarView @JvmOverloads constructor(
     // list of stores is styled as a popup).
     var prefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
 
-    private fun addChip(chip: SearchBarChip, color: Int) {
+    private fun addChip(chip: SearchBarChip, resolved: ResolvedSurface, look: HomeBarButtons.Look) {
         lateinit var view: View
-        view = SearchBarButtons.view(context, chip, color) {
+        view = HomeBarButtons.view(context, chip, resolved, look) {
             if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke())
         }
         view.tag = CHIP_TAG
-        val size = dp(SearchBarButtons.BUTTON_DP)
-        val width = if (chip == SearchBarChip.DATE) LayoutParams.WRAP_CONTENT else size
-        addView(view, chipIndex, LayoutParams(width, size).apply { marginStart = dp(2) })
-        if (chip == SearchBarChip.DATE) dateChip = view as TextView
+        addView(view, chipIndex, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        if (chip == SearchBarChip.DATE) {
+            dateChip = view
+            dateStyle = look.date
+        }
     }
 
     // Chips go before the host's trailing button, if there is one.
@@ -126,7 +126,7 @@ class SearchBarView @JvmOverloads constructor(
                 pill.cornerRadius = radius
                 if (config.wireframe) {
                     pill.setColor(Color.TRANSPARENT)
-                    pill.setStroke(dp(2), (alpha shl 24) or (resolved.text and 0xFFFFFF))
+                    pill.setStroke(dp(DesktopSearchBarConfig.WIREFRAME_DP), resolved.surface or OPAQUE)
                 } else {
                     pill.setColor((alpha shl 24) or (resolved.surface and 0xFFFFFF))
                     pill.setStroke(0, 0)
@@ -135,10 +135,8 @@ class SearchBarView @JvmOverloads constructor(
                 elevation = if (config.shadow) dp(4).toFloat() else 0f
             }
 
-            // The magnifier on the left is fixed (set in init), in the
-            // bar's text colour dimmed a little, like its buttons.
-            val tint = ColorStateList.valueOf(SearchBarButtons.iconTint(resolved.text))
-            ImageViewCompat.setImageTintList(searchIcon, tint)
+            val look = HomeBarButtons.look(config)
+            showLogo(SearchBarLogo.fromName(config.logo), resolved, config.logoMonochrome)
             hint.setTextColor((0x99 shl 24) or (resolved.text and 0xFFFFFF))
             // Hidden, not gone: it still holds the chips to the right edge.
             hint.visibility = if (config.hint) VISIBLE else INVISIBLE
@@ -150,7 +148,7 @@ class SearchBarView @JvmOverloads constructor(
             }
             dateChip = null
             config.chips.mapNotNull(SearchBarChip::fromName).distinct().forEach { chip ->
-                addChip(chip, resolved.text)
+                addChip(chip, resolved, look)
             }
         }
         refreshDate()
@@ -165,14 +163,40 @@ class SearchBarView @JvmOverloads constructor(
 
     private fun refreshDate() {
         val chip = dateChip ?: return
-        val text = SearchBarButtons.dateText(context)
-        if (chip.text != text) chip.text = text
+        val skeleton = dateStyle.skeleton ?: return
+        val text = SearchBarButtons.dateText(context, skeleton)
+        if (chip is TextView && chip.text != text) chip.text = text
+    }
+
+    // The logo on the left: the magnifier, the Google mark or the app search
+    // mark, in the text colour or in their own.
+    private fun showLogo(logo: SearchBarLogo, resolved: ResolvedSurface, monochrome: Boolean) {
+        ImageViewCompat.setImageTintList(searchIcon, null)
+        setPaddingRelative(dp(if (logo == SearchBarLogo.APPS) APPS_LOGO_PAD_DP else LOGO_PAD_DP), 0, dp(END_PAD_DP), 0)
+        when (logo) {
+            SearchBarLogo.SEARCH -> {
+                searchIcon.setImageResource(R.drawable.ic_search)
+                ImageViewCompat.setImageTintList(searchIcon, ColorStateList.valueOf(resolved.text))
+            }
+            SearchBarLogo.GOOGLE -> {
+                searchIcon.setImageResource(R.drawable.ic_bar_google)
+                if (monochrome) ImageViewCompat.setImageTintList(searchIcon, ColorStateList.valueOf(resolved.text))
+            }
+            SearchBarLogo.APPS ->
+                searchIcon.setImageDrawable(HomeBarButtons.appSearchLogo(context, resolved, monochrome))
+        }
     }
 
     private companion object {
+        const val OPAQUE = 0xFF shl 24
         const val CHIP_TAG = "search-bar-chip"
         const val CHIP_DP = SearchBarButtons.BUTTON_DP
-        // Leaves the 20dp box the magnifier on the left has.
+        // Leaves its icon a 20dp box.
         const val CHIP_PAD_DP = 8
+        // As measured on the reference: the logo's distance from the bar's
+        // left edge, and the last button's from its right.
+        const val LOGO_PAD_DP = 10
+        const val APPS_LOGO_PAD_DP = 14
+        const val END_PAD_DP = 6
     }
 }

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.AppFormat
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -20,14 +21,32 @@ enum class SearchBarPlacement {
 
 // The buttons at a search bar's right end (SearchBarButtons), on the home
 // bar in the order its config's chips list names them and in the drawer
-// field in drawerActionButtons order. An App drawer chip was removed; a
-// config still naming it decodes without it.
+// field in drawerActionButtons order. The home bar alone offers the last
+// three; the others have them in no list.
 enum class SearchBarChip {
-    VOICE, ASSISTANT, DATE, PLAY_STORE, SETTINGS;
+    VOICE, ASSISTANT, DATE, PLAY_STORE, SETTINGS, APP_DRAWER, APP_SEARCH, LENS;
 
     companion object {
         fun fromName(name: String): SearchBarChip? =
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+}
+
+// The icon on the home bar's left.
+enum class SearchBarLogo {
+    SEARCH, GOOGLE, APPS;
+
+    companion object {
+        fun fromName(name: String): SearchBarLogo = entries.firstOrNull { it.name == name } ?: SEARCH
+    }
+}
+
+// How the Date button reads: an icon, or the day as text.
+enum class SearchBarDate(val skeleton: String?) {
+    ICON(null), MONTH_DAY(AppFormat.MONTH_DAY), MONTH_NAME_DAY("LLLLd"), NUMERIC("Md");
+
+    companion object {
+        fun fromName(name: String): SearchBarDate = entries.firstOrNull { it.name == name } ?: MONTH_DAY
     }
 }
 
@@ -44,10 +63,14 @@ data class DesktopSearchBarConfig(
     val shadow: Boolean = false,
     // SearchBarChip names; unknown entries are ignored.
     val chips: List<String> = emptyList(),
-    // The left icon used to be a choice; it is always the magnifier now.
-    // This and logoMonochrome stay so older configs and backups decode.
+    // SearchBarLogo name: the icon on the bar's left.
     val logo: String = "SEARCH",
+    // The logo and the buttons in the bar's text colour, or in their own.
     val logoMonochrome: Boolean = true,
+    // The Assistant button wears the Gemini mark.
+    val assistantGemini: Boolean = false,
+    // SearchBarDate name: how the Date button reads.
+    val dateStyle: String = "MONTH_DAY",
     // The "Search" text beside the magnifier. The fresh bar has none.
     val hint: Boolean = true,
     // IconGlass name: the pill as the same glass the icons get - white
@@ -62,12 +85,17 @@ data class DesktopSearchBarConfig(
         // radius saved when the bar was taller (up to 26) draws as it.
         const val MAX_RADIUS = 22
 
+        // The outline of a wireframe bar, drawn in the bar's own colour.
+        const val WIREFRAME_DP = 3
+
         // The bar as a fresh install shows it: under the dock, with a
-        // shadow, Voice search on the right and no text.
+        // shadow, the app search logo, Assistant on the right and no text.
         val FRESH = DesktopSearchBarConfig(
             placement = SearchBarPlacement.DOCK_BELOW.name,
             shadow = true,
-            chips = listOf(SearchBarChip.VOICE.name),
+            logo = SearchBarLogo.APPS.name,
+            logoMonochrome = false,
+            chips = listOf(SearchBarChip.ASSISTANT.name),
             hint = false
         )
     }

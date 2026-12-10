@@ -114,7 +114,8 @@ class SearchHeaderStyle(private val root: View) {
         return GradientDrawable().apply {
             cornerRadius = radius
             if (config.wireframe) {
-                setStroke(root.dp(2f).toInt(), (alpha shl ALPHA_SHIFT) or (bar.text and RGB))
+                val width = root.dp(DesktopSearchBarConfig.WIREFRAME_DP.toFloat()).toInt()
+                setStroke(width, bar.surface or (OPAQUE shl ALPHA_SHIFT))
             } else {
                 setColor((alpha shl ALPHA_SHIFT) or (bar.surface and RGB))
             }

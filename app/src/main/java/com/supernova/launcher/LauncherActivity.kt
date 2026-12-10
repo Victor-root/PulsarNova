@@ -130,6 +130,7 @@ import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
+import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchController
@@ -1702,7 +1703,16 @@ class LauncherActivity :
             if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) search.open() else openDrawer(forSearch = true)
         }
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
+        binding.desktopSearchBar.onChip = ::runHomeBarChip
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
+    }
+
+    // The home bar's buttons that open this screen's own surfaces; the rest
+    // start their intents themselves.
+    private fun runHomeBarChip(chip: SearchBarChip): Boolean = when (chip) {
+        SearchBarChip.APP_DRAWER -> true.also { openDrawer() }
+        SearchBarChip.APP_SEARCH -> true.also { search.open() }
+        else -> false
     }
 
     // The Direct dial intent waiting on the phone permission. Refused, it
@@ -2682,7 +2692,8 @@ class LauncherActivity :
         }
         val pagerParams = binding.workspacePager.layoutParams as ViewGroup.MarginLayoutParams
         pagerParams.bottomMargin = chrome.pagerBottom
-        pagerParams.topMargin = topBar?.pagerTop ?: systemInsets.top
+        val gridTop = BottomChrome.gridTopOffset(slot, isLandscape, density)
+        pagerParams.topMargin = topBar?.pagerTop ?: (systemInsets.top + gridTop)
         pagerParams.leftMargin = systemInsets.left
         pagerParams.rightMargin = systemInsets.right
         binding.workspacePager.layoutParams = pagerParams

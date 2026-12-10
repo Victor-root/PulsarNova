@@ -4,13 +4,13 @@ import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// Each bar's buttons until the user changes them: Voice search on the home
+// Each bar's buttons until the user changes them: Assistant on the home
 // bar, Play Store in the drawer field, the date and Settings on the feed bar.
 class SearchBarDefaultsTest {
 
     @Test
-    fun theHomeBarStartsWithVoiceSearch() {
-        assertEquals(listOf(SearchBarChip.VOICE.name), DesktopSearchBarConfig.FRESH.chips)
+    fun theHomeBarStartsWithAssistant() {
+        assertEquals(listOf(SearchBarChip.ASSISTANT.name), DesktopSearchBarConfig.FRESH.chips)
     }
 
     @Test

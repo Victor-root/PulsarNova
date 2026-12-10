@@ -37,6 +37,8 @@ import com.supernova.launcher.ui.DrawerSearchBarConfig
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.SearchBarDate
+import com.supernova.launcher.ui.SearchBarLogo
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IndicatorStyle
@@ -1246,9 +1248,37 @@ object SettingsCatalogue {
                     get = { SearchBarPrefs.desktopBar(it).hint },
                     set = { on -> rows.editDesktopBar { it.copy(hint = on) } }
                 ).waitsOnDesktopBar(),
+                rows.choice(
+                    R.string.search_bar_logo, SearchBarLogo.entries,
+                    { SearchBarLogo.fromName(SearchBarPrefs.desktopBar(it).logo) }, { EnumLabels.of(it) }
+                ) { logo -> rows.editDesktopBar { it.copy(logo = logo.name) } }.waitsOnDesktopBar(),
+                SettingItem.Toggle(
+                    R.string.search_bar_monochrome,
+                    get = { SearchBarPrefs.desktopBar(it).logoMonochrome },
+                    set = { on -> rows.editDesktopBar { it.copy(logoMonochrome = on) } },
+                    subtitle = R.string.search_bar_monochrome_summary
+                ).waitsOnDesktopBar(),
                 SettingItem.Header(R.string.search_bar_chips)
-                // The same buttons as the drawer field's, in the same order.
-            ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() }
+                // The same buttons as the drawer field's, in the same order,
+                // then the ones the home bar alone has.
+            ) + (SearchBarButtons.ROWS + SearchBarButtons.DESKTOP_ONLY_ROWS).map {
+                rows.barChip(it).waitsOnDesktopBar()
+            } + listOf(
+                SettingItem.Toggle(
+                    R.string.search_bar_assistant_gemini,
+                    get = { SearchBarPrefs.desktopBar(it).assistantGemini },
+                    set = { on -> rows.editDesktopBar { it.copy(assistantGemini = on) } },
+                    subtitle = R.string.search_bar_assistant_gemini_summary
+                ).waitsOnDesktopBar(),
+                rows.choiceText(
+                    R.string.search_bar_date_format, SearchBarDate.entries,
+                    { SearchBarDate.fromName(SearchBarPrefs.desktopBar(it).dateStyle) },
+                    { date ->
+                        date.skeleton?.let { SearchBarButtons.dateText(context, it) }
+                            ?: context.getString(R.string.search_bar_date_icon)
+                    }
+                ) { date -> rows.editDesktopBar { it.copy(dateStyle = date.name) } }.waitsOnDesktopBar()
+            )
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(

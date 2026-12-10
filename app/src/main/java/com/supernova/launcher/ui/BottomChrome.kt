@@ -192,18 +192,27 @@ internal object BottomChrome {
         return Top(barTop, barTop + dp(SEARCH_BAR_HEIGHT_DP) + dp(TOP_BAR_TO_GRID_DP))
     }
 
+    // The grid of a phone starts a little lower with a bar at the bottom.
+    fun gridTopOffset(slot: BarSlot?, landscape: Boolean, density: Float): Int =
+        if (!landscape && (slot == BarSlot.ABOVE_DOCK || slot == BarSlot.BELOW_DOCK)) {
+            (GRID_TOP_WITH_BAR_DP * density).toInt()
+        } else {
+            0
+        }
+
     // The desktop search bar's own height, matching activity_launcher.xml.
     const val SEARCH_BAR_HEIGHT_DP = 44
 
     // The band a bar at the bottom centres in
     // and how much more a below-dock bar's dock clears it by.
-    private const val BAR_BAND_DP = 90
+    const val BAR_BAND_DP = 90
     private const val BAR_BAND_TO_DOCK_DP = 6
+    private const val GRID_TOP_WITH_BAR_DP = 7
     // The gap between the dock and an above-dock search bar in landscape.
     private const val DOCK_SEARCH_BAR_GAP_DP = 4
     // A top bar's gap under the status bar, and the workspace's under it.
     private const val TOP_BAR_GAP_DP = 6
-    private const val TOP_BAR_TO_GRID_DP = 6
+    private const val TOP_BAR_TO_GRID_DP = 11
     // The strip the swipe arrow adds above the dock.
     private const val SWIPE_ARROW_STRIP_DP = 16
     private const val SWIPE_ARROW_STRIP_LAND_DP = 10

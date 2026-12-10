@@ -175,7 +175,7 @@ object Styles {
 
         val drawer = resolved(
             SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity,
-            textFor = { base, alpha -> drawerText(base, alpha, onWallpaper) }
+            textFor = readOff(onWallpaper)
         )
 
         val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null)
@@ -191,16 +191,16 @@ object Styles {
                     (DRAWER_FIELD_ALPHA shl 24) or (drawer.text and 0x00FFFFFF),
                     drawer.text, null, drawer.accent
                 ),
-                SurfaceId.DOCK to resolved(
-                    SurfaceId.DOCK, palette.dockPlate(night), onWallpaper, prefs.dockBgOpacity
-                ),
+                SurfaceId.DOCK to resolved(SurfaceId.DOCK, palette.dockPlate(night), onWallpaper, prefs.dockBgOpacity),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,
                 SurfaceId.SEARCH_WINDOW to resolved(
                     SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null, drawer.accent
                 ),
-                SurfaceId.SEARCH_BAR to resolved(SurfaceId.SEARCH_BAR, themeSurface, themeText, null),
+                SurfaceId.SEARCH_BAR to resolved(
+                    SurfaceId.SEARCH_BAR, themeSurface, themeText, null, textFor = readOff(onWallpaper)
+                ),
                 SurfaceId.SETTINGS to resolved(
                     SurfaceId.SETTINGS, context.getColor(R.color.background), themeText, null
                 ),
@@ -276,3 +276,7 @@ object Styles {
         return palette
     }
 }
+
+// The drawer's and the home bar's text, read off their own colour.
+private fun readOff(onWallpaper: Int): (Int, Float) -> Int =
+    { base, alpha -> Styles.drawerText(base, alpha, onWallpaper) }

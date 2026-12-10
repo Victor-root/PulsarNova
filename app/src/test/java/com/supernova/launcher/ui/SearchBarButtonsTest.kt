@@ -3,14 +3,15 @@ package com.supernova.launcher.ui
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// Both search bars offer every button, and the drawer's stored list keeps
+// Both search bars offer their buttons, the home bar three more, and the drawer's stored list keeps
 // decoding what older builds wrote.
 class SearchBarButtonsTest {
 
     @Test
-    fun bothBarsListEveryButton() {
-        assertEquals(SearchBarChip.entries.toSet(), SearchBarButtons.ROWS.toSet())
-        assertEquals(SearchBarChip.entries.size, SearchBarButtons.ROWS.size)
+    fun theHomeBarListsEveryButton() {
+        val rows = SearchBarButtons.ROWS + SearchBarButtons.DESKTOP_ONLY_ROWS
+        assertEquals(SearchBarChip.entries.toSet(), rows.toSet())
+        assertEquals(SearchBarChip.entries.size, rows.size)
     }
 
     @Test

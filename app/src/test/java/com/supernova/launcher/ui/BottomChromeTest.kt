@@ -137,7 +137,7 @@ class BottomChromeTest {
     fun aTopBarSitsUnderTheStatusBarAndTheGridUnderIt() {
         val top = BottomChrome.topBar(density = 1f, statusInset = 30)
         assertEquals(36, top.barTop)
-        assertEquals(36 + 44 + 6, top.pagerTop)
+        assertEquals(36 + 44 + 11, top.pagerTop)
     }
 
     @Test

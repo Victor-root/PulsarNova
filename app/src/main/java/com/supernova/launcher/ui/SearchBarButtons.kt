@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.net.Uri
 import android.provider.CalendarContract
 import android.util.TypedValue
 import android.view.Gravity
@@ -14,6 +15,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.widget.ImageViewCompat
+import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LauncherPrefs
@@ -31,10 +33,13 @@ object SearchBarButtons {
         SearchBarChip.VOICE, SearchBarChip.SETTINGS
     )
 
+    // The ones only the home bar offers.
+    val DESKTOP_ONLY_ROWS = listOf(SearchBarChip.APP_SEARCH, SearchBarChip.APP_DRAWER, SearchBarChip.LENS)
+
     // Sized like the magnifier on the left: a 36dp box with 8dp of padding
     // leaves its 20dp.
     const val BUTTON_DP = 36
-    private const val BUTTON_PAD_DP = 8
+    const val BUTTON_PAD_DP = 8
 
     // Every search bar's icons (the magnifier and the buttons) sit a little
     // back from the bar's text colour: 80% of it.
@@ -50,16 +55,22 @@ object SearchBarButtons {
         // Any store the phone has, not the Play Store alone (AppStores, #357).
         SearchBarChip.PLAY_STORE -> R.string.search_bar_chip_store
         SearchBarChip.SETTINGS -> R.string.settings
+        SearchBarChip.APP_DRAWER -> R.string.search_bar_chip_drawer
+        SearchBarChip.APP_SEARCH -> R.string.search_bar_chip_search
+        SearchBarChip.LENS -> R.string.search_bar_chip_lens
     }
 
     // The date is text, so it has no icon.
     @DrawableRes
-    private fun icon(chip: SearchBarChip): Int? = when (chip) {
+    fun icon(chip: SearchBarChip): Int? = when (chip) {
         SearchBarChip.VOICE -> R.drawable.ic_mic
         SearchBarChip.ASSISTANT -> R.drawable.ic_assistant
         SearchBarChip.DATE -> null
         SearchBarChip.PLAY_STORE -> R.drawable.ic_play_store
         SearchBarChip.SETTINGS -> R.drawable.ic_tab_settings
+        SearchBarChip.APP_DRAWER -> R.drawable.ic_bar_drawer
+        SearchBarChip.APP_SEARCH -> R.drawable.ic_search_apps_dots
+        SearchBarChip.LENS -> R.drawable.ic_bar_lens
     }
 
     // The drawer's stored list ("PLAY_STORE,SETTINGS"); unknown names drop.
@@ -106,11 +117,8 @@ object SearchBarButtons {
         return view
     }
 
-    fun dateText(context: Context): String = com.supernova.launcher.AppFormat.date(
-        context,
-        System.currentTimeMillis(),
-        com.supernova.launcher.AppFormat.MONTH_DAY
-    )
+    fun dateText(context: Context, skeleton: String = AppFormat.MONTH_DAY): String =
+        AppFormat.date(context, System.currentTimeMillis(), skeleton)
 
     // What a tap on [anchor] does. Each is blind-started: a missing handler
     // just no-ops. With [prefs] the store button can offer a menu of stores.
@@ -135,14 +143,19 @@ object SearchBarButtons {
             }
             SearchBarChip.PLAY_STORE -> AppStores.open(anchor, prefs)
             SearchBarChip.SETTINGS -> context.startActivity(Intent(context, SettingsActivity::class.java))
+            SearchBarChip.LENS ->
+                runLogged("open lens") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LENS_LINK))) }
+            // The drawer and the search window belong to the home screen.
+            SearchBarChip.APP_DRAWER, SearchBarChip.APP_SEARCH -> Unit
         }
     }
 
-    private fun borderlessRipple(context: Context) =
+    fun borderlessRipple(context: Context) =
         TypedValue().takeIf {
             context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, it, true)
         }?.resourceId?.takeIf { it != 0 }?.let { AppCompatResources.getDrawable(context, it) }
 
-    private const val DATE_SP = 14f
-    private const val DATE_PAD_DP = 6
+    private const val LENS_LINK = "googleapp://lens"
+    const val DATE_SP = 14f
+    const val DATE_PAD_DP = 6
 }

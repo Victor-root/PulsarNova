@@ -28,6 +28,7 @@ import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.ReshapeLegacy
+import com.supernova.launcher.ui.SearchBarLogo
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -375,6 +376,12 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(logo: SearchBarLogo): Int = when (logo) {
+        SearchBarLogo.SEARCH -> R.string.search_bar_logo_search
+        SearchBarLogo.GOOGLE -> R.string.search_bar_logo_google
+        SearchBarLogo.APPS -> R.string.search_bar_logo_apps
+    }
+
     fun of(placement: SearchBarPlacement): Int = when (placement) {
         SearchBarPlacement.NONE -> R.string.search_bar_none
         SearchBarPlacement.DOCK_ABOVE -> R.string.search_bar_above_dock
