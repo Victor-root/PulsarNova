@@ -4,6 +4,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
@@ -79,9 +80,10 @@ internal object LayoutConverter {
             // A widget whose app is gone was counted as it was passed over.
             val leftOut = skipped + layout.unread - maker.missing
             val shown = shownPages()
-            val items = out.map { item ->
+            val placed = out.map { item ->
                 if (item.container == ContainerType.WORKSPACE) item.copy(page = shown[item.page] ?: 0) else item
             }
+            val items = withSparseFoldersDissolved(placed)
             val pageCount = max(shown.values.maxOfOrNull { it + 1 } ?: 1, layout.grid.pageCount ?: 1)
                 .coerceIn(1, LauncherRepository.MAX_PAGES)
             val home = pages[layout.homePage]?.let(shown::get) ?: 0
@@ -293,6 +295,14 @@ internal object LayoutConverter {
             }
         }
     }
+
+    // A folder holding one item is that item, and an empty one nothing, as
+    // the other launcher shows them.
+    private fun withSparseFoldersDissolved(items: List<LauncherItem>): List<LauncherItem> =
+        items.filter { it.itemType == ItemType.FOLDER }
+            .fold(LauncherModel(items = items)) { model, folder ->
+                LauncherRepository.withSparseFolderDissolved(model, folder.id)
+            }.items
 
     private fun halves(cells: Float): Int = (cells * 2f).roundToInt().coerceAtLeast(0)
 

@@ -120,24 +120,28 @@ class NovaImportTest {
                     "flingDownIntent" to "ECOVACS\$${app("x.x/.X")}"
                 ),
                 row(11, 0, 10, "rank" to 0L, "intent" to app("a.a/.A")),
+                row(12, 0, 10, "rank" to 1L, "intent" to app("z.z/.Z")),
                 // Cached drawing only: the grid shows; a swipe up opens the first item.
                 row(
                     20, 2, -100, "screen" to 3L, "cellX" to 1.0, "cellY" to 0.0, "title" to "Grid",
                     "novaFlags" to 2L, "icon" to byteArrayOf(1), "flingUpIntent" to action("FIRST_ITEM_IN_FOLDER")
                 ),
                 row(21, 0, 20, "rank" to 0L, "intent" to app("b.b/.B")),
+                row(22, 0, 20, "rank" to 1L, "intent" to app("z.z/.Z")),
                 // An icon the user picked, opening on a swipe.
                 row(
                     30, 2, -100, "screen" to 3L, "cellX" to 2.0, "cellY" to 0.0, "novaFlags" to 7L,
                     "icon" to byteArrayOf(1)
                 ),
                 row(31, 0, 30, "rank" to 0L, "intent" to app("c.c/.C")),
+                row(32, 0, 30, "rank" to 1L, "intent" to app("z.z/.Z")),
                 // Opens on a tap whatever its options say.
                 row(
                     40, 2, -100, "screen" to 3L, "cellX" to 3.0, "cellY" to 0.0, "title" to "Remotes",
                     "options" to 8L, "novaFlags" to 2L
                 ),
-                row(41, 0, 40, "rank" to 0L, "intent" to app("d.d/.D"))
+                row(41, 0, 40, "rank" to 0L, "intent" to app("d.d/.D")),
+                row(42, 0, 40, "rank" to 1L, "intent" to app("z.z/.Z"))
             )
         )
         val folders = result.items.filter { it.itemType == ItemType.FOLDER }.associateBy { it.label }
@@ -156,6 +160,21 @@ class NovaImportTest {
         assertEquals("icon", picked.iconBase64)
         assertTrue(picked.swipeToOpen)
         assertFalse(folders.getValue("Remotes").swipeToOpen)
+    }
+
+    @Test
+    fun aFolderHoldingOneItemIsThatItem() {
+        val result = convert(
+            listOf(
+                row(10, 2, -100, "screen" to 3L, "cellX" to 1.0, "cellY" to 0.0, "title" to "Alone"),
+                row(11, 0, 10, "rank" to 0L, "intent" to app("a.a/.A")),
+                row(20, 2, -100, "screen" to 3L, "cellX" to 2.0, "cellY" to 0.0, "title" to "Empty")
+            )
+        )
+        val only = result.items.single()
+        assertEquals(ItemType.APP, only.itemType)
+        assertEquals(ContainerType.WORKSPACE, only.container)
+        assertEquals(1, only.cellX)
     }
 
     @Test
