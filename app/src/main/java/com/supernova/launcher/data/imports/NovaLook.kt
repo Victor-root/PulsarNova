@@ -270,12 +270,10 @@ internal object NovaLook {
             else -> MARGIN_STEPS.indexOf(name).takeIf { it >= 0 }?.times(MARGIN_STEP_DP)
         }
 
-    private fun dockWidthMargin(name: String?): Int =
-        (margin(name.takeUnless { it == "AUTO" }) ?: 0).let { (it * DOCK_WIDTH_FACTOR).roundToInt() }
+    private fun dockWidthMargin(name: String?): Int = margin(name.takeUnless { it == "AUTO" }) ?: 0
 
     private const val MARGIN_STEP_DP = 4
     private const val XLARGE_STEPS = 6
-    private const val DOCK_WIDTH_FACTOR = 1.5f
     private const val POPUP_CARD = 0
     private const val POPUP_GROUP = 1
     private const val POPUP_RADIUS = 2

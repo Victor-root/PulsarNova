@@ -374,7 +374,7 @@ class NovaImportTest {
         assertEquals(12, prefs.desktopPaddingV)
         assertEquals(24, applied("desktop_width_margin" to "XLARGE").desktopPaddingH)
         assertEquals(0, applied().desktopPaddingV)
-        assertEquals(24, applied("dock_width_margin" to "LARGE").dockPaddingH)
+        assertEquals(16, applied("dock_width_margin" to "LARGE").dockPaddingH)
         assertEquals(0, applied("dock_width_margin" to "AUTO").dockPaddingH)
     }
 
