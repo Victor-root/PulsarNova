@@ -19,7 +19,7 @@ internal object NovaBadges {
         val colours = colours(nova)
         return prefs.copy(
             badges = nova["unread_count"]?.toBooleanStrictOrNull() ?: prefs.badges,
-            badgeStyle = BadgeStyle.fromName(nova["unread_count_provider"].orEmpty())?.name ?: prefs.badgeStyle,
+            badgeStyle = STYLES[nova["unread_count_provider"]]?.name ?: prefs.badgeStyle,
             badgePosition = BadgePosition.entries.firstOrNull { it.name == nova["unread_count_position"] }
                 ?: prefs.badgePosition,
             badgeScale = look?.getOrNull(SIZE)?.toFloatOrNull()?.let { Pref.badgeScale.clamped(it / SMALL_SIZE) }
@@ -50,6 +50,11 @@ internal object NovaBadges {
             val text = block?.let { NovaColors.spec(it[NovaColors.TEXT]).fixed }
             if (surface != null && text != null) surface to text else null
         }
+
+    // The provider key: Dynamic badges are "COUNTLESS".
+    private val STYLES = mapOf(
+        "DOTS" to BadgeStyle.DOTS, "NUMERIC" to BadgeStyle.NUMERIC, "COUNTLESS" to BadgeStyle.DYNAMIC
+    )
 
     private const val OUTLINE = 0
     private const val SIZE = 3

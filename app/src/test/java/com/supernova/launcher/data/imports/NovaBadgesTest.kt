@@ -36,6 +36,12 @@ class NovaBadgesTest {
     }
 
     @Test
+    fun dynamicBadgesAreCountless() {
+        assertEquals("DYNAMIC", applied("unread_count_provider" to "COUNTLESS").badgeStyle)
+        assertEquals("DOTS", applied("unread_count_provider" to "DOTS").badgeStyle)
+    }
+
+    @Test
     fun noOutlineIsHashZero() {
         assertFalse(applied("unread_count_badge_style" to "#0:#dcffffff:#ff535353:12:4").badgeOutline)
         assertEquals(50, applied("unread_count_badge_style" to "#0:#dcffffff:#ff535353:12:4").badgeCornerRadius)
