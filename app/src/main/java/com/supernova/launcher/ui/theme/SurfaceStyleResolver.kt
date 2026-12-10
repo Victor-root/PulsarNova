@@ -9,6 +9,13 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
 
+// The dock plate's primary tone unless picked: lighter by day, deeper by night.
+private const val DOCK_TONE_DAY = 60
+private const val DOCK_TONE_NIGHT = 30
+
+private fun TonalPalette.dockPlate(night: Boolean): Int =
+    tone(PaletteRole.PRIMARY, if (night) DOCK_TONE_NIGHT else DOCK_TONE_DAY)
+
 // Final ints for one surface; the surface color carries its effective alpha.
 class ResolvedSurface(
     val surface: Int,
@@ -63,7 +70,6 @@ object Styles {
     private var cachedPaletteKey: Key? = null
     private var cachedPalette: TonalPalette? = null
 
-    const val DOCK_BASE_RGB = 0x1A2230
     // The Home surface's accent unless picked: the primary palette's tone 40.
     private const val ACCENT_TONE = 40
     private const val DRAWER_FIELD_ALPHA = 0x24
@@ -186,7 +192,7 @@ object Styles {
                     drawer.text, null, drawer.accent
                 ),
                 SurfaceId.DOCK to resolved(
-                    SurfaceId.DOCK, (0xFF shl 24) or DOCK_BASE_RGB, onWallpaper, prefs.dockBgOpacity
+                    SurfaceId.DOCK, palette.dockPlate(night), onWallpaper, prefs.dockBgOpacity
                 ),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,

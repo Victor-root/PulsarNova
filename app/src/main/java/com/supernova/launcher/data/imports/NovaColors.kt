@@ -138,6 +138,7 @@ internal object NovaColors {
     private const val TILES_PER_PALETTE = 12
     private const val SLOT_HOME = 1
     private const val SLOT_DRAWER = 2
+    private const val SLOT_DOCK = 3
     private const val SLOT_FOLDERS = 4
     private const val SLOT_SEARCH_BAR = 5
     private const val SLOT_DRAWER_SEARCH_BAR = 6
@@ -151,11 +152,11 @@ internal object NovaColors {
     private val ROLES = listOf(PaletteRole.PRIMARY, PaletteRole.SECONDARY, PaletteRole.TERTIARY)
     private val TONES = ToneRamp.TONES.reversed().drop(1).take(TILES_PER_PALETTE - 1) + ToneRamp.TONES[1]
 
-    // Slots of a block list, besides the Home screen's (its accent only): drawer, folders, desktop search bar, drawer
-    // search bar, search window, popup menu.
+    // Slots of a block list, besides the Home screen's (its accent only): drawer, dock, folders, desktop
+    // search bar, drawer search bar, search window, popup menu.
     private val SLOTS = mapOf(
-        SLOT_DRAWER to SurfaceId.DRAWER, SLOT_FOLDERS to SurfaceId.FOLDER, SLOT_SEARCH_BAR to SurfaceId.SEARCH_BAR,
-        SLOT_DRAWER_SEARCH_BAR to SurfaceId.DRAWER_SEARCH_BAR, SLOT_SEARCH_WINDOW to SurfaceId.SEARCH_WINDOW,
-        SLOT_POPUP to SurfaceId.POPUP
+        SLOT_DRAWER to SurfaceId.DRAWER, SLOT_DOCK to SurfaceId.DOCK, SLOT_FOLDERS to SurfaceId.FOLDER,
+        SLOT_SEARCH_BAR to SurfaceId.SEARCH_BAR, SLOT_DRAWER_SEARCH_BAR to SurfaceId.DRAWER_SEARCH_BAR,
+        SLOT_SEARCH_WINDOW to SurfaceId.SEARCH_WINDOW, SLOT_POPUP to SurfaceId.POPUP
     )
 }

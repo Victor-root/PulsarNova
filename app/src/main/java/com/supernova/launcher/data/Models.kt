@@ -216,7 +216,7 @@ data class LauncherPrefs(
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
     val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
-    val dockBgOpacity: Float = 0.3f,
+    val dockBgOpacity: Float = 1f,
     // The dock background's corners, a CustomShapeSpec: square until set.
     val dockBgCorners: String = "",
     // Dock background runs flush to the window's bottom edge (no side or
