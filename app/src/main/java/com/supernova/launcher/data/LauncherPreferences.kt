@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.supernova.launcher.ui.DrawerTabBar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -50,7 +51,21 @@ class LauncherPreferences(private val context: Context) {
             val stored = prefs[Pref.drawerGroups.key].orEmpty()
             val undecodable = stored.filter { DrawerGroup.decode(it) == null }
             val groups = stored.mapNotNull { DrawerGroup.decode(it) }
-            prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
+            val made = transform(groups)
+            prefs[Pref.drawerGroups.key] = (undecodable + made.map { it.encode() }).toSet()
+            if (made.count(::isTab) > groups.count(::isTab)) barForNewTab(prefs)
+        }
+
+        private fun isTab(group: DrawerGroup) = group.type == DrawerGroupType.TAB
+
+        // The tab bar starts off. The first tab made brings it to the top,
+        // once: after that the bar stays where the user left it.
+        private fun barForNewTab(prefs: MutablePreferences) {
+            if (prefs[Pref.drawerTabBarSeen.key] == true) return
+            if ((prefs[Pref.drawerTabBar.key] ?: DrawerTabBar.NONE.name) == DrawerTabBar.NONE.name) {
+                Pref.drawerTabBar.write(prefs, DrawerTabBar.TOP)
+            }
+            Pref.drawerTabBarSeen.write(prefs, true)
         }
 
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.
@@ -125,9 +140,9 @@ class LauncherPreferences(private val context: Context) {
 
     suspend fun saveDrawerGroup(group: DrawerGroup) {
         context.supernovaStore.edit { prefs ->
-            val others = prefs[Pref.drawerGroups.key].orEmpty()
-                .filterNot { DrawerGroup.decode(it)?.id == group.id }
-                .toSet()
+            val stored = prefs[Pref.drawerGroups.key].orEmpty()
+            val others = stored.filterNot { DrawerGroup.decode(it)?.id == group.id }.toSet()
+            if (isTab(group) && others.size == stored.size) barForNewTab(prefs)
             // Empty groups are kept: a group is created before its apps are
             // picked, and only explicit deletion removes one.
             prefs[Pref.drawerGroups.key] = others + group.encode()
@@ -329,6 +344,17 @@ class LauncherPreferences(private val context: Context) {
                 if (values[key] == null) values[key] = profile.iconScale
             }
             values[StoreKeys.deviceProfileApplied] = true
+        }
+    }
+
+    // A store from before the tab bar started off holds tabs with the bar
+    // left unset, which then read as on: it is kept on.
+    suspend fun keepTabBarForStoredTabs() {
+        context.supernovaStore.edit { values ->
+            if (values[Pref.drawerTabBar.key] != null || values[Pref.drawerTabBarSeen.key] != null) return@edit
+            val hasTab = values[Pref.drawerGroups.key].orEmpty()
+                .mapNotNull { DrawerGroup.decode(it) }.any(::isTab)
+            if (hasTab) barForNewTab(values)
         }
     }
 

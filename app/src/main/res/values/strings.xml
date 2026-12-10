@@ -191,7 +191,7 @@
     <string name="tab_bar_top">Top</string>
     <string name="tab_bar_bottom">Bottom</string>
     <string name="tab_bar_none">Hidden</string>
-    <string name="drawer_tab_bar_hidden_note">Hidden — the drawer shows all apps</string>
+    <string name="drawer_tab_bar_hidden_note">Hidden: the drawer shows all apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
     <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
@@ -225,7 +225,7 @@
     <string name="sort_recently_used">Recently used</string>
     <string name="drawer_work_tab">Separate Work tab</string>
     <string name="drawer_default_tab">Default tab</string>
-    <string name="drawer_hide_all_tab">Hide the All tab</string>
+    <string name="drawer_hide_all_tab">Hide the tab of all apps</string>
     <string name="edit">Edit</string>
     <string name="hide_label">Hide label</string>
     <string name="edit_badge">Badge</string>
@@ -270,7 +270,7 @@
     <!-- A choice that picks nothing. -->
     <string name="option_none">None</string>
     <!-- The drawer's tabs: every app, work profile apps, and private space apps. -->
-    <string name="drawer_all">All</string>
+    <string name="drawer_all">Apps</string>
     <string name="drawer_work">Work</string>
     <string name="drawer_private">Private</string>
     <!-- Private space is locked or unlocked; below, the buttons that do it. -->
@@ -291,6 +291,7 @@
     <string name="private_space_open_settings">Private space settings</string>
     <string name="private_space_missing">No private space on this phone</string>
     <string name="group_name">Group name</string>
+    <string name="tab_name">Tab name</string>
     <string name="edit_group_apps">Select apps</string>
     <string name="hide_app">Hide from drawer</string>
     <string name="unhide_app">Unhide</string>

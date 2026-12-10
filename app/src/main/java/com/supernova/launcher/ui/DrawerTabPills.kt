@@ -15,7 +15,7 @@ import com.google.android.material.tabs.TabLayout
 
 // The Pills tab type: a rounded chip per tab, the selected one filled with
 // the accent and the others on a darker shade. The bar's tabs share its width
-// while they fit and scroll once they don't.
+// while they fit and scroll once they don't; a lone tab is half the bar wide.
 internal object DrawerTabPills {
     private const val RADIUS_DP = 14f
     private const val GAP_DP = 8
@@ -46,13 +46,16 @@ internal object DrawerTabPills {
         fit(tabs)
     }
 
-    // Tabs that all fit share the width, others scroll at their own width.
+    // Tabs that all fit share the width, others scroll at their own width. A
+    // lone tab is a chip of half the bar, so it stays scrollable.
     fun fit(tabs: TabLayout) {
         val density = tabs.resources.displayMetrics.density
         val margins = (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.marginStart + it.marginEnd } ?: 0
         val room = (tabs.width.takeIf { it > 0 } ?: tabs.resources.displayMetrics.widthPixels) - margins
         val needed = tabs.tabCount * ((MIN_WIDTH_DP + GAP_DP) * density).toInt()
-        tabs.tabMode = if (needed <= room) TabLayout.MODE_FIXED else TabLayout.MODE_SCROLLABLE
+        val lone = tabs.tabCount == 1
+        tabs.tabMode = if (needed <= room && !lone) TabLayout.MODE_FIXED else TabLayout.MODE_SCROLLABLE
+        if (lone) tabs.getTabAt(0)?.view?.minimumWidth = (room + (GAP_DP * density).toInt()) / 2
     }
 
     // Every tab view, as a tab is added or the accent changes: TabLayout

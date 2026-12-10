@@ -26,6 +26,11 @@ internal object DrawerGroupTables {
             .filter { it.long("groupId") == GroupsAndApps.HIDDEN }
             .mapNotNull { app(it.text("component")) }
 
+    // The title stored for the tab of all apps, in the groups table.
+    fun allTabName(contents: BackupContents): String? =
+        contents.tables[GroupsAndApps.GROUPS].orEmpty()
+            .firstOrNull { it.text("groupType") == GroupsAndApps.ALL_APPS }?.text("title")?.takeIf { it.isNotBlank() }
+
     // "package/class#user", the user a number that may be missing.
     fun app(key: String?): ForeignApp? {
         val flat = key?.substringBeforeLast('#')
@@ -45,6 +50,7 @@ private object GroupsAndApps {
     val TABLES = listOf(GROUPS, MEMBERS)
 
     const val HIDDEN = -1L
+    const val ALL_APPS = "TAB_APPS"
     private const val TAB = "TAB_APP_GROUP"
     private const val FOLDER = "FOLDER_APP_GROUP"
     private const val HELD_FOLDER = "FOLDER:"

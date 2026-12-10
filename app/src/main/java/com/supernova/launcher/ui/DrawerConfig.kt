@@ -1,5 +1,8 @@
 package com.supernova.launcher.ui
 
+import android.content.Context
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = DrawerStyle.Names::class)
@@ -96,3 +99,7 @@ enum class DrawerTabAlign {
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerTabAlign>("DrawerTabAlign", entries, START)
 }
+
+// The All tab's name: the one set for it, else the stock one.
+fun LauncherPrefs.allTabName(context: Context): String =
+    drawerAllTabName.ifEmpty { context.getString(R.string.drawer_all) }

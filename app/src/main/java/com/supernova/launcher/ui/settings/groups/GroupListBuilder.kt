@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.LauncherViewModel
 
 // The Drawer groups page's list from what is stored: the tab bar preview,
@@ -69,7 +70,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val prefs = viewModel.state.value.prefs
         val work = viewModel.workTabActive()
         val builtIn = buildList {
-            if (!prefs.drawerHideAllTab) add(context.getString(R.string.drawer_all))
+            if (!prefs.drawerHideAllTab) add(prefs.allTabName(context))
             if (work) add(context.getString(R.string.drawer_work))
         }
         val opensOn = tabs.firstOrNull { it.id == prefs.drawerDefaultTab }

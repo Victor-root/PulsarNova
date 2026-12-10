@@ -17,6 +17,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
+import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
@@ -1339,8 +1340,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         return row
     }
 
-    // The group tabs as DrawerController styles them, or none while the bar
-    // is off or there is nothing to put on it.
+    // The tabs as DrawerController styles them, or none while the bar is off.
     private fun drawerTabs(
         prefs: LauncherPrefs,
         viewModel: LauncherViewModel,
@@ -1349,7 +1349,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val groups = viewModel.drawerTabGroups()
         val work = prefs.drawerWorkTab && viewModel.hasWorkApps()
         val off = prefs.drawerTabBar == com.supernova.launcher.ui.DrawerTabBar.NONE
-        if (off || (groups.isEmpty() && !work)) return null
+        if (off) return null
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
         styleTabs(tabs, prefs, resolved)
@@ -1357,7 +1357,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val all = !prefs.drawerHideAllTab || groups.isEmpty()
         val glyph = com.supernova.launcher.ui.TabIcons
         val entries = buildList {
-            if (all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
+            if (all) add(Triple(null, prefs.allTabName(context)) { glyph.glyph(context, glyph.ALL) })
             if (work) add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
             groups.forEach { group -> add(Triple(group.id, group.name) { glyph.groupGlyph(context, group.name) }) }
         }

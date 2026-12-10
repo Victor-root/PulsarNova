@@ -216,7 +216,7 @@
     <string name="sort_recently_used">Utilisées récemment</string>
     <string name="drawer_work_tab">Onglet Travail séparé</string>
     <string name="drawer_default_tab">Onglet par défaut</string>
-    <string name="drawer_hide_all_tab">Masquer l’onglet Tout</string>
+    <string name="drawer_hide_all_tab">Masquer l’onglet de toutes les applis</string>
     <string name="edit">Modifier</string>
     <string name="hide_label">Masquer le libellé</string>
     <string name="edit_badge">Badge</string>
@@ -259,7 +259,7 @@
     <string name="folder_preview">Aperçu du dossier</string>
     <string name="folder_shape_match_icons">Identique aux icônes</string>
     <string name="option_none">Aucune</string>
-    <string name="drawer_all">Tout</string>
+    <string name="drawer_all">Applications</string>
     <string name="drawer_work">Travail</string>
     <string name="drawer_private">Privé</string>
     <string name="private_space_locked">Verrouillé</string>
@@ -276,6 +276,7 @@
     <string name="private_space_open_settings">Paramètres de l’espace privé</string>
     <string name="private_space_missing">Aucun espace privé sur ce téléphone</string>
     <string name="group_name">Nom du groupe</string>
+    <string name="tab_name">Nom de l\'onglet</string>
     <string name="edit_group_apps">Sélectionner des applis</string>
     <string name="hide_app">Masquer du tiroir</string>
     <string name="unhide_app">Réafficher</string>

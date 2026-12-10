@@ -72,6 +72,7 @@ class SupernovaApp : Application() {
                 // Before the first snapshot, so the launcher's first frame is
                 // already on the grid this screen deserves.
                 preferences.applyDeviceProfileOnce(DeviceProfile.forDevice(this@SupernovaApp))
+                preferences.keepTabBarForStoredTabs()
                 // An unreadable store came back empty: the newest automatic
                 // backup goes in before anything reads the settings.
                 com.supernova.launcher.data.StoreRecovery.recover(

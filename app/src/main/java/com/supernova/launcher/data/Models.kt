@@ -255,8 +255,10 @@ data class LauncherPrefs(
     // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).
     val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
-    // NONE hides tabs entirely, so the drawer always shows the All list.
-    val drawerTabBar: DrawerTabBar = DrawerTabBar.TOP,
+    // NONE hides tabs entirely, so the drawer always shows the All list. The
+    // first tab made brings it to TOP once (drawerTabBarSeen).
+    val drawerTabBar: DrawerTabBar = DrawerTabBar.NONE,
+    val drawerTabBarSeen: Boolean = false,
     // Tab type: PILLS (a chip per tab), CLASSIC (a bar under the label) or
     // BUBBLE (a pill behind it); DrawerTabStyle names.
     val drawerTabStyle: DrawerTabStyle = DrawerTabStyle.PILLS,
@@ -324,6 +326,8 @@ data class LauncherPrefs(
     // implicit All tab is suppressed once groups exist.
     val drawerDefaultTab: String = "",
     val drawerHideAllTab: Boolean = false,
+    // The All tab's own name; "" = the stock one.
+    val drawerAllTabName: String = "",
     val labelSize: Int = 12,
     // Per-context (dock/drawer/folder) label overrides as one JSON document
     // (see ui/LabelConfig); "" = every context inherits the desktop labels.

@@ -29,6 +29,7 @@ import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DrawerBarPlacement
@@ -991,7 +992,7 @@ object SettingsCatalogue {
                     // Stored by the tab's group id; shown by its name.
                     subtitle = { prefs ->
                         viewModel.drawerTabGroups().firstOrNull { it.id == prefs.drawerDefaultTab }?.name
-                            ?: context.getString(R.string.drawer_all)
+                            ?: prefs.allTabName(context)
                     },
                     onClick = {
                         // FOLDER-type groups have no tab to default to.
@@ -1001,7 +1002,7 @@ object SettingsCatalogue {
                         rows.pick(
                             R.string.drawer_default_tab, ids,
                             ids.indexOf(viewModel.state.value.prefs.drawerDefaultTab).coerceAtLeast(0),
-                            { names[it] ?: context.getString(R.string.drawer_all) }
+                            { names[it] ?: viewModel.state.value.prefs.allTabName(context) }
                         ) { viewModel.set(Pref.drawerDefaultTab, it) }
                     },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }

@@ -48,6 +48,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.supernova.launcher.ui.ShortcutItem
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.showTracked
+import com.supernova.launcher.data.Pref
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -95,6 +96,7 @@ import com.supernova.launcher.gesture.HomeGestureDetector
 import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
+import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.AppEditSheet
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
@@ -4032,7 +4034,7 @@ class LauncherActivity :
         byId.forEach { (id, target) ->
             val chip = layoutInflater.inflate(R.layout.chip_move_tab, group, false) as Chip
             chip.id = id
-            chip.text = if (target is DrawerTarget.InTab) target.label else getString(R.string.drawer_all)
+            chip.text = (target as? DrawerTarget.InTab)?.label ?: viewModel.state.value.prefs.allTabName(this)
             group.addView(chip)
         }
         group.check(byId.keys.first())
@@ -4793,6 +4795,7 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
+            menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { promptAllTabName() }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             addGroupToHomeRow(menu, group, viewModel.appsInGroup(group))
@@ -4814,6 +4817,23 @@ class LauncherActivity :
             Intent(this, SettingsActivity::class.java)
                 .putExtra(SettingsActivity.EXTRA_DRAWER_GROUP, group.orEmpty())
         )
+    }
+
+    // The All tab's own name; emptied, it goes back to the stock one.
+    private fun promptAllTabName() {
+        val input = EditText(this).apply {
+            hint = getString(R.string.tab_name)
+            setText(viewModel.state.value.prefs.allTabName(this@LauncherActivity))
+            setSelectAllOnFocus(true)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.edit)
+            .setView(com.supernova.launcher.ui.DialogField.wrap(input))
+            .setPositiveButton(R.string.save) { _, _ ->
+                viewModel.set(Pref.drawerAllTabName, input.text?.toString().orEmpty().trim())
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .showTracked()
     }
 
     // Settings' Hidden apps picker, from the All tab's menu.

@@ -2482,7 +2482,7 @@ class DrawerController(
         if (group.hasCustomIcon) "${group.iconPack}/${group.iconName}/${group.iconBase64?.hashCode()}" else ""
 
     private fun allTabLabel(): String =
-        binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
+        viewModel.state.value.prefs.allTabName(binding.root.context) + if (hiddenAppsShown) "*" else ""
 
     // The bar's tabs in order: All, Work, the group tabs (none while the bar
     // is off), Private. Added unselected; see rebuildTabs.
@@ -2537,7 +2537,8 @@ class DrawerController(
         val tabsOff = tabBarMode == DrawerTabBar.NONE
         val hideAll = prefs.drawerHideAllTab && groups.isNotEmpty() && !tabsOff
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
-            "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
+            "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}|" +
+            prefs.drawerAllTabName
         if (key == renderedTabsKey) return
         renderedTabsKey = key
         // A dragged tab and the ones it moved stay offset until here, where
@@ -2554,9 +2555,9 @@ class DrawerController(
         val tabs = binding.drawerTabs
         tabs.removeAllTabs()
         // NONE hides the bar outright; with tabs unreachable the drawer must
-        // show the All list, so the selection resets too.
-        val nothingToTab = tabsOff || (groups.isEmpty() && !workTab)
-        if (nothingToTab && !privateTab) {
+        // show the All list, so the selection resets too. On with no tab, the
+        // bar holds the All tab alone.
+        if (tabsOff && !privateTab) {
             tabs.visibility = View.GONE
             applyInsetPadding()
             shownTabIndex = -1

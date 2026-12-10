@@ -102,6 +102,8 @@ internal data class ForeignLayout(
     val groups: List<ForeignGroup>? = null,
     // The apps the drawer does not list.
     val hidden: List<ForeignApp> = emptyList(),
+    // The name its drawer gives the tab of all apps; null where none is stored.
+    val allTabName: String? = null,
     // What a .novabackup says beyond the layout.
     val nova: NovaBackup? = null
 )

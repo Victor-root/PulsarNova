@@ -36,7 +36,11 @@ internal object BackupLayouts {
             SplitLayout.TABLES.take(2).all { it in contents.tables } -> SplitLayout(contents).read()
             else -> null
         }
-        return layout?.copy(groups = DrawerGroupTables.read(contents), hidden = DrawerGroupTables.hidden(contents))
+        return layout?.copy(
+            groups = DrawerGroupTables.read(contents),
+            hidden = DrawerGroupTables.hidden(contents),
+            allTabName = DrawerGroupTables.allTabName(contents)
+        )
             ?.let { NovaBackup.read(it, contents) }
     }
 
