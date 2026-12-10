@@ -161,10 +161,18 @@ object PageTransformers {
         }
     }
 
+    // Each page turns about a point of its own that slides from the middle
+    // towards the edge nearer the seam as it turns, seen from a camera a page
+    // and a half off. Measured on the reference, page by page, from the page
+    // resting (distance 0) to the page a whole page away (1).
     private fun cube(page: View, position: Float) {
-        page.pivotX = if (position < 0) page.width.toFloat() else 0f
+        val distance = abs(position)
+        val dpi = page.resources.displayMetrics.densityDpi
+        page.cameraDistance = page.width * CUBE_CAMERA_PAGES * dpi / CAMERA_UNITS_PER_INCH
+        val pivot = PageCurve.CUBE_PIVOT.at(distance)
+        page.pivotX = page.width * if (position < 0) pivot else 1f - pivot
         page.pivotY = page.height / 2f
-        page.rotationY = 90f * position
+        page.rotationY = PageCurve.CUBE_ANGLE.at(distance) * if (position < 0) -1f else 1f
     }
 
     // The page waiting on the right of the one in view: held, shrinking and
@@ -268,6 +276,7 @@ object PageTransformers {
         }
     }
 
+    private const val CUBE_CAMERA_PAGES = 1.4f
     private const val MIN_SCALE = 0.72f
     private const val MIN_ALPHA = 0.35f
     private const val FLIP_CAMERA_DISTANCE = 12000f
@@ -281,4 +290,28 @@ object PageTransformers {
     private const val STACK_SHRINK = 0.26f
     private const val STACK_ALPHA_POWER = 1.8f
     private const val THROW_ROTATION = 172f
+}
+
+// A piecewise linear curve through measured points.
+internal class PageCurve(private val xs: FloatArray, private val ys: FloatArray) {
+
+    fun at(x: Float): Float {
+        val i = xs.indexOfLast { it <= x }.coerceIn(0, xs.size - 2)
+        return ys[i] + (ys[i + 1] - ys[i]) * ((x - xs[i]) / (xs[i + 1] - xs[i])).coerceIn(0f, 1f)
+    }
+
+    companion object {
+        // The cube's page, from resting (0) to a whole page away (1): the
+        // angle it is turned by in degrees, and where it turns, as a share of
+        // its width from the edge away from the seam.
+        private val DISTANCES = floatArrayOf(0f, 0.12f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f)
+        val CUBE_ANGLE = PageCurve(
+            DISTANCES,
+            floatArrayOf(0f, 16.1f, 28.3f, 42.5f, 54.4f, 63.8f, 70.5f, 75f, 79.5f, 84f, 90f)
+        )
+        val CUBE_PIVOT = PageCurve(
+            DISTANCES,
+            floatArrayOf(0.4f, 0.434f, 0.483f, 0.543f, 0.605f, 0.66f, 0.78f, 0.867f, 0.937f, 0.99f, 1f)
+        )
+    }
 }
