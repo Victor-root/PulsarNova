@@ -35,27 +35,18 @@ object WidgetPickerSheet {
         filterPackage: String? = null,
         // Narrows the list further (Replace offers search widgets only).
         filter: ((AppWidgetProviderInfo) -> Boolean)? = null,
-        // Current prefs, for the drawer surface color the sheet wears.
-        prefs: com.supernova.launcher.data.LauncherPrefs,
         onPicked: (AppWidgetProviderInfo) -> Unit,
         onPickShortcut: ((ShortcutTarget) -> Unit)? = null,
         // How the sheet draws its icons; the launcher's own customizations.
         icons: WidgetPickerIcons = WidgetPickerIcons()
     ) {
-        // Drawer surface on the sheet, and the dialog's nav bar painted to
-        // match so the sheet appears to run under it. Opaque, whatever the
-        // drawer's transparency: the home screen showing through made the
-        // list unreadable.
-        val surface = androidx.core.graphics.ColorUtils.setAlphaComponent(
-            com.supernova.launcher.ui.theme.Styles.resolve(activity, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
-            OPAQUE
-        )
+        // The dialog's nav bar is painted like the sheet so the sheet appears
+        // to run under it.
+        val surface = activity.getColor(R.color.widgetSheet)
         val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
         val dialog = BottomSheetDialog(activity)
         OpenDialogs.track(dialog)
         dialog.setContentView(binding.root)
-        (binding.root.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setColor(surface)
         dialog.window?.let { window ->
             // Contrast scrim control is Android 10+; Android 9 keeps its default.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -127,11 +118,10 @@ object WidgetPickerSheet {
         }
     }
 
-    // The picker wears the drawer's color, but its text and icons are the
-    // theme's: a black drawer in light mode got dark grey text on black
-    // (#498). Views made from this context take them from the day or the
-    // night resources, whichever reads on the sheet's own color - the
-    // choice the drawer's own text makes. The theme is applied afresh (not
+    // The picker's text and icons are the theme's: a dark sheet in light mode
+    // got dark grey text on it (#498). Views made from this context take them
+    // from the day or the night resources, whichever reads on the sheet's own
+    // color. The theme is applied afresh (not
     // the activity's own), so what layouts read through it comes from the
     // chosen resources too.
     fun readableContext(context: Context, surface: Int): Context {
@@ -145,6 +135,4 @@ object WidgetPickerSheet {
         }
         return ContextThemeWrapper(context, R.style.Theme_Supernova).apply { applyOverrideConfiguration(config) }
     }
-
-    private const val OPAQUE = 0xFF
 }

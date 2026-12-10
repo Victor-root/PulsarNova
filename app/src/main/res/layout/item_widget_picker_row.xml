@@ -6,7 +6,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/space_ms"
+    android:layout_marginHorizontal="@dimen/space_md"
     android:layout_marginBottom="@dimen/space_xs"
     android:background="@drawable/bg_picker_card"
     android:baselineAligned="false"

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Build
 import android.view.View
+import android.view.animation.AccelerateInterpolator
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -67,12 +68,14 @@ class HomeEditController(
     // Inflated on first use; the overlay carries the marker and the chips.
     private var overlay: ViewEditModeBinding? = null
 
+    // Resting, the sheet is collapsed to nothing and invisible: it shows by
+    // taking its peek in one frame, and leaves by sliding down (hideSheet).
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
             skipCollapsed = false
             peekHeight = 0
-            state = BottomSheetBehavior.STATE_HIDDEN
+            state = BottomSheetBehavior.STATE_COLLAPSED
         }
 
     private val adapter = WidgetPickerAdapter(
@@ -100,7 +103,7 @@ class HomeEditController(
             val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val density = view.resources.displayMetrics.density
             binding.editWidgetRecycler.setPadding(
-                0, 0, 0, (24 * density).toInt() + maxOf(barInsets.bottom, keyboard)
+                0, binding.editWidgetRecycler.paddingTop, 0, (24 * density).toInt() + maxOf(barInsets.bottom, keyboard)
             )
             fitSheetHeight()
             overlay?.let(::applyOverlayInsets)
@@ -156,16 +159,16 @@ class HomeEditController(
         }
     }
 
-    // Expanded, the sheet stops under the status bar rather than running its
-    // handle up into it: a sheet opens to its own height, so it is the parent's
-    // height less the bar. Not a top margin: the behaviour adds a margin to
+    // Expanded, the sheet stops a little under the status bar rather than running
+    // its handle up into it: a sheet opens to its own height, so it is the
+    // parent's height less the bar and that gap. Not a top margin: the behaviour adds a margin to
     // the collapsed sheet when it lays it out but not when it settles after a
     // drag, so the sheet came back a status bar higher, over the chips (#161).
     private fun fitSheetHeight() {
         val sheet = binding.editWidgetSheet
         val parentHeight = binding.root.height
         if (parentHeight <= 0) return
-        val height = parentHeight - barInsets.top
+        val height = parentHeight - barInsets.top - activity.dp(SHEET_TOP_GAP_DP)
         val params = sheet.layoutParams
         if (params.height != height) {
             params.height = height
@@ -181,6 +184,7 @@ class HomeEditController(
     fun enter() {
         if (isOpen) return
         isOpen = true
+        binding.editWidgetSheet.animate().cancel()
         val ov = overlay ?: ViewEditModeBinding.bind(binding.editModeStub.inflate()).also { inflated ->
             overlay = inflated
             listOf(
@@ -223,7 +227,7 @@ class HomeEditController(
         // added: what shows above it is the same on gesture and 3-button nav.
         val peek = (rootHeight * PEEK_FRACTION).toInt() + barInsets.bottom
         fitSheetHeight()
-        behavior.peekHeight = peek
+        behavior.show(binding.editWidgetSheet, peek)
         val chips = ov.editChips
         (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(CHIPS_GAP_DP)
         chips.requestLayout()
@@ -248,24 +252,16 @@ class HomeEditController(
         val duration = Animations.duration(prefs, ZOOM_MS)
         pager.pivotX = pager.width / 2f
         pager.pivotY = 0f
+        pager.animate().cancel()
         pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration)
             .setInterpolator(Motion.OUT).start()
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
 
-        // The sheet wears the drawer surface color, and the nav bar takes the
-        // same color so the sheet reads as running under it; the window's
-        // normal nav color comes back on exit. Opaque, whatever the drawer's
-        // transparency: the home screen showing through the list made it
-        // unreadable.
-        val surface = androidx.core.graphics.ColorUtils.setAlphaComponent(
-            com.supernova.launcher.ui.theme.Styles.resolve(activity, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
-            OPAQUE
-        )
-        (binding.editWidgetSheet.background?.mutate() as? android.graphics.drawable.GradientDrawable)
-            ?.setColor(surface)
+        // The nav bar takes the sheet's color so the sheet reads as running
+        // under it; the window's normal nav color comes back once it has left.
+        val surface = activity.getColor(R.color.widgetSheet)
         // Contrast scrim control is Android 10+; Android 9 keeps its default.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             activity.window.isNavigationBarContrastEnforced = false
@@ -280,7 +276,6 @@ class HomeEditController(
 
         binding.editWidgetSearch.setText("")
         binding.showWidgetSearch(false)
-        behavior.state = BottomSheetBehavior.STATE_COLLAPSED
 
         activity.lifecycleScope.launch {
             val (cellWidth, cellHeight) = host.cellSizePx()
@@ -305,7 +300,8 @@ class HomeEditController(
         listOf(binding.dockBar, binding.dockSwipeIndicator, binding.desktopSearchBar, binding.pageIndicator)
             .forEach { it.fade(alpha, durationMs) }
 
-    // animate = false: its buttons are gone at once, for a reset nobody sees.
+    // The sheet slides away first, then the page zooms back with the home
+    // chrome. animate = false: all at once, for a reset nobody sees.
     fun exit(animate: Boolean = true) {
         if (!isOpen) return
         isOpen = false
@@ -317,28 +313,36 @@ class HomeEditController(
                 ?.hideSoftInputFromWindow(binding.editWidgetSearch.windowToken, 0)
             binding.editWidgetSearch.clearFocus()
         }
+        host.setAddPageSlot(false)
+        val sheet = binding.editWidgetSheet
         val prefs = viewModel.state.value.prefs
         val fadeMs = Animations.duration(prefs, FADE_MS)
-        overlay?.root?.let { root ->
-            root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
+        fun zoomBack() {
+            behavior.rest(sheet)
+            overlay?.root?.let { root ->
+                root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
+            }
+            binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f)
+                .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT).start()
+            fadeHomeChrome(1f, fadeMs)
+            // Mirror applySystemChrome's resting nav-bar state.
+            activity.window.navigationBarColor =
+                if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
+            binding.navBarBand.setBackgroundColor(android.graphics.Color.BLACK)
+            androidx.core.view.WindowInsetsControllerCompat(activity.window, binding.root)
+                .isAppearanceLightNavigationBars = SystemBarIcons.lightNavBar(activity, prefs)
+            // Contrast scrim control is Android 10+; Android 9 keeps its default.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                activity.window.isNavigationBarContrastEnforced = !prefs.transparentNav
+            }
         }
-        host.setAddPageSlot(false)
-        val duration = Animations.duration(prefs, ZOOM_MS)
-        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
-            .setInterpolator(Motion.OUT).start()
-        fadeHomeChrome(1f, fadeMs)
-        // Mirror applySystemChrome's resting nav-bar state.
-        activity.window.navigationBarColor =
-            if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
-        binding.navBarBand.setBackgroundColor(android.graphics.Color.BLACK)
-        androidx.core.view.WindowInsetsControllerCompat(activity.window, binding.root)
-            .isAppearanceLightNavigationBars = SystemBarIcons.lightNavBar(activity, prefs)
-        // Contrast scrim control is Android 10+; Android 9 keeps its default.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            activity.window.isNavigationBarContrastEnforced = !prefs.transparentNav
-        }
-        if (behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
-            behavior.state = BottomSheetBehavior.STATE_HIDDEN
+        val sheetMs = if (animate) Animations.duration(prefs, SHEET_OUT_MS) else 0L
+        // Swiped away, the sheet is gone already.
+        if (sheetMs > 0 && sheet.isShown && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
+            sheet.animate().translationY((binding.root.height - sheet.top).toFloat()).setDuration(sheetMs)
+                .setInterpolator(AccelerateInterpolator()).withEndAction(::zoomBack).start()
+        } else {
+            zoomBack()
         }
     }
 
@@ -386,11 +390,30 @@ class HomeEditController(
         // The chips' room above the sheet, and the page's above the chips.
         const val CHIPS_GAP_DP = 32
         const val PAGE_CHIPS_GAP_DP = 8
-        const val ZOOM_MS = 150L
+        // The expanded sheet's gap under the status bar.
+        const val SHEET_TOP_GAP_DP = 9
+        const val ZOOM_MS = 130L
+        const val SHEET_OUT_MS = 250L
         const val FADE_MS = 100L
-        const val OPAQUE = 0xFF
         const val LIGHT_SURFACE = 0.5
     }
+}
+
+// The sheet appears at its peek in one frame: it rests collapsed to nothing,
+// and only shows when given a peek.
+private fun BottomSheetBehavior<*>.show(sheet: View, peek: Int) {
+    if (state != BottomSheetBehavior.STATE_COLLAPSED) state = BottomSheetBehavior.STATE_COLLAPSED
+    setPeekHeight(peek, false)
+    sheet.translationY = 0f
+    sheet.visibility = View.VISIBLE
+}
+
+private fun BottomSheetBehavior<*>.rest(sheet: View) {
+    sheet.animate().cancel()
+    sheet.translationY = 0f
+    sheet.visibility = View.INVISIBLE
+    peekHeight = 0
+    state = BottomSheetBehavior.STATE_COLLAPSED
 }
 
 // The sheet at its peek is titled; pulled up, the search takes the title's place.

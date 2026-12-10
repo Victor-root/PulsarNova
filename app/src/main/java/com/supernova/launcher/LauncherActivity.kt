@@ -1122,6 +1122,9 @@ class LauncherActivity :
         // A second finger on a widget handling the stream: the two-finger
         // home gestures take it (#523). One finger still scrolls the widget.
         if (ev.pointerCount >= 2) widgets.releaseWidgetScroll()?.let { return takeStreamFromWidget(ev, it) }
+        // A second finger makes the pair a gesture: the press under the first
+        // is dropped, so its lift cannot tap what lies under it.
+        if (ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN && ev.pointerCount == 2) cancelPress(ev)
         // A widget scrolling its own content owns the vertical stream. The
         // detector observes without consuming, so otherwise a drag inside a
         // list widget also read as the home swipe-up/down binding and fired
@@ -1166,12 +1169,17 @@ class LauncherActivity :
     // and the rest of the stream is held from them (heldBySwipe).
     private fun takeStreamForSwipe(ev: MotionEvent): Boolean {
         swipeOwnsStream = true
+        cancelPress(ev, alsoDetector = true)
+        return true
+    }
+
+    // The views under the stream are cancelled: nothing there clicks or drags.
+    private fun cancelPress(ev: MotionEvent, alsoDetector: Boolean = false) {
         val cancel = MotionEvent.obtain(ev)
         cancel.action = MotionEvent.ACTION_CANCEL
         super.dispatchTouchEvent(cancel)
-        gestureDetector.onTouchEvent(cancel)
+        if (alsoDetector) gestureDetector.onTouchEvent(cancel)
         cancel.recycle()
-        return true
     }
 
     // A second finger landed on a widget handling the stream: the widget is
@@ -1183,10 +1191,7 @@ class LauncherActivity :
     private fun takeStreamFromWidget(ev: MotionEvent, detectorMissedStream: Boolean): Boolean {
         twoFingersOwnStream = true
         drawerPullArmed = false
-        val cancel = MotionEvent.obtain(ev)
-        cancel.action = MotionEvent.ACTION_CANCEL
-        super.dispatchTouchEvent(cancel)
-        cancel.recycle()
+        cancelPress(ev)
         if (detectorMissedStream) {
             val reset = MotionEvent.obtain(ev.downTime, ev.eventTime, MotionEvent.ACTION_CANCEL, ev.x, ev.y, 0)
             gestureDetector.onTouchEvent(reset)

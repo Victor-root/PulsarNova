@@ -154,15 +154,17 @@ class WidgetPickerAdapter(
 
     // An expanded app reads as one card: the header takes the top corners,
     // the group's last row the bottom ones, and the rows between are square
-    // and butt together with no gap.
+    // and butt together with no gap. Cards stack as one list: its first top
+    // and last bottom corners are round, the cards' other corners barely.
     private fun shapeAsCard(view: View, position: Int) {
         val isHeader = flat[position] is WidgetPickerEntry.Header
         val next = flat.getOrNull(position + 1)
         val closesGroup = next == null || next is WidgetPickerEntry.Header
         val res = view.resources
-        val radius = res.getDimension(R.dimen.picker_card_radius)
-        val top = if (isHeader) radius else 0f
-        val bottom = if (closesGroup) radius else 0f
+        val outer = res.getDimension(R.dimen.picker_card_radius)
+        val inner = res.getDimension(R.dimen.picker_card_inner_radius)
+        val top = if (isHeader) (if (position == 0) outer else inner) else 0f
+        val bottom = if (closesGroup) (if (next == null) outer else inner) else 0f
         val background = AppCompatResources.getDrawable(view.context, R.drawable.bg_picker_card)
             ?.mutate() as? GradientDrawable
         background?.cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
@@ -181,7 +183,7 @@ class WidgetPickerAdapter(
         } else {
             background
         }
-        val gap = res.getDimensionPixelSize(R.dimen.space_xs)
+        val gap = res.getDimensionPixelSize(R.dimen.picker_card_gap)
         (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             lp.topMargin = if (isHeader) gap else 0
             lp.bottomMargin = if (closesGroup) gap else 0

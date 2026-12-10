@@ -488,7 +488,6 @@ class WidgetController(
             filter = { info ->
                 info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0
             },
-            prefs = prefs,
             onPicked = { info -> bind(info, Target.SearchBar) },
             icons = WidgetPickerIcons.of(viewModel.appCatalog())
         )
@@ -811,7 +810,7 @@ class WidgetController(
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
-            filterPackage = packageName, prefs = prefs, onPicked = ::onWidgetPicked,
+            filterPackage = packageName, onPicked = ::onWidgetPicked,
             onPickShortcut = host::pickShortcutTarget,
             icons = WidgetPickerIcons.of(viewModel.appCatalog())
         )
@@ -883,7 +882,7 @@ class WidgetController(
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
-            prefs = prefs, onPicked = onPicked,
+            onPicked = onPicked,
             icons = WidgetPickerIcons.of(viewModel.appCatalog())
         )
     }

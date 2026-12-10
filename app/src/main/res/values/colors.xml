@@ -14,6 +14,11 @@
     <color name="settingsPageStepBg">@color/settingsStepBg</color>
     <color name="settingsPageHighlight">@color/rippleHighlight</color>
 
+    <!-- The add-widgets sheet: one dark blue-grey set in both themes. -->
+    <color name="widgetSheet">#374248</color>
+    <color name="widgetSheetCard">#263238</color>
+    <color name="widgetSheetField">#3C494F</color>
+
     <!-- Drawn over the wallpaper, never over an app surface: stays light in
          both themes so labels survive a dark wallpaper in light mode. -->
     <color name="onWallpaper">#FFFFFFFF</color>

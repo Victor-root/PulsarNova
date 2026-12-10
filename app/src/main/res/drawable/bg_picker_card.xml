@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Per-app card in the add sheet: a slightly lifted rounded plate that reads
-     on both the light and dark sheet surfaces. -->
+<!-- Per-app card in the add sheet; its corners are set per row. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="@dimen/picker_card_radius" />
-    <solid android:color="#1A808080" />
+    <solid android:color="@color/widgetSheetCard" />
 </shape>

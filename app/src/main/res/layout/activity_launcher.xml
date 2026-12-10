@@ -483,35 +483,38 @@
         android:id="@+id/editWidgetSheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_drawer"
+        android:background="@drawable/bg_widget_sheet"
         android:clickable="true"
         android:elevation="14dp"
         android:orientation="vertical"
-        android:paddingTop="@dimen/space_ms"
+        android:paddingTop="@dimen/space_sm"
+        android:visibility="invisible"
         app:behavior_hideable="true"
         app:behavior_peekHeight="0dp"
         app:layout_behavior="@string/bottom_sheet_behavior">
 
         <View
             android:id="@+id/editSheetHandle"
-            android:layout_width="36dp"
+            android:layout_width="24dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_sheet_handle" />
+            android:background="@drawable/bg_widget_sheet_handle" />
 
         <LinearLayout
             android:id="@+id/editWidgetHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:paddingVertical="@dimen/space_md">
+            android:paddingStart="32dp"
+            android:paddingEnd="@dimen/space_md"
+            android:paddingVertical="@dimen/space_ms">
 
             <ImageView
                 android:id="@+id/editWidgetIcon"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_menu_widgets"
                 app:tint="@color/textPrimary" />
@@ -520,30 +523,30 @@
                 android:id="@+id/editWidgetTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_md"
+                android:layout_marginStart="@dimen/space_sm"
                 android:text="@string/edit_widgets_title"
-                android:textColor="@color/textPrimary"
-                android:textSize="@dimen/text_body" />
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/widget_sheet_title" />
         </LinearLayout>
 
         <!-- No saved state, as with drawerSearch. -->
         <EditText
             android:id="@+id/editWidgetSearch"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginHorizontal="@dimen/space_md"
-            android:layout_marginBottom="@dimen/space_ms"
-            android:background="@drawable/bg_search_card"
+            android:layout_marginTop="@dimen/space_lg"
+            android:background="@drawable/bg_widget_search"
             android:drawableStart="@drawable/ic_search"
-            android:drawableTint="@color/textSecondary"
-            android:drawablePadding="12dp"
+            android:drawableTint="@color/textPrimary"
+            android:drawablePadding="@dimen/space_sm"
+            android:gravity="center_vertical"
             android:hint="@string/search_widgets_hint"
             android:importantForAutofill="no"
             android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
             android:inputType="text"
             android:maxLines="1"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:paddingVertical="@dimen/space_md"
+            android:paddingHorizontal="@dimen/space_md"
             android:saveEnabled="false"
             android:textColor="@color/textPrimary"
             android:textColorHint="@color/textSecondary"
@@ -565,6 +568,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
+            android:paddingTop="14dp"
             android:paddingBottom="@dimen/space_lg"
             android:scrollbars="vertical" />
     </LinearLayout>
