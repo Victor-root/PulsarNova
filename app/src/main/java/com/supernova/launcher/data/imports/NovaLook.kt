@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.ScrollEffect
+import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -140,6 +141,7 @@ internal object NovaLook {
             desktopPaddingH = margin(nova["desktop_width_margin"]) ?: 0,
             desktopPaddingV = margin(nova["desktop_height_margin"]) ?: 0,
             iconSwipeIndicator = false,
+            darkStatusIcons = STATUS_ICONS[nova["notification_bar_dark_icons"]] ?: StatusBarIcons.WALLPAPER,
             desktopLocked = nova["desktop_lock"]?.toBooleanStrictOrNull() ?: false,
             autoAddApps = nova["auto_add_shortcuts"]?.toBooleanStrictOrNull() ?: false,
             scrollEffect = ScrollEffect.fromImport(nova["scroll_effect"]) ?: prefs.scrollEffect,
@@ -299,6 +301,12 @@ internal object NovaLook {
         "UNSPECIFIED" to HomeOrientation.AUTO_ROTATE.name,
         "PORTRAIT" to HomeOrientation.PORTRAIT.name,
         "LANDSCAPE" to HomeOrientation.LANDSCAPE.name
+    )
+    // Auto reads the wallpaper; On is dark icons (the light-bar look), Off light ones.
+    private val STATUS_ICONS = mapOf(
+        "AUTO" to StatusBarIcons.WALLPAPER,
+        "ON" to StatusBarIcons.LIGHT,
+        "OFF" to StatusBarIcons.DARK
     )
     private val INDICATORS = mapOf(
         NONE to IndicatorStyle.NONE,

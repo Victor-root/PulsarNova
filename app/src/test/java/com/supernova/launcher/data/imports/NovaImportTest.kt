@@ -19,6 +19,7 @@ import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.ScrollEffect
+import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.drawerSideDp
 import com.supernova.launcher.ui.theme.ColorSpec
@@ -366,5 +367,14 @@ class NovaImportTest {
         val off = applied()
         assertFalse(off.desktopLocked)
         assertFalse(off.autoAddApps)
+    }
+
+    @Test
+    fun statusBarIconsFollowTheWallpaperUnlessForced() {
+        fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
+        assertEquals(StatusBarIcons.WALLPAPER, applied("notification_bar_dark_icons" to "AUTO").darkStatusIcons)
+        assertEquals(StatusBarIcons.LIGHT, applied("notification_bar_dark_icons" to "ON").darkStatusIcons)
+        assertEquals(StatusBarIcons.DARK, applied("notification_bar_dark_icons" to "OFF").darkStatusIcons)
+        assertEquals(StatusBarIcons.WALLPAPER, applied().darkStatusIcons)
     }
 }
