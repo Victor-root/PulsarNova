@@ -561,6 +561,7 @@
     <string name="search_tab_recent">Récent</string>
     <string name="search_tab_new_updated">Nouveau/Mis à jour</string>
     <string name="search_window_hint">Rechercher…</string>
+    <string name="search_clear">Effacer la recherche</string>
     <string name="search_play_store">Rechercher sur le Play Store</string>
     <string name="search_apps_one_row">Limiter les applis à une ligne</string>
     <string name="search_apps_one_row_summary">Résultats d’applis sur une ligne à défilement latéral</string>

@@ -379,6 +379,7 @@ class SearchController(
             viewModel.set(com.supernova.launcher.data.Pref.searchWindowTab, selected)
             showZeroState()
         }
+        ui.searchClear.setOnClickListener { ui.searchInput.text?.clear() }
         ui.searchPlay.setOnClickListener {
             val query = ui.searchInput.text?.toString().orEmpty().trim()
             if (onOpenUri(SearchChip.PLAY_STORE.url(query), SearchChip.PLAY_STORE.fallbackUrl(query))) hide()
@@ -461,7 +462,15 @@ class SearchController(
         }
     }
 
+    // The pill's end: the Play Store search while the field is empty (window
+    // only), the clear button once something is typed.
+    private fun showPillEnd(ui: ViewSearchOverlayBinding, hasText: Boolean) {
+        ui.searchClear.visibility = if (hasText) View.VISIBLE else View.GONE
+        ui.searchPlay.visibility = if (windowMode() && !hasText) View.VISIBLE else View.GONE
+    }
+
     private fun onQueryChanged(surface: Surface, query: String) {
+        if (surface === overlaySurface) overlay?.let { showPillEnd(it, query.isNotBlank()) }
         if (surface === overlaySurface && query.isNotBlank()) showTabs(false)
         if (query.isBlank()) {
             surface.orchestrator.cancel()
@@ -509,23 +518,25 @@ class SearchController(
         surface.cards?.setAppearance(cards.surface, cards.text, cards.accent)
     }
 
-    // Inline completion: when the best match starts with what was
-    // typed, its remaining letters appear after the caret, dimmed. Enter
-    // already launches that app. The ghost keeps the typed letters as
-    // transparent text so the remainder lands exactly where the field's
-    // own text ends; it stays hidden when the line would not fit, since the
-    // field would scroll and the ghost would not.
+    // Inline completion: the best match appears after the caret, dimmed: its
+    // remaining letters when it starts with what was typed, else its whole
+    // name after a dash. Enter already launches that app. The ghost keeps the
+    // typed letters as transparent text so the remainder lands exactly where
+    // the field's own text ends; it stays hidden when the line would not fit,
+    // since the field would scroll and the ghost would not.
     private fun showCompletion(surface: Surface, query: String, results: List<SearchResult>) {
         val ghost = surface.ghost
         val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
         val label = app?.label
-        if (query.isEmpty() || label == null || label.length <= query.length ||
-            !label.startsWith(query, ignoreCase = true)
-        ) {
+        if (query.isEmpty() || label == null) {
             ghost.text = null
             return
         }
-        val full = query + label.substring(query.length)
+        val full = if (label.startsWith(query, ignoreCase = true)) {
+            query + label.substring(query.length)
+        } else {
+            "$query$COMPLETION_JOINER$label"
+        }
         val available = ghost.width - ghost.paddingLeft - ghost.paddingRight
         if (available > 0 && ghost.paint.measureText(full) > available) {
             ghost.text = null
@@ -539,11 +550,12 @@ class SearchController(
         }
     }
 
-    // Top hit: once the query is a few letters and the best match
-    // starts with it, that app becomes a card carrying its own shortcuts.
+    // Top hit: once the query is a few letters, or whatever its length when
+    // only one app matches, the best match becomes a card carrying its own
+    // shortcuts.
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
-        val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.label.startsWith(query, ignoreCase = true) }
+        val apps = surface.lastResults.filterIsInstance<SearchResult.App>()
+        val app = apps.firstOrNull()?.app?.takeIf { query.length >= TOP_HIT_MIN_CHARS || apps.size == 1 }
         val shortcuts = surface.topHitShortcuts.forApp(app) {
             submitResults(surface, surface.input.text.toString().trim())
         }
@@ -787,7 +799,7 @@ class SearchController(
             showTabs(false)
             headerStyle.sheet(ui, prefs, bar)
         }
-        ui.searchPlay.visibility = if (windowMode) View.VISIBLE else View.GONE
+        showPillEnd(ui, !ui.searchInput.text.isNullOrBlank())
         overlaySurface?.let { surface ->
             surface.appliedStyle = null
             styleSurface(surface)
@@ -820,5 +832,6 @@ class SearchController(
         const val WINDOW_ROW_DP = 107.67f
         const val WINDOW_BAR_ALONE_DP = 43
         const val TOP_HIT_MIN_CHARS = 3
+        const val COMPLETION_JOINER = " - "
     }
 }

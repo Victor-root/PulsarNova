@@ -19,11 +19,12 @@ class AppSearchProvider(
         return apps()
             .mapNotNull { app -> AppMatcher.match(app.label, trimmed)?.let { app to it } }
             // How well the name matches comes first, so a typo-tolerant hit
-            // never outranks a real prefix however often it is launched.
+            // never outranks a real prefix however often it is launched; then
+            // the apps opened most, the match nearest the name's start, the name.
             .sortedWith(
-                // A typo stands level with a run here, as it always has.
-                compareBy<Pair<LaunchableApp, AppMatcher.Match>> { it.second.tier.coerceAtMost(AppMatcher.TIER_LOOSE) }
+                compareBy<Pair<LaunchableApp, AppMatcher.Match>> { it.second.tier }
                     .thenByDescending { counts[countKey(it.first)] ?: 0 }
+                    .thenBy { it.second.start }
                     .then(com.supernova.launcher.data.LabelOrder.by { it.first.label })
             )
             .take(MAX_RESULTS)

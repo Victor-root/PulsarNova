@@ -38,6 +38,7 @@ class SearchHeaderStyle(private val root: View) {
         )
         ImageViewCompat.setImageTintList(ui.searchIcon, null)
         ImageViewCompat.setImageTintList(ui.searchPlay, ColorStateList.valueOf(resolved.text))
+        ImageViewCompat.setImageTintList(ui.searchClear, ColorStateList.valueOf(resolved.text))
         ui.searchInput.hint = if (hint) root.context.getString(R.string.search_window_hint) else null
         paintFields(ui, resolved.text, WINDOW_HINT_ALPHA)
         ui.searchTabs.setColors(resolved.text, resolved.accent)
@@ -52,6 +53,7 @@ class SearchHeaderStyle(private val root: View) {
         ui.searchPill.elevation = barElevation(prefs)
         ui.searchIcon.setImageResource(R.drawable.ic_search)
         ImageViewCompat.setImageTintList(ui.searchIcon, ColorStateList.valueOf(SearchBarButtons.iconTint(bar.text)))
+        ImageViewCompat.setImageTintList(ui.searchClear, ColorStateList.valueOf(SearchBarButtons.iconTint(bar.text)))
         ui.searchInput.hint = if (prefs.searchWindowHint) root.context.getString(R.string.search_hint) else null
         paintFields(ui, bar.text, SHEET_HINT_ALPHA)
     }

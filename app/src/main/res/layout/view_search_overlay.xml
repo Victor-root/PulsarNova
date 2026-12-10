@@ -71,6 +71,17 @@
                 android:textSize="@dimen/text_body" />
         </FrameLayout>
 
+        <!-- Empties the field; stands where the Play Store search does once
+             something is typed. -->
+        <ImageView
+            android:id="@+id/searchClear"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="@dimen/space_md"
+            android:contentDescription="@string/search_clear"
+            android:src="@drawable/ic_clear"
+            android:visibility="gone" />
+
         <!-- The window's Play Store search, in place of nothing in the
              full-screen sheet. -->
         <ImageView

@@ -28,9 +28,17 @@ class AppMatcherTest {
     }
 
     @Test
-    fun substringInsideAWord() {
-        assertEquals(AppMatcher.TIER_SUBSTRING, tier("LocalSend", "cal"))
-        assertEquals(listOf(2 until 5), ranges("LocalSend", "cal"))
+    fun aCapitalInsideANameStartsAWord() {
+        assertEquals(AppMatcher.TIER_WORD_PREFIX, tier("FadCam", "cam"))
+        assertEquals(listOf(3 until 6), ranges("FadCam", "cam"))
+        assertEquals(listOf(5 until 9), ranges("LocalSend", "send"))
+        assertEquals(listOf(0 until 1, 5 until 7), ranges("LocalSend", "lse"))
+    }
+
+    @Test
+    fun theMiddleOfAWordIsNotAStart() {
+        assertNull(AppMatcher.match("LocalSend", "ocal"))
+        assertNull(AppMatcher.match("Locale", "cal"))
     }
 
     @Test
@@ -44,21 +52,29 @@ class AppMatcherTest {
     }
 
     @Test
-    fun oneTypoIsForgiven() {
+    fun oneNeighbouringKeyOffIsForgiven() {
         assertEquals(AppMatcher.TIER_TYPO, tier("Olauncher", "pla"))
         assertEquals(listOf(0 until 3), ranges("Olauncher", "pla"))
-        assertEquals(listOf(0 until 3), ranges("Calendar", "cla"))
-        // One letter too many: with nothing to substitute against, the
-        // extra letter is dropped.
-        assertEquals(listOf(0 until 4), ranges("Maps", "mapsx"))
-        // A skipped letter: the whole word the query spelled around it.
-        assertEquals(listOf(0 until 6), ranges("Chrome", "chome"))
+        assertEquals(listOf(0 until 3), ranges("Calendar", "cak"))
+        assertEquals(listOf(10 until 13), ranges("CoinMarketCap", "cal"))
+        assertEquals(listOf(0 until 8), ranges("Calendar", "xalendar"))
+    }
+
+    @Test
+    fun otherSlipsAreNotForgiven() {
+        // Not beside each other on the keyboard.
+        assertNull(AppMatcher.match("Calendar", "cax"))
+        assertNull(AppMatcher.match("Camera", "cal"))
+        // Swapped, missing or extra letters.
+        assertNull(AppMatcher.match("Calendar", "cla"))
+        assertNull(AppMatcher.match("Calendar", "clendar"))
+        assertNull(AppMatcher.match("Calendar", "calendarr"))
+        assertNull(AppMatcher.match("Gmail", "gmial"))
     }
 
     @Test
     fun typosNeedThreeLettersAndTwoAreTooMany() {
         assertNull(AppMatcher.match("Olauncher", "pl"))
-        // Dropping a letter from a three-letter query would leave two.
         assertNull(AppMatcher.match("Zeta Launcher", "pla"))
         assertNull(AppMatcher.match("Olauncher", "xya"))
         assertNull(AppMatcher.match("Chrome", "xyz"))
@@ -78,7 +94,7 @@ class AppMatcherTest {
     }
 
     @Test
-    fun providerRanksByTierThenLaunchesThenName() {
+    fun providerRanksByTierThenLaunchesThenPositionThenName() {
         val apps = listOf("Olauncher", "Play Console", "Play Store", "Pro Launcher").map {
             com.supernova.launcher.data.LaunchableApp("com.$it", "com.$it.Main", it)
         }
@@ -89,9 +105,9 @@ class AppMatcherTest {
         )
         val results = provider.search("pla").map { it as SearchResult.App }
         assertEquals(
-            listOf("Play Store", "Play Console", "Olauncher", "Pro Launcher"),
+            listOf("Play Store", "Play Console", "Pro Launcher", "Olauncher"),
             results.map { it.app.label }
         )
-        assertEquals(listOf(0 until 1, 4 until 6), results.last().highlight)
+        assertEquals(listOf(0 until 3), results.last().highlight)
     }
 }

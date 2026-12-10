@@ -2,23 +2,26 @@ package com.supernova.launcher.search
 
 // Label matching shared by the drawer filter, the search window and card
 // search. It is forgiving in three ways beyond a plain prefix, and the
-// bolding shows each: a query may start at any
-// word ("cal" finds Google Calendar), may run across word starts ("pla"
-// finds Pro Launcher as P + La, "ym" YouTube Music), and may be one typo
-// off ("pla" finds Olauncher). Tiers rank the results; ranges say which
-// letters to embolden.
+// bolding shows each: a query may start at any word or capital inside a
+// name ("cal" finds Google Calendar, "cam" FadCam), may run across such
+// starts ("pla" finds Pro Launcher as P + La, "ym" YouTube Music), and may
+// have one letter wrong when the key it hit sits beside the right one on a
+// QWERTY keyboard ("cap" finds Calendar). Tiers rank the results; ranges say
+// which letters to embolden.
 object AppMatcher {
 
     // Lower tier = better. Ranges are char indices into the label.
-    class Match(val tier: Int, val ranges: List<IntRange>)
+    class Match(val tier: Int, val ranges: List<IntRange>) {
+        // Where the first emboldened letter sits: earlier ranks first within a tier.
+        val start: Int get() = ranges.first().first
+    }
 
     const val TIER_PREFIX = 0
     const val TIER_WORD_PREFIX = 1
-    const val TIER_SUBSTRING = 2
     // A run across word starts.
-    const val TIER_LOOSE = 3
-    // One typo off a word start.
-    const val TIER_TYPO = 4
+    const val TIER_LOOSE = 2
+    // One neighbouring key off a word start.
+    const val TIER_TYPO = 3
 
     fun matches(label: String, query: String): Boolean = match(label, query) != null
 
@@ -42,12 +45,10 @@ object AppMatcher {
         if (q.isEmpty()) return null
         val l = label.lowercase()
         if (l.startsWith(q)) return Match(TIER_PREFIX, listOf(0 until q.length))
-        val starts = wordStarts(l)
+        val starts = wordStarts(label)
         for (s in starts) {
             if (s > 0 && l.startsWith(q, s)) return Match(TIER_WORD_PREFIX, listOf(s until s + q.length))
         }
-        val at = l.indexOf(q)
-        if (at >= 0) return Match(TIER_SUBSTRING, listOf(at until at + q.length))
         runsFrom(l, starts, 0, q, 0)?.let { return Match(TIER_LOOSE, it) }
         if (q.length >= TYPO_MIN_CHARS) oneTypo(l, starts, q)?.let { return Match(TIER_TYPO, listOf(it)) }
         return null
@@ -55,13 +56,18 @@ object AppMatcher {
 
     private fun isSeparator(c: Char): Boolean = c == ' ' || c == '-' || c == '_' || c == '.' || c == '&' || c == '+' || c == '/'
 
-    private fun wordStarts(l: String): List<Int> {
+    // The start of the label, of each word, and of each capital that follows
+    // a lower-case letter (the "Cam" of FadCam).
+    private fun wordStarts(label: String): List<Int> {
         val starts = ArrayList<Int>(4)
-        for (i in l.indices) {
-            if (!isSeparator(l[i]) && (i == 0 || isSeparator(l[i - 1]))) starts.add(i)
+        for (i in label.indices) {
+            if (!isSeparator(label[i]) && startsWord(label, i)) starts.add(i)
         }
         return starts
     }
+
+    private fun startsWord(label: String, i: Int): Boolean =
+        i == 0 || isSeparator(label[i - 1]) || (label[i].isUpperCase() && label[i - 1].isLowerCase())
 
     // Each query letter is spent either continuing the current run or at the
     // start of a later word. Runs are tried longest first and backtrack, so
@@ -85,40 +91,20 @@ object AppMatcher {
         return null
     }
 
-    // One edit against a word-start prefix: a wrong letter, two letters
-    // swapped, one letter too many, or one letter missing.
+    // One wrong letter against a word-start prefix, hit on a key beside the
+    // right one.
     private fun oneTypo(l: String, starts: List<Int>, q: String): IntRange? {
         for (s in starts) {
-            val n = q.length
-            if (l.length - s >= n) {
-                var mismatches = 0
-                for (i in 0 until n) if (l[s + i] != q[i]) mismatches++
-                if (mismatches == 1) return s until s + n
-                for (i in 0 until n - 1) {
-                    if (q[i] == l[s + i + 1] && q[i + 1] == l[s + i] &&
-                        l.regionMatches(s, q, 0, i) && l.regionMatches(s + i + 2, q, i + 2, n - i - 2)
-                    ) {
-                        return s until s + n
-                    }
+            if (l.length - s < q.length) continue
+            var wrong = -1
+            var mismatches = 0
+            for (i in q.indices) {
+                if (l[s + i] != q[i]) {
+                    mismatches++
+                    wrong = i
                 }
             }
-            // Query has a letter too many - only once what is left is still
-            // three letters, or "pla" would find every "La..." word.
-            if (n > TYPO_MIN_CHARS) {
-                for (i in 0 until n) {
-                    if (l.regionMatches(s, q, 0, i) && l.regionMatches(s + i, q, i + 1, n - i - 1)) {
-                        return s until s + n - 1
-                    }
-                }
-            }
-            // Label has a letter the query skipped.
-            if (l.length - s >= n + 1) {
-                for (i in 1 until n) {
-                    if (l.regionMatches(s, q, 0, i) && l.regionMatches(s + i + 1, q, i, n - i)) {
-                        return s until s + n + 1
-                    }
-                }
-            }
+            if (mismatches == 1 && KeyboardNeighbours.beside(q[wrong], l[s + wrong])) return s until s + q.length
         }
         return null
     }
