@@ -227,7 +227,7 @@ object PageTransformers {
 
     private fun glass(page: View, position: Float) {
         val f = abs(position)
-        page.translationX = -position * page.width * GLASS_DRIFT
+        page.translationX = -position * page.width * GLASS_LAG
         page.scaleX = 1f - GLASS_SHRINK * f
         page.scaleY = page.scaleX
         page.alpha = 1f - GLASS_FADE * f
@@ -275,7 +275,7 @@ object PageTransformers {
     private const val TABLET_CAMERA_PAGES = 1.5f
     private const val CAMERA_UNITS_PER_INCH = 72f
     private const val GLASS_SHRINK = 0.33f
-    private const val GLASS_DRIFT = 0.93f
+    private const val GLASS_LAG = 0.07f
     private const val GLASS_FADE = 0.2f
     private const val STACK_FOCUS = 0.5f
     private const val STACK_SHRINK = 0.26f
