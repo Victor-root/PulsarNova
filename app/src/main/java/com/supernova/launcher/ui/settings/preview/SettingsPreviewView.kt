@@ -1368,6 +1368,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
+        if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.PILLS) {
+            com.supernova.launcher.ui.DrawerTabPills.style(tabs, resolved.accent, resolved.text)
+        }
         val selected = entries.indexOfFirst { it.first != null && it.first == prefs.drawerDefaultTab }.coerceAtLeast(0)
         tabs.getTabAt(selected)?.select()
         return tabs
@@ -1403,7 +1406,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             tabs.setSelectedTabIndicatorColor(
                 androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, TAB_BUBBLE_ALPHA)
             )
-        } else {
+        } else if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.CLASSIC) {
             tabs.setSelectedTabIndicatorColor(resolved.accent)
         }
     }

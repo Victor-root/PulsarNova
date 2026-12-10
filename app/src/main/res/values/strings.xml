@@ -509,6 +509,7 @@
     <string name="drawer_tabs_loop">Loop tabs</string>
     <string name="drawer_tabs_loop_summary">Swipe from the last tab to the first</string>
     <string name="drawer_tab_style">Tab type</string>
+    <string name="tab_style_pills">Pills</string>
     <string name="tab_style_classic">Classic</string>
     <string name="tab_style_bubble">Bubble</string>
     <string name="drawer_tab_content">Tab content</string>

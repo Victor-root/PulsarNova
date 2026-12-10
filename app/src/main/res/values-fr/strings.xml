@@ -478,6 +478,7 @@
     <string name="drawer_tabs_loop">Boucler les onglets</string>
     <string name="drawer_tabs_loop_summary">Passer du dernier onglet au premier par balayage</string>
     <string name="drawer_tab_style">Type d’onglet</string>
+    <string name="tab_style_pills">Pastilles</string>
     <string name="tab_style_classic">Classique</string>
     <string name="tab_style_bubble">Bulle</string>
     <string name="drawer_tab_content">Contenu des onglets</string>

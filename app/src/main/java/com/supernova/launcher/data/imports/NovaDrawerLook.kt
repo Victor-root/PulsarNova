@@ -19,8 +19,23 @@ internal object NovaDrawerLook {
 
     fun applied(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
         val style = DRAWER_STYLES[nova["drawer_style"]] ?: prefs.drawerStyle
-        return lists(prefs, nova, style).let { search(it, nova) }.let { searchWindowCorners(it, nova) }
+        return lists(prefs, nova, style).let { behaviour(it, nova) }.let { search(it, nova) }
+            .let { searchWindowCorners(it, nova) }
     }
+
+    // How the drawer opens, scrolls and is left.
+    private fun behaviour(prefs: LauncherPrefs, nova: Map<String, String>) = prefs.copy(
+        drawerAutoKeyboard = nova["drawer_show_keyboard_by_default"]?.toBooleanStrictOrNull() ?: false,
+        drawerPullToSearch = nova["drawer_pull_to_search"]?.toBooleanStrictOrNull() ?: prefs.drawerPullToSearch,
+        // The reference stores the opposite: whether the drawer goes back to its start.
+        drawerRememberPosition = nova["drawer_user_reset"]?.toBooleanStrictOrNull()?.not()
+            ?: prefs.drawerRememberPosition,
+        drawerInfiniteScroll = nova["drawer_infinite_scroll"]?.toBooleanStrictOrNull()
+            ?: prefs.drawerInfiniteScroll,
+        drawerSwipeIndicator = nova["desktop_indicator_drawerdock_swipe"]?.toBooleanStrictOrNull()
+            ?: prefs.drawerSwipeIndicator,
+        drawerSwipeHaptic = nova["drawer_swipe_haptic"]?.toBooleanStrictOrNull() ?: prefs.drawerSwipeHaptic
+    )
 
     private fun lists(prefs: LauncherPrefs, nova: Map<String, String>, style: DrawerStyle) = prefs.copy(
         drawerStyle = style,
@@ -30,8 +45,6 @@ internal object NovaDrawerLook {
         drawerPageEffect = ScrollEffect.fromImport(nova["drawer_scroll_effect"])
             ?: prefs.drawerPageEffect,
         drawerEvenRows = true,
-        // Off as in the reference, whose backup has no entry for it.
-        drawerAutoKeyboard = false,
         drawerFastScroller = nova["drawer_fastscroll"]?.toBooleanStrictOrNull() ?: prefs.drawerFastScroller,
         drawerFoldersFirst = nova["drawer_folders_before_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFoldersFirst,
         drawerAutoClose = nova["drawer_autoclose"]?.toBooleanStrictOrNull() ?: prefs.drawerAutoClose,

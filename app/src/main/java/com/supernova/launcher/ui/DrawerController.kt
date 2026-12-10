@@ -82,6 +82,9 @@ class DrawerController(
 
     val adapter = newCellAdapter()
 
+    // The accent of the Pills tab type, null for the others.
+    private var tabPillAccent: Int? = null
+
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
     private var tabIndicatorColor = 0
@@ -2514,6 +2517,15 @@ class DrawerController(
         }
     }
 
+    // Held, a tab opens its menu. Every view, reused ones too: TabLayout
+    // pools them, and a reused one keeps the listener and the look of the
+    // tab it had.
+    private fun dressTabView(tab: TabLayout.Tab) {
+        tab.view.setOnLongClickListener { openTabMenu(tab) }
+        tabReorder.watch(tab.view)
+        tabPillAccent?.let { DrawerTabPills.decorate(tab.view, it) }
+    }
+
     private fun rebuildTabs(prefs: LauncherPrefs) {
         val tabBarMode = prefs.drawerTabBar
         val groups = viewModel.drawerTabGroups()
@@ -2564,13 +2576,8 @@ class DrawerController(
             if (tabsOff) emptyList() else groups, prefs.drawerTabContent,
             all = !hideAll, work = workTab && !tabsOff, private = privateTab
         )
-        // Held, a tab opens its menu. Every view, reused ones too: TabLayout
-        // pools them, and a reused one keeps the listener of the tab it had.
-        for (i in 0 until tabs.tabCount) {
-            val tab = tabs.getTabAt(i) ?: continue
-            tab.view.setOnLongClickListener { openTabMenu(tab) }
-            tabReorder.watch(tab.view)
-        }
+        for (i in 0 until tabs.tabCount) tabs.getTabAt(i)?.let(::dressTabView)
+        if (tabPillAccent != null) DrawerTabPills.fit(tabs)
 
         // The tab the user was on, else the default tab pref, else the first.
         fun indexOf(match: (Any?) -> Boolean): Int? =
@@ -2736,23 +2743,33 @@ class DrawerController(
         binding.drawerPrivateInstall.setTextColor(resolvedForBar.text)
         binding.drawerPrivateSettings.setTextColor(resolvedForBar.text)
         binding.drawerPrivateLock.setTextColor(resolvedForBar.text)
-        if (prefs.drawerTabStyle == DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = TAB_BUBBLE_RADIUS_DP * density
-                setColor(android.graphics.Color.WHITE)
+        tabPillAccent = null
+        when (prefs.drawerTabStyle) {
+            DrawerTabStyle.PILLS -> {
+                tabPillAccent = resolvedForBar.accent
+                DrawerTabPills.style(tabs, resolvedForBar.accent, resolvedForBar.text)
             }
-            val inset = (TAB_BUBBLE_INSET_DP * density).toInt()
-            tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
-            tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
-            tabs.isTabIndicatorFullWidth = true
-            tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
-            tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
-        } else {
-            tabs.setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
-            tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_BOTTOM)
-            tabs.isTabIndicatorFullWidth = false
-            tabIndicatorColor = resolvedForBar.accent
-            tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+            DrawerTabStyle.BUBBLE -> {
+                DrawerTabPills.undress(tabs)
+                val pill = GradientDrawable().apply {
+                    cornerRadius = TAB_BUBBLE_RADIUS_DP * density
+                    setColor(android.graphics.Color.WHITE)
+                }
+                val inset = (TAB_BUBBLE_INSET_DP * density).toInt()
+                tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
+                tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
+                tabs.isTabIndicatorFullWidth = true
+                tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
+                tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+            }
+            DrawerTabStyle.CLASSIC -> {
+                DrawerTabPills.undress(tabs)
+                tabs.setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
+                tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_BOTTOM)
+                tabs.isTabIndicatorFullWidth = false
+                tabIndicatorColor = resolvedForBar.accent
+                tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+            }
         }
 
         // Header action buttons (C10): inside the field, at its right end,

@@ -76,6 +76,11 @@ class NovaImportTest {
         "drawer_predictive_apps" to "false",
         "drawer_work_tab" to "false",
         "drawer_search_keyboard_incognito" to "false",
+        "drawer_pull_to_search" to "true",
+        "drawer_user_reset" to "false",
+        "drawer_infinite_scroll" to "true",
+        "desktop_indicator_drawerdock_swipe" to "true",
+        "drawer_swipe_haptic" to "false",
         "home_button_intent" to
             "Search\$#Intent;action=a.ACTION;component=a.a/.Handler;S.LAUNCHER_ACTION=APP_SEARCH;end",
         "home_button_action_default_page_only" to "false",
@@ -261,6 +266,11 @@ class NovaImportTest {
         assertFalse(prefs.drawerFrequentRow)
         assertFalse(prefs.drawerWorkTab)
         assertFalse(prefs.searchPrivateKeyboard)
+        assertTrue(prefs.drawerPullToSearch)
+        assertTrue(prefs.drawerRememberPosition)
+        assertTrue(prefs.drawerInfiniteScroll)
+        assertTrue(prefs.drawerSwipeIndicator)
+        assertFalse(prefs.drawerSwipeHaptic)
         assertEquals("OPEN_SEARCH", prefs.homeButtonAction)
         assertFalse(prefs.homeButtonOnMainPage)
         assertEquals(SearchWindowTab.RECENT, prefs.searchWindowTab)

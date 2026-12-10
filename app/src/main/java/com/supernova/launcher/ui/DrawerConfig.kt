@@ -61,11 +61,12 @@ enum class DrawerTabBar {
 // The Tab type for the drawer's group tabs.
 @kotlinx.serialization.Serializable(with = DrawerTabStyle.Names::class)
 enum class DrawerTabStyle {
+    PILLS,
     CLASSIC,
     BUBBLE;
 
     // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<DrawerTabStyle>("DrawerTabStyle", entries, CLASSIC)
+    object Names : SettingEnumSerializer<DrawerTabStyle>("DrawerTabStyle", entries, PILLS)
 
     companion object {
         fun fromName(name: String): DrawerTabStyle = Names.parse(name)
