@@ -11,19 +11,17 @@ import android.view.View
 import androidx.core.animation.doOnEnd
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.SettingEnumSerializer
+import kotlin.math.floor
 
 @kotlinx.serialization.Serializable(with = IndicatorStyle.Names::class)
 enum class IndicatorStyle {
     NONE,
     DOTS,
+    CIRCLE,
     LINE;
 
-    // Its name in the store and in a backup, read back leniently. CIRCLE was
-    // the dots as they are now, beside a DOTS whose current dot stretched
-    // between pages; the two were too alike to keep both (#453).
-    object Names : SettingEnumSerializer<IndicatorStyle>(
-        "IndicatorStyle", entries, DOTS, aliases = mapOf("CIRCLE" to DOTS)
-    )
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<IndicatorStyle>("IndicatorStyle", entries, LINE)
 
     companion object {
         fun fromName(name: String): IndicatorStyle = Names.parse(name)
@@ -32,11 +30,16 @@ enum class IndicatorStyle {
 
 // The workspace's page indicator, after Launcher3's WorkspacePageIndicator:
 //
-// - DOTS: 8dp dots 12dp apart, shrunk to fit when there are many, the current
-//   page's half as big again and gliding with the scroll. A tap on one goes
-//   to its page (#453, IndicatorTaps).
+// - DOTS: 8dp dots 12dp apart, shrunk to fit when there are many. The
+//   current page's dot, in the full color, stretches over the next page as a
+//   page is dragged and lets go of the one it left as the page lands, in
+//   150ms half-page steps.
+// - CIRCLE: the same dots, the current page's half as big again and gliding
+//   with the scroll.
 // - LINE: a 1dp line a 1/pages share of the width wide, gliding with the
 //   scroll.
+//
+// A tap on a dot goes to its page (#453, IndicatorTaps).
 //
 // With auto-hide it is out of sight at rest: it fades in as a page starts to
 // move and out again 300ms after the pager comes to rest. The fade goes
@@ -50,6 +53,7 @@ class PageIndicatorView @JvmOverloads constructor(
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
+    private val span = FloatArray(2)
     private val density = resources.displayMetrics.density
 
     private var style = IndicatorStyle.DOTS
@@ -62,6 +66,8 @@ class PageIndicatorView @JvmOverloads constructor(
 
     // The pager's position in pages, as it reports it.
     private var scroll = 0f
+
+    private val dot = StretchingDot(::invalidate)
 
     // How far in the indicator is faded, 0 to 1.
     private var shown = 1f
@@ -77,6 +83,7 @@ class PageIndicatorView @JvmOverloads constructor(
             // A page went away under the position: jump to where it now is.
             this.pageCount = count
             scroll = scroll.coerceAtMost((count - 1).toFloat())
+            dot.jumpTo(scroll, count)
         }
         this.style = style
         this.color = color
@@ -103,12 +110,16 @@ class PageIndicatorView @JvmOverloads constructor(
         val scroll = page.coerceIn(0, pageCount - 1) + offset.coerceIn(0f, 1f)
         if (scroll == previous) return
         this.scroll = scroll
-        invalidate()
         // Whole page to whole page is a jump - a restored page, a recentred
-        // loop, a switch with animations off - not a page being moved: nothing
-        // wakes. Faded out with the rest of the home screen (edit mode, the
-        // drawer, the feed), it keeps up with the pages but stays out of sight.
-        val jump = scroll == scroll.toInt().toFloat() && previous == previous.toInt().toFloat()
+        // loop, a switch with animations off - not a page being moved: the
+        // dot goes straight there and nothing wakes.
+        val jump = scroll == floor(scroll) && previous == floor(previous)
+        if (style == IndicatorStyle.DOTS) {
+            if (jump) dot.jumpTo(scroll, pageCount) else dot.follow(scroll, pageCount, motion)
+        }
+        invalidate()
+        // Faded out with the rest of the home screen (edit mode, the drawer,
+        // the feed): it keeps up with the pages but stays out of sight.
         if (!jump && alpha > 0f && visibility == VISIBLE) show()
     }
 
@@ -120,11 +131,11 @@ class PageIndicatorView @JvmOverloads constructor(
     }
 
     // The page whose dot is under a point in this view's coordinates, or -1:
-    // only DOTS takes taps, and only while it is in sight. A dot's target is
+    // only the dot styles take taps, and only while in sight. A dot's target is
     // its slot in the row, the full spacing wide, and as tall as the strip
     // plus TAP_SLOP_DP above and below.
     fun pageAt(x: Float, y: Float): Int {
-        val inSight = style == IndicatorStyle.DOTS && isShown &&
+        val inSight = (style == IndicatorStyle.DOTS || style == IndicatorStyle.CIRCLE) && isShown &&
             alpha > 0f && shown > 0f && pageCount > 1
         if (!inSight || y < -dp(TAP_SLOP_DP) || y > height + dp(TAP_SLOP_DP)) return -1
         val (_, firstX, spacing) = PageIndicatorMath.dotRow(pageCount, width.toFloat(), density)
@@ -166,6 +177,7 @@ class PageIndicatorView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         removeCallbacks(hide)
         fade?.cancel()
+        dot.cancel()
         super.onDetachedFromWindow()
     }
 
@@ -198,24 +210,38 @@ class PageIndicatorView @JvmOverloads constructor(
             canvas.drawRoundRect(rect, half, half, paint)
         } else {
             val (radius, firstX, spacing) = PageIndicatorMath.dotRow(pageCount, width.toFloat(), density)
+            // A settled dot hides the one it sits on rather than drawing over it.
+            val settled = if (style == IndicatorStyle.DOTS) dot.settledOn() else -1
             paint.alpha = (baseAlpha * INACTIVE_ALPHA).toInt()
             for (i in 0 until pageCount) {
-                canvas.drawCircle(firstX + i * spacing, centerY, radius, paint)
+                if (i != settled) canvas.drawCircle(firstX + i * spacing, centerY, radius, paint)
             }
             paint.alpha = baseAlpha
-            val x = firstX + PageIndicatorMath.wrapped(scroll, pageCount) * spacing
-            canvas.drawCircle(x, centerY, radius * PageIndicatorMath.CIRCLE_CURRENT_SCALE, paint)
+            if (style == IndicatorStyle.DOTS) {
+                PageIndicatorMath.dotSpan(dot.position, radius, spacing, span)
+                rect.set(firstX + span[0], centerY - radius, firstX + span[1], centerY + radius)
+                canvas.drawRoundRect(rect, radius, radius, paint)
+            } else {
+                val x = firstX + PageIndicatorMath.wrapped(scroll, pageCount) * spacing
+                canvas.drawCircle(x, centerY, radius * PageIndicatorMath.CIRCLE_CURRENT_SCALE, paint)
+            }
         }
         if (rtl) canvas.restore()
         if (layered) canvas.restore()
     }
 
     companion object {
+        // How far the style's marks sit over the strip's resting line, in px.
+        fun lift(style: IndicatorStyle, density: Float): Int =
+            if (style == IndicatorStyle.DOTS || style == IndicatorStyle.CIRCLE) (DOT_LIFT_DP * density).toInt() else 0
+
         // The indicator's height: the strip the marks centre in.
         const val HEIGHT_DP = 24f
-        // The tallest mark drawn, the current page's dot, for the room the
-        // home screen keeps it.
+        // The tallest mark drawn, the CIRCLE style's current page, for the
+        // room the home screen keeps it.
         const val MARK_HEIGHT_DP = 12f
+        // The dot styles ride this far over the line's strip.
+        private const val DOT_LIFT_DP = 12f
 
         // How far above and below the strip a tap still finds a dot: 48dp in all.
         private const val TAP_SLOP_DP = 12f

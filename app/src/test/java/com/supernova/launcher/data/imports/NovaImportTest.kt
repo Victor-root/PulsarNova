@@ -211,6 +211,16 @@ class NovaImportTest {
         assertFalse(prefs.iconNormalization)
     }
 
+    @Test
+    fun pageIndicatorKeepsItsShape() {
+        fun shape(raw: String) =
+            NovaLook.applied(mapOf("desktop_scroll_indicator" to raw), LauncherPrefs()).pageIndicatorStyle
+        assertEquals(IndicatorStyle.NONE, shape("NONE"))
+        assertEquals(IndicatorStyle.DOTS, shape("DOT"))
+        assertEquals(IndicatorStyle.CIRCLE, shape("CIRCLE"))
+        assertEquals(IndicatorStyle.LINE, shape("LINE"))
+    }
+
     private fun colours(vararg more: Pair<String, String>) =
         NovaColors.applied(mapOf(*more), LauncherPrefs())
 

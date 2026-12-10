@@ -300,6 +300,7 @@ object EnumLabels {
     fun of(style: IndicatorStyle): Int = when (style) {
         IndicatorStyle.NONE -> R.string.indicator_none
         IndicatorStyle.DOTS -> R.string.indicator_dots
+        IndicatorStyle.CIRCLE -> R.string.indicator_circle
         IndicatorStyle.LINE -> R.string.indicator_line
     }
 

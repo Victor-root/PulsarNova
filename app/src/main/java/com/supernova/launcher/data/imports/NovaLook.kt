@@ -136,8 +136,7 @@ internal object NovaLook {
             iconSwipeIndicator = false,
             scrollEffect = ScrollEffect.entries.firstOrNull { it.name == nova["scroll_effect"] } ?: prefs.scrollEffect,
             wallpaperScroll = nova["wallpaper_scrolling"]?.let { it == "ON" } ?: prefs.wallpaperScroll,
-            pageIndicatorStyle = IndicatorStyle.entries.firstOrNull { it.name == nova["desktop_scroll_indicator"] }
-                ?: prefs.pageIndicatorStyle,
+            pageIndicatorStyle = INDICATORS[nova["desktop_scroll_indicator"]] ?: prefs.pageIndicatorStyle,
             infiniteScroll = nova["desktop_infinite_scroll"]?.toBooleanStrictOrNull() ?: prefs.infiniteScroll,
             dockEnabled = nova["dock_enable"]?.toBooleanStrictOrNull() ?: prefs.dockEnabled,
             widgetCornerRadius = nova["widget_corner_radius"]?.toIntOrNull()?.let(Pref.widgetCornerRadius::clamped)
@@ -214,4 +213,10 @@ internal object NovaLook {
     private const val WINDOW_SCROLL = 8
     private const val CORNERS = 4
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
+    private val INDICATORS = mapOf(
+        NONE to IndicatorStyle.NONE,
+        "DOT" to IndicatorStyle.DOTS,
+        "CIRCLE" to IndicatorStyle.CIRCLE,
+        "LINE" to IndicatorStyle.LINE
+    )
 }

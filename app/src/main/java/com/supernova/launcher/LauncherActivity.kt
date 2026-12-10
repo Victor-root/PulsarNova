@@ -120,6 +120,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.BottomChrome.BarSlot
 import com.supernova.launcher.ui.CellGeometry
+import com.supernova.launcher.ui.PageIndicatorView
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
@@ -2508,7 +2509,7 @@ class LauncherActivity :
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labelColor,
-            prefs.pageIndicatorStyle != IndicatorStyle.NONE, prefs.desktopPaddingV,
+            prefs.pageIndicatorStyle, prefs.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape
         )
         if (appliedDockChrome == key) return
@@ -2686,7 +2687,8 @@ class LauncherActivity :
         pagerParams.rightMargin = systemInsets.right
         binding.workspacePager.layoutParams = pagerParams
         val indicatorParams = binding.pageIndicator.layoutParams as ViewGroup.MarginLayoutParams
-        indicatorParams.bottomMargin = chrome.indicatorBottom
+        indicatorParams.bottomMargin =
+            chrome.indicatorBottom + PageIndicatorView.lift(prefs.pageIndicatorStyle, density)
         indicatorParams.leftMargin = systemInsets.left
         indicatorParams.rightMargin = systemInsets.right
         binding.pageIndicator.layoutParams = indicatorParams
