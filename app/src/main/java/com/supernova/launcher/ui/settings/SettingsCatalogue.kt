@@ -1090,18 +1090,18 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.SEARCH),
                 SettingItem.Header(R.string.group_providers),
                 SettingItem.Toggle(
+                    R.string.search_shortcuts,
+                    get = { it.searchShortcuts },
+                    set = { viewModel.set(Pref.searchShortcuts, it) }
+                ),
+                SettingItem.Toggle(
                     R.string.search_contacts,
                     get = { it.searchContacts },
                     set = { enabled ->
                         viewModel.set(Pref.searchContacts, enabled)
                         if (enabled) actions.onSearchContactsEnabled()
                     }
-                ),
-                SettingItem.Toggle(
-                    R.string.search_shortcuts,
-                    get = { it.searchShortcuts },
-                    set = { viewModel.set(Pref.searchShortcuts, it) }
-                ),
+                ).hiddenWhen { needsOn(R.string.search_shortcuts, !it.searchShortcuts) },
                 SettingItem.Toggle(
                     R.string.search_folders,
                     get = { it.searchFolders },
@@ -1176,6 +1176,12 @@ object SettingsCatalogue {
                     get = { it.searchContactCards },
                     set = { viewModel.set(Pref.searchContactCards, it) }
                 ).hiddenWhen { needsOn(R.string.search_contacts, !it.searchContacts) },
+                SettingItem.Toggle(
+                    R.string.search_history,
+                    get = { it.searchHistory },
+                    set = { viewModel.set(Pref.searchHistory, it) },
+                    subtitle = R.string.search_history_summary
+                ),
                 SettingItem.Toggle(
                     R.string.search_private_keyboard,
                     get = { it.searchPrivateKeyboard },

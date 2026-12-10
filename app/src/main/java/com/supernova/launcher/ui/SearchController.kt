@@ -174,10 +174,11 @@ class SearchController(
     // window opens (the store is read off the main thread).
     private var recentQueries: List<String> = emptyList()
 
-    // Not while the keyboard is in private mode: nothing typed is kept then.
+    // Not while the keyboard is in private mode, nor with recent searches off: nothing typed is kept then.
     private fun rememberQuery(query: String) {
         val trimmed = query.trim()
-        if (trimmed.isEmpty() || viewModel.state.value.prefs.searchPrivateKeyboard) return
+        val prefs = viewModel.state.value.prefs
+        if (trimmed.isEmpty() || prefs.searchPrivateKeyboard || !prefs.searchHistory) return
         viewModel.recordSearch(trimmed)
         recentQueries = (listOf(trimmed) + recentQueries.filterNot { it.equals(trimmed, ignoreCase = true) })
             .take(com.supernova.launcher.data.LauncherPreferences.MAX_RECENT_SEARCHES)
@@ -453,7 +454,7 @@ class SearchController(
             ShortcutSearchProvider.ID -> prefs.searchShortcuts
             com.supernova.launcher.search.FolderSearchProvider.ID -> prefs.searchFolders
             com.supernova.launcher.search.CardSearchProvider.ID -> prefs.searchCards && hasCards
-            ContactSearchProvider.ID -> prefs.searchContacts
+            ContactSearchProvider.ID -> prefs.searchContacts && prefs.searchShortcuts
             else -> true
         }
     }
@@ -688,7 +689,8 @@ class SearchController(
         val surface = overlaySurface ?: return
         styleSurface(surface)
         surface.adapter.submitZeroState(
-            viewModel.state.value.prefs, shortcuts, frequent, allApps, folders, recentQueries
+            viewModel.state.value.prefs, shortcuts, frequent, allApps, folders,
+            recentQueries.takeIf { viewModel.state.value.prefs.searchHistory }.orEmpty()
         )
     }
 

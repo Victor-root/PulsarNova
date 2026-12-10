@@ -825,6 +825,8 @@
     <string name="search_calculator">Calculatrice</string>
     <string name="search_hidden_apps">Inclure les applis masquées</string>
     <string name="search_hidden_apps_summary">Les applis masquées apparaîtront dans les résultats de recherche</string>
+    <string name="search_history">Créer des raccourcis depuis mes recherches récentes</string>
+    <string name="search_history_summary">Les recherches passées sont gardées et proposées de nouveau sous le champ de recherche</string>
     <string name="search_private_keyboard">Mode clavier privé</string>
     <string name="search_private_keyboard_summary">Demande au clavier de ne pas apprendre de vos recherches</string>
     <string name="home_button_action">Action du bouton d’accueil</string>

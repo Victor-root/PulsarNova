@@ -892,6 +892,8 @@
     <string name="search_calculator">Calculator</string>
     <string name="search_hidden_apps">Search hidden apps</string>
     <string name="search_hidden_apps_summary">Hidden apps will appear in search results</string>
+    <string name="search_history">Make shortcuts from my recent searches</string>
+    <string name="search_history_summary">Past searches are kept and offered again under the search field</string>
     <string name="search_private_keyboard">Private keyboard mode</string>
     <string name="search_private_keyboard_summary">Asks the keyboard not to learn from your searches</string>
     <string name="home_button_action">Home button action</string>
