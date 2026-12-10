@@ -363,4 +363,16 @@ class NovaImportTest {
         val config = StyleConfig.decode(colours("color_scheme_day" to ":$home").styleConfig)
         assertEquals(SurfaceStyle(accent = ColorSpec(PaletteRole.PRIMARY, 40)), config.styleFor(SurfaceId.HOME))
     }
+
+    @Test
+    fun homeScreenMarginsAreNamedStepsInDp() {
+        fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
+        val prefs = applied("desktop_width_margin" to "LARGE", "desktop_height_margin" to "XMEDIUM")
+        assertEquals(16, prefs.desktopPaddingH)
+        assertEquals(12, prefs.desktopPaddingV)
+        assertEquals(24, applied("desktop_width_margin" to "XLARGE").desktopPaddingH)
+        assertEquals(0, applied().desktopPaddingV)
+        assertEquals(24, applied("dock_width_margin" to "LARGE").dockPaddingH)
+        assertEquals(0, applied("dock_width_margin" to "AUTO").dockPaddingH)
+    }
 }

@@ -122,7 +122,7 @@ import com.supernova.launcher.ui.BottomChrome.BarSlot
 import com.supernova.launcher.ui.CellGeometry
 import com.supernova.launcher.ui.PageIndicatorView
 import com.supernova.launcher.ui.PageTransformers
-import com.supernova.launcher.ui.pagePaddingVPx
+import com.supernova.launcher.ui.pagePaddingBottomPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DockBackgroundDrawable
@@ -2616,7 +2616,7 @@ class LauncherActivity :
                 arrowWanted = arrowWanted,
                 arrowHeight = arrow?.intrinsicHeight ?: 0,
                 indicatorOn = prefs.pageIndicatorStyle != IndicatorStyle.NONE,
-                pagePadding = pagePaddingVPx(prefs.desktopPaddingV, density, isLandscape),
+                pagePadding = pagePaddingBottomPx(prefs.desktopPaddingV, density, isLandscape),
                 sideBySide = sideBySide
             )
         )

@@ -28,10 +28,22 @@ import kotlin.math.roundToInt
 // far larger share of a much shorter height.
 private const val LANDSCAPE_PADDING_V_SCALE = 0.45f
 
-// The page padding above and below the grid, in pixels. The dock chrome
-// spaces the page indicator and the swipe arrow in the one under it.
+// What the reference puts of its vertical margin over the grid: seven
+// twelfths of the two sides' sum, the rest under it.
+private const val TOP_PADDING_SHARE = 7f / 12f
+
+// Half of the page padding above and below the grid, in pixels.
 internal fun pagePaddingVPx(paddingDp: Int, density: Float, landscape: Boolean): Int =
     (paddingDp * density * if (landscape) LANDSCAPE_PADDING_V_SCALE else 1f).toInt()
+
+// The page padding above the grid.
+internal fun pagePaddingTopPx(paddingDp: Int, density: Float, landscape: Boolean): Int =
+    (2 * pagePaddingVPx(paddingDp, density, landscape) * TOP_PADDING_SHARE).toInt()
+
+// The page padding under the grid. The dock chrome spaces the page indicator
+// and the swipe arrow in it.
+internal fun pagePaddingBottomPx(paddingDp: Int, density: Float, landscape: Boolean): Int =
+    2 * pagePaddingVPx(paddingDp, density, landscape) - pagePaddingTopPx(paddingDp, density, landscape)
 
 // Snaps a normalized coordinate to the nearest half-cell step, e.g. on a
 // 4-column grid: 0.125, 0.25, 0.375, ... - subgrid positioning, where
@@ -488,15 +500,15 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val landscape = itemView.resources.configuration.orientation ==
                 Configuration.ORIENTATION_LANDSCAPE
             val padH = (state.prefs.desktopPaddingH * density).toInt()
-            val padV = pagePaddingVPx(state.prefs.desktopPaddingV, density, landscape)
+            val padTop = pagePaddingTopPx(state.prefs.desktopPaddingV, density, landscape)
+            val padBottom = pagePaddingBottomPx(state.prefs.desktopPaddingV, density, landscape)
             // Margins, not page padding: the drag grid's views around the
             // canvas span the whole page, so the sparkles on the grid's outer
             // edge are not clipped at the padding.
             val margins = canvas.layoutParams as ViewGroup.MarginLayoutParams
-            if (margins.leftMargin != padH || margins.topMargin != padV ||
-                margins.rightMargin != padH || margins.bottomMargin != padV
-            ) {
-                margins.setMargins(padH, padV, padH, padV)
+            val current = listOf(margins.leftMargin, margins.topMargin, margins.rightMargin, margins.bottomMargin)
+            if (current != listOf(padH, padTop, padH, padBottom)) {
+                margins.setMargins(padH, padTop, padH, padBottom)
                 canvas.layoutParams = margins
             }
 

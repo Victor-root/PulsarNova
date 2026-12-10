@@ -210,7 +210,7 @@ data class LauncherPrefs(
     // Workspace page padding in dp per axis. None across: the
     // columns span the whole width, 216px apiece on a 1080px phone.
     val desktopPaddingH: Int = 0,
-    val desktopPaddingV: Int = 12,
+    val desktopPaddingV: Int = 0,
     val desktopLocked: Boolean = false,
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.

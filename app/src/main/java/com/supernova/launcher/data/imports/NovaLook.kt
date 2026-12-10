@@ -132,13 +132,13 @@ internal object NovaLook {
         )
     }
 
-    // Nova has no swipe marks on icons. Its backup keeps the width margin
-    // alone; the height margin it shows beside it is off by default.
+    // Nova has no swipe marks on icons. Its margins are named steps, each the
+    // same in width and height; a backup that names none has the default, None.
     private fun home(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
         return prefs.copy(
-            desktopPaddingH = 0.takeIf { nova["desktop_width_margin"] == NONE } ?: prefs.desktopPaddingH,
-            desktopPaddingV = 0,
+            desktopPaddingH = margin(nova["desktop_width_margin"]) ?: 0,
+            desktopPaddingV = margin(nova["desktop_height_margin"]) ?: 0,
             iconSwipeIndicator = false,
             scrollEffect = ScrollEffect.fromImport(nova["scroll_effect"]) ?: prefs.scrollEffect,
             wallpaperScrollMode = nova["wallpaper_scrolling"]
@@ -184,6 +184,7 @@ internal object NovaLook {
             dockAutoClose = nova["dock_autoclose"]?.toBooleanStrictOrNull() ?: prefs.dockAutoClose,
             dockRememberPosition = nova["dock_remember_position"]?.toBooleanStrictOrNull()
                 ?: prefs.dockRememberPosition,
+            dockPaddingH = dockWidthMargin(nova["dock_width_margin"]),
             dockBgStyle = background?.style ?: prefs.dockBgStyle,
             dockBgCorners = background?.corners?.encode() ?: prefs.dockBgCorners,
             dockBgPadding = background?.padded ?: prefs.dockBgPadding,
@@ -247,6 +248,23 @@ internal object NovaLook {
     }
 
     private const val NONE = "NONE"
+    // A margin's name in dp: None, then steps of 4dp up to Large, Extra large
+    // at 6 steps. The dock's width margin is the same step and a half over
+    // (Auto is None on a phone).
+    private val MARGIN_STEPS = listOf("NONE", "SMALL", "MEDIUM", "XMEDIUM", "LARGE")
+
+    private fun margin(name: String?): Int? =
+        when (name) {
+            "XLARGE" -> XLARGE_STEPS * MARGIN_STEP_DP
+            else -> MARGIN_STEPS.indexOf(name).takeIf { it >= 0 }?.times(MARGIN_STEP_DP)
+        }
+
+    private fun dockWidthMargin(name: String?): Int =
+        (margin(name.takeUnless { it == "AUTO" }) ?: 0).let { (it * DOCK_WIDTH_FACTOR).roundToInt() }
+
+    private const val MARGIN_STEP_DP = 4
+    private const val XLARGE_STEPS = 6
+    private const val DOCK_WIDTH_FACTOR = 1.5f
     private const val POPUP_RADIUS = 2
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
