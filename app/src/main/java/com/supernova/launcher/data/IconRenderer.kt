@@ -222,8 +222,9 @@ class IconRenderer(context: Context) {
     // plate read each photo differently (one filled the icon, the next sat
     // small on a pane, another lost its background to glass), so they leave
     // it alone, as they do a picked picture. With System and Reshape legacy
-    // Off it is drawn as it is, like any legacy icon then. Null for one that
-    // doesn't fill its frame (a glyph), which is drawn as a legacy icon.
+    // Off it is drawn as it is, across the icon's size: Normalize icon size
+    // leaves a picture alone as well. Null for one that doesn't fill its
+    // frame (a glyph), which is drawn as a legacy icon.
     // With glass, the pane lies over the picture, tinted with its mean colour,
     // so the whole picture still shows through.
     fun renderPicture(
@@ -240,7 +241,7 @@ class IconRenderer(context: Context) {
         val size = iconSizePx
         val shapePath = shape.pathFor(size.toFloat(), customShape)
         return if (shapePath == null && reshapeLegacy == ReshapeLegacy.OFF && glass == IconGlass.OFF) {
-            render(picture.toDrawable(resources), glass = IconGlass.OFF)
+            drawnAsIs(picture.toDrawable(resources), 1f)
         } else {
             val mask = shapePath
                 ?: glassPainter.systemMask(AdaptiveIconDrawable(Color.BLACK.toDrawable(), null), size)
