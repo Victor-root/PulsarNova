@@ -784,7 +784,7 @@ class DrawerController(
         val sheet = binding.drawerSheet
         val underBar = isGridUnderBar()
         // With nothing above it the grid runs up under the status bar, its
-        // first row a set height in from the status bar's bottom.
+        // first row a set height in from the top of the screen.
         val topPad = gridTopPad(underBar, endTop)
         // The status bar's room is the grid's own padding, not the sheet's, when
         // nothing is above the grid.
@@ -812,7 +812,7 @@ class DrawerController(
     }
 
     private fun gridTopPad(underBar: Boolean, endTop: Int): Int = when {
-        underBar -> endTop + barInsets.top - context.dp(GRID_TOP_RISE_DP)
+        underBar -> endTop + context.dp(GRID_TOP_DP)
         searchFieldVisible && !searchAtBottom -> endTop + context.dp(FIELD_GAP_DP)
         else -> endTop
     }
@@ -3263,12 +3263,14 @@ class DrawerController(
 
     // The room the rows share out: the sheet between the system bars, plus
     // the strip a search field would have taken when there is none. The tab
-    // bar takes nothing off it.
+    // bar takes nothing off it. With nothing above the grid the status bar
+    // takes a set height, so the rows don't change with the bar's.
     private fun nominalGridHeight(): Int {
         val sheet = binding.drawerSheet
         if (sheet.height <= 0) return 0
         val fieldZone = if (searchFieldVisible) 0 else context.dp(SEARCH_ZONE_DP)
-        return (sheet.height - barInsets.top - barInsets.bottom + fieldZone).coerceAtLeast(0)
+        val top = if (isGridUnderBar()) context.dp(GRID_ROWS_TOP_DP) else barInsets.top
+        return (sheet.height - top - barInsets.bottom + fieldZone).coerceAtLeast(0)
     }
 
     // The room the rows shared out when refreshGridRows last ran.
@@ -3350,10 +3352,10 @@ class DrawerController(
         const val WIDE_CELL_DP = 96f
         // The icon box and the minimum height item_drawer_app declares.
         const val TILE_ICON_DP = 48
-        // How far above the status bar's bottom the grid's first row starts
-        // with nothing over it, and the height a search field's strip gives
-        // the rows when there is no field.
-        const val GRID_TOP_RISE_DP = 15
+        // How far down the screen the grid's first row starts with nothing
+        // over it, whatever the status bar's height.
+        const val GRID_TOP_DP = 38
+        const val GRID_ROWS_TOP_DP = 53
         // The grid's first row under a search field, and how far above the
         // status bar's bottom the fast scroller's track starts beside a field.
         const val FIELD_GAP_DP = 6
