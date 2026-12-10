@@ -561,7 +561,6 @@ class SettingsActivity : AppCompatActivity() {
                     .show()
             },
             openPaletteDialog = ::showPaletteSourcePicker,
-            editSearchUrl = ::promptSearchUrl,
             openStylePicker = { surfaceId ->
                 stylePickerOpen = true
                 StylePickerSheet.show(this, viewModel, surfaceId) {
@@ -1495,9 +1494,10 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
-    // The Custom engine's search URL, %s where the query goes. An address
-    // that isn't http(s) is refused and the field stays open with the error.
-    private fun promptSearchUrl(select: Boolean) {
+    // The Custom provider's search URL, %s where the query goes. An address
+    // that isn't http(s) is refused and the field stays open with the error;
+    // done says whether one was saved.
+    private fun promptSearchUrl(done: (Boolean) -> Unit) {
         val prefs = viewModel.state.value.prefs
         val input = EditText(this).apply {
             hint = getString(R.string.search_web_custom_url)
@@ -1510,17 +1510,18 @@ class SettingsActivity : AppCompatActivity() {
             .setMessage(R.string.search_web_custom_message)
             .setView(com.supernova.launcher.ui.DialogField.wrap(input))
             .setPositiveButton(R.string.save, null)
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ -> done(false) }
+            .setOnCancelListener { done(false) }
             .show()
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val url = input.text?.toString().orEmpty().trim()
-            if (!com.supernova.launcher.search.WebEngine.isUsableUrl(url)) {
+            if (!com.supernova.launcher.search.SearchChip.isUsableUrl(url)) {
                 input.error = getString(R.string.search_web_custom_invalid)
                 return@setOnClickListener
             }
             viewModel.set(Pref.searchWebCustomUrl, url)
-            if (select) viewModel.set(Pref.searchWebProvider, com.supernova.launcher.search.WebProvider.CUSTOM)
             dialog.dismiss()
+            done(true)
         }
     }
 
@@ -2347,28 +2348,14 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
-    // Multi-select over the whole chip set; the stored order follows the enum,
-    // which is the order the row draws them in.
+    // The providers a search can be taken to: ticked, and put in order.
     private fun showSearchChipsEditor() {
-        val all = com.supernova.launcher.search.SearchChip.entries
-        val labels = all.map { getString(EnumLabels.of(it)) }.toTypedArray()
-        val selected = com.supernova.launcher.search.SearchChip
-            .decode(viewModel.state.value.prefs.searchChips)
-        val checked = BooleanArray(all.size) { all[it] in selected }
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.search_chips)
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
-            .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(
-                    Pref.searchChips,
-                    com.supernova.launcher.search.SearchChip.encode(
-                        all.filterIndexed { index, _ -> checked[index] }
-                    )
-                )
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        val prefs = viewModel.state.value.prefs
+        com.supernova.launcher.ui.SearchProviderPicker(
+            this,
+            com.supernova.launcher.search.SearchChip.decode(prefs.searchChips),
+            askCustomUrl = ::promptSearchUrl
+        ).show { chips -> viewModel.set(Pref.searchChips, com.supernova.launcher.search.SearchChip.encode(chips)) }
     }
 
     // The app pickers: search, ticked apps first, and nothing applied until

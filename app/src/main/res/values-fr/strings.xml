@@ -815,7 +815,6 @@
     <string name="style_preview_sample">Texte d’exemple</string>
     <string name="settings_section_search">Recherche</string>
     <string name="search_hint">Rechercher</string>
-    <string name="search_web_provider">Moteur de recherche web</string>
     <string name="search_web_custom">Personnalisé</string>
     <string name="search_web_custom_url">URL de recherche</string>
     <string name="search_web_custom_title">Moteur de recherche personnalisé</string>
@@ -851,7 +850,6 @@
     <string name="drawer_search_global">La recherche du tiroir ouvre la recherche globale</string>
     <string name="drawer_keyboard_turns_off_global">Cela désactive aussi « La recherche du tiroir ouvre la recherche globale », pour que vous puissiez taper dans la barre de recherche du tiroir. Si vous la réactivez, le clavier ne s’ouvrira plus avec le tiroir.</string>
     <string name="turn_on">Activer</string>
-    <string name="search_web_for">Rechercher « %2$s » sur %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Raccourci d’appli</string>
     <string name="preview_popup_notification">2 nouveaux messages</string>
@@ -875,8 +873,7 @@
     <string name="search_bar_assistant_gemini_summary">Afficher la marque Gemini sur le bouton Assistant</string>
     <string name="search_bar_date_format">Format de la date</string>
     <string name="search_bar_date_icon">Icône</string>
-    <string name="chip_maps">Maps</string>
-    <string name="chip_wikipedia">Wikipédia</string>
+    <string name="search_query_row">Rechercher \"%1$s\"…</string>
     <string name="search_with">Rechercher avec</string>
     <string name="search_recent_header">Recherches récentes</string>
     <string name="search_recent_clear">Effacer</string>
@@ -897,7 +894,7 @@
     <string name="search_bar_settings">Paramètres de la barre de recherche</string>
     <string name="search_bar_restore">Utiliser la barre intégrée</string>
     <string name="search_bar_widget_gone">Ce widget n’est plus disponible</string>
-    <string name="search_chips">Puces des fournisseurs de recherche</string>
+    <string name="search_chips">Fournisseurs de recherche</string>
     <string name="gesture_swipe_left">Balayage vers la gauche</string>
     <string name="gesture_swipe_right">Balayage vers la droite</string>
     <string name="gesture_left_right_conflict">Balayage gauche/droite</string>

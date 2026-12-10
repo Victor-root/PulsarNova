@@ -2,46 +2,43 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ImageView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconRenderer
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.databinding.ItemSearchRowBinding
 import com.supernova.launcher.search.SearchChip
-import com.supernova.launcher.search.WebProvider
 
-// The "Search with" row both search surfaces show when a query matches nothing
-// locally: the configured providers as brand marks. Shared so the app drawer
-// and the global overlay answer an empty search identically.
+// The providers' brand marks, in the "Search with" row both search surfaces
+// show and beside the search row. Shared so the app drawer and the global
+// overlay answer a search identically.
 object SearchMarks {
 
     // Deliberately below FrequentAppsRowView.APP_ICON_DP: these are providers,
     // not apps, and the size difference is what says so.
     const val MARK_DP = 32
 
-    @androidx.annotation.StringRes
-    fun labelOf(chip: SearchChip): Int = when (chip) {
-        SearchChip.PLAY_STORE -> R.string.chip_play_store
-        SearchChip.MAPS -> R.string.chip_maps
-        SearchChip.YOUTUBE -> R.string.chip_youtube
-        SearchChip.WIKIPEDIA -> R.string.chip_wikipedia
-        SearchChip.SPOTIFY -> R.string.chip_spotify
-        SearchChip.GOOGLE -> R.string.chip_google
-    }
+    // Up to this many providers share the search line; more are a row of
+    // marks under "Search with".
+    const val LINE_MAX = 3
 
-    // False with every provider unticked: there is no "Search with" to show.
-    fun hasProviders(prefs: LauncherPrefs?): Boolean =
-        SearchChip.decode(prefs?.searchChips.orEmpty()).isNotEmpty()
+    // Tags the marks added to the end of a search line, to take them off again.
+    const val LINE_TAG = "provider-mark"
 
-    // The web engine leads, so a web search stays reachable even when Google is
-    // not one of the chips.
-    fun chipsFor(prefs: LauncherPrefs?): List<SearchChip> {
-        val configured = SearchChip.decode(prefs?.searchChips.orEmpty())
-        val engine = when (prefs?.searchWebProvider ?: WebProvider.GOOGLE) {
-            WebProvider.GOOGLE -> SearchChip.GOOGLE
-            else -> null
-        }
-        return (listOfNotNull(engine) + configured).distinct()
-    }
+    private const val LINE_MARK_DP = 28
+
+    // item_search_row's icon: the size every other row keeps.
+    private const val ROW_ICON_DP = 40
+    private const val LINE_BUTTON_DP = 55
+
+    fun labelOf(context: Context, chip: SearchChip): String =
+        chip.brand ?: context.getString(R.string.search_web_custom)
+
+    // The configured providers, in the user's order; none with every one unticked.
+    fun chipsFor(prefs: LauncherPrefs?): List<SearchChip> = SearchChip.decode(prefs?.searchChips.orEmpty())
 
     fun entries(
         context: Context,
@@ -51,10 +48,67 @@ object SearchMarks {
         onTap: (SearchChip) -> Unit
     ): List<FrequentAppsRowView.Entry> = chipsFor(prefs).map { chip ->
         FrequentAppsRowView.Entry(
-            context.getString(labelOf(chip)),
+            labelOf(context, chip),
             markFor(context, chip, renderer, accentColor)
         ) { onTap(chip) }
     }
+
+    // The providers, and how their marks and the label are drawn.
+    class Look(val chips: List<SearchChip>, val renderer: IconRenderer, val accent: Int, val text: Int)
+
+    // The search line: Search "query"… with the first provider's mark leading
+    // it, a tap searching there, and the other providers' marks at its end,
+    // each taking the search to its own. With no provider listed the line
+    // stands without a mark, for the web.
+    fun bindLine(
+        binding: ItemSearchRowBinding,
+        look: Look,
+        query: String,
+        onSearch: () -> Unit,
+        onChip: (SearchChip) -> Unit
+    ) {
+        val context = binding.root.context
+        val root = binding.root as ViewGroup
+        for (index in root.childCount - 1 downTo 0) {
+            if (root.getChildAt(index).tag == LINE_TAG) root.removeViewAt(index)
+        }
+        sizeIcon(binding, LINE_MARK_DP)
+        val chips = look.chips
+        val lead = chips.firstOrNull()?.let { markFor(context, it, look.renderer, look.accent) }
+        binding.resultIcon.setImageDrawable(lead)
+        binding.resultLabel.text = context.getString(R.string.search_query_row, query)
+        binding.resultLabel.setTextColor(look.text)
+        binding.root.contentDescription = binding.resultLabel.text
+        binding.root.setOnClickListener { onSearch() }
+        val density = context.resources.displayMetrics.density
+        val pad = ((LINE_BUTTON_DP - LINE_MARK_DP) / 2 * density).toInt()
+        chips.drop(1).forEach { chip ->
+            val button = ImageButton(context).apply {
+                tag = LINE_TAG
+                setImageDrawable(markFor(context, chip, look.renderer, look.accent))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(pad, pad, pad, pad)
+                background = PressScale.borderlessRipple(context)
+                PressScale.attach(this)
+                contentDescription = labelOf(context, chip)
+                setOnClickListener { onChip(chip) }
+            }
+            val size = (LINE_BUTTON_DP * density).toInt()
+            root.addView(button, ViewGroup.LayoutParams(size, size))
+        }
+    }
+
+    // The icon of a row at a size, in dp; a row that isn't the search line puts
+    // it back (resetIcon).
+    private fun sizeIcon(binding: ItemSearchRowBinding, dp: Int) {
+        val px = (dp * binding.root.resources.displayMetrics.density).toInt()
+        binding.resultIcon.layoutParams = binding.resultIcon.layoutParams.apply {
+            width = px
+            height = px
+        }
+    }
+
+    fun resetIcon(binding: ItemSearchRowBinding) = sizeIcon(binding, ROW_ICON_DP)
 
     // Rendered marks, by chip and the renderer's look: the row rebinds on
     // every keystroke, and loading and rendering each provider's icon again
@@ -64,7 +118,7 @@ object SearchMarks {
 
     fun forget() = synchronized(rendered) { rendered.clear() }
 
-    private fun markFor(
+    fun markFor(
         context: Context,
         chip: SearchChip,
         renderer: IconRenderer,
@@ -83,7 +137,7 @@ object SearchMarks {
             }
         }
         if (installed != null) return installed
-        val label = context.getString(labelOf(chip))
+        val label = labelOf(context, chip)
         return MonogramDrawable(
             label.take(1).uppercase(),
             (0x33 shl 24) or (accentColor and 0xFFFFFF),

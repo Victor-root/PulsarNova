@@ -23,7 +23,6 @@ import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
-import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
@@ -40,6 +39,7 @@ import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarDate
 import com.supernova.launcher.ui.SearchBarLogo
 import com.supernova.launcher.ui.SearchBarPlacement
+import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelFont
@@ -97,8 +97,6 @@ object SettingsCatalogue {
         val editBadgedApps: () -> Unit = {},
         val postTestBadge: () -> Unit = {},
         val openPaletteDialog: () -> Unit = {},
-        // The Custom engine's URL; select: Custom becomes the engine on Save.
-        val editSearchUrl: (select: Boolean) -> Unit = {},
         val openStylePicker: (SurfaceId) -> Unit = {},
         val showAutoBackups: () -> Unit = {},
         val exportBackup: () -> Unit = {},
@@ -1091,25 +1089,6 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH),
                 SettingItem.Header(R.string.group_providers),
-                // Custom asks for its URL first, and stays as it was on Cancel.
-                rows.choiceText(
-                    R.string.search_web_provider, WebProvider.entries,
-                    { it.searchWebProvider },
-                    { if (it == WebProvider.CUSTOM) context.getString(R.string.search_web_custom) else it.displayName }
-                ) {
-                    if (it == WebProvider.CUSTOM) {
-                        actions.editSearchUrl(true)
-                    } else {
-                        viewModel.set(Pref.searchWebProvider, it)
-                    }
-                },
-                SettingItem.Row(
-                    R.string.search_web_custom_url,
-                    subtitle = { it.searchWebCustomUrl },
-                    onClick = { actions.editSearchUrl(false) }
-                ).hiddenWhen {
-                    dependsOn(R.string.search_web_provider, it.searchWebProvider != WebProvider.CUSTOM)
-                },
                 SettingItem.Toggle(
                     R.string.search_contacts,
                     get = { it.searchContacts },
@@ -1151,7 +1130,7 @@ object SettingsCatalogue {
                         if (chips.isEmpty()) {
                             context.getString(R.string.option_none)
                         } else {
-                            chips.joinToString(", ") { chip -> context.getString(EnumLabels.of(chip)) }
+                            chips.joinToString(", ") { chip -> SearchMarks.labelOf(context, chip) }
                         }
                     },
                     onClick = actions.editSearchChips

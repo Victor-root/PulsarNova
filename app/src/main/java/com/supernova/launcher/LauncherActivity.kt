@@ -1554,10 +1554,12 @@ class LauncherActivity :
             onAppLongPress = ::longPressNewApp,
             onWebSearch = { query ->
                 val engine = com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs)
-                if (openUri(engine.searchUrl(query))) hideDrawer()
+                if (openUri(engine.searchUrl(query), engine.fallbackUrl(query))) hideDrawer()
             },
             onChipSearch = { chip, query ->
-                if (openUri(chip.url(query), chip.fallbackUrl(query))) hideDrawer()
+                val custom = viewModel.state.value.prefs.searchWebCustomUrl
+                val engine = com.supernova.launcher.search.WebEngine(chip, custom)
+                if (openUri(engine.searchUrl(query), engine.fallbackUrl(query))) hideDrawer()
             },
             // Deferred: `search` is initialized right after the drawer, and
             // this only runs on a user tap.

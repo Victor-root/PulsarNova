@@ -52,8 +52,7 @@ sealed class SearchResult {
     // A custom card matched by name; rendered as the full card.
     data class Card(val card: com.supernova.launcher.feed.FeedCard) : SearchResult()
 
-    data class Web(val query: String, val provider: WebEngine) : SearchResult()
-    data class ProviderChips(val query: String) : SearchResult()
+    data class Web(val query: String, val engine: WebEngine) : SearchResult()
 
     companion object {
         // What Enter opens: the first row the results list shows that one tap

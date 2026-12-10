@@ -30,6 +30,7 @@ import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.cellSize
 import com.supernova.launcher.ui.dp
@@ -1036,11 +1037,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         panel.addView(
             searchResultRow(
                 resolved, R.drawable.ic_search,
-                context.getString(
-                    R.string.search_web_for,
-                    com.supernova.launcher.search.WebEngine.of(prefs).name,
-                    SEARCH_DEMO_QUERY
-                )
+                context.getString(R.string.search_query_row, SEARCH_DEMO_QUERY)
             )
         )
         searchMarks(prefs, resolved)?.let { panel.addView(it, matchWidth()) }
@@ -1077,15 +1074,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         return searchResultRow(resolved, R.drawable.ic_action_feed, card.name)
     }
 
-    // The providers' marks under the web row, as the chips set them.
+    // The providers' marks under the search row, when there are more than a
+    // line holds.
     private fun searchMarks(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View? {
-        if (com.supernova.launcher.search.SearchChip.decode(prefs.searchChips).isEmpty()) return null
+        if (SearchMarks.chipsFor(prefs).size <= SearchMarks.LINE_MAX) return null
         val marks = com.supernova.launcher.ui.FrequentAppsRowView(context)
         marks.bind(
-            com.supernova.launcher.ui.SearchMarks.entries(
+            SearchMarks.entries(
                 context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent
             ) {},
-            com.supernova.launcher.ui.SearchMarks.MARK_DP
+            SearchMarks.MARK_DP
         )
         return marks
     }

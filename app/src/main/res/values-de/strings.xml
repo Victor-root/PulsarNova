@@ -782,7 +782,6 @@
     <string name="style_preview_sample">Beispieltext</string>
     <string name="settings_section_search">Suche</string>
     <string name="search_hint">Suchen</string>
-    <string name="search_web_provider">Web-Suchmaschine</string>
     <string name="search_web_custom">Eigene</string>
     <string name="search_web_custom_url">Such-URL</string>
     <string name="search_web_custom_title">Eigene Suchmaschine</string>
@@ -818,7 +817,6 @@
     <string name="drawer_search_global">Drawer-Suche öffnet die globale Suche</string>
     <string name="drawer_keyboard_turns_off_global">Damit wird auch „Drawer-Suche öffnet die globale Suche“ ausgeschaltet, sodass du in der Suchleiste des Drawers tippen kannst. Schaltest du das wieder ein, öffnet sich die Tastatur nicht mehr mit dem Drawer.</string>
     <string name="turn_on">Einschalten</string>
-    <string name="search_web_for">„%2$s“ mit %1$s suchen</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">App-Verknüpfung</string>
     <string name="preview_popup_notification">2 neue Nachrichten</string>
@@ -827,8 +825,6 @@
     <string name="copied_to_clipboard">In die Zwischenablage kopiert</string>
     <string name="contacts_permission_needed">Lass den Zugriff auf Kontakte zu, um sie zu durchsuchen</string>
     <string name="search_bar_chip_store">App-Store</string>
-    <string name="chip_maps">Maps</string>
-    <string name="chip_wikipedia">Wikipedia</string>
     <string name="search_with">Suchen mit</string>
     <string name="search_recent_header">Letzte Suchanfragen</string>
     <string name="search_recent_clear">Löschen</string>

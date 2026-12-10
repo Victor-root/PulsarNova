@@ -800,7 +800,6 @@
     <string name="style_preview_sample">Texto de ejemplo</string>
     <string name="settings_section_search">Búsqueda</string>
     <string name="search_hint">Buscar</string>
-    <string name="search_web_provider">Motor de búsqueda web</string>
     <string name="search_web_custom">Personalizado</string>
     <string name="search_web_custom_url">URL de búsqueda</string>
     <string name="search_web_custom_title">Motor de búsqueda personalizado</string>
@@ -836,7 +835,6 @@
     <string name="drawer_search_global">La búsqueda del cajón abre la búsqueda global</string>
     <string name="drawer_keyboard_turns_off_global">Esto también desactiva «La búsqueda del cajón abre la búsqueda global», para que puedas escribir en la barra de búsqueda del propio cajón. Si vuelves a activarlo, el teclado dejará de abrirse con el cajón.</string>
     <string name="turn_on">Activar</string>
-    <string name="search_web_for">Buscar “%2$s” en %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Acceso directo de la app</string>
     <string name="preview_popup_notification">2 mensajes nuevos</string>
@@ -845,8 +843,6 @@
     <string name="copied_to_clipboard">Copiado al portapapeles</string>
     <string name="contacts_permission_needed">Concede el permiso de contactos para poder buscarlos</string>
     <string name="search_bar_chip_store">Tienda de apps</string>
-    <string name="chip_maps">Maps</string>
-    <string name="chip_wikipedia">Wikipedia</string>
     <string name="search_with">Buscar con</string>
     <string name="search_recent_header">Búsquedas recientes</string>
     <string name="search_recent_clear">Borrar</string>

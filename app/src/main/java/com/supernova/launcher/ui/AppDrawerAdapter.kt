@@ -424,21 +424,14 @@ class AppDrawerAdapter(
     private fun showWebRow(): Boolean = query.isNotBlank() && displayItems.isEmpty()
 
     // Nothing matched: the rows the search window ends every query with. A
-    // web engine other than Google (the only one with a mark) keeps its own
-    // row above the "Search with" header and the provider marks; with every
-    // provider off the engine row stands alone.
-    private fun footerTypes(): List<Int> {
-        val prefs = labelPrefs
-        val marks = SearchMarks.hasProviders(prefs)
-        val engine = prefs?.searchWebProvider ?: com.supernova.launcher.search.WebProvider.GOOGLE
-        return buildList {
-            if (!marks || engine != com.supernova.launcher.search.WebProvider.GOOGLE) add(TYPE_WEB_ROW)
-            if (marks) {
-                add(TYPE_MARKS_HEADER)
-                add(TYPE_WEB)
-            }
+    // few providers are one search line; more get a "Search with" header and
+    // a row of marks.
+    private fun footerTypes(): List<Int> =
+        if (SearchMarks.chipsFor(labelPrefs).size > SearchMarks.LINE_MAX) {
+            listOf(TYPE_MARKS_HEADER, TYPE_WEB)
+        } else {
+            listOf(TYPE_WEB_ROW)
         }
-    }
 
     // A tab with nothing in it: what to say, and the way to fill it. Null
     // leaves an empty list empty (the All tab, a search).
@@ -754,21 +747,22 @@ class AppDrawerAdapter(
         }
     }
 
-    // "Search <engine> for “query”", as the search window words it.
+    // The search line, as the search window has it.
     inner class WebRowHolder(
         private val binding: com.supernova.launcher.databinding.ItemSearchRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind() {
             val context = binding.root.context
-            val engine = com.supernova.launcher.search.WebEngine.of(labelPrefs)
-            val color = context.getColor(R.color.textPrimary)
-            binding.resultIcon.setImageResource(R.drawable.ic_search)
-            androidx.core.widget.ImageViewCompat.setImageTintList(
-                binding.resultIcon, android.content.res.ColorStateList.valueOf(color)
+            SearchMarks.bindLine(
+                binding,
+                SearchMarks.Look(
+                    SearchMarks.chipsFor(labelPrefs), renderer(context), accent(context),
+                    context.getColor(R.color.textPrimary)
+                ),
+                query.trim(),
+                onSearch = onWebSearch,
+                onChip = { chip -> onChip(chip, query) }
             )
-            binding.resultLabel.text = context.getString(R.string.search_web_for, engine.name, query.trim())
-            binding.resultLabel.setTextColor(color)
-            binding.root.setOnClickListener { onWebSearch() }
         }
     }
 

@@ -9,48 +9,39 @@ class WebSearchProviderTest {
     @Test
     fun urlTemplatesEncodeTheQuery() {
         assertEquals(
-            "https://www.google.com/search?q=caf%C3%A9+prices",
-            WebProvider.GOOGLE.searchUrl("café prices")
+            "https://google.com/search?q=caf%C3%A9%20prices",
+            SearchChip.GOOGLE_WEB.url("café prices")
         )
-        assertEquals(
-            "https://duckduckgo.com/?q=a%26b",
-            WebProvider.DUCKDUCKGO.searchUrl("a&b")
-        )
-        assertEquals(
-            "https://search.brave.com/search?q=hello",
-            WebProvider.BRAVE.searchUrl("hello")
-        )
-        assertEquals(
-            "https://www.bing.com/search?q=hello",
-            WebProvider.BING.searchUrl("hello")
-        )
+        assertEquals("https://duckduckgo.com/?q=a%26b", SearchChip.DUCKDUCKGO.url("a&b"))
+        assertEquals("https://search.brave.com/search?q=hello", SearchChip.BRAVE.url("hello"))
+        assertEquals("https://www.bing.com/search?q=hello", SearchChip.BING.url("hello"))
     }
 
     @Test
     fun customUrlTakesTheQueryAtItsMarkOrItsEnd() {
-        val marked = WebEngine(WebProvider.CUSTOM, "https://searx.example.org/search?q=%s&lang=en")
+        val marked = WebEngine(SearchChip.CUSTOM, "https://searx.example.org/search?q=%s&lang=en")
         assertEquals("https://searx.example.org/search?q=a%26b&lang=en", marked.searchUrl("a&b"))
-        assertEquals("searx.example.org", marked.name)
-        val plain = WebEngine(WebProvider.CUSTOM, " https://www.startpage.com/do/search?q= ")
-        assertEquals("https://www.startpage.com/do/search?q=hello+world", plain.searchUrl("hello world"))
-        assertEquals("startpage.com", plain.name)
+        val plain = WebEngine(SearchChip.CUSTOM, " https://www.startpage.com/do/search?q= ")
+        assertEquals("https://www.startpage.com/do/search?q=hello%20world", plain.searchUrl("hello world"))
     }
 
     @Test
     fun customWithoutAUsableUrlSearchesGoogle() {
         for (url in listOf("", "searx.example.org/?q=%s", "ftp://example.org/%s")) {
-            val engine = WebEngine(WebProvider.CUSTOM, url)
-            assertEquals("https://www.google.com/search?q=hi", engine.searchUrl("hi"))
-            assertEquals("Google", engine.name)
+            assertEquals("https://google.com/search?q=hi", WebEngine(SearchChip.CUSTOM, url).searchUrl("hi"))
         }
-        // A fixed engine ignores a URL left over from Custom.
-        assertEquals("https://kagi.com/search?q=hi", WebEngine(WebProvider.KAGI, "https://x.org/%s").searchUrl("hi"))
+        // A fixed provider ignores a URL left over from Custom.
+        assertEquals("https://kagi.com/search?q=hi", WebEngine(SearchChip.KAGI, "https://x.org/%s").searchUrl("hi"))
     }
 
     @Test
-    fun chipTemplatesEncodeTheQuery() {
+    fun appLinksHaveAWebPageToFallBackTo() {
         assertEquals("market://search?q=chess", SearchChip.PLAY_STORE.url("chess"))
-        assertEquals("geo:0,0?q=pizza+near+me", SearchChip.MAPS.url("pizza near me"))
+        assertEquals(
+            "https://play.google.com/store/search?q=chess&c=apps",
+            WebEngine(SearchChip.PLAY_STORE).fallbackUrl("chess")
+        )
+        assertEquals("geo:0,0?q=pizza%20near%20me", SearchChip.MAPS.url("pizza near me"))
         assertEquals(
             "https://www.youtube.com/results?search_query=lo-fi",
             SearchChip.YOUTUBE.url("lo-fi")
@@ -59,45 +50,31 @@ class WebSearchProviderTest {
             "https://en.wikipedia.org/wiki/Special:Search?search=t%C3%BCbingen",
             SearchChip.WIKIPEDIA.url("tübingen")
         )
+        assertEquals("https://music.youtube.com/search?q=hi", SearchChip.YOUTUBE_MUSIC.url("hi"))
+        assertEquals("https://translate.google.com/?text=hi", SearchChip.TRANSLATE.url("hi"))
     }
 
     @Test
-    fun unknownProviderNameFallsBackToGoogle() {
-        assertEquals(WebProvider.GOOGLE, WebProvider.fromName("ALTAVISTA"))
-        assertEquals(WebProvider.BING, WebProvider.fromName("bing"))
-    }
-
-    @Test
-    fun providerEmitsOneWebRowAndOneChipRow() {
-        val provider = WebSearchProvider(provider = { WebEngine(WebProvider.BRAVE) })
-        val results = provider.search("  query  ")
+    fun providerEmitsOneSearchRow() {
+        val provider = WebSearchProvider { WebEngine(SearchChip.BRAVE) }
         assertEquals(
-            listOf(
-                SearchResult.Web("query", WebEngine(WebProvider.BRAVE)),
-                SearchResult.ProviderChips("query")
-            ),
-            results
+            listOf(SearchResult.Web("query", WebEngine(SearchChip.BRAVE))),
+            provider.search("  query  ")
         )
     }
 
     @Test
-    fun noConfiguredChipsDropsTheChipRow() {
-        val provider = WebSearchProvider(
-            provider = { WebEngine(WebProvider.GOOGLE) },
-            chips = { emptyList() }
-        )
-        assertEquals(
-            listOf(SearchResult.Web("query", WebEngine(WebProvider.GOOGLE))),
-            provider.search("query")
-        )
+    fun theFirstProviderOfTheListIsWhereASearchGoes() {
+        assertEquals(SearchChip.GOOGLE, WebEngine(SearchChip.decode("").first()).chip)
+        assertEquals(SearchChip.DUCKDUCKGO, SearchChip.decode("DUCKDUCKGO,MAPS").first())
     }
 
     @Test
-    fun chipCodecRoundTrips() {
+    fun chipCodecKeepsTheOrder() {
         assertEquals(SearchChip.defaults, SearchChip.decode(""))
         assertEquals(emptyList<SearchChip>(), SearchChip.decode("NONE"))
         assertEquals("NONE", SearchChip.encode(emptyList()))
-        val picked = listOf(SearchChip.SPOTIFY, SearchChip.GOOGLE)
+        val picked = listOf(SearchChip.YOUTUBE_MUSIC, SearchChip.GOOGLE, SearchChip.CUSTOM)
         assertEquals(picked, SearchChip.decode(SearchChip.encode(picked)))
         // Unknown tokens are dropped rather than failing the whole pref.
         assertEquals(listOf(SearchChip.MAPS), SearchChip.decode("MAPS,ALTAVISTA"))
@@ -105,7 +82,7 @@ class WebSearchProviderTest {
 
     @Test
     fun blankQueryEmitsNothing() {
-        val provider = WebSearchProvider(provider = { WebEngine(WebProvider.GOOGLE) })
+        val provider = WebSearchProvider { WebEngine(SearchChip.GOOGLE_WEB) }
         assertTrue(provider.search("   ").isEmpty())
     }
 }

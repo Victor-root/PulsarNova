@@ -1,6 +1,5 @@
 package com.supernova.launcher.data
 
-import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
@@ -455,9 +454,8 @@ data class LauncherPrefs(
     // over the screen's foot, the grid's floor twice as far.
     val dockPaddingH: Int = 0,
     val dockPaddingV: Int = DOCK_MARGIN_DEFAULT_DP,
-    // Global search: web engine (WebProvider name) and per-provider toggles.
-    val searchWebProvider: WebProvider = WebProvider.GOOGLE,
-    // The search URL for the Custom engine, %s where the query goes.
+    // Global search: the search URL for the Custom provider, %s where the
+    // query goes, and per-source toggles.
     val searchWebCustomUrl: String = "",
     val searchContacts: Boolean = false,
     val searchShortcuts: Boolean = true,
@@ -495,8 +493,9 @@ data class LauncherPrefs(
     // so a restore keeps the provider and re-binds.
     val searchBarWidgetId: Int = 0,
     val searchBarWidgetProvider: String = "",
-    // Which alternate-target chips the results row offers, in order
-    // (SearchChip names); "" = the built-in four, "NONE" = no row.
+    // The providers a search can be taken to, in order, the first being the
+    // one a plain search goes to (SearchChip names); "" = the built-in five,
+    // "NONE" = no provider.
     val searchChips: String = "",
     // Pressing home while already on the default page opens search. Kept for
     // compat: homeButtonAction supersedes it ("" derives from this flag).

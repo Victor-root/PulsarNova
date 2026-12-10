@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
@@ -298,7 +297,6 @@ object Pref {
     val dockRememberPosition = bool("dock_remember_position")
     val dockPaddingH = int("dock_padding_h")
     val dockPaddingV = int("dock_padding_v")
-    val searchWebProvider = choice("search_web_provider", WebProvider.entries)
     val searchWebCustomUrl = text("search_web_custom_url")
     val searchContacts = bool("search_contacts")
     val searchShortcuts = bool("search_shortcuts")

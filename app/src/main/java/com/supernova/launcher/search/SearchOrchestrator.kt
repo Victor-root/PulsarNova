@@ -87,6 +87,5 @@ class SearchOrchestrator(
         is SearchResult.Shortcut -> 4
         is SearchResult.Contact -> 5
         is SearchResult.Web -> 6
-        is SearchResult.ProviderChips -> 7
     }
 }

@@ -1,7 +1,6 @@
 package com.supernova.launcher.data
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
-import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
@@ -95,7 +94,7 @@ class BackupRoundTripTest {
         dockPaddingV = 4,
         drawerPaddingH = 16,
         drawerPaddingV = 10,
-        searchWebProvider = WebProvider.DUCKDUCKGO,
+        searchChips = "DUCKDUCKGO,MAPS",
         searchContacts = true,
         searchShortcuts = false,
         searchFolders = false,

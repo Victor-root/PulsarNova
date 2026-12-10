@@ -764,7 +764,6 @@
     <string name="style_preview_sample">示例文字</string>
     <string name="settings_section_search">搜索</string>
     <string name="search_hint">搜索</string>
-    <string name="search_web_provider">网页搜索引擎</string>
     <string name="search_web_custom">自定义</string>
     <string name="search_web_custom_url">搜索网址</string>
     <string name="search_web_custom_title">自定义搜索引擎</string>
@@ -800,7 +799,6 @@
     <string name="drawer_search_global">在抽屉中搜索时打开全局搜索</string>
     <string name="drawer_keyboard_turns_off_global">这也会关闭“在抽屉中搜索时打开全局搜索”，以便在抽屉自己的搜索栏中输入。重新开启该选项后，打开抽屉时将不再显示键盘。</string>
     <string name="turn_on">开启</string>
-    <string name="search_web_for">通过 %1$s 搜索“%2$s”</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">应用快捷方式</string>
     <string name="preview_popup_notification">2 条新消息</string>
@@ -809,8 +807,6 @@
     <string name="copied_to_clipboard">已复制到剪贴板</string>
     <string name="contacts_permission_needed">授予通讯录权限后，才能搜索联系人</string>
     <string name="search_bar_chip_store">应用商店</string>
-    <string name="chip_maps">地图</string>
-    <string name="chip_wikipedia">维基百科</string>
     <string name="search_with">搜索方式</string>
     <string name="search_recent_header">最近的搜索</string>
     <string name="search_recent_clear">清除</string>

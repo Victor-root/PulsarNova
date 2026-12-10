@@ -24,7 +24,6 @@ import com.supernova.launcher.search.MathSearchProvider
 import com.supernova.launcher.search.SearchOrchestrator
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.ShortcutSearchProvider
-import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.ui.theme.Styles
@@ -422,10 +421,7 @@ class SearchController(
             com.supernova.launcher.search.FolderSearchProvider(folderHits, folderIcon),
             com.supernova.launcher.search.PrivateSpaceSearchProvider(privateSpaceLabel, privateSpaceIcon),
             com.supernova.launcher.search.CardSearchProvider { viewModel.feedCards() },
-            WebSearchProvider(
-                provider = { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) },
-                chips = { SearchChip.decode(viewModel.state.value.prefs.searchChips) }
-            )
+            WebSearchProvider { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) }
         )
         val async = listOf(
             ShortcutSearchProvider(
@@ -596,7 +592,7 @@ class SearchController(
             }
             else -> {
                 val engine = com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs)
-                if (onOpenUri(engine.searchUrl(query), null)) surface.dismiss()
+                if (onOpenUri(engine.searchUrl(query), engine.fallbackUrl(query))) surface.dismiss()
             }
         }
     }
@@ -631,10 +627,11 @@ class SearchController(
             surface.dismiss()
         },
         onChip = { chip, query ->
-            if (onOpenUri(chip.url(query), chip.fallbackUrl(query))) surface.dismiss()
+            val engine = com.supernova.launcher.search.WebEngine(chip, viewModel.state.value.prefs.searchWebCustomUrl)
+            if (onOpenUri(engine.searchUrl(query), engine.fallbackUrl(query))) surface.dismiss()
         },
         onWeb = { web ->
-            if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()
+            if (onOpenUri(web.engine.searchUrl(web.query), web.engine.fallbackUrl(web.query))) surface.dismiss()
         },
         onCopyCalculation = ::copyToClipboard,
         onFrequentApp = { view, app ->

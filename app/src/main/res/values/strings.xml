@@ -880,7 +880,6 @@
 
     <string name="settings_section_search">Search</string>
     <string name="search_hint">Search</string>
-    <string name="search_web_provider">Web search engine</string>
     <!-- A choice of Web search engine: one of the user's own. -->
     <string name="search_web_custom">Custom</string>
     <string name="search_web_custom_url">Search URL</string>
@@ -920,7 +919,6 @@
     <string name="drawer_keyboard_turns_off_global">This also turns off “Drawer search opens global search”, so you can type in the drawer’s own search bar. Turning that back on stops the keyboard from opening with the drawer.</string>
     <string name="turn_on">Turn on</string>
     <!-- %1$s is the search engine, %2$s what to search for. -->
-    <string name="search_web_for">Search %1$s for “%2$s”</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">App shortcut</string>
     <string name="preview_popup_notification">2 new messages</string>
@@ -946,12 +944,8 @@
     <string name="search_bar_date_format">Date format</string>
     <string name="search_bar_date_icon">Icon</string>
     <!-- The Maps app. -->
-    <string name="chip_maps">Maps</string>
-    <string name="chip_youtube" translatable="false">YouTube</string>
-    <string name="chip_wikipedia">Wikipedia</string>
-    <string name="chip_spotify" translatable="false">Spotify</string>
-    <string name="chip_google" translatable="false">Google</string>
     <!-- Before a row of the apps and sites to search with. -->
+    <string name="search_query_row">Search \"%1$s\"…</string>
     <string name="search_with">Search with</string>
     <string name="search_recent_header">Recent searches</string>
     <!-- Button: deletes the recent searches. -->
@@ -977,7 +971,7 @@
     <string name="search_bar_settings">Search bar settings</string>
     <string name="search_bar_restore">Use the built-in bar</string>
     <string name="search_bar_widget_gone">That widget is no longer available</string>
-    <string name="search_chips">Search provider chips</string>
+    <string name="search_chips">Search providers</string>
 
     <!-- Phase 6: gestures -->
     <string name="gesture_swipe_left">Swipe left</string>

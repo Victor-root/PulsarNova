@@ -173,7 +173,6 @@ class SearchResultsAdapter(
             is SearchResult.Contact -> "contact/${result.contactId}"
             is SearchResult.App -> "app/${result.app.userSerial}/${result.app.packageName}/${result.app.className}"
             is SearchResult.Web -> "web"
-            is SearchResult.ProviderChips -> "chips"
         }
     }
 
@@ -215,17 +214,14 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
         if (rows.isEmpty() && showNoMatches) rows.add(Row.Header(R.string.search_no_matches))
-        // Every query ends with the providers; the web engine leads them.
-        // With every provider off it's the web engine alone, as a plain row.
-        // Only Google has a mark among them, so another engine keeps its row.
-        val webRows = results.filterIsInstance<SearchResult.Web>().map { Row.Result(it) }
-        if (SearchMarks.hasProviders(prefs)) {
-            val engine = prefs.searchWebProvider
-            if (engine != com.supernova.launcher.search.WebProvider.GOOGLE) rows.addAll(webRows)
+        // Every query ends with the providers: a few are one line, the first
+        // of them leading and the others' marks at its end; more get a
+        // "Search with" row of marks of their own.
+        if (SearchMarks.chipsFor(prefs).size >= SearchMarks.LINE_MAX + 1) {
             rows.add(Row.Header(R.string.search_with))
             rows.add(Row.ProviderIcons(query))
         } else {
-            rows.addAll(webRows)
+            results.filterIsInstance<SearchResult.Web>().mapTo(rows) { Row.Result(it) }
         }
         notifyRowsChanged()
     }
@@ -336,7 +332,7 @@ class SearchResultsAdapter(
                 is SearchResult.Folder -> (holder as RowHolder).bindFolder(result)
                 is SearchResult.Card -> (holder as CardHolder).bind(result)
                 is SearchResult.Web -> (holder as RowHolder).bindWeb(result)
-                is SearchResult.App, is SearchResult.ProviderChips -> Unit
+                is SearchResult.App -> Unit
             }
         }
     }
@@ -581,6 +577,7 @@ class SearchResultsAdapter(
                     if (isFolder) R.drawable.focus_icon else R.drawable.ripple_icon
                 )
             }
+            SearchMarks.resetIcon(binding)
             ImageViewCompat.setImageTintList(binding.resultIcon, null)
             binding.resultLabel.setTextColor(textColor)
             binding.resultApp.visibility = View.GONE
@@ -589,7 +586,8 @@ class SearchResultsAdapter(
             // Contact-card action buttons from a previous bind (D4).
             val root = binding.root as ViewGroup
             (root.childCount - 1 downTo 0).forEach { index ->
-                if (root.getChildAt(index).tag == ACTION_TAG) root.removeViewAt(index)
+                val tag = root.getChildAt(index).tag
+                if (tag == ACTION_TAG || tag == SearchMarks.LINE_TAG) root.removeViewAt(index)
             }
         }
 
@@ -665,11 +663,13 @@ class SearchResultsAdapter(
 
         fun bindWeb(web: SearchResult.Web) {
             reset()
-            binding.resultIcon.setImageResource(R.drawable.ic_search)
-            tintIcon()
-            binding.resultLabel.text =
-                binding.root.context.getString(R.string.search_web_for, web.provider.name, web.query)
-            binding.root.setOnClickListener { callbacks.onWeb(web) }
+            SearchMarks.bindLine(
+                binding,
+                SearchMarks.Look(SearchMarks.chipsFor(prefs), renderer(binding.root.context), accentColor, textColor),
+                web.query,
+                onSearch = { callbacks.onWeb(web) },
+                onChip = { chip -> callbacks.onChip(chip, web.query) }
+            )
         }
 
         fun bindFolder(folder: SearchResult.Folder) {

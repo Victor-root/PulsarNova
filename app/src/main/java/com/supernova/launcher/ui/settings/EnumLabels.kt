@@ -121,16 +121,6 @@ object EnumLabels {
     }
 
     @StringRes
-    fun of(chip: com.supernova.launcher.search.SearchChip): Int = when (chip) {
-        com.supernova.launcher.search.SearchChip.PLAY_STORE -> R.string.chip_play_store
-        com.supernova.launcher.search.SearchChip.MAPS -> R.string.chip_maps
-        com.supernova.launcher.search.SearchChip.YOUTUBE -> R.string.chip_youtube
-        com.supernova.launcher.search.SearchChip.WIKIPEDIA -> R.string.chip_wikipedia
-        com.supernova.launcher.search.SearchChip.SPOTIFY -> R.string.chip_spotify
-        com.supernova.launcher.search.SearchChip.GOOGLE -> R.string.chip_google
-    }
-
-    @StringRes
     fun of(row: PopupExtraRow): Int = when (row) {
         PopupExtraRow.HIDE -> R.string.hide_app
         PopupExtraRow.UNINSTALL -> R.string.uninstall

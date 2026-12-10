@@ -25,7 +25,7 @@ class SearchOrchestratorTest {
         }
     }
 
-    private fun webResult(query: String) = SearchResult.Web(query, WebEngine(WebProvider.GOOGLE))
+    private fun webResult(query: String) = SearchResult.Web(query, WebEngine(SearchChip.GOOGLE_WEB))
 
     private fun calcResult(query: String) = SearchResult.Calculation(query, "42")
 
@@ -155,7 +155,6 @@ class SearchOrchestratorTest {
     fun resultsAreSectionedInDisplayOrder() = runTest {
         val jumbled = FakeProvider("web") {
             listOf(
-                SearchResult.ProviderChips(it),
                 webResult(it),
                 SearchResult.App(com.supernova.launcher.data.LaunchableApp("com.a", "com.a.M", "A")),
                 calcResult(it)
@@ -169,7 +168,6 @@ class SearchOrchestratorTest {
         assertTrue(delivered[0] is SearchResult.Calculation)
         assertTrue(delivered[1] is SearchResult.App)
         assertTrue(delivered[2] is SearchResult.Web)
-        assertTrue(delivered[3] is SearchResult.ProviderChips)
     }
 
     @Test

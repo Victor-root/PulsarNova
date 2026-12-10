@@ -60,7 +60,9 @@ internal object NovaLook {
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
         out = dock(icons(out, nova), nova)
         out = popup(out, nova)
-        out = NovaBadges.applied(nova, home(folders(NovaDrawerLook.applied(out, nova), nova), nova))
+        out = NovaBadges.applied(
+            nova, home(folders(NovaSearch.applied(NovaDrawerLook.applied(out, nova), nova), nova), nova)
+        )
         return NovaColors.applied(nova, out)
     }
 
