@@ -84,7 +84,7 @@ class SearchController(
     private var suppressQueryEvents = false
     private var windowMotion: SearchWindowMotion? = null
     private val keyboard = KeyboardGate { overlay?.root }
-    private var tab = com.supernova.launcher.data.SearchWindowTab.NEW_UPDATED
+    private var tab = com.supernova.launcher.data.SearchWindowTab.RECENT
     private var windowCorner = 0f
     private val headerStyle = SearchHeaderStyle(binding.root)
 
