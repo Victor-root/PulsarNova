@@ -993,7 +993,7 @@ class DrawerController(
         (binding.drawerPager.getChildAt(0) as? RecyclerView)?.addOnChildAttachStateChangeListener(
             object : RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
-                    if (appliedPageEffect == ScrollEffect.NONE) PageTransformers.resetTransforms(view)
+                    if (appliedPageEffect?.isPlain == true) PageTransformers.resetTransforms(view)
                 }
 
                 override fun onChildViewDetachedFromWindow(view: View) = Unit

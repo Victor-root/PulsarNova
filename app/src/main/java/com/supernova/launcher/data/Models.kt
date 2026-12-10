@@ -181,7 +181,7 @@ data class LauncherPrefs(
     // meaning without a migration.
     val wallpaperScrollMode: String = "",
     val iconPack: String = "",
-    val scrollEffect: ScrollEffect = ScrollEffect.NONE,
+    val scrollEffect: ScrollEffect = ScrollEffect.SIMPLE,
     val iconShape: IconShape = IconShape.SYSTEM,
     // JSON CustomShapeSpec backing IconShape.CUSTOM; "" = default 25% ROUND.
     val iconShapeCustom: String = "",
@@ -249,7 +249,7 @@ data class LauncherPrefs(
     // Paged drawer style only, the Horizontal Scroll group:
     // wrap past the last page, and the effect used between pages.
     val drawerInfiniteScroll: Boolean = false,
-    val drawerPageEffect: ScrollEffect = ScrollEffect.NONE,
+    val drawerPageEffect: ScrollEffect = ScrollEffect.SIMPLE,
     // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).
     val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
