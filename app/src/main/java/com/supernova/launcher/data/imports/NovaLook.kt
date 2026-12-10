@@ -3,6 +3,7 @@ package com.supernova.launcher.data.imports
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.ReshapeLegacy
+import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
@@ -52,7 +53,7 @@ internal object NovaLook {
         }
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
-        out = icons(out, nova)
+        out = dock(icons(out, nova), nova)
         out = popup(out, nova)
         out = NovaBadges.applied(nova, home(folders(NovaDrawerLook.applied(out, nova), nova), nova))
         return NovaColors.applied(nova, out)
@@ -145,7 +146,6 @@ internal object NovaLook {
             homeOrientation = ORIENTATIONS[nova["screen_orientation"]] ?: prefs.homeOrientation,
             pageIndicatorStyle = INDICATORS[nova["desktop_scroll_indicator"]] ?: prefs.pageIndicatorStyle,
             infiniteScroll = nova["desktop_infinite_scroll"]?.toBooleanStrictOrNull() ?: prefs.infiniteScroll,
-            dockEnabled = nova["dock_enable"]?.toBooleanStrictOrNull() ?: prefs.dockEnabled,
             widgetCornerRadius = nova["widget_corner_radius"]?.toIntOrNull()?.let(Pref.widgetCornerRadius::clamped)
                 ?: prefs.widgetCornerRadius,
             searchBarConfig = if (nova["searchbar_placement"] == NONE) {
@@ -153,6 +153,43 @@ internal object NovaLook {
             } else {
                 prefs.searchBarConfig
             }
+        )
+    }
+
+    // "on:{{percent:shape}x4:...}:padding:draw behind the navigation bar". Its
+    // corners are separate and shaped; the dock here has one radius, so a
+    // background with square corners is square and any rounding is rounded.
+    private class DockBackground(raw: String) {
+        private val fields = checkNotNull(DOCK_BACKGROUND.matchEntire(raw)).groupValues
+        private val square = CORNER.findAll(fields[CORNERS_FIELD]).take(CORNERS).all { it.groupValues[1] == "0" }
+        val style = when {
+            fields[ON_FIELD] != "true" -> DockBgStyle.NONE
+            square -> DockBgStyle.SQUARE
+            else -> DockBgStyle.ROUNDED
+        }
+        val padded = fields[PADDING_FIELD] != "0"
+        val behindNav = fields[BEHIND_NAV_FIELD] == "true"
+
+        companion object {
+            fun parse(raw: String?): DockBackground? =
+                raw?.takeIf { DOCK_BACKGROUND.matches(it) }?.let(::DockBackground)
+        }
+    }
+
+    private fun dock(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
+        val background = DockBackground.parse(nova["dock_background"])
+        val pages = nova["dock_pages_count"]?.toIntOrNull()?.let(Pref.dockPages::clamped) ?: 0
+        return prefs.copy(
+            dockEnabled = nova["dock_enable"]?.toBooleanStrictOrNull() ?: prefs.dockEnabled,
+            dockPages = maxOf(prefs.dockPages, pages),
+            dockInfiniteScroll = nova["dock_infinite_scroll"]?.toBooleanStrictOrNull() ?: prefs.dockInfiniteScroll,
+            dockOverlay = nova["dock_overlay"]?.toBooleanStrictOrNull() ?: prefs.dockOverlay,
+            dockAutoClose = nova["dock_autoclose"]?.toBooleanStrictOrNull() ?: prefs.dockAutoClose,
+            dockRememberPosition = nova["dock_remember_position"]?.toBooleanStrictOrNull()
+                ?: prefs.dockRememberPosition,
+            dockBgStyle = background?.style ?: prefs.dockBgStyle,
+            dockBgPadding = background?.padded ?: prefs.dockBgPadding,
+            dockBgBehindNav = background?.behindNav ?: prefs.dockBgBehindNav
         )
     }
 
@@ -220,6 +257,12 @@ internal object NovaLook {
     private const val WINDOW_SCROLL = 8
     private const val CORNERS = 4
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
+    private const val ON_FIELD = 1
+    private const val CORNERS_FIELD = 2
+    private const val PADDING_FIELD = 3
+    private const val BEHIND_NAV_FIELD = 4
+    private val DOCK_BACKGROUND = Regex("""(true|false):\{(.*)\}:(\d+):(true|false)""")
+    private val CORNER = Regex("""\{(\d+):[A-Z]+\}""")
     private val LAUNCH_ANIMATIONS = mapOf(
         "SYSTEM" to LaunchAnimation.SYSTEM,
         "PSEUDO_PIE" to LaunchAnimation.ADAPTIVE_ICON,

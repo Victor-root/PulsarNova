@@ -7,6 +7,7 @@ import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.SearchWindowTab
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTransition
@@ -192,6 +193,35 @@ class NovaImportTest {
         assertEquals("LANDSCAPE", applied("screen_orientation" to "LANDSCAPE").homeOrientation)
         assertEquals("REVERSE", applied("wallpaper_scrolling" to "REVERSE").wallpaperScrollMode)
         assertEquals("OFF", applied("wallpaper_scrolling" to "OFF").wallpaperScrollMode)
+    }
+
+    @Test
+    fun theDockComesOver() {
+        fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
+        val on = "true:{{0:ROUND}:{0:ROUND}:{0:ROUND}:{0:ROUND}:true:{0.0:0.0:0.0:0.0:0.0:0.0:0.0:0.0}}:8:true"
+        val corners = "{0:ROUND}:{0:ROUND}:{0:ROUND}:false:{0.0:0.0:0.0:0.0:0.0:0.0:0.0:0.0}"
+        val rounded = "true:{{2:SQUIRCLE}:$corners}:0:false"
+        val off = "false:{{0:ROUND}:{0:ROUND}:{0:ROUND}:{0:ROUND}:true:{0.0:0.0:0.0:0.0:0.0:0.0:0.0:0.0}}:0:false"
+        applied("dock_background" to on).let {
+            assertEquals(DockBgStyle.SQUARE, it.dockBgStyle)
+            assertTrue(it.dockBgPadding)
+            assertTrue(it.dockBgBehindNav)
+        }
+        applied("dock_background" to rounded).let {
+            assertEquals(DockBgStyle.ROUNDED, it.dockBgStyle)
+            assertFalse(it.dockBgPadding)
+            assertFalse(it.dockBgBehindNav)
+        }
+        assertEquals(DockBgStyle.NONE, applied("dock_background" to off).dockBgStyle)
+        val flags = applied(
+            "dock_pages_count" to "3", "dock_infinite_scroll" to "true", "dock_overlay" to "true",
+            "dock_autoclose" to "true", "dock_remember_position" to "true"
+        )
+        assertEquals(3, flags.dockPages)
+        assertTrue(flags.dockInfiniteScroll)
+        assertTrue(flags.dockOverlay)
+        assertTrue(flags.dockAutoClose)
+        assertTrue(flags.dockRememberPosition)
     }
 
     @Test
