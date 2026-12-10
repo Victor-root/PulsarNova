@@ -108,9 +108,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val listIconViews = mutableListOf<PreviewIcon>()
     // Home strip: the row its padding bar insets.
     private var homeRow: View? = null
-    // Dock: whether its background runs to the edges with square bottom
-    // corners (behind the navigation bar, or not inset).
-    private var dockSquareBottom = false
+    // Dock: how far its background runs under the navigation bar.
+    private var dockUnderNav = 0
     // Folder window: its cells, re-sized as the icon size bar moves, the
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
@@ -154,7 +153,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerTabsView = null
         listIconViews.clear()
         homeRow = null
-        dockSquareBottom = false
+        dockUnderNav = 0
         folderCells.clear()
         folderColumnCount = 0
         folderNameRow = null
@@ -704,9 +703,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
         val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && !prefs.dockBgPadding && !behindNav
-        dockSquareBottom = behindNav || fullBleed
         val nav = navBarInset()
+        dockUnderNav = if (behindNav) nav else 0
         val bar = newRow()
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         bar.setPadding(
@@ -732,9 +730,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             slotViews += column
             bar.addView(column, slotParams())
         }
-        addDockContent(bar, side = if (!bg || dockSquareBottom) 0 else dp(DOCK_SIDE_MARGIN_DP), bottom = when {
+        addDockContent(bar, bottom = when {
             behindNav -> 0
-            fullBleed -> nav
+            bg -> nav
             else -> nav + dp(DOCK_SIDE_MARGIN_DP)
         })
     }
@@ -777,15 +775,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.
-    private fun addDockContent(bar: View, side: Int, bottom: Int) {
+    private fun addDockContent(bar: View, bottom: Int) {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
         }
         content.addView(bar, matchWidth().apply {
             topMargin = dp(DOCK_WALLPAPER_ABOVE_DP)
-            leftMargin = side
-            rightMargin = side
             bottomMargin = bottom
         })
         addView(
@@ -795,15 +791,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
     }
 
-    // The dock's background, its bottom corners square when it runs to the
-    // edges.
+    // The dock's background, its bottom corners square when it runs under the
+    // navigation bar.
     private fun dockBackground(
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface
     ): Drawable? = if (prefs.dockBgStyle == DockBgStyle.NONE) {
         null
     } else {
-        DockBackgroundDrawable.of(prefs, resolved.surface, dockSquareBottom)
+        DockBackgroundDrawable.of(prefs, resolved.surface, resources.displayMetrics.density, dockUnderNav)
     }
 
     // The navigation bar's height, which the dock clears or runs under.

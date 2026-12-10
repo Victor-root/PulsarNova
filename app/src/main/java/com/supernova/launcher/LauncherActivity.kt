@@ -2386,12 +2386,6 @@ class LauncherActivity :
         return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
     }
 
-    // The dock's margin at each side. A dock without a background spans the
-    // width, so its slots stand on the grid's columns; a
-    // background floats 10dp in from the edges unless it runs edge to edge.
-    private fun dockSideMarginPx(prefs: LauncherPrefs, edgeToEdge: Boolean): Int =
-        if (edgeToEdge || prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(10)
-
     // Width the dock has for its slots: its laid-out width once it has one,
     // else the window minus the margins applyDockChrome is about to give it.
     private fun dockContentWidth(prefs: LauncherPrefs): Int {
@@ -2399,8 +2393,7 @@ class LauncherActivity :
         // A landscape dock's width follows its icon count and size, so the
         // last layout's width is stale the moment one of those changes.
         if (laidOut > 0 && !isLandscape) return laidOut
-        val sideMargins = 2 * (dockSideMarginPx(prefs, false) + dp(prefs.dockPaddingH)) +
-            systemInsets.left + systemInsets.right
+        val sideMargins = 2 * dp(prefs.dockPaddingH) + systemInsets.left + systemInsets.right
         val prefsBar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val barShown = SearchBarPlacement.fromName(prefsBar.placement).let {
             it != SearchBarPlacement.NONE && it != SearchBarPlacement.WIDGET && it != SearchBarPlacement.TOP
@@ -2561,22 +2554,30 @@ class LauncherActivity :
         val dockBehindNav = !sideBySide && prefs.dockBgBehindNav &&
             prefs.dockBgStyle != DockBgStyle.NONE &&
             slot != BarSlot.BELOW_DOCK
-        // Un-inset background: the slab spans the full width and rests on the
-        // navigation bar rather than floating clear of it. Behind-nav is the
-        // stronger version of the same thing, so it wins.
-        val dockFullBleed = !sideBySide && !prefs.dockBgPadding && !dockBehindNav &&
+        // A background rests on the navigation bar, whatever its padding: that
+        // only stands the plate in from the edges. Behind-nav is the stronger
+        // version, so it wins.
+        val dockFullBleed = !sideBySide && !dockBehindNav &&
             prefs.dockBgStyle != DockBgStyle.NONE &&
             slot != BarSlot.BELOW_DOCK
-        // A background gets room above and below the icons, so they don't
-        // touch its edges.
-        val bgPadV = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PADDING_V_DP)
+        val density = resources.displayMetrics.density
+        // On its band, the plate is the band: it starts where the icons'
+        // padding leaves them DOCK_TOP_DP under its top, and the dock is
+        // held to it. Elsewhere it wraps the icons, with room above and
+        // below, so they don't touch its edges.
+        val onBand = CellGeometry.onBand(prefs.dockEnabled, prefs.dockOverlay, slot, isLandscape, sideBySide)
+        val bgPadTop = when {
+            prefs.dockBgStyle == DockBgStyle.NONE -> 0
+            onBand -> CellGeometry.dockTopPx(density) - dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
+            else -> dp(DOCK_BG_PADDING_V_DP)
+        }
+        val bgPadBottom = if (prefs.dockBgStyle == DockBgStyle.NONE || onBand) 0 else dp(DOCK_BG_PADDING_V_DP)
         binding.dockBar.setPadding(
             dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.left else 0,
-            dp(prefs.dockPaddingV) + bgPadV,
+            dp(prefs.dockPaddingV) + bgPadTop,
             dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.right else 0,
-            dp(prefs.dockPaddingV) + bgPadV + if (dockBehindNav) systemInsets.bottom else 0
+            dp(prefs.dockPaddingV) + bgPadBottom + if (dockBehindNav) systemInsets.bottom else 0
         )
-        val density = resources.displayMetrics.density
         val arrowWanted = swipeArrowWanted(prefs)
         val arrow = if (arrowWanted) {
             SwipeArrowDrawable(density, LabelStyler.parseColor(prefs.labelColor, getColor(R.color.onWallpaper)))
@@ -2611,9 +2612,9 @@ class LauncherActivity :
         )
         val dockParams = binding.dockBar.layoutParams as ViewGroup.MarginLayoutParams
         dockParams.bottomMargin = chrome.dockBottom
-        val dockSideMargin = dockSideMarginPx(prefs, dockBehindNav || dockFullBleed)
-        dockParams.leftMargin = if (dockBehindNav) 0 else dockSideMargin + systemInsets.left
-        dockParams.rightMargin = if (dockBehindNav) 0 else dockSideMargin + systemInsets.right
+        dockParams.height = chrome.dockHeight.takeIf { it > 0 } ?: ViewGroup.LayoutParams.WRAP_CONTENT
+        dockParams.leftMargin = if (dockBehindNav) 0 else systemInsets.left
+        dockParams.rightMargin = if (dockBehindNav) 0 else systemInsets.right
         // Landscape: the slots share the bar's width by weight, so a bar that
         // spans a window twice as wide leaves the same icons stranded a
         // half-screen apart. Cap the bar near its portrait width and centre
@@ -2702,7 +2703,9 @@ class LauncherActivity :
         binding.dockBar.background = if (prefs.dockBgStyle == DockBgStyle.NONE) {
             null
         } else {
-            DockBackgroundDrawable.of(prefs, resolvedDock.surface, squareBottom = dockBehindNav || dockFullBleed)
+            DockBackgroundDrawable.of(
+                prefs, resolvedDock.surface, density, underNav = if (dockBehindNav) systemInsets.bottom else 0
+            )
         }
     }
 

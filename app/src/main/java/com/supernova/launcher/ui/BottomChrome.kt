@@ -49,7 +49,9 @@ internal object BottomChrome {
         val barBottom: Int,
         val arrowBottom: Int,
         val indicatorBottom: Int,
-        val pagerBottom: Int
+        val pagerBottom: Int,
+        // The height the dock is held to, 0 for its content's.
+        val dockHeight: Int = 0
     )
 
     fun layout(s: Spec): Result {

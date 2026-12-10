@@ -11,14 +11,17 @@ import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.CornerPath
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.LauncherPrefs
+import kotlin.math.roundToInt
 
 // The dock's background: a plate whose corners each have a radius, a share of
-// the plate's height, and a style. With squareBottom, as when the dock runs
-// to the screen's edges, the bottom corners are square.
+// the plate's height, and a style. The plate stands `inset` in from the view's
+// edges. Running under the navigation bar (`underNav`, its height), it is
+// worked out as if it stopped above it, and its bottom corners are square.
 class DockBackgroundDrawable(
     private var spec: CustomShapeSpec,
     color: Int,
-    private val squareBottom: Boolean
+    private val inset: Int,
+    private val underNav: Int
 ) : Drawable() {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
@@ -36,7 +39,7 @@ class DockBackgroundDrawable(
     }
 
     override fun onBoundsChange(bounds: Rect) {
-        path.set(shape(spec, RectF(bounds), squareBottom))
+        path.set(shape(spec, RectF(bounds), inset, underNav))
     }
 
     override fun draw(canvas: Canvas) {
@@ -60,19 +63,30 @@ class DockBackgroundDrawable(
         fun spec(prefs: LauncherPrefs): CustomShapeSpec =
             CustomShapeSpec.decode(prefs.dockBgCorners, CustomShapeSpec.SQUARE)
 
-        fun of(prefs: LauncherPrefs, color: Int, squareBottom: Boolean) =
-            DockBackgroundDrawable(spec(prefs), color, squareBottom)
+        fun of(prefs: LauncherPrefs, color: Int, density: Float, underNav: Int) =
+            DockBackgroundDrawable(spec(prefs), color, insetPx(prefs, density), underNav)
+
+        // "Padding" stands the plate in from the edges.
+        private fun insetPx(prefs: LauncherPrefs, density: Float): Int =
+            if (prefs.dockBgPadding) (INSET_DP * density).roundToInt() else 0
 
         // Where a Squircle corner pulls its curve's handles.
         private const val SQUIRCLE_HANDLE = 0.8f
 
-        fun shape(spec: CustomShapeSpec, bounds: RectF, squareBottom: Boolean = false): Path {
+        fun shape(spec: CustomShapeSpec, bounds: RectF, inset: Int = 0, underNav: Int = 0): Path {
+            val plate = RectF(bounds).apply {
+                inset(inset.toFloat(), inset.toFloat())
+                if (underNav > 0) bottom = bounds.bottom
+            }
+            val height = plate.height() - underNav
             val radii = FloatArray(CustomShapeSpec.CORNERS) {
-                if (squareBottom && it >= CornerPath.BR) 0f else spec.radiusAt(it) / PERCENT * bounds.height()
+                if (underNav > 0 && it >= CornerPath.BR) 0f else spec.radiusAt(it) / PERCENT * height
             }
             val cuts = List(CustomShapeSpec.CORNERS, spec::cutAt)
-            return Path().also { CornerPath.add(it, bounds, radii, cuts, SQUIRCLE_HANDLE) }
+            return Path().also { CornerPath.add(it, plate, radii, cuts, SQUIRCLE_HANDLE) }
         }
+
+        private const val INSET_DP = 8
 
         private const val PERCENT = 100f
     }

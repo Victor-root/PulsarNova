@@ -219,15 +219,10 @@ data class LauncherPrefs(
     val dockBgOpacity: Float = 1f,
     // The dock background's corners, a CustomShapeSpec: square until set.
     val dockBgCorners: String = "",
-    // Dock background runs flush to the window's bottom edge (no side or
-    // bottom margins, square bottom corners), meeting the transparent nav
-    // bar the way a draw-behind-navigation option reads. The window
-    // itself is not edge-to-edge, so this is visual, not literal.
+    // The dock background runs under the navigation bar, to the window's
+    // bottom edge, its bottom corners square.
     val dockBgBehindNav: Boolean = false,
-    // The dock background's "Padding": on, the background slab is inset from
-    // the screen edges; off, it spans the full width and sits flush on the
-    // navigation bar (square bottom corners), without reaching under it -
-    // that is what dockBgBehindNav adds on top. Off by default.
+    // The dock background's "Padding": the plate stands in from the edges.
     val dockBgPadding: Boolean = false,
     // Off by default: dock icons go unlabelled.
     val dockLabels: Boolean = false,

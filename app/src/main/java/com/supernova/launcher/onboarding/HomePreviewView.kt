@@ -151,7 +151,7 @@ class HomePreviewView @JvmOverloads constructor(
             val plate = View(context)
             plate.background = DockBackgroundDrawable.of(
                 prefs, ((alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt() shl ALPHA_SHIFT) or (surface.surface and RGB),
-                squareBottom = false
+                resources.displayMetrics.density, underNav = 0
             )
             addAt(plate, side.toFloat(), top.toFloat(), width.toFloat(), height.toFloat())
         }

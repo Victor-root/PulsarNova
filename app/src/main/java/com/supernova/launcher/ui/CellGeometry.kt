@@ -34,18 +34,31 @@ internal object CellGeometry {
         return catalog.adaptiveShrink().also { shrink = key to it }
     }
 
-    // The bottom chrome: the band for a dock of its own row in portrait with
-    // no search bar, BottomChrome's for anything else.
+    // Where the box of a dock icon starts under the band's top.
+    fun dockTopPx(density: Float): Int = (DOCK_TOP_DP * density).roundToInt()
+
+    // Whether the dock has a band of its own: a dock of its own row in
+    // portrait with no search bar.
+    fun onBand(
+        dockEnabled: Boolean,
+        dockOverlay: Boolean,
+        slot: BottomChrome.BarSlot?,
+        landscape: Boolean,
+        sideBySide: Boolean
+    ): Boolean = dockEnabled && !dockOverlay && slot == null && !landscape && !sideBySide
+
+    // The bottom chrome: the band for a dock that has one, BottomChrome's for
+    // anything else. A dock with a background is held to its band, from the
+    // top of the band to where it rests.
     fun layout(dockBoxPx: Int, s: BottomChrome.Spec): BottomChrome.Result {
         val chrome = BottomChrome.layout(s)
-        val ownRow = s.dockEnabled && !s.dockOverlay && s.slot == null
-        val portrait = !s.landscape && !s.sideBySide
-        if (!ownRow || !portrait) return chrome
+        if (!onBand(s.dockEnabled, s.dockOverlay, s.slot, s.landscape, s.sideBySide)) return chrome
         val bandTop = s.navInset + dockBoxPx + (BAND_EXTRA_DP * s.density).roundToInt()
-        val dockTop = bandTop - (DOCK_TOP_DP * s.density).roundToInt() + s.dockIconInset
+        val dockTop = bandTop - dockTopPx(s.density) + s.dockIconInset
         val indicatorHalf = (PageIndicatorView.HEIGHT_DP * s.density / 2).roundToInt()
         return BottomChrome.Result(
-            dockBottom = dockTop - s.dockHeight,
+            dockBottom = if (s.dockBare) dockTop - s.dockHeight else chrome.dockBottom,
+            dockHeight = if (s.dockBare) 0 else dockTop - chrome.dockBottom,
             barBottom = chrome.barBottom,
             arrowBottom = chrome.arrowBottom,
             indicatorBottom = bandTop - indicatorHalf,
