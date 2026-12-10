@@ -713,6 +713,8 @@
     <string name="show_scrims_summary">Un léger dégradé derrière la barre d’état et le dock</string>
     <string name="wallpaper_zoom">Effet de zoom du fond d’écran</string>
     <string name="auto_add_apps">Ajouter les nouvelles applis à l’écran d’accueil</string>
+    <string name="auto_add_pinned_shortcuts">Ajouter les raccourcis sans demander</string>
+    <string name="auto_add_pinned_shortcuts_summary">Un raccourci qu’une appli ajoute à l’écran d’accueil, comme une appli web, est placé directement</string>
     <string name="label_font">Police des libellés</string>
     <string name="label_single_line">Libellés sur une seule ligne</string>
     <string name="label_even_rows">Espacement régulier des lignes</string>

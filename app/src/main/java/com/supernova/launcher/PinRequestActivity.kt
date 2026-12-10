@@ -91,48 +91,52 @@ class PinRequestActivity : AppCompatActivity() {
             return
         }
         val label = shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.pin_shortcut_title, label))
-            .setPositiveButton(R.string.add_to_home) { _, _ ->
-                if (request.accept()) {
-                    // The shortcut's own picture (a contact's photo, say);
-                    // without it the icon falls back to the app's.
-                    val serial = getSystemService(UserManager::class.java)
-                        ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-                    val icon64 = com.supernova.launcher.data.PinnedShortcutPicture.encoded(this, shortcut)
-                    lifecycleScope.launch {
-                        val placement = findPlacement(spanX = 1, spanY = 1)
-                        repository.addShortcutToWorkspace(
-                            app = com.supernova.launcher.data.LaunchableApp(
-                                packageName = shortcut.`package`,
-                                className = shortcut.activity?.className.orEmpty(),
-                                label = label.toString(),
-                                // A work app's shortcut opens in the work
-                                // profile; saved as personal it failed to.
-                                userSerial = serial
-                            ),
-                            shortcutId = shortcut.id,
+        val add = {
+            if (request.accept()) {
+                // The shortcut's own picture (a contact's photo, say);
+                // without it the icon falls back to the app's.
+                val serial = getSystemService(UserManager::class.java)
+                    ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+                val icon64 = com.supernova.launcher.data.PinnedShortcutPicture.encoded(this, shortcut)
+                lifecycleScope.launch {
+                    val placement = findPlacement(spanX = 1, spanY = 1)
+                    repository.addShortcutToWorkspace(
+                        app = com.supernova.launcher.data.LaunchableApp(
+                            packageName = shortcut.`package`,
+                            className = shortcut.activity?.className.orEmpty(),
                             label = label.toString(),
-                            page = placement.page,
-                            cellX = placement.cellX,
-                            cellY = placement.cellY,
-                            cols = placement.cols,
-                            rows = placement.rows,
-                            iconBase64 = icon64,
-                            // The cell is free by the items' real positions. A
-                            // merge goes by stored cells, stale on a free-form
-                            // icon, and folded the new icon into a folder.
-                            mergeFolders = false
-                        )
-                        say(getString(R.string.added_to_page, placement.page + 1))
-                        finish()
-                    }
-                } else {
-                    say(getString(R.string.shortcut_unusable))
+                            // A work app's shortcut opens in the work
+                            // profile; saved as personal it failed to.
+                            userSerial = serial
+                        ),
+                        shortcutId = shortcut.id,
+                        label = label.toString(),
+                        page = placement.page,
+                        cellX = placement.cellX,
+                        cellY = placement.cellY,
+                        cols = placement.cols,
+                        rows = placement.rows,
+                        iconBase64 = icon64,
+                        // The cell is free by the items' real positions. A
+                        // merge goes by stored cells, stale on a free-form
+                        // icon, and folded the new icon into a folder.
+                        mergeFolders = false
+                    )
+                    say(getString(R.string.added_to_page, placement.page + 1))
                     finish()
                 }
+            } else {
+                say(getString(R.string.shortcut_unusable))
+                finish()
             }
+        }
+        if (runBlocking { preferences.flow.first() }.autoAddPinnedShortcuts) {
+            add()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.pin_shortcut_title, label))
+            .setPositiveButton(R.string.add_to_home) { _, _ -> add() }
             .setNegativeButton(R.string.cancel) { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .show()

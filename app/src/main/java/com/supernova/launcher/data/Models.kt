@@ -424,6 +424,9 @@ data class LauncherPrefs(
     val wallpaperZoom: Boolean = true,
     // New installs go on the home screen. Off by default.
     val autoAddApps: Boolean = false,
+    // An app's "add to home screen" request (a web app, a contact) is placed
+    // without asking first.
+    val autoAddPinnedShortcuts: Boolean = true,
     val labelFont: LabelFont = LabelFont.DEFAULT,
     // One line everywhere by default: a wrapped name reads as a
     // broken word ("OpenWeathe" over "r"). Per-surface overrides in

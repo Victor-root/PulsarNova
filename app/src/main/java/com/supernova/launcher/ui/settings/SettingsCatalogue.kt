@@ -478,6 +478,12 @@ object SettingsCatalogue {
                     get = { it.autoAddApps },
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
+                SettingItem.Toggle(
+                    R.string.auto_add_pinned_shortcuts,
+                    get = { it.autoAddPinnedShortcuts },
+                    set = { viewModel.set(Pref.autoAddPinnedShortcuts, it) },
+                    subtitle = R.string.auto_add_pinned_shortcuts_summary
+                ),
                 SettingItem.Header(R.string.group_animations),
                 // The switch first, with what it turns off right under it:
                 // none of the three does anything while animations are off.
