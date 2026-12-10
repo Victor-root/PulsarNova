@@ -619,8 +619,8 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.widget_corner_radius,
-                    min = 0, max = 32,
-                    step = 2,
+                    min = 0, max = 20,
+                    step = 1,
                     get = { it.widgetCornerRadius },
                     set = { viewModel.set(Pref.widgetCornerRadius, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
