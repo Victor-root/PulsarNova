@@ -639,12 +639,8 @@
     <string name="dock_pages">Страницы док-панели</string>
     <string name="dock_bg_style">Фон док-панели</string>
     <string name="dock_bg_opacity">Непрозрачность фона</string>
-    <string name="dock_bg_radius">Радиус углов фона</string>
     <string name="dock_labels">Подписи иконок</string>
     <string name="dock_icon_scale">Размер иконок</string>
-    <string name="dock_bg_none">Нет</string>
-    <string name="dock_bg_rounded">Скруглённые углы</string>
-    <string name="dock_bg_square">Прямые углы</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
     <string name="color_hue">Цвет</string>

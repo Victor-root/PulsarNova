@@ -3,18 +3,17 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = DockBgStyle.Names::class)
-// Settings offer it as a switch: off is NONE, on is ROUNDED at the
-// Background radius (dockBgRadius). SQUARE is what a dock set before the
-// switch keeps until its radius is changed, and draws at radius 0.
+// Whether the dock has a background; its corners are dockBgCorners.
 enum class DockBgStyle {
     NONE,
-    ROUNDED,
-    SQUARE;
+    ON;
 
     // Its name in the store and in a backup, read back leniently.
-    // Pill was removed; a dock that had it keeps a background, rounded.
+    // Pill, Rounded and Square were told apart by the corner radius the
+    // dock then had, now a setting of its own.
     object Names : SettingEnumSerializer<DockBgStyle>(
-        "DockBgStyle", entries, NONE, aliases = mapOf("PILL" to ROUNDED)
+        "DockBgStyle", entries, NONE,
+        aliases = mapOf("PILL" to ON, "ROUNDED" to ON, "SQUARE" to ON)
     )
 
     companion object {

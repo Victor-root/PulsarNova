@@ -125,6 +125,7 @@ import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
@@ -2497,7 +2498,7 @@ class LauncherActivity :
 
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
-            prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
+            prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgCorners,
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId,
@@ -2698,23 +2699,11 @@ class LauncherActivity :
         )
         val resolvedDock = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
-        binding.dockBar.background = when (prefs.dockBgStyle) {
-            DockBgStyle.NONE -> null
-            DockBgStyle.ROUNDED -> dockBackgroundDrawable(
-                resolvedDock, dp(prefs.dockBgRadius).toFloat(), dockBehindNav || dockFullBleed
-            )
-            DockBgStyle.SQUARE -> dockBackgroundDrawable(resolvedDock, 0f, dockBehindNav || dockFullBleed)
+        binding.dockBar.background = if (prefs.dockBgStyle == DockBgStyle.NONE) {
+            null
+        } else {
+            DockBackgroundDrawable.of(prefs, resolvedDock.surface, squareBottom = dockBehindNav || dockFullBleed)
         }
-    }
-
-    private fun dockBackgroundDrawable(
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
-        defaultRadius: Float,
-        squareBottom: Boolean = false
-    ): android.graphics.drawable.Drawable {
-        // Behind-nav squares the bottom corners of the default shape.
-        val radii = if (squareBottom) floatArrayOf(defaultRadius, defaultRadius, 0f, 0f) else null
-        return com.supernova.launcher.ui.theme.SurfaceShapes.background(resolved.surface, radii, defaultRadius)
     }
 
     private fun openDrawer(forSearch: Boolean = false) {

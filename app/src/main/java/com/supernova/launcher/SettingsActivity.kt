@@ -56,6 +56,7 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
+import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
@@ -535,6 +536,7 @@ class SettingsActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.labs_icon_cache_cleared, Toast.LENGTH_SHORT).show()
             },
             pickDesktopGrid = ::showDesktopGridDialog,
+            editDockCorners = ::showDockCornersEditor,
             editSearchChips = ::showSearchChipsEditor,
             pickDrawerGrid = ::showDrawerGridDialog,
             editFolderIcon = ::showFolderIconEditor,
@@ -1633,12 +1635,35 @@ class SettingsActivity : AppCompatActivity() {
         sheet.show()
     }
 
-    // Per-corner editor for the CUSTOM icon shape: a 0-100% stepper plus a
-    // Round/Squircle/Cut toggle per corner, previewed live. OK commits both
-    // the spec and iconShape=CUSTOM together.
+    // Per-corner editor for the CUSTOM icon shape: OK commits both the spec
+    // and iconShape=CUSTOM together.
     private fun showCustomShapeEditor() {
+        showCornersEditor(
+            R.string.custom_shape_title, CustomShapeSpec.decode(viewModel.state.value.prefs.iconShapeCustom), false
+        ) {
+            viewModel.set(Pref.iconShapeCustom, it.encode())
+            viewModel.setIconShape(IconShape.CUSTOM)
+        }
+    }
+
+    private fun showDockCornersEditor() {
+        showCornersEditor(R.string.dock_bg_corners, DockBackgroundDrawable.spec(viewModel.state.value.prefs), true) {
+            viewModel.set(Pref.dockBgCorners, it.encode())
+        }
+    }
+
+    // A 0-100% stepper plus a Round/Squircle/Cut toggle per corner, previewed
+    // live; only OK commits. The preview is the icon's square, or the dock's
+    // wide plate.
+    private fun showCornersEditor(title: Int, spec: CustomShapeSpec, dock: Boolean, commit: (CustomShapeSpec) -> Unit) {
         val dialogBinding = DialogCustomShapeBinding.inflate(layoutInflater)
-        val spec = CustomShapeSpec.decode(viewModel.state.value.prefs.iconShapeCustom)
+        dialogBinding.shapePreview.dock = dock
+        if (dock) {
+            dialogBinding.shapePreview.updateLayoutParams {
+                width = dp(DOCK_PREVIEW_WIDTH_DP)
+                height = dp(DOCK_PREVIEW_HEIGHT_DP)
+            }
+        }
         // Working state, indexed in spec order [TL, TR, BR, BL].
         val radii = intArrayOf(spec.radiusAt(0), spec.radiusAt(1), spec.radiusAt(2), spec.radiusAt(3))
         val cuts = arrayOf(spec.cutAt(0), spec.cutAt(1), spec.cutAt(2), spec.cutAt(3))
@@ -1685,12 +1710,9 @@ class SettingsActivity : AppCompatActivity() {
         refresh()
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.custom_shape_title)
+            .setTitle(title)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(Pref.iconShapeCustom, current().encode())
-                viewModel.setIconShape(IconShape.CUSTOM)
-            }
+            .setPositiveButton(R.string.ok) { _, _ -> commit(current()) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -2737,6 +2759,8 @@ class SettingsActivity : AppCompatActivity() {
 
         // Corner radius stepper increment in the custom shape editor.
         private const val RADIUS_STEP = 5
+        private const val DOCK_PREVIEW_WIDTH_DP = 240
+        private const val DOCK_PREVIEW_HEIGHT_DP = 64
 
         // A permission refusal quicker than this never showed a dialog.
         private const val NO_DIALOG_MS = 400L

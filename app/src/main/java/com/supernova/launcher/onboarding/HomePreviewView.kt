@@ -16,6 +16,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.LabelContext
@@ -147,15 +148,11 @@ class HomePreviewView @JvmOverloads constructor(
         if (prefs.dockBgStyle != DockBgStyle.NONE) {
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
             val alpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha ?: prefs.dockBgOpacity
-            val radius = when (prefs.dockBgStyle) {
-                DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
-                else -> 0f
-            }
             val plate = View(context)
-            plate.background = GradientDrawable().apply {
-                cornerRadius = radius
-                setColor(((alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt() shl ALPHA_SHIFT) or (surface.surface and RGB))
-            }
+            plate.background = DockBackgroundDrawable.of(
+                prefs, ((alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt() shl ALPHA_SHIFT) or (surface.surface and RGB),
+                squareBottom = false
+            )
             addAt(plate, side.toFloat(), top.toFloat(), width.toFloat(), height.toFloat())
         }
         val count = prefs.dockCount.coerceAtLeast(1)

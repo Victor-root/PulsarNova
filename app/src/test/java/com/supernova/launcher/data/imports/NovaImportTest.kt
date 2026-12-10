@@ -1,6 +1,7 @@
 package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SearchWindowMode
@@ -204,16 +205,27 @@ class NovaImportTest {
         val rounded = "true:{{2:SQUIRCLE}:$corners}:0:false"
         val off = "false:{{0:ROUND}:{0:ROUND}:{0:ROUND}:{0:ROUND}:true:{0.0:0.0:0.0:0.0:0.0:0.0:0.0:0.0}}:0:false"
         applied("dock_background" to on).let {
-            assertEquals(DockBgStyle.SQUARE, it.dockBgStyle)
+            assertEquals(DockBgStyle.ON, it.dockBgStyle)
+            assertEquals(CustomShapeSpec.SQUARE, CustomShapeSpec.decode(it.dockBgCorners))
             assertTrue(it.dockBgPadding)
             assertTrue(it.dockBgBehindNav)
         }
         applied("dock_background" to rounded).let {
-            assertEquals(DockBgStyle.ROUNDED, it.dockBgStyle)
+            assertEquals(DockBgStyle.ON, it.dockBgStyle)
+            assertEquals(
+                CustomShapeSpec(listOf(2, 0, 0, 0), listOf("SQUIRCLE", "ROUND", "ROUND", "ROUND")),
+                CustomShapeSpec.decode(it.dockBgCorners)
+            )
             assertFalse(it.dockBgPadding)
             assertFalse(it.dockBgBehindNav)
         }
         assertEquals(DockBgStyle.NONE, applied("dock_background" to off).dockBgStyle)
+        val floats = "{0.0:0.0:0.0:0.0:0.0:0.0:0.0:0.0}"
+        val shaped = "true:{{50:CROP}:{100:SQUIRCLE}:{25:ROUND}:{0:ROUND}:false:$floats}:0:false"
+        assertEquals(
+            CustomShapeSpec(listOf(50, 100, 25, 0), listOf("CUT", "SQUIRCLE", "ROUND", "ROUND")),
+            CustomShapeSpec.decode(applied("dock_background" to shaped).dockBgCorners)
+        )
         val flags = applied(
             "dock_pages_count" to "3", "dock_infinite_scroll" to "true", "dock_overlay" to "true",
             "dock_autoclose" to "true", "dock_remember_position" to "true"

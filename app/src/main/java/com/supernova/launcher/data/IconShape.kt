@@ -32,9 +32,6 @@ enum class IconShape {
     companion object {
         fun fromName(name: String): IconShape = Names.parse(name)
 
-        // Cubic handle length approximating a quarter circle.
-        private const val CIRCLE_HANDLE = 0.5523f
-
         // A squircle's handle, as a share of the way from a curve's end
         // to the corner it rounds. 0.55 - what both squircles used - is
         // the circle's own constant, so Squircle drew a plain circle and a
@@ -245,51 +242,14 @@ enum class IconShape {
     }
 
     // The CUSTOM shape: each corner applies its own radius (percent of the
-    // half-size) and curve style. ROUND is a circular cubic, SQUIRCLE pulls
-    // its handles with the 0.55 factor, CUT is a straight chamfer.
+    // half-size) and curve style (CornerPath).
     private fun addCustom(path: Path, size: Float, spec: CustomShapeSpec) {
         val half = size * 0.5f
-        val rTl = spec.radiusAt(0) / 100f * half
-        val rTr = spec.radiusAt(1) / 100f * half
-        val rBr = spec.radiusAt(2) / 100f * half
-        val rBl = spec.radiusAt(3) / 100f * half
-
-        // Current path point (the corner entry A), tracked so each corner can
-        // aim its handles from A and B toward the vertex V.
-        var ax = rTl
-        var ay = 0f
-
-        fun lineTo(x: Float, y: Float) {
-            path.lineTo(x, y)
-            ax = x
-            ay = y
-        }
-
-        fun corner(vx: Float, vy: Float, bx: Float, by: Float, cut: CornerCut) {
-            when (cut) {
-                CornerCut.CUT -> path.lineTo(bx, by)
-                CornerCut.ROUND, CornerCut.SQUIRCLE -> {
-                    val h = if (cut == CornerCut.ROUND) CIRCLE_HANDLE else SQUIRCLE_HANDLE
-                    path.cubicTo(
-                        ax + (vx - ax) * h, ay + (vy - ay) * h,
-                        bx + (vx - bx) * h, by + (vy - by) * h,
-                        bx, by
-                    )
-                }
-            }
-            ax = bx
-            ay = by
-        }
-
-        path.moveTo(rTl, 0f)
-        lineTo(size - rTr, 0f)
-        corner(size, 0f, size, rTr, spec.cutAt(1))
-        lineTo(size, size - rBr)
-        corner(size, size, size - rBr, size, spec.cutAt(2))
-        lineTo(rBl, size)
-        corner(0f, size, 0f, size - rBl, spec.cutAt(3))
-        lineTo(0f, rTl)
-        corner(0f, 0f, rTl, 0f, spec.cutAt(0))
-        path.close()
+        CornerPath.add(
+            path, RectF(0f, 0f, size, size),
+            FloatArray(CustomShapeSpec.CORNERS) { spec.radiusAt(it) / 100f * half },
+            List(CustomShapeSpec.CORNERS, spec::cutAt),
+            SQUIRCLE_HANDLE
+        )
     }
 }

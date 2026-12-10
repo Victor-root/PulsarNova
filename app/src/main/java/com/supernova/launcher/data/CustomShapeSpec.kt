@@ -4,7 +4,7 @@ import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Per-corner curve style for the CUSTOM icon shape.
+// Per-corner curve style for the CUSTOM icon shape and the dock's background.
 enum class CornerCut {
     ROUND,
     SQUIRCLE,
@@ -16,9 +16,10 @@ enum class CornerCut {
     }
 }
 
-// The CUSTOM icon shape's configuration, persisted as JSON in the
-// iconShapeCustom pref. Corner order is [TL, TR, BR, BL]; radii are percents
-// of the icon's half-size. Cuts are stored as strings so a single bad value
+// Corner radii and styles, persisted as JSON: the CUSTOM icon shape's in the
+// iconShapeCustom pref (radii are percents of the icon's half-size), the dock
+// background's in dockBgCorners (percents of its height). Corner order is
+// [TL, TR, BR, BL]. Cuts are stored as strings so a single bad value
 // degrades to ROUND instead of failing the whole document.
 @Serializable
 data class CustomShapeSpec(
@@ -48,13 +49,14 @@ data class CustomShapeSpec(
             isLenient = true
         }
 
-        // Tolerant decode: blank or junk input yields the sensible default
-        // (25% rounded corners) rather than an error.
-        fun decode(raw: String): CustomShapeSpec {
-            if (raw.isBlank()) return CustomShapeSpec()
-            return runLogged("read custom icon shape") { json.decodeFromString(serializer(), raw) }
-                .getOrElse { return CustomShapeSpec() }
-                .sanitized()
+        val SQUARE = CustomShapeSpec(radii = List(CORNERS) { 0 })
+
+        // Tolerant decode: blank or junk input yields the fallback (by default
+        // 25% rounded corners) rather than an error.
+        fun decode(raw: String, fallback: CustomShapeSpec = CustomShapeSpec()): CustomShapeSpec {
+            if (raw.isBlank()) return fallback
+            return runLogged("read custom icon shape") { json.decodeFromString(serializer(), raw).sanitized() }
+                .getOrDefault(fallback)
         }
     }
 }

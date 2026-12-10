@@ -622,12 +622,8 @@
     <string name="dock_pages">Pagine del dock</string>
     <string name="dock_bg_style">Sfondo del dock</string>
     <string name="dock_bg_opacity">Opacità dello sfondo</string>
-    <string name="dock_bg_radius">Raggio dello sfondo</string>
     <string name="dock_labels">Etichette delle icone</string>
     <string name="dock_icon_scale">Dimensione delle icone</string>
-    <string name="dock_bg_none">Nessuno</string>
-    <string name="dock_bg_rounded">Rettangolo arrotondato</string>
-    <string name="dock_bg_square">Squadrato</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
     <string name="color_hue">Colore</string>

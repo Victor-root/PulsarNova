@@ -168,14 +168,15 @@ class PrefRegistryTest {
     private companion object {
         // key:NAME,NAME for each enum setting (a long one over several
         // entries). A constant renamed or removed turns the setting of
-        // everyone who chose it back to the default.
+        // everyone who chose it back to the default, unless an alias reads
+        // it (the dock background's Rounded and Square, DockBgStyleTest).
         const val NAMES_STORED_BY_0_1_8 = """
         scroll_effect:NONE,SIMPLE,ZOOM,ACCORDION,FLIP,DEPTH,CUBE,CARD_STACK,TABLET,REVOLVING_DOOR
         scroll_effect:FLIP_VERTICAL,IN_AND_OUT,GLASS,WIPE,ZOOM_FADE,THROW
         icon_shape:SYSTEM,CIRCLE,SQUIRCLE,ROUNDED_SQUARE,SQUARE,TEARDROP,HEXAGON,PEBBLE,VESSEL
         icon_shape:PENTAGON,HEXAGON_ROUNDED,HEPTAGON,OCTAGON,CROP,FLOWER,PLATFORM,CUSTOM
         page_indicator_style:NONE,DOTS,CIRCLE,LINE
-        dock_bg_style:NONE,ROUNDED,SQUARE
+        dock_bg_style:NONE
         drawer_style:VERTICAL_GRID,PAGED_GRID,VERTICAL_LIST
         drawer_page_effect:NONE,SIMPLE,ZOOM,ACCORDION,FLIP,DEPTH,CUBE,CARD_STACK,TABLET
         drawer_page_effect:REVOLVING_DOOR,FLIP_VERTICAL,IN_AND_OUT,GLASS,WIPE,ZOOM_FADE,THROW

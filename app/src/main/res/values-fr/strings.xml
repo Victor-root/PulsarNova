@@ -448,6 +448,7 @@
     <string name="corner_squircle">Squircle</string>
     <string name="corner_cut">Coupé</string>
     <string name="dock_bg_behind_nav">Afficher derrière la barre de navigation</string>
+    <string name="dock_bg_corners">Coins du fond</string>
     <string name="dock_bg_padding">Détacher l’arrière-plan des bords</string>
     <string name="folder_shadow">Ombre de la fenêtre</string>
     <string name="drawer_infinite_scroll">Défilement infini</string>
@@ -632,12 +633,8 @@
     <string name="dock_pages">Pages du dock</string>
     <string name="dock_bg_style">Arrière-plan du dock</string>
     <string name="dock_bg_opacity">Opacité de l’arrière-plan</string>
-    <string name="dock_bg_radius">Rayon de l’arrière-plan</string>
     <string name="dock_labels">Libellés des icônes</string>
     <string name="dock_icon_scale">Taille des icônes</string>
-    <string name="dock_bg_none">Aucun</string>
-    <string name="dock_bg_rounded">Rectangle arrondi</string>
-    <string name="dock_bg_square">Carré</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
     <string name="color_hue">Couleur</string>

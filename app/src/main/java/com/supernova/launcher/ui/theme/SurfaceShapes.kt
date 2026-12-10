@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import com.supernova.launcher.ui.DockBackgroundDrawable
 
 object SurfaceShapes {
 
@@ -24,6 +25,9 @@ object SurfaceShapes {
     // Re-colors a background made by background() in place, so callers don't
     // need to rebuild on alpha/color changes.
     fun setColor(drawable: Drawable?, color: Int) {
-        (drawable as? GradientDrawable)?.setColor(color)
+        when (drawable) {
+            is GradientDrawable -> drawable.setColor(color)
+            is DockBackgroundDrawable -> drawable.setColor(color)
+        }
     }
 }

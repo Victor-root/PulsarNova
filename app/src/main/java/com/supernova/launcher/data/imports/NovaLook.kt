@@ -1,5 +1,7 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.CornerCut
+import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.ReshapeLegacy
@@ -156,17 +158,16 @@ internal object NovaLook {
         )
     }
 
-    // "on:{{percent:shape}x4:...}:padding:draw behind the navigation bar". Its
-    // corners are separate and shaped; the dock here has one radius, so a
-    // background with square corners is square and any rounding is rounded.
+    // "on:{{percent:shape}x4:...}:padding:draw behind the navigation bar", the
+    // corners being top left, top right, bottom right, bottom left.
     private class DockBackground(raw: String) {
         private val fields = checkNotNull(DOCK_BACKGROUND.matchEntire(raw)).groupValues
-        private val square = CORNER.findAll(fields[CORNERS_FIELD]).take(CORNERS).all { it.groupValues[1] == "0" }
-        val style = when {
-            fields[ON_FIELD] != "true" -> DockBgStyle.NONE
-            square -> DockBgStyle.SQUARE
-            else -> DockBgStyle.ROUNDED
-        }
+        val style = if (fields[ON_FIELD] == "true") DockBgStyle.ON else DockBgStyle.NONE
+        private val found = CORNER.findAll(fields[CORNERS_FIELD]).take(CORNERS).map { it.groupValues }.toList()
+        val corners = CustomShapeSpec(
+            radii = found.map { it[1].toInt() },
+            cuts = found.map { (CORNER_CUTS[it[2]] ?: CornerCut.ROUND).name }
+        ).sanitized()
         val padded = fields[PADDING_FIELD] != "0"
         val behindNav = fields[BEHIND_NAV_FIELD] == "true"
 
@@ -188,6 +189,7 @@ internal object NovaLook {
             dockRememberPosition = nova["dock_remember_position"]?.toBooleanStrictOrNull()
                 ?: prefs.dockRememberPosition,
             dockBgStyle = background?.style ?: prefs.dockBgStyle,
+            dockBgCorners = background?.corners?.encode() ?: prefs.dockBgCorners,
             dockBgPadding = background?.padded ?: prefs.dockBgPadding,
             dockBgBehindNav = background?.behindNav ?: prefs.dockBgBehindNav
         )
@@ -262,7 +264,10 @@ internal object NovaLook {
     private const val PADDING_FIELD = 3
     private const val BEHIND_NAV_FIELD = 4
     private val DOCK_BACKGROUND = Regex("""(true|false):\{(.*)\}:(\d+):(true|false)""")
-    private val CORNER = Regex("""\{(\d+):[A-Z]+\}""")
+    private val CORNER = Regex("""\{(\d+):([A-Z]+)\}""")
+    private val CORNER_CUTS = mapOf(
+        "ROUND" to CornerCut.ROUND, "SQUIRCLE" to CornerCut.SQUIRCLE, "CROP" to CornerCut.CUT
+    )
     private val LAUNCH_ANIMATIONS = mapOf(
         "SYSTEM" to LaunchAnimation.SYSTEM,
         "PSEUDO_PIE" to LaunchAnimation.ADAPTIVE_ICON,

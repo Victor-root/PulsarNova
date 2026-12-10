@@ -14,6 +14,7 @@ import com.supernova.launcher.data.SearchWindowTab
 import kotlin.math.roundToInt
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.BadgeStyle
+import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FolderPreviewStyle
 import androidx.annotation.StringRes
@@ -77,6 +78,7 @@ object SettingsCatalogue {
         val exportIcons: () -> Unit = {},
         val managePermission: (LabsPermission) -> Unit = {},
         val pickDesktopGrid: () -> Unit = {},
+        val editDockCorners: () -> Unit = {},
         val editThemeSchedule: () -> Unit = {},
         val showLicense: () -> Unit = {},
         val showWhatsNew: () -> Unit = {},
@@ -651,7 +653,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.dock_bg_style,
                     get = { it.dockBgStyle != DockBgStyle.NONE },
-                    set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
+                    set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ON else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_bg_opacity,
@@ -662,22 +664,13 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                SettingItem.Slider(
-                    R.string.dock_bg_radius,
-                    min = 0, max = 24,
-                    get = { if (it.dockBgStyle == DockBgStyle.SQUARE) 0 else it.dockBgRadius },
-                    // A square dock from before the switch becomes a rounded
-                    // one at the radius picked.
-                    set = {
-                        viewModel.setAll(
-                            listOf(
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgRadius, it),
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
-                            )
-                        )
+                SettingItem.Row(
+                    R.string.dock_bg_corners,
+                    subtitle = { prefs ->
+                        DockBackgroundDrawable.spec(prefs).radii
+                            .joinToString { context.getString(R.string.opacity_percent, it) }
                     },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(dockBgRadius = v, dockBgStyle = DockBgStyle.ROUNDED) }
+                    onClick = actions.editDockCorners
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,

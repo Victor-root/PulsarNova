@@ -16,6 +16,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
+import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
@@ -316,8 +317,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
             surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
         )
-        // The radius bar ticks here too.
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) roundDock(dp(prefs.dockBgRadius).toFloat())
+        (surfaceBg as? DockBackgroundDrawable)?.setSpec(DockBackgroundDrawable.spec(prefs))
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
         }
@@ -338,15 +338,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         return IconFitRoom.desktopFitScale(
             cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(HOME_ITEM_PADDING_DP)
         )
-    }
-
-    private fun roundDock(radius: Float) {
-        val bg = surfaceBg as? GradientDrawable ?: return
-        if (dockSquareBottom) {
-            bg.cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        } else {
-            bg.cornerRadius = radius
-        }
     }
 
     private fun tickFolder(prefs: LauncherPrefs) {
@@ -805,19 +796,14 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // The dock's background, its bottom corners square when it runs to the
-    // edges (LauncherActivity.dockBackgroundDrawable).
+    // edges.
     private fun dockBackground(
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface
-    ): Drawable? {
-        val radius = when (prefs.dockBgStyle) {
-            DockBgStyle.NONE -> return null
-            DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
-            DockBgStyle.SQUARE -> 0f
-        }
-        return com.supernova.launcher.ui.theme.SurfaceShapes.background(
-            resolved.surface, if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null, radius
-        )
+    ): Drawable? = if (prefs.dockBgStyle == DockBgStyle.NONE) {
+        null
+    } else {
+        DockBackgroundDrawable.of(prefs, resolved.surface, dockSquareBottom)
     }
 
     // The navigation bar's height, which the dock clears or runs under.

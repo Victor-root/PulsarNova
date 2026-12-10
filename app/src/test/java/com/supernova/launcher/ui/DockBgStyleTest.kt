@@ -5,16 +5,14 @@ import org.junit.Test
 
 class DockBgStyleTest {
 
-    // A dock saved with the removed Pill style keeps a background.
+    // A dock saved with a removed or radius-told style keeps a background.
     @Test
-    fun removedPillReadsAsRounded() {
-        assertEquals(DockBgStyle.ROUNDED, DockBgStyle.fromName("PILL"))
-        assertEquals(DockBgStyle.ROUNDED, DockBgStyle.fromName("pill"))
+    fun removedStylesReadAsOn() {
+        listOf("PILL", "pill", "ROUNDED", "SQUARE").forEach { assertEquals(DockBgStyle.ON, DockBgStyle.fromName(it)) }
     }
 
     @Test
     fun unknownStillFallsBackToNone() {
         assertEquals(DockBgStyle.NONE, DockBgStyle.fromName("SPARKLY"))
-        assertEquals(DockBgStyle.SQUARE, DockBgStyle.fromName("SQUARE"))
     }
 }
