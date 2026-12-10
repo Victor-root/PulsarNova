@@ -27,7 +27,7 @@ internal object NovaDrawerLook {
         drawerTransition = DRAWER_TRANSITIONS[nova["drawer_animation"]] ?: prefs.drawerTransition,
         drawerTabBar = DrawerTabBar.entries.firstOrNull { it.name == nova["drawer_tabbar_position"] }
             ?: prefs.drawerTabBar,
-        drawerPageEffect = ScrollEffect.entries.firstOrNull { it.name == nova["drawer_scroll_effect"] }
+        drawerPageEffect = ScrollEffect.fromImport(nova["drawer_scroll_effect"])
             ?: prefs.drawerPageEffect,
         drawerEvenRows = true,
         // Off as in the reference, whose backup has no entry for it.

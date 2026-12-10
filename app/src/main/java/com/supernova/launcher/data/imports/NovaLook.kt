@@ -140,7 +140,7 @@ internal object NovaLook {
             desktopPaddingH = 0.takeIf { nova["desktop_width_margin"] == NONE } ?: prefs.desktopPaddingH,
             desktopPaddingV = 0,
             iconSwipeIndicator = false,
-            scrollEffect = ScrollEffect.entries.firstOrNull { it.name == nova["scroll_effect"] } ?: prefs.scrollEffect,
+            scrollEffect = ScrollEffect.fromImport(nova["scroll_effect"]) ?: prefs.scrollEffect,
             wallpaperScrollMode = nova["wallpaper_scrolling"]
                 ?.takeIf { raw -> WallpaperScrollMode.entries.any { it.name == raw } }
                 ?: prefs.wallpaperScrollMode,

@@ -1503,7 +1503,7 @@ class LauncherActivity :
                 // once and transforms the texture, instead of re-rasterising
                 // every icon and widget on every frame. Dropped again at rest
                 // so widgets and badges keep repainting normally.
-                setPageHardwareLayers(!idle && appliedScrollEffect != ScrollEffect.NONE)
+                setPageHardwareLayers(!idle && appliedScrollEffect?.isPlain == false)
                 if (idle) {
                     workspaceAdapter.onPagerIdle(binding.workspacePager)
                     removeEmptyPages()

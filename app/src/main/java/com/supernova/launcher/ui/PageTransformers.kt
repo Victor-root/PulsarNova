@@ -5,6 +5,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 @kotlinx.serialization.Serializable(with = ScrollEffect.Names::class)
@@ -29,8 +30,18 @@ enum class ScrollEffect {
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<ScrollEffect>("ScrollEffect", entries, NONE)
 
+    // A plain slide: the pages are not transformed.
+    val isPlain get() = this == NONE || this == SIMPLE
+
     companion object {
         fun fromName(name: String): ScrollEffect = Names.parse(name)
+
+        // The reference writes two names without their underscore.
+        fun fromImport(raw: String?): ScrollEffect? = when (raw) {
+            "CARDSTACK" -> CARD_STACK
+            "ZOOMFADE" -> ZOOM_FADE
+            else -> entries.firstOrNull { it.name == raw }
+        }
     }
 }
 
@@ -38,8 +49,7 @@ object PageTransformers {
 
     fun forEffect(effect: ScrollEffect): ViewPager2.PageTransformer? {
         val transform: (View, Float) -> Unit = when (effect) {
-            ScrollEffect.NONE -> return null
-            ScrollEffect.SIMPLE -> ::simple
+            ScrollEffect.NONE, ScrollEffect.SIMPLE -> return null
             ScrollEffect.ZOOM -> ::zoom
             ScrollEffect.ACCORDION -> ::accordion
             ScrollEffect.FLIP -> ::flip
@@ -74,7 +84,7 @@ object PageTransformers {
                 resetTransforms(page)
                 page.alpha = 0f
             } else {
-                page.alpha = 1f
+                resetTransforms(page)
                 transform(page, position)
             }
         }
@@ -101,15 +111,6 @@ object PageTransformers {
         page.clipBounds = null
     }
 
-    private fun simple(page: View, position: Float) {
-        // The outgoing page lags the finger a little and the incoming one
-        // leads, most at mid-swipe; both sit exactly a page apart at the
-        // ends. A lag proportional to the position alone left each
-        // neighbour 15% into the screen at rest, its edge column showing.
-        page.translationX = -position * (1 - abs(position)) * page.width * SIMPLE_PARALLAX * 2
-        page.alpha = 1f
-    }
-
     private fun zoom(page: View, position: Float) {
         val scale = max(MIN_SCALE, 1 - abs(position))
         page.scaleX = scale
@@ -117,10 +118,15 @@ object PageTransformers {
         page.alpha = max(MIN_ALPHA, 1 - abs(position))
     }
 
+    // Pages whose slide is cancelled stay where they are; the pager's own
+    // offset is position * width.
+    private fun hold(page: View, position: Float) {
+        page.translationX = -position * page.width
+    }
+
     private fun accordion(page: View, position: Float) {
         page.pivotX = if (position < 0) page.width.toFloat() else 0f
         page.scaleX = 1 - abs(position)
-        page.alpha = max(MIN_ALPHA, 1 - abs(position))
     }
 
     private fun flip(page: View, position: Float) {
@@ -161,23 +167,23 @@ object PageTransformers {
         page.rotationY = 90f * position
     }
 
+    // The page waiting on the right of the one in view: held, shrinking and
+    // fading as it moves away, under the page that slides over it.
+    private fun stackBeneath(page: View, position: Float) {
+        hold(page, position)
+        val z = (1f - STACK_FOCUS / (STACK_FOCUS + position)) / (1f - STACK_FOCUS / (STACK_FOCUS + 1f))
+        val scale = 1f - STACK_SHRINK * z
+        page.scaleX = scale
+        page.scaleY = scale
+        page.alpha = (1f - position).pow(STACK_ALPHA_POWER)
+        page.translationZ = -1f
+    }
+
     private fun cardStack(page: View, position: Float) {
         if (position <= 0f) {
-            // Outgoing holds still and fades while the incoming card covers
-            // it. A home page is see-through, so it must be gone once
-            // covered, not merely dimmed.
-            page.translationX = -position * page.width
             page.translationZ = 0f
-            page.alpha = (1f + position).coerceIn(0f, 1f)
-            val scale = 1f + position * CARD_SHRINK
-            page.scaleX = scale
-            page.scaleY = scale
         } else {
-            page.translationX = 0f
-            page.translationZ = 1f
-            page.alpha = 1f
-            page.scaleX = 1f
-            page.scaleY = 1f
+            stackBeneath(page, position)
         }
     }
 
@@ -214,23 +220,17 @@ object PageTransformers {
     }
 
     private fun inAndOut(page: View, position: Float) {
-        val f = abs(position).coerceAtMost(1f)
-        // 0 at rest and at the neighbour slot, deepest mid-transition.
-        val dip = 1f - abs(1f - 2f * f)
-        val scale = 1f - IN_OUT_DEPTH * dip
-        page.scaleX = scale
-        page.scaleY = scale
-        page.alpha = 1f
+        accordion(page, position)
+        page.pivotY = page.height / 2f
+        page.scaleY = page.scaleX
     }
 
     private fun glass(page: View, position: Float) {
-        // Static cross-fade; the incoming pane settles down from a scale-up.
-        page.translationX = -position * page.width
-        page.alpha = max(0f, 1f - abs(position))
-        val scale = if (position > 0f) 1f + GLASS_SCALE * position else 1f
-        page.scaleX = scale
-        page.scaleY = scale
-        page.translationZ = if (position > 0f) 1f else 0f
+        val f = abs(position)
+        page.translationX = -position * page.width * GLASS_DRIFT
+        page.scaleX = 1f - GLASS_SHRINK * f
+        page.scaleY = page.scaleX
+        page.alpha = 1f - GLASS_FADE * f
     }
 
     private fun wipe(page: View, position: Float) {
@@ -253,43 +253,32 @@ object PageTransformers {
     }
 
     private fun zoomFade(page: View, position: Float) {
-        val f = abs(position).coerceAtMost(1f)
-        val scale = 1f - ZOOM_FADE_DEPTH * f
-        page.scaleX = scale
-        page.scaleY = scale
-        page.alpha = 1f - f
+        hold(page, position)
+        page.alpha = 1f - abs(position)
     }
 
     private fun throwAway(page: View, position: Float) {
         if (position <= 0f) {
-            // Outgoing flies up and away with a tilt, above the incoming
-            // page, which slides in flat underneath.
-            page.translationX = -position * page.width * THROW_HOLD
-            page.translationY = position * page.height * THROW_LIFT
-            page.translationZ = 1f
+            // Outgoing turns about its centre as it slides, over the incoming
+            // page, which waits beneath it.
             page.rotation = THROW_ROTATION * position
-            page.alpha = max(0f, 1f + position)
+            page.translationZ = 1f
         } else {
-            page.translationX = 0f
-            page.translationY = 0f
-            page.translationZ = 0f
-            page.rotation = 0f
-            page.alpha = 1f
+            stackBeneath(page, position)
         }
     }
 
     private const val MIN_SCALE = 0.72f
     private const val MIN_ALPHA = 0.35f
     private const val FLIP_CAMERA_DISTANCE = 12000f
-    private const val SIMPLE_PARALLAX = 0.15f
-    private const val CARD_SHRINK = 0.06f
     private const val TABLET_ANGLE = 20f
     private const val TABLET_CAMERA_PAGES = 1.5f
     private const val CAMERA_UNITS_PER_INCH = 72f
-    private const val IN_OUT_DEPTH = 0.3f
-    private const val GLASS_SCALE = 0.08f
-    private const val ZOOM_FADE_DEPTH = 0.25f
-    private const val THROW_HOLD = 0.5f
-    private const val THROW_LIFT = 0.7f
-    private const val THROW_ROTATION = 20f
+    private const val GLASS_SHRINK = 0.33f
+    private const val GLASS_DRIFT = 0.93f
+    private const val GLASS_FADE = 0.2f
+    private const val STACK_FOCUS = 0.5f
+    private const val STACK_SHRINK = 0.26f
+    private const val STACK_ALPHA_POWER = 1.8f
+    private const val THROW_ROTATION = 172f
 }
