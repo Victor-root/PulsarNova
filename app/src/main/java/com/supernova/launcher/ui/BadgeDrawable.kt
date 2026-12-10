@@ -9,7 +9,6 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.SettingEnumSerializer
@@ -84,7 +83,6 @@ class BadgeDrawable(
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = spec.textColor
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(LIGHT_FAMILY, Typeface.NORMAL)
     }
     private val face: Bitmap? = face.takeIf { spec.style == BadgeStyle.DYNAMIC }
     private val faceMatrix = Matrix()
@@ -144,14 +142,14 @@ class BadgeDrawable(
     }
 
     // A pill as tall as the badge, widening with the digits, its corners from
-    // square to round and its outline a ring inside its edge. On the right
-    // it grows mostly to the left, hung from a point four fifths along it;
-    // on the left, the mirror.
+    // square to round and its outline a ring inside its edge. It widens round
+    // its centre, but stays within the room the icon's cell leaves it.
     private fun drawCount(canvas: Canvas, cx: Float, cy: Float, height: Float) {
         textPaint.textSize = height * TEXT_SIZE_RATIO
         val width = maxOf(height, textPaint.measureText(label) + height * TEXT_PADDING)
-        val hang = height * HANG_OFFSET
-        val left = if (onRight) cx + hang - width * HANG_FRACTION else cx - hang - width * (1f - HANG_FRACTION)
+        val reach = min(bounds.width(), bounds.height()) * CELL_REACH
+        val room = bounds.exactCenterX() + reach
+        val left = minOf(maxOf(cx - width / 2f, bounds.exactCenterX() - reach), room - width)
         pill.set(left, cy - height / 2f, left + width, cy + height / 2f)
         val corner = height / 2f * spec.cornerFraction.coerceIn(0f, 1f)
         val ring = if (spec.outline) OUTLINE_WIDTH_DP * density else 0f
@@ -192,16 +190,14 @@ class BadgeDrawable(
         const val DEFAULT_NUMERIC_COLOR = 0xDCFFFFFF.toInt()
         const val DEFAULT_TEXT_COLOR = 0xFF535353.toInt()
         private const val OUTLINE_COLOR = 0xDCFFFFFF.toInt()
-        private const val LIGHT_FAMILY = "sans-serif-light"
         // At the smallest size, as fractions of the icon: the badge's width
         // (a dot takes DOT_SHARE of it), and how far in from the icon's
         // corner its centre sits.
         private const val TOTAL_RATIO = 0.351f
         private const val DOT_SHARE = 2f / 3f
         private const val CENTRE_OFFSET = 0.354f
-        // A pill's anchor, as fractions of its height and of its width.
-        private const val HANG_OFFSET = 0.3f
-        private const val HANG_FRACTION = 0.8f
+        // How far from the icon's centre, as a fraction of it, a pill may reach.
+        private const val CELL_REACH = 0.576f
         private const val OUTLINE_WIDTH_DP = 5f / 3f
         private const val TEXT_SIZE_RATIO = 0.657f
         private const val TEXT_PADDING = 0.567f
