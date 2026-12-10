@@ -124,28 +124,24 @@ class NovaImportTest {
                     "flingDownIntent" to "ECOVACS\$${app("x.x/.X")}"
                 ),
                 row(11, 0, 10, "rank" to 0L, "intent" to app("a.a/.A")),
-                row(12, 0, 10, "rank" to 1L, "intent" to app("z.z/.Z")),
                 // Cached drawing only: the grid shows; a swipe up opens the first item.
                 row(
                     20, 2, -100, "screen" to 3L, "cellX" to 1.0, "cellY" to 0.0, "title" to "Grid",
                     "novaFlags" to 2L, "icon" to byteArrayOf(1), "flingUpIntent" to action("FIRST_ITEM_IN_FOLDER")
                 ),
                 row(21, 0, 20, "rank" to 0L, "intent" to app("b.b/.B")),
-                row(22, 0, 20, "rank" to 1L, "intent" to app("z.z/.Z")),
                 // An icon the user picked, opening on a swipe.
                 row(
                     30, 2, -100, "screen" to 3L, "cellX" to 2.0, "cellY" to 0.0, "novaFlags" to 7L,
                     "icon" to byteArrayOf(1)
                 ),
                 row(31, 0, 30, "rank" to 0L, "intent" to app("c.c/.C")),
-                row(32, 0, 30, "rank" to 1L, "intent" to app("z.z/.Z")),
                 // Opens on a tap whatever its options say.
                 row(
                     40, 2, -100, "screen" to 3L, "cellX" to 3.0, "cellY" to 0.0, "title" to "Remotes",
                     "options" to 8L, "novaFlags" to 2L
                 ),
-                row(41, 0, 40, "rank" to 0L, "intent" to app("d.d/.D")),
-                row(42, 0, 40, "rank" to 1L, "intent" to app("z.z/.Z"))
+                row(41, 0, 40, "rank" to 0L, "intent" to app("d.d/.D"))
             )
         )
         val folders = result.items.filter { it.itemType == ItemType.FOLDER }.associateBy { it.label }
@@ -167,6 +163,7 @@ class NovaImportTest {
     }
 
     @Test
+<<<<<<< HEAD
     fun aFolderHoldingOneItemIsThatItem() {
         val result = convert(
             listOf(
@@ -238,6 +235,8 @@ class NovaImportTest {
     }
 
     @Test
+=======
+>>>>>>> parent of 4a210db (Home screen: pinned shortcuts their app no longer has are dropped, and a folder left with one item (or imported with one) is that item, as in the reference)
     fun lookComesOver() {
         val prefs = convert(listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))).prefs
         assertEquals(1.3030567f, prefs.iconScale)

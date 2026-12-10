@@ -1812,14 +1812,13 @@ class LauncherViewModel(
 
     // Once per session, with the real layout loaded: the home screen's app
     // shortcuts pinned again where a pin went missing - a layout restored
-    // before this launcher held the home role couldn't pin them then. Those
-    // their app no longer has leave the home screen.
+    // before this launcher held the home role couldn't pin them then.
     fun repinShortcutsOnce() {
         if (shortcutsRepinned) return
         shortcutsRepinned = true
         val items = state.value.model.items
         viewModelScope.launch(Dispatchers.IO) {
-            repository.repinShortcuts(items)
+            com.supernova.launcher.data.ShortcutPins.repin(getApplication(), items)
         }
     }
 

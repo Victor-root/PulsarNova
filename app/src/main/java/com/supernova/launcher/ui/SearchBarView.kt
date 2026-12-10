@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -10,7 +9,6 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -171,16 +169,18 @@ class SearchBarView @JvmOverloads constructor(
     // The logo on the left: the magnifier, the Google mark or the app search
     // mark, in the text colour or in their own.
     private fun showLogo(logo: SearchBarLogo, resolved: ResolvedSurface, monochrome: Boolean) {
-        ImageViewCompat.setImageTintList(searchIcon, null)
         setPaddingRelative(dp(if (logo == SearchBarLogo.APPS) APPS_LOGO_PAD_DP else LOGO_PAD_DP), 0, dp(END_PAD_DP), 0)
+        // A colour filter, not an image tint: a tint list, even a cleared one,
+        // is passed to every layer of the app search mark and wipes theirs.
+        searchIcon.clearColorFilter()
         when (logo) {
             SearchBarLogo.SEARCH -> {
                 searchIcon.setImageResource(R.drawable.ic_search)
-                ImageViewCompat.setImageTintList(searchIcon, ColorStateList.valueOf(resolved.text))
+                searchIcon.setColorFilter(resolved.text)
             }
             SearchBarLogo.GOOGLE -> {
                 searchIcon.setImageResource(R.drawable.ic_bar_google)
-                if (monochrome) ImageViewCompat.setImageTintList(searchIcon, ColorStateList.valueOf(resolved.text))
+                if (monochrome) searchIcon.setColorFilter(resolved.text)
             }
             SearchBarLogo.APPS ->
                 searchIcon.setImageDrawable(HomeBarButtons.appSearchLogo(context, resolved, monochrome))

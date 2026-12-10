@@ -460,13 +460,6 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> ItemRemoval.removed(current, itemId) }
     }
 
-    // The app shortcuts of these items pinned again, and the items dropped
-    // whose shortcut their app no longer has.
-    suspend fun repinShortcuts(items: List<LauncherItem>) {
-        val gone = ShortcutPins.repin(context, items).map { it.id }
-        if (gone.isNotEmpty()) mutate { current -> gone.fold(current, ItemRemoval::removed) }
-    }
-
     // Undo for a removal: re-adds the captured items verbatim. The first
     // workspace item goes back to its original cell when free, else the
     // nearest free cell; folder members re-attach by their kept folderId.
@@ -1140,7 +1133,7 @@ class LauncherRepository(private val context: Context) {
                 prefs.remove(StoreKeys.retiredFolderSortAz)
             }
         }
-        repinShortcuts(model.items)
+        ShortcutPins.repin(context, model.items)
     }
 
     // The fresh-install layout (see DefaultLayoutBuilder), written only into a
