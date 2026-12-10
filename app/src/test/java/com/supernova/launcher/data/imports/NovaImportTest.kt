@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.SearchBarConfig
@@ -224,6 +225,8 @@ class NovaImportTest {
         val prefs = convert(listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))).prefs
         assertEquals(1.3030567f, prefs.iconScale)
         assertEquals(24, prefs.popupCornerRadius)
+        assertEquals(PopupMenuStyle.PILLS, prefs.popupStyle)
+        assertFalse(prefs.popupGroupShortcuts)
         assertEquals(13, prefs.labelSize)
         assertTrue(prefs.labelShadow)
         assertFalse(prefs.labelSingleLine)
@@ -280,6 +283,23 @@ class NovaImportTest {
         assertEquals(IndicatorStyle.DOTS, shape("DOT"))
         assertEquals(IndicatorStyle.CIRCLE, shape("CIRCLE"))
         assertEquals(IndicatorStyle.LINE, shape("LINE"))
+    }
+
+    private fun popup(config: String) =
+        NovaLook.applied(mapOf("popup_menu_style_config" to config), LauncherPrefs())
+
+    @Test
+    fun popupMenuWithItsCardIsOneSlabAndWithoutItBubbles() {
+        assertEquals(PopupMenuStyle.BLOCK, popup("true:false:8:-1:262914").popupStyle)
+        assertEquals(PopupMenuStyle.PILLS, popup("false:false:8:-1:262914").popupStyle)
+        assertEquals(PopupMenuStyle.BLOCK, NovaLook.applied(emptyMap(), LauncherPrefs()).popupStyle)
+    }
+
+    @Test
+    fun popupMenuGroupingAndRadiusComeOver() {
+        val grouped = popup("true:true:12:-1:262914")
+        assertTrue(grouped.popupGroupShortcuts)
+        assertEquals(12, grouped.popupCornerRadius)
     }
 
     private fun colours(vararg more: Pair<String, String>) =

@@ -16,6 +16,7 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.SearchBarConfig
@@ -96,12 +97,18 @@ internal object NovaLook {
         return config.encode()
     }
 
-    // The popup menu: "card:group shortcuts:corner radius:...". Only its
-    // corner radius is carried over; its card and group switches are the
-    // menu's look, which this launcher draws its own way.
+    // The popup menu: "card:group shortcuts:corner radius:...". Without its
+    // card, the menu is a bubble to each row. The colours are the popup
+    // surface's, imported with the others.
     private fun popup(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
-        val radius = nova["popup_menu_style_config"]?.split(':')?.getOrNull(POPUP_RADIUS)?.toIntOrNull()
-        return prefs.copy(popupCornerRadius = radius?.let(Pref.popupCornerRadius::clamped) ?: prefs.popupCornerRadius)
+        val config = nova["popup_menu_style_config"]?.split(':') ?: return prefs
+        val card = config.getOrNull(POPUP_CARD)?.toBooleanStrictOrNull()
+        val radius = config.getOrNull(POPUP_RADIUS)?.toIntOrNull()
+        return prefs.copy(
+            popupStyle = card?.let { if (it) PopupMenuStyle.BLOCK else PopupMenuStyle.PILLS } ?: prefs.popupStyle,
+            popupGroupShortcuts = config.getOrNull(POPUP_GROUP)?.toBooleanStrictOrNull() ?: prefs.popupGroupShortcuts,
+            popupCornerRadius = radius?.let(Pref.popupCornerRadius::clamped) ?: prefs.popupCornerRadius
+        )
     }
 
     // The window: "mode:alpha:color:radius:shadow:name:rows:columns:scroll:...";
@@ -269,6 +276,8 @@ internal object NovaLook {
     private const val MARGIN_STEP_DP = 4
     private const val XLARGE_STEPS = 6
     private const val DOCK_WIDTH_FACTOR = 1.5f
+    private const val POPUP_CARD = 0
+    private const val POPUP_GROUP = 1
     private const val POPUP_RADIUS = 2
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
