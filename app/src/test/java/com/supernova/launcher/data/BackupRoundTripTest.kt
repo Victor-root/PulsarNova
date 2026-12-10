@@ -81,7 +81,7 @@ class BackupRoundTripTest {
         pageIndicatorColor = "#FF1E88E5",
         showScrims = true,
         wallpaperZoom = false,
-        autoAddApps = false,
+        autoAddApps = true,
         labelFont = LabelFont.SERIF,
         labelConfig = """{"dock":{"size":10},"folder":{"shadow":true}}""",
         labelSingleLine = false,
