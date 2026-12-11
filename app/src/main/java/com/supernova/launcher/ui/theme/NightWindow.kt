@@ -5,9 +5,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-// When Night mode's Auto is dark today: from sunset to sunrise where the phone
-// is, estimated from the time zone, which puts sunset within about an hour of
-// the real one.
+// When Night mode's Auto is dark today: from sunset to sunrise at the place the
+// time zone names, with no location asked. The sun is taken 2 degrees lower
+// than the horizon and the two times are pushed out to the half hour, the way
+// the reference's Auto switches (measured on five zones and three seasons).
 object NightWindow {
 
     sealed interface Tonight {
@@ -28,18 +29,24 @@ object NightWindow {
     fun today(now: ZonedDateTime = ZonedDateTime.now()): Tonight {
         val date = now.toLocalDate()
         cached?.let { if (it.date == date && it.zone == now.zone) return it.tonight }
-        val place = estimate(now.zone)
-        val day = SolarTimes.of(date, place.first, place.second, now.zone)
+        val place = ZoneCoordinates.of(now.zone) ?: estimate(now.zone)
+        val day = SolarTimes.of(date, place.first, place.second, now.zone, AUTO_ZENITH_DEG)
         val tonight = if (day == null) {
             Tonight.AllDay(SolarTimes.polarNight(date, place.first))
         } else {
-            Tonight.Window(day.sunset, day.sunrise)
+            Tonight.Window(
+                sunset = ceilToHalfHour(day.sunset) % MINUTES_A_DAY,
+                sunrise = day.sunrise / HALF_HOUR * HALF_HOUR
+            )
         }
         cached = Cached(date, now.zone, tonight)
         return tonight
     }
 
-    // The zone's standard offset gives the longitude, 15 degrees an hour.
+    private fun ceilToHalfHour(minute: Int): Int = (minute + HALF_HOUR - 1) / HALF_HOUR * HALF_HOUR
+
+    // For a zone the table doesn't list (an old alias, an Etc/ zone): the
+    // zone's standard offset gives the longitude, 15 degrees an hour.
     // For the latitude, 30 degrees in the zone's hemisphere, near where most
     // people live: it gets the seasons the right way round.
     fun estimate(zone: ZoneId): Pair<Double, Double> {
@@ -49,6 +56,9 @@ object NightWindow {
     }
 
     private const val ESTIMATE_LATITUDE = 30.0
+    private const val AUTO_ZENITH_DEG = 92.83
+    private const val HALF_HOUR = 30
+    private const val MINUTES_A_DAY = 1440
 
     // Zones well south of the equator, by prefix; everything else counts as
     // north. Near the equator the seasons barely move sunset either way.

@@ -19,8 +19,14 @@ object SolarTimes {
 
     // Null when the sun doesn't rise or doesn't set that day (polar day or
     // night); `polarNight` says which.
-    fun of(date: LocalDate, latitude: Double, longitude: Double, zone: ZoneId): Day? {
-        val (sunriseUtc, sunsetUtc) = utcMinutes(date, latitude) ?: return null
+    fun of(
+        date: LocalDate,
+        latitude: Double,
+        longitude: Double,
+        zone: ZoneId,
+        zenithDeg: Double = HORIZON_ZENITH_DEG
+    ): Day? {
+        val (sunriseUtc, sunsetUtc) = utcMinutes(date, latitude, zenithDeg) ?: return null
         return Day(
             sunrise = localMinute(date, sunriseUtc - 4.0 * longitude, zone),
             sunset = localMinute(date, sunsetUtc - 4.0 * longitude, zone)
@@ -36,7 +42,7 @@ object SolarTimes {
 
     // Sunrise and sunset in UTC minutes at longitude 0, before the 4 minutes
     // a degree the caller takes off for its own longitude.
-    private fun utcMinutes(date: LocalDate, latitude: Double): Pair<Double, Double>? {
+    private fun utcMinutes(date: LocalDate, latitude: Double, zenithDeg: Double): Pair<Double, Double>? {
         val gamma = fractionalYear(date)
         val eqTime = 229.18 * (
             0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma) -
@@ -44,7 +50,7 @@ object SolarTimes {
             )
         val decl = declination(gamma)
         val lat = Math.toRadians(latitude)
-        val cosHa = cos(Math.toRadians(ZENITH_DEG)) / (cos(lat) * cos(decl)) - tan(lat) * tan(decl)
+        val cosHa = cos(Math.toRadians(zenithDeg)) / (cos(lat) * cos(decl)) - tan(lat) * tan(decl)
         if (cosHa < -1.0 || cosHa > 1.0) return null
         val ha = Math.toDegrees(acos(cosHa))
         return (720 - 4 * ha - eqTime) to (720 + 4 * ha - eqTime)
@@ -65,5 +71,5 @@ object SolarTimes {
     }
 
     // The sun's centre 50' below the horizon: its radius plus refraction.
-    private const val ZENITH_DEG = 90.833
+    const val HORIZON_ZENITH_DEG = 90.833
 }
