@@ -581,7 +581,7 @@ class SupernovaPopupMenu(
             !(cardBackground && group == Group.SHORTCUT)
         return when {
             againstBar(before, after) || !inSlab(before) || !inSlab(after) -> null
-            style == PopupMenuStyle.ANDROID12 -> View(context).apply {
+            style == PopupMenuStyle.ANDROID12 -> Rule(context).apply {
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
             }
             else -> divider()
@@ -821,14 +821,14 @@ class SupernovaPopupMenu(
     private fun onFlatCard() = style == PopupMenuStyle.BLOCK && tileGroup == null && shortcutCard == null
 
     // Between two shortcuts of a flat card: a thin line from the labels' start to the edge.
-    private fun rowDivider(): View = View(context).apply {
+    private fun rowDivider(): View = Rule(context).apply {
         setBackgroundColor(dividerColor)
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, context.dp(ROW_DIVIDER_DP).toInt().coerceAtLeast(1)
         ).apply { marginStart = context.dp(ROW_DIVIDER_START_DP) }
     }
 
-    private fun divider(): View = View(context).apply {
+    private fun divider(): View = Rule(context).apply {
         setBackgroundColor(dividerColor)
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)
@@ -844,6 +844,16 @@ class SupernovaPopupMenu(
         val value = TypedValue()
         context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
         return if (value.resourceId != 0) context.getDrawable(value.resourceId) else null
+    }
+
+    // A line or a gap across the menu: as wide as the room it is given and no
+    // wider on its own, which a plain View under a loose limit is, so a menu
+    // with a divider in it came out as wide as the screen allows.
+    private class Rule(context: Context) : View(context) {
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            val exact = MeasureSpec.getMode(widthSpec) == MeasureSpec.EXACTLY
+            setMeasuredDimension(if (exact) MeasureSpec.getSize(widthSpec) else 0, getDefaultSize(0, heightSpec))
+        }
     }
 
     // A row of the menu. Its stretch, a view between its label and what ends
