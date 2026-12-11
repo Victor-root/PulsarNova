@@ -756,8 +756,11 @@ class SupernovaPopupMenu(
     // another app's overlay.)
     private fun showSheet(anchor: View): SupernovaPopupMenu {
         anchor.hideKeyboardForWindow()
-        val window = anchor.rootView
-        val navBar = ViewCompat.getRootWindowInsets(anchor)
+        // The activity's window, never the anchor's own: an app in a folder is
+        // pressed in the folder card's smaller window, and a sheet sized to it
+        // would stop short of the screen's bottom.
+        val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor.rootView
+        val navBar = ViewCompat.getRootWindowInsets(appWindow)
             ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         headerView = sheetHeader(anchor)
         assembleSheet(navBar)
@@ -768,7 +771,7 @@ class SupernovaPopupMenu(
             addView(
                 shadowRoom,
                 android.widget.FrameLayout.LayoutParams(
-                    minOf(window.width, context.dp(SHEET_MAX_WIDTH_DP)),
+                    minOf(appWindow.width, context.dp(SHEET_MAX_WIDTH_DP)),
                     android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                     Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
                 )
@@ -776,10 +779,9 @@ class SupernovaPopupMenu(
         }
         sheetTop?.let { SheetParts.dragToClose(it, shadowRoom, scrim) { popup.dismiss() } }
         popup.contentView = scrim
-        popup.width = window.width
-        popup.height = window.height
+        popup.width = appWindow.width
+        popup.height = appWindow.height
         popup.animationStyle = if (speed > 0f) R.style.Animation_Supernova_BottomSheet else 0
-        val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
         popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, 0, 0)
         return this
     }
