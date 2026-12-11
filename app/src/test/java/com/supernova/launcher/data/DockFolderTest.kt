@@ -28,12 +28,12 @@ class DockFolderTest {
             items = listOf(item("d", ContainerType.DOCK, rank = 2), item("p", ContainerType.WORKSPACE)),
             pageCount = 1
         )
-        val merged = DockFolders.merged(model, model.item("p"), 2, "f", "Dossier")
+        val merged = DockFolders.merged(model, model.item("p"), 2, "f")
         val folder = merged.item("f")
         assertEquals(ItemType.FOLDER, folder.itemType)
         assertEquals(ContainerType.DOCK, folder.container)
         assertEquals(2, folder.rank)
-        assertEquals("Dossier", folder.label)
+        assertEquals("", folder.label)
         assertEquals("f", merged.item("d").folderId)
         assertEquals(0, merged.item("d").rank)
         assertEquals("f", merged.item("p").folderId)
@@ -50,7 +50,7 @@ class DockFolderTest {
             ),
             pageCount = 1
         )
-        val merged = DockFolders.merged(model, item("n", ContainerType.WORKSPACE), 0, "unused", "unused")
+        val merged = DockFolders.merged(model, item("n", ContainerType.WORKSPACE), 0, "unused")
         assertEquals(ContainerType.FOLDER, merged.item("n").container)
         assertEquals("f", merged.item("n").folderId)
         assertEquals(2, merged.item("n").rank)
