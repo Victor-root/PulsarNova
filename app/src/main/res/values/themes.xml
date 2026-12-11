@@ -78,6 +78,14 @@
         <item name="android:windowExitAnimation">@anim/menu_out_bottom_right</item>
     </style>
 
+    <!-- The home menu's close: it folds into the edge it opened from. -->
+    <style name="Animation.Supernova.Menu.FoldUp" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_fold_up</item>
+    </style>
+    <style name="Animation.Supernova.Menu.FoldDown" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_fold_down</item>
+    </style>
+
     <!-- The bottom sheets' own open and close. -->
     <style name="Animation.Supernova.BottomSheet" parent="Animation.MaterialComponents.BottomSheetDialog">
         <item name="android:windowEnterAnimation">@anim/sheet_in</item>

@@ -682,12 +682,9 @@ class SupernovaPopupMenu(
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
         // Out of the touch, or the anchor's middle, along the edge it faces.
-        MenuMotion.show(
-            popup,
-            pivotX = pad + (originX - cardLeft).coerceIn(0f, cardWidth.toFloat()),
-            pivotY = pad + if (above) cardHeight.toFloat() else 0f,
-            speed = speed
-        ) {
+        val pivotX = pad + (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())
+        val pivotY = pad + if (above) cardHeight.toFloat() else 0f
+        MenuMotion.show(popup, MenuMotion.Origin(pivotX, pivotY), speed, folds = true) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
         return this

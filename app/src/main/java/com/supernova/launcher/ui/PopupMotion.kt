@@ -66,13 +66,23 @@ object MenuMotion {
     private const val OPEN_MS = 200L
     private const val OPEN_DECELERATION = 1.5f
 
-    // show: puts the window up. Its size is set by then. pivotX and pivotY:
-    // the point, in the menu's content. speed: Animations.factor; 0 and the
-    // menu is just there, and just gone.
-    fun show(popup: PopupWindow, pivotX: Float, pivotY: Float, speed: Float, show: () -> Unit) {
+    // The point a menu grows out of, in the menu's content.
+    class Origin(val x: Float, val y: Float)
+
+    // show: puts the window up. Its size is set by then. speed:
+    // Animations.factor; 0 and the menu is just there, and just gone. folds:
+    // it closes by folding into the edge it opened from, not into the corner
+    // nearest the point.
+    fun show(popup: PopupWindow, origin: Origin, speed: Float, folds: Boolean = false, show: () -> Unit) {
+        val (pivotX, pivotY) = origin.x to origin.y
         val animate = speed > 0f
+        val top = pivotY < popup.height / 2f
         // 0, not the -1 default, keeps the system's own popup animation out.
-        popup.animationStyle = if (animate) exitStyle(pivotX < popup.width / 2f, pivotY < popup.height / 2f) else 0
+        popup.animationStyle = when {
+            !animate -> 0
+            folds -> if (top) R.style.Animation_Supernova_Menu_FoldUp else R.style.Animation_Supernova_Menu_FoldDown
+            else -> exitStyle(pivotX < popup.width / 2f, top)
+        }
         show()
         if (!animate) return
         val content = popup.contentView

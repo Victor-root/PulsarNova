@@ -233,9 +233,11 @@ object ChoiceMenu {
         val originX = if (alignToAnchorEnd) (location[0] + anchor.width).toFloat() else touchX
         MenuMotion.show(
             popup,
-            pivotX = pad + (originX - clampedLeft).coerceIn(0f, cardWidth.toFloat()),
-            pivotY = pad + pivotY(span, cardTop, cardHeight),
-            speed = speed
+            MenuMotion.Origin(
+                pad + (originX - clampedLeft).coerceIn(0f, cardWidth.toFloat()),
+                pad + pivotY(span, cardTop, cardHeight)
+            ),
+            speed
         ) {
             popup.showAtLocation(anchor, Gravity.NO_GRAVITY, clampedLeft - pad, cardTop - pad)
         }
