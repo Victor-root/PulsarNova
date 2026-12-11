@@ -6,6 +6,7 @@ import android.transition.TransitionValues
 import android.transition.Visibility
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.PopupWindow
 import androidx.core.view.doOnPreDraw
 import com.supernova.launcher.R
@@ -61,8 +62,9 @@ class PopupExit(
 // corner nearest it, which at this scale is a few pixels off.
 object MenuMotion {
 
-    private const val FROM = 0.95f
-    private const val OPEN_MS = 150L
+    private const val FROM = 0.85f
+    private const val OPEN_MS = 200L
+    private const val OPEN_DECELERATION = 1.5f
 
     // show: puts the window up. Its size is set by then. pivotX and pivotY:
     // the point, in the menu's content. speed: Animations.factor; 0 and the
@@ -82,9 +84,11 @@ object MenuMotion {
         // With its first frame: a new window takes a few to come up, and
         // started with it, most of the growth was over before it showed.
         content.doOnPreDraw {
-            content.animate().alpha(1f).scaleX(1f).scaleY(1f)
+            // Opaque from its first frame: only its size grows.
+            content.alpha = 1f
+            content.animate().scaleX(1f).scaleY(1f)
                 .setDuration((OPEN_MS * speed).toLong())
-                .setInterpolator(Motion.OUT)
+                .setInterpolator(DecelerateInterpolator(OPEN_DECELERATION))
                 .start()
         }
     }
