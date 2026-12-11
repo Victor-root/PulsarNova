@@ -161,19 +161,25 @@ object PageTransformers {
         }
     }
 
-    // Each page turns about a point of its own that slides from the middle
-    // towards the edge nearer the seam as it turns, seen from a camera a page
-    // and a half off. Measured on the reference, page by page, from the page
-    // resting (distance 0) to the page a whole page away (1).
+    // Each page turns about its own middle, seen from a camera a page and a
+    // half off, and slides a little towards the seam on top of the pager's
+    // own slide. Measured on the reference, page by page, from the page resting
+    // (distance 0) to the page a whole page away (1): both pages follow the
+    // same curves.
     private fun cube(page: View, position: Float) {
         val distance = abs(position)
-        val dpi = page.resources.displayMetrics.densityDpi
-        page.cameraDistance = page.width * CUBE_CAMERA_PAGES * dpi / CAMERA_UNITS_PER_INCH
-        val pivot = PageCurve.CUBE_PIVOT.at(distance)
-        page.pivotX = page.width * if (position < 0) pivot else 1f - pivot
+        val towardsSeam = if (position < 0) 1f else -1f
+        page.cameraDistance = cameraDistance(page, CUBE_CAMERA_PAGES)
+        page.pivotX = page.width / 2f
         page.pivotY = page.height / 2f
-        page.rotationY = PageCurve.CUBE_ANGLE.at(distance) * if (position < 0) -1f else 1f
+        page.rotationY = -towardsSeam * PageCurve.CUBE_ANGLE.at(distance)
+        page.translationX = towardsSeam * PageCurve.CUBE_SHIFT.at(distance) * page.width
     }
+
+    // The camera's distance in the units a view takes, from a number of page
+    // widths (the camera works in 72 units an inch).
+    private fun cameraDistance(page: View, pages: Float): Float =
+        page.width * pages * page.resources.displayMetrics.densityDpi / CAMERA_UNITS_PER_INCH
 
     // The page waiting on the right of the one in view: held, shrinking and
     // fading as it moves away, under the page that slides over it.
@@ -201,8 +207,7 @@ object PageTransformers {
         // Tablet looked like None. Measured in page widths (the camera
         // works in 72 units an inch), so a preview's small pages tilt as
         // deep as the home screen's.
-        val dpi = page.resources.displayMetrics.densityDpi
-        page.cameraDistance = page.width * TABLET_CAMERA_PAGES * dpi / CAMERA_UNITS_PER_INCH
+        page.cameraDistance = cameraDistance(page, TABLET_CAMERA_PAGES)
         page.pivotX = page.width / 2f
         page.pivotY = page.height / 2f
         page.rotationY = -TABLET_ANGLE * position
@@ -276,7 +281,7 @@ object PageTransformers {
         }
     }
 
-    private const val CUBE_CAMERA_PAGES = 1.4f
+    private const val CUBE_CAMERA_PAGES = 1.6f
     private const val MIN_SCALE = 0.72f
     private const val MIN_ALPHA = 0.35f
     private const val FLIP_CAMERA_DISTANCE = 12000f
@@ -302,16 +307,21 @@ internal class PageCurve(private val xs: FloatArray, private val ys: FloatArray)
 
     companion object {
         // The cube's page, from resting (0) to a whole page away (1): the
-        // angle it is turned by in degrees, and where it turns, as a share of
-        // its width from the edge away from the seam.
-        private val DISTANCES = floatArrayOf(0f, 0.12f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f)
+        // angle it is turned by in degrees, and how far it has slid towards
+        // the seam, as a share of its width.
+        private val DISTANCES = floatArrayOf(
+            0f, 0.05f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f
+        )
         val CUBE_ANGLE = PageCurve(
             DISTANCES,
-            floatArrayOf(0f, 16.1f, 28.3f, 42.5f, 54.4f, 63.8f, 70.5f, 75f, 79.5f, 84f, 90f)
+            floatArrayOf(0f, 8.4f, 19.8f, 28.5f, 35.2f, 41f, 45.9f, 50f, 53.4f, 56.6f, 60f, 70f, 79f, 85f, 88f, 90f)
         )
-        val CUBE_PIVOT = PageCurve(
+        val CUBE_SHIFT = PageCurve(
             DISTANCES,
-            floatArrayOf(0.4f, 0.434f, 0.483f, 0.543f, 0.605f, 0.66f, 0.78f, 0.867f, 0.937f, 0.99f, 1f)
+            floatArrayOf(
+                0f, 0f, 0.002f, 0.008f, 0.018f, 0.034f, 0.05f, 0.077f,
+                0.098f, 0.122f, 0.142f, 0.25f, 0.35f, 0.41f, 0.46f, 0.5f
+            )
         )
     }
 }
