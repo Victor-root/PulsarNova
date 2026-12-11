@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
+import kotlin.math.abs
+import kotlin.math.min
 
 // Cheap dominant color: downsample to 8x8 and average the saturated pixels,
 // falling back to every opaque pixel for grayscale icons. Dynamic badges and
@@ -16,6 +18,7 @@ object DominantColor {
     private const val HSV = 3
     private const val VIVID_SAMPLE = 48
     private const val HUES = 360
+    private const val HUE_SPREAD = 4
 
     fun of(bitmap: Bitmap?): Int? {
         bitmap ?: return null
@@ -36,10 +39,11 @@ object DominantColor {
         return saturated.average() ?: all.average()
     }
 
-    // The Circle launch animation's color: the most common exact color among
-    // the pixels of the icon's dominant hue, hues weighted by their saturation
-    // and value, so a blue mark on white gives its blue and not a pale blend.
-    // Null when nothing in the icon is saturated.
+    // The Circle launch animation's color: the average of the saturated pixels
+    // within a few degrees of the icon's dominant hue, hues weighted by their
+    // saturation and value, so a blue mark on white gives its blue and not a
+    // pale blend, and a tile shaded from one edge to the other its middle
+    // shade. Null when nothing in the icon is saturated.
     fun vivid(bitmap: Bitmap?): Int? {
         val sample = bitmap?.scale(VIVID_SAMPLE, VIVID_SAMPLE, filter = false) ?: return null
         val hsv = FloatArray(HSV)
@@ -57,9 +61,11 @@ object DominantColor {
             }
         }
         sample.recycle()
-        val dominant = weights.indices.maxByOrNull { weights[it] }
-        return vivid.filter { it.first == dominant }.groupingBy { it.second }.eachCount()
-            .maxByOrNull { it.value }?.key
+        val dominant = weights.indices.maxByOrNull { weights[it] } ?: 0
+        val near = Sum()
+        vivid.filter { (hue, _) -> abs(hue - dominant).let { min(it, HUES - it) } <= HUE_SPREAD }
+            .forEach { (_, pixel) -> near.add(pixel) }
+        return near.average()
     }
 
     private const val OPAQUE_MASK = 0xFF000000.toInt()
