@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.theme
 import android.content.Context
 import android.graphics.Color
 import android.os.Build
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
@@ -28,7 +29,11 @@ class ResolvedSurface(
     val textPicked: Boolean = false
 )
 
-class ResolvedStyles(private val surfaces: Map<SurfaceId, ResolvedSurface>) {
+class ResolvedStyles(
+    private val surfaces: Map<SurfaceId, ResolvedSurface>,
+    // The plate of Numeric notification badges unless picked.
+    val numericBadge: Int
+) {
     fun of(id: SurfaceId): ResolvedSurface = surfaces.getValue(id)
 }
 
@@ -161,9 +166,7 @@ object Styles {
             )
         }
 
-        val drawerLegacy = LabelStyler.parseColor(
-            prefs.drawerBgColor, context.getColor(R.color.drawerBackground)
-        )
+        val drawerLegacy = LabelStyler.parseColor(prefs.drawerBgColor, context.getColor(R.color.drawerBackground))
         // The FOLDER surface colors the folder *window*, so its default is the
         // opaque theme surface; the translucent preview-plate default lives in
         // the plate drawable itself (folderMatchWindowColor pulls this color in
@@ -207,7 +210,8 @@ object Styles {
                 SurfaceId.HOME to resolved(
                     SurfaceId.HOME, Color.TRANSPARENT, onWallpaper, null, palette.tone(PaletteRole.PRIMARY, ACCENT_TONE)
                 )
-            )
+            ),
+            numericPlate(palette, night)
         )
         cachedKey = key
         cachedStyles = styles
@@ -286,6 +290,15 @@ private fun readable(themeText: Int): (Int, Float) -> Int = { base, _ ->
 }
 
 private const val LIGHT_TONE = 50.0
+
+// Numeric notification badges' plate: white by night, by day the primary
+// palette's tone 60, both a little see-through.
+private const val NUMERIC_BADGE_TONE = 60
+private const val NUMERIC_BADGE_ALPHA = 0xDC
+
+private fun numericPlate(palette: TonalPalette, night: Boolean): Int = ColorUtils.setAlphaComponent(
+    if (night) Color.WHITE else palette.tone(PaletteRole.PRIMARY, NUMERIC_BADGE_TONE), NUMERIC_BADGE_ALPHA
+)
 
 // The drawer's and the home bar's text, read off their own colour.
 private fun readOff(onWallpaper: Int): (Int, Float) -> Int =

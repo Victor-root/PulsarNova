@@ -474,7 +474,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                     } else {
                         null
                     }
-                    BadgeLook(prefs, resources.displayMetrics.density)
+                    BadgeLook.of(context, prefs)
                         .wrap(raw.copied(), SAMPLE_COUNT, badgeIconColor, face)
                 } else {
                     raw
@@ -873,7 +873,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val first = sample.firstOrNull()?.first
         image.setImageDrawable(
             if (prefs.badges && prefs.folderBadges && first != null) {
-                BadgeLook(prefs, resources.displayMetrics.density)
+                BadgeLook.of(context, prefs)
                     .wrap(folderIcon, SAMPLE_COUNT, dominantColor(viewModel, first), null)
             } else {
                 folderIcon

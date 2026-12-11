@@ -67,7 +67,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         } else {
             null
         }
-        return BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor, face)
+        return BadgeLook.of(context, prefs).wrap(shown, count, iconColor, face)
     }
 
     // Per-app badge filter: an empty set badges everything.
@@ -99,7 +99,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // Wraps an icon in a badge with a known count. Folders have no single
     // app, so a Dynamic badge is a dot in the badge color there.
     fun badgeDrawable(icon: Drawable, count: Int): Drawable =
-        BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density).wrap(icon, count)
+        BadgeLook.of(context, viewModel.state.value.prefs).wrap(icon, count)
 
     // A drawer folder's icon with its members' summed count, when folder
     // badges are on.

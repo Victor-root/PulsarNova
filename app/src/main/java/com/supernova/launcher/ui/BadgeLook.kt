@@ -16,10 +16,11 @@ import com.supernova.launcher.data.BadgeLimits
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.notification.BadgeFace
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.theme.Styles
 
 // The one place a badge's look is read out of prefs, for every surface that
 // draws one (home, dock, drawer, folders, the settings preview).
-class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
+class BadgeLook(private val prefs: LauncherPrefs, private val density: Float, private val numericColor: Int) {
 
     // iconColor is the app icon's dominant color: what Dots badges are
     // colored with, and what a Dynamic badge without a picture falls back to.
@@ -27,7 +28,7 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
         val style = BadgeStyle.effective(prefs)
         val spec = BadgeSpec(
             style = style,
-            color = colorFor(style, prefs, iconColor),
+            color = colorFor(style, prefs, iconColor, numericColor),
             position = prefs.badgePosition,
             scale = prefs.badgeScale,
             textColor = LabelStyler.parseColor(prefs.badgeTextColor, BadgeDrawable.DEFAULT_TEXT_COLOR),
@@ -39,6 +40,9 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
     }
 
     companion object {
+        fun of(context: Context, prefs: LauncherPrefs) =
+            BadgeLook(prefs, context.resources.displayMetrics.density, Styles.resolve(context, prefs).numericBadge)
+
         private const val SAMPLE_COLOR = 0xFFD81B60.toInt()
 
         // A stand-in notification picture: a letter on a colored circle, for
@@ -53,13 +57,13 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
         }
 
         // A set badge color wins for Dots and Numeric; unset, Dots take a
-        // paler shade of the icon's color as on Android 8+ and Numeric stays
-        // a pale plate.
-        fun colorFor(style: BadgeStyle, prefs: LauncherPrefs, iconColor: Int?): Int {
+        // paler shade of the icon's color as on Android 8+ and Numeric the
+        // theme's plate.
+        fun colorFor(style: BadgeStyle, prefs: LauncherPrefs, iconColor: Int?, numericColor: Int): Int {
             val chosen = prefs.badgeColor.takeIf { it.isNotBlank() }
                 ?.let { LabelStyler.parseColor(it, BadgeDrawable.DEFAULT_BADGE_COLOR) }
             return when (style) {
-                BadgeStyle.NUMERIC -> chosen ?: BadgeDrawable.DEFAULT_NUMERIC_COLOR
+                BadgeStyle.NUMERIC -> chosen ?: numericColor
                 BadgeStyle.DOTS -> chosen ?: iconColor?.let(::paler) ?: BadgeDrawable.DEFAULT_BADGE_COLOR
                 BadgeStyle.DYNAMIC -> iconColor?.let(::paler) ?: chosen ?: BadgeDrawable.DEFAULT_BADGE_COLOR
             }

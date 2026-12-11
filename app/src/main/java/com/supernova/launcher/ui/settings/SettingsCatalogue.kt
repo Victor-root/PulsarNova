@@ -54,6 +54,7 @@ import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
 import com.supernova.launcher.ui.LauncherViewModel
@@ -195,12 +196,15 @@ object SettingsCatalogue {
             subtitle: (LauncherPrefs) -> CharSequence? = {
                 colorLabel(context, current(it), android.graphics.Color.WHITE)
             },
-            default: Int = android.graphics.Color.WHITE,
+            default: (LauncherPrefs) -> Int = { android.graphics.Color.WHITE },
             onPick: (String) -> Unit
         ): SettingItem.Row = SettingItem.Row(
             title,
             subtitle = subtitle,
-            onClick = { actions.pickColor(title, current(viewModel.state.value.prefs), default, onPick) },
+            onClick = {
+                val prefs = viewModel.state.value.prefs
+                actions.pickColor(title, current(prefs), default(prefs), onPick)
+            },
             look = SettingItem.RowLook(swatch = { swatchOf(current(it)) })
         )
 
@@ -366,6 +370,7 @@ object SettingsCatalogue {
     ): List<SettingsSection> {
         val rows = Rows(context, viewModel, actions)
         val motionRows = MotionChoiceSheet.Rows(context, viewModel, actions.pickChoice)
+        val numericBadgeColor = { prefs: LauncherPrefs -> Styles.resolve(context, prefs).numericBadge }
         // The drawer field's Top/Bottom/None, on its own page and on the
         // App drawer page.
         val drawerBarLabel = { placement: DrawerBarPlacement ->
@@ -1727,12 +1732,10 @@ object SettingsCatalogue {
                         if (prefs.badgeColor.isBlank() && BadgeStyle.effective(prefs) == BadgeStyle.DOTS) {
                             context.getString(R.string.badge_color_icon)
                         } else {
-                            colorLabel(
-                                context, prefs.badgeColor, com.supernova.launcher.ui.BadgeDrawable.DEFAULT_NUMERIC_COLOR
-                            )
+                            colorLabel(context, prefs.badgeColor, numericBadgeColor(prefs))
                         }
                     },
-                    default = com.supernova.launcher.ui.BadgeDrawable.DEFAULT_NUMERIC_COLOR
+                    default = numericBadgeColor
                 ) { viewModel.set(Pref.badgeColor, it) }.hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) == BadgeStyle.DYNAMIC)
                 }.waitsOn(R.string.badges, badgesOff),
