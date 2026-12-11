@@ -178,7 +178,7 @@ object Styles {
             textFor = readOff(onWallpaper)
         )
 
-        val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null)
+        val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null, textFor = readable(themeText))
         val cardsText = cardText(config, onWallpaper)
         val cards = resolved(SurfaceId.CARDS, popup.surface, popup.text, null, popup.accent, cardsText)
 
@@ -276,6 +276,16 @@ object Styles {
         return palette
     }
 }
+
+// A surface's text read off its own colour: the theme's text where that
+// stands out from it, else the opposite shade, so a dark popup in the light
+// theme gets light text and not the dark text lifted to a bluish grey.
+private fun readable(themeText: Int): (Int, Float) -> Int = { base, _ ->
+    if (Contrast.tone(themeText) < LIGHT_TONE) Contrast.readableOn(base, themeText, Color.WHITE)
+    else Contrast.readableOn(base, Styles.DARK_TEXT, themeText)
+}
+
+private const val LIGHT_TONE = 50.0
 
 // The drawer's and the home bar's text, read off their own colour.
 private fun readOff(onWallpaper: Int): (Int, Float) -> Int =
