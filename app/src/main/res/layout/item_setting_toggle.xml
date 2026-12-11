@@ -67,4 +67,15 @@
         android:layout_marginEnd="@dimen/space_ms"
         android:clickable="false"
         android:focusable="false" />
+
+    <!-- A row among others the user puts in order: its handle. -->
+    <ImageView
+        android:id="@+id/settingHandle"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:importantForAccessibility="no"
+        android:padding="8dp"
+        android:src="@drawable/ic_drag_handle"
+        android:visibility="gone"
+        app:tint="@color/settingsTextSecondary" />
 </LinearLayout>

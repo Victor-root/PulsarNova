@@ -33,9 +33,6 @@ object SearchBarButtons {
         SearchBarChip.VOICE, SearchBarChip.SETTINGS
     )
 
-    // The ones only the home bar offers.
-    val DESKTOP_ONLY_ROWS = listOf(SearchBarChip.APP_SEARCH, SearchBarChip.APP_DRAWER, SearchBarChip.LENS)
-
     // Sized like the magnifier on the left: a 36dp box with 8dp of padding
     // leaves its 20dp.
     const val BUTTON_DP = 36

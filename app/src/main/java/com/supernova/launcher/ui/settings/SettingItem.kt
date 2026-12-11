@@ -66,6 +66,20 @@ sealed class SettingItem {
         enum class Needs { ON, OFF, OTHER }
     }
 
+    // A row the user drags by its handle to a new place among the rows of its
+    // group: the group, and the row's key in the order it stores.
+    var reorder: Reorder? = null
+        private set
+
+    fun reorderable(group: ReorderGroup, key: String): SettingItem = apply { reorder = Reorder(group, key) }
+
+    // The rows that can be put in order among themselves: the order they
+    // list in, and what is stored once one is dropped, the rows' keys in
+    // their new order.
+    class ReorderGroup(val order: (LauncherPrefs) -> List<String>, val onMoved: (List<String>) -> Unit)
+
+    class Reorder(val group: ReorderGroup, val key: String)
+
     // More words the settings search finds the row by, space-separated in
     // one string ("landscape" finds Screen orientation); 0 for none.
     @StringRes

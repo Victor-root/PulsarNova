@@ -1,9 +1,11 @@
 package com.supernova.launcher.ui.settings
 
+import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -39,6 +41,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // Scrolls to a row of this page and flashes it: where a greyed row's tap
     // leads (SettingItem.waitsOn).
     var onShowRow: ((Int) -> Unit)? = null
+
+    // Picks a row up by its handle: set by the page's touch helper.
+    var onDragStart: ((RecyclerView.ViewHolder) -> Unit)? = null
 
     private var items: List<SettingItem> = emptyList()
     private var visible: List<SettingItem> = emptyList()
@@ -219,8 +224,46 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             // its rows go by their own conditions.
             if (shown && item in nests && item.title !in open) folded = item.nestLevel
         }
-        visible = out
+        visible = inUserOrder(out)
         notifyDataSetChanged()
+    }
+
+    private fun reorderOf(item: SettingItem?): SettingItem.Reorder? = item?.reorder
+
+    // The rows of each reorderable group, in the order the user put them.
+    private fun inUserOrder(rows: List<SettingItem>): List<SettingItem> {
+        val ordered = ArrayList<SettingItem>(rows.size)
+        var at = 0
+        while (at < rows.size) {
+            val group = reorderOf(rows[at])?.group
+            if (group == null) {
+                ordered.add(rows[at++])
+                continue
+            }
+            val run = rows.drop(at).takeWhile { reorderOf(it)?.group === group }
+            val order = group.order(prefs)
+            ordered.addAll(run.sortedBy { order.indexOf(reorderOf(it)?.key) })
+            at += run.size
+        }
+        return ordered
+    }
+
+    fun isDraggable(position: Int): Boolean = reorderOf(visible.getOrNull(position)) != null
+
+    // A dragged row passing another of its group takes its place.
+    fun move(from: Int, to: Int): Boolean {
+        val group = reorderOf(visible.getOrNull(from))?.group
+        if (group == null || reorderOf(visible.getOrNull(to))?.group !== group) return false
+        visible = visible.toMutableList().apply { add(to, removeAt(from)) }
+        notifyItemMoved(from, to)
+        return true
+    }
+
+    // A dragged row let go at position: its group's rows, as they now stand,
+    // are the new order.
+    fun dropped(position: Int) {
+        val group = reorderOf(visible.getOrNull(position))?.group ?: return
+        group.onMoved(visible.mapNotNull { reorderOf(it)?.takeIf { row -> row.group === group }?.key })
     }
 
     // Whether the Header or Accordion at index has a row its prefs show,
@@ -252,7 +295,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         return when (viewType) {
             TYPE_TOGGLE -> ToggleHolder(
                 ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleAccordion, ::showRow
-            )
+            ) { onDragStart?.invoke(it) }
             TYPE_SLIDER -> SliderHolder(ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showRow)
             TYPE_PREVIEW -> PreviewHolder(ItemSettingPreviewBinding.inflate(inflater, parent, false), previews)
             TYPE_HEADER -> GroupLabelHolder(ItemSettingGroupLabelBinding.inflate(inflater, parent, false))
@@ -363,8 +406,21 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (Int) -> Unit,
-        private val onShowRow: (Int) -> Unit
+        private val onShowRow: (Int) -> Unit,
+        private val onDragStart: (RecyclerView.ViewHolder) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        @SuppressLint("ClickableViewAccessibility")
+        private fun pickUpByHandle() {
+            binding.settingHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) onDragStart(this)
+                false
+            }
+        }
+
+        init {
+            pickUpByHandle()
+        }
+
         fun bind(item: SettingItem.Toggle, prefs: LauncherPrefs, tiled: Boolean, nest: Nest?) {
             // On a tiled page it is an option of the tiled row above (Theme's
             // Use location): its text starts where that row's text does.
@@ -400,6 +456,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 }
             }
             bindNest(nest)
+            binding.settingHandle.isVisible = item.reorder != null
             // A row that opens something leaves the switch its own taps; on
             // the rest the whole row is the switch. Set both ways: rows are
             // reused.

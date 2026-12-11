@@ -666,6 +666,11 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.settingsRecycler.layoutManager = LinearLayoutManager(this)
         binding.settingsRecycler.adapter = adapter
+        val reorder = androidx.recyclerview.widget.ItemTouchHelper(
+            com.supernova.launcher.ui.settings.SettingsReorder(adapter)
+        )
+        reorder.attachToRecyclerView(binding.settingsRecycler)
+        adapter.onDragStart = reorder::startDrag
         groupCards = com.supernova.launcher.ui.settings.SettingsGroupDecoration(this, adapter)
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)

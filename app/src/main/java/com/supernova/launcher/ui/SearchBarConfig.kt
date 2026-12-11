@@ -63,6 +63,10 @@ data class DesktopSearchBarConfig(
     val shadow: Boolean = false,
     // SearchBarChip names; unknown entries are ignored.
     val chips: List<String> = emptyList(),
+    // Every button's row on the settings page, ticked or not, in the order
+    // the user put them; chips are the ticked ones in that order. Empty
+    // until the rows are first moved or ticked.
+    val chipRows: List<String> = emptyList(),
     // SearchBarLogo name: the icon on the bar's left.
     val logo: String = "SEARCH",
     // The logo and the buttons in the bar's text colour, or in their own.

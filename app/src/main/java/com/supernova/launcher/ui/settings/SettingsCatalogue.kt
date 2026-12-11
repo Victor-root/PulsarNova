@@ -31,6 +31,7 @@ import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.FolderScroll
+import com.supernova.launcher.ui.DesktopBarRows
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerSearchBarConfig
@@ -243,18 +244,22 @@ object SettingsCatalogue {
             )
         }
 
-        // A button on the bar. Turning one on adds it after the others, so
-        // they show in the order they were turned on.
+        // The home bar's buttons, dragged by their handles into the order the
+        // bar draws the ticked ones in.
+        private val barRows = SettingItem.ReorderGroup(
+            order = { prefs -> DesktopBarRows.of(SearchBarPrefs.desktopBar(prefs)).map { it.name } },
+            onMoved = { keys ->
+                editDesktopBar { DesktopBarRows.ordered(it, keys.mapNotNull(SearchBarChip::fromName)) }
+            }
+        )
+
+        // A button on the bar: ticked, it is drawn where its row stands among
+        // the ticked ones.
         fun barChip(chip: SearchBarChip) = SettingItem.Toggle(
             SearchBarButtons.label(chip),
             get = { prefs -> SearchBarPrefs.desktopBar(prefs).chips.any { SearchBarChip.fromName(it) == chip } },
-            set = { on ->
-                editDesktopBar { bar ->
-                    val without = bar.chips.filterNot { SearchBarChip.fromName(it) == chip }
-                    bar.copy(chips = if (on) without + chip.name else without)
-                }
-            }
-        ).foundByOldName(chip)
+            set = { on -> editDesktopBar { DesktopBarRows.toggled(it, chip, on) } }
+        ).reorderable(barRows, chip.name).foundByOldName(chip)
 
         fun fontPick(current: LabelFont, onPick: (LabelFont) -> Unit) = pick(
             R.string.label_font, LabelFont.entries, LabelFont.entries.indexOf(current),
@@ -1263,9 +1268,9 @@ object SettingsCatalogue {
                     subtitle = R.string.search_bar_google_app_summary
                 ).waitsOnDesktopBar(),
                 SettingItem.Header(R.string.search_bar_chips)
-                // The same buttons as the drawer field's, in the same order,
-                // then the ones the home bar alone has.
-            ) + (SearchBarButtons.ROWS + SearchBarButtons.DESKTOP_ONLY_ROWS).map {
+                // The same buttons as the drawer field's and the ones the
+                // home bar alone has, in the order the user gave them.
+            ) + DesktopBarRows.DEFAULT.map {
                 rows.barChip(it).waitsOnDesktopBar()
             } + listOf(
                 SettingItem.Toggle(
