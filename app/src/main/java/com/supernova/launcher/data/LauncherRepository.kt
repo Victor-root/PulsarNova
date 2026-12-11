@@ -402,7 +402,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun mergeIntoDock(item: LauncherItem, rank: Int) {
         mutate { current ->
             val moving = current.items.firstOrNull { it.id == item.id } ?: item
-            DockFolders.merged(current, moving, rank, id(), context.getString(R.string.folder))
+            DockFolders.merged(current, moving, rank, id())
         }
     }
 
@@ -1286,8 +1286,7 @@ class LauncherRepository(private val context: Context) {
             workspaceY = target.workspaceY,
             // A folder made on a large icon is as large.
             spanX = target.spanX,
-            spanY = target.spanY,
-            label = context.getString(R.string.folder)
+            spanY = target.spanY
         )
 
         val itemsWithoutTarget = current.items.filterNot { it.id == target.id }

@@ -68,7 +68,7 @@ class DockFolderTest {
             ),
             pageCount = 1
         )
-        val merged = DockFolders.merged(model, model.item("a"), 1, "f", "Folder")
+        val merged = DockFolders.merged(model, model.item("a"), 1, "f")
         assertEquals("f", merged.item("a").folderId)
         assertEquals(ContainerType.WORKSPACE, merged.item("b").container)
         assertEquals(null, merged.items.firstOrNull { it.id == "g" })
@@ -83,6 +83,6 @@ class DockFolderTest {
             ),
             pageCount = 1
         )
-        assertSame(model, DockFolders.merged(model, model.item("g"), 0, "f", "Folder"))
+        assertSame(model, DockFolders.merged(model, model.item("g"), 0, "f"))
     }
 }

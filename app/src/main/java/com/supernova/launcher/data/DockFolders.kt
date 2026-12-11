@@ -18,14 +18,13 @@ internal object DockFolders {
                 }
             }
 
-    // folderId and folderName are the folder it makes's, if it makes one. An
-    // item new to the layout (from the drawer) comes in with its own id.
+    // folderId is the folder it makes's, if it makes one, unnamed. An item new
+    // to the layout (from the drawer) comes in with its own id.
     fun merged(
         current: LauncherModel,
         moving: LauncherItem,
         rank: Int,
-        folderId: String,
-        folderName: String
+        folderId: String
     ): LauncherModel {
         val target = target(current, moving, rank) ?: return current
         val intoExisting = target.itemType == ItemType.FOLDER
@@ -57,8 +56,7 @@ internal object DockFolders {
                 id = folderId,
                 itemType = ItemType.FOLDER,
                 container = ContainerType.DOCK,
-                rank = rank,
-                label = folderName
+                rank = rank
             )
         }
         val next = current.copy(items = items)
