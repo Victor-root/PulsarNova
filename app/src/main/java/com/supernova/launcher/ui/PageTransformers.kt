@@ -7,6 +7,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sign
 
 @kotlinx.serialization.Serializable(with = ScrollEffect.Names::class)
 enum class ScrollEffect {
@@ -129,12 +130,19 @@ object PageTransformers {
         page.scaleX = 1 - abs(position)
     }
 
-    private fun flip(page: View, position: Float) {
-        page.cameraDistance = FLIP_CAMERA_DISTANCE * page.resources.displayMetrics.density
+    // The page is held and turns about its middle through half a turn, shrinking
+    // as it goes, one face at a time: the page is out of sight once it is past
+    // edge-on.
+    private fun turnInPlace(page: View, position: Float, vertical: Boolean) {
+        val distance = abs(position)
+        hold(page, position)
+        page.cameraDistance = cameraDistance(page, FLIP_CAMERA_PAGES)
         page.pivotX = page.width / 2f
         page.pivotY = page.height / 2f
-        page.rotationY = 90f * position
-        page.alpha = if (abs(position) > 0.5f) 0f else 1f
+        if (vertical) page.rotationX = FLIP_HALF_TURN * position else page.rotationY = FLIP_HALF_TURN * position
+        page.scaleX = 1f - FLIP_SHRINK * distance
+        page.scaleY = page.scaleX
+        page.alpha = if (distance > 0.5f) 0f else 1f
     }
 
     private fun depth(page: View, position: Float) {
@@ -201,36 +209,31 @@ object PageTransformers {
         }
     }
 
+    // Each page tilts about its middle and slides a little towards the seam,
+    // from a camera a page off.
     private fun tablet(page: View, position: Float) {
-        // Close enough for the tilt to read as depth: at the flips' far
-        // camera a 20 degree turn only narrowed the page a little, and
-        // Tablet looked like None. Measured in page widths (the camera
-        // works in 72 units an inch), so a preview's small pages tilt as
-        // deep as the home screen's.
         page.cameraDistance = cameraDistance(page, TABLET_CAMERA_PAGES)
         page.pivotX = page.width / 2f
         page.pivotY = page.height / 2f
         page.rotationY = -TABLET_ANGLE * position
-        page.alpha = 1f
+        page.translationX = -TABLET_SHIFT * position * page.width
     }
 
+    // Both pages are held and tilt a little as they cross-fade, the one leaving
+    // and the one arriving alike.
     private fun revolvingDoor(page: View, position: Float) {
-        // Cube's seam-edge pivot, but pages swing through the viewer's plane.
-        page.cameraDistance = FLIP_CAMERA_DISTANCE * page.resources.displayMetrics.density
-        page.pivotX = if (position < 0) page.width.toFloat() else 0f
-        page.pivotY = page.height / 2f
-        page.rotationY = -90f * position
-    }
-
-    private fun flipVertical(page: View, position: Float) {
-        page.cameraDistance = FLIP_CAMERA_DISTANCE * page.resources.displayMetrics.density
-        // Cancel the slide so the flip happens in place around the x axis.
-        page.translationX = -position * page.width
+        val distance = abs(position)
+        page.cameraDistance = cameraDistance(page, REVOLVING_CAMERA_PAGES)
         page.pivotX = page.width / 2f
         page.pivotY = page.height / 2f
-        page.rotationX = -90f * position
-        page.alpha = if (abs(position) > 0.5f) 0f else 1f
+        page.rotationY = REVOLVING_ANGLE * position
+        page.translationX = -sign(position) * PageCurve.REVOLVING_SHIFT.at(distance) * page.width
+        page.alpha = (1f - distance).pow(REVOLVING_ALPHA_POWER)
     }
+
+    private fun flip(page: View, position: Float) = turnInPlace(page, position, vertical = false)
+
+    private fun flipVertical(page: View, position: Float) = turnInPlace(page, position, vertical = true)
 
     private fun inAndOut(page: View, position: Float) {
         accordion(page, position)
@@ -284,9 +287,15 @@ object PageTransformers {
     private const val CUBE_CAMERA_PAGES = 1.6f
     private const val MIN_SCALE = 0.72f
     private const val MIN_ALPHA = 0.35f
-    private const val FLIP_CAMERA_DISTANCE = 12000f
-    private const val TABLET_ANGLE = 20f
-    private const val TABLET_CAMERA_PAGES = 1.5f
+    private const val FLIP_CAMERA_PAGES = 1f
+    private const val FLIP_HALF_TURN = 180f
+    private const val FLIP_SHRINK = 0.5f
+    private const val TABLET_ANGLE = 12.2f
+    private const val TABLET_SHIFT = 0.068f
+    private const val TABLET_CAMERA_PAGES = 1f
+    private const val REVOLVING_CAMERA_PAGES = 1f
+    private const val REVOLVING_ANGLE = 19.8f
+    private const val REVOLVING_ALPHA_POWER = 1.2f
     private const val CAMERA_UNITS_PER_INCH = 72f
     private const val GLASS_SHRINK = 0.33f
     private const val GLASS_LAG = 0.07f
@@ -315,6 +324,13 @@ internal class PageCurve(private val xs: FloatArray, private val ys: FloatArray)
         val CUBE_ANGLE = PageCurve(
             DISTANCES,
             floatArrayOf(0f, 8.4f, 19.8f, 28.5f, 35.2f, 41f, 45.9f, 50f, 53.4f, 56.6f, 60f, 70f, 79f, 85f, 88f, 90f)
+        )
+        // The revolving door's pages are held: the share of its width a page
+        // is slid back by, a little under the whole slide.
+        private val REVOLVING_DISTANCES = floatArrayOf(0f, 0.2f, 0.3f, 0.4f, 0.45f, 1f)
+        val REVOLVING_SHIFT = PageCurve(
+            REVOLVING_DISTANCES,
+            floatArrayOf(0f, 0.2f, 0.296f, 0.375f, 0.404f, 0.7f)
         )
         val CUBE_SHIFT = PageCurve(
             DISTANCES,
