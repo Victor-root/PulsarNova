@@ -123,8 +123,9 @@ data class DrawerSearchBarConfig(
     val radius: Int? = 24,
     // Solid filled box instead of the stock outline.
     val filled: Boolean = true,
-    // Formerly the start icon's choice and tint; the field always shows the
-    // magnifier now. Kept so older configs and backups decode.
+    val shadow: Boolean = false,
+    // SearchBarLogo name: the icon on the field's left, in the field's text
+    // colour or in its own.
     val logo: String = "SEARCH",
     val logoMonochrome: Boolean = true,
     // The "Search" text in the empty field, as the home bar's hint.

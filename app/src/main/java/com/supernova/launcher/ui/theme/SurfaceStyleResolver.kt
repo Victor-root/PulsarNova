@@ -192,7 +192,7 @@ object Styles {
                 SurfaceId.DRAWER_SEARCH_BAR to resolved(
                     SurfaceId.DRAWER_SEARCH_BAR,
                     (DRAWER_FIELD_ALPHA shl 24) or (drawer.text and 0x00FFFFFF),
-                    drawer.text, null, drawer.accent
+                    drawer.text, null, drawer.accent, textFor = readOff(onWallpaper)
                 ),
                 SurfaceId.DOCK to resolved(SurfaceId.DOCK, palette.dockPlate(night), onWallpaper, prefs.dockBgOpacity),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),

@@ -25,18 +25,34 @@ internal object NovaSearchBar {
         return bars.copy(desktop = bar)
     }
 
+    // A search bar's style as a bar draws it: the outline, the shadow, the
+    // opacity, the radius as a share of the bar's, the logo, its colours and
+    // the buttons, first to last as they sit from the left.
+    internal class BarStyle(private val fields: List<String>) {
+        val wireframe: Boolean get() = fields[WIREFRAME].toBoolean()
+        val shadow: Boolean get() = fields[SHADOW].toBoolean()
+        val alpha: Float get() = (fields[ALPHA].toInt(HEX) / OPAQUE).let { (it * PERCENT).roundToInt() / PERCENT }
+        val radiusShare: Float get() = fields[RADIUS].toFloat()
+        val monochrome: Boolean get() = fields[MONOCHROME].toBoolean()
+        val logo: SearchBarLogo get() = logo(fields[LOGO])
+        val googleApp: Boolean get() = fields[LOGO].contains(GOOGLE_SEARCH)
+        val chips: List<SearchBarChip>
+            get() = BUTTON.findAll(fields[BUTTONS_FIELD]).mapNotNull { BUTTONS[it.groupValues[1]] }.toList().reversed()
+    }
+
+    internal fun parse(raw: String?): BarStyle? = raw?.let(STYLE::matchEntire)?.let { BarStyle(it.groupValues) }
+
     private fun style(raw: String, bar: DesktopSearchBarConfig): DesktopSearchBarConfig {
-        val fields = STYLE.matchEntire(raw)?.groupValues ?: return bar
+        val style = parse(raw) ?: return bar
         return bar.copy(
-            wireframe = fields[WIREFRAME].toBoolean(),
-            shadow = fields[SHADOW].toBoolean(),
-            alpha = (fields[ALPHA].toInt(HEX) / OPAQUE).let { (it * PERCENT).roundToInt() / PERCENT },
-            radius = (fields[RADIUS].toFloat() * DesktopSearchBarConfig.MAX_RADIUS).roundToInt(),
-            logoMonochrome = fields[MONOCHROME].toBoolean(),
-            logo = logo(fields[LOGO]).name,
-            googleApp = fields[LOGO].contains(GOOGLE_SEARCH),
-            chips = BUTTON.findAll(fields[BUTTONS_FIELD]).mapNotNull { BUTTONS[it.groupValues[1]] }
-                .toList().reversed().map { it.name }
+            wireframe = style.wireframe,
+            shadow = style.shadow,
+            alpha = style.alpha,
+            radius = (style.radiusShare * DesktopSearchBarConfig.MAX_RADIUS).roundToInt(),
+            logoMonochrome = style.monochrome,
+            logo = style.logo.name,
+            googleApp = style.googleApp,
+            chips = style.chips.map { it.name }
         )
     }
 

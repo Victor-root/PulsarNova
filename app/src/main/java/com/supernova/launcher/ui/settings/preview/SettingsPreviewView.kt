@@ -28,7 +28,9 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MenuPlace
+import com.supernova.launcher.ui.HomeBarButtons
 import com.supernova.launcher.ui.SearchBarButtons
+import com.supernova.launcher.ui.SearchBarLogo
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchMarks
@@ -542,7 +544,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             setPadding(dp(SEARCH_BAR_INSET_DP), 0, dp(SEARCH_BAR_INSET_DP), 0)
             background = pill
         }
-        val icon = ImageView(context).apply { setImageResource(R.drawable.ic_search) }
+        val icon = ImageView(context)
         field.addView(icon, LinearLayout.LayoutParams(dp(DRAWER_ICON_DP), dp(DRAWER_ICON_DP)).apply {
             marginEnd = dp(DRAWER_ICON_GAP_DP)
         })
@@ -594,7 +596,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 setStroke(dp(2), (DRAWER_STROKE_ALPHA shl 24) or (surface.text and 0xFFFFFF))
             }
         }
-        drawerFieldIcon?.imageTintList = android.content.res.ColorStateList.valueOf(surface.text)
+        drawerFieldIcon?.let {
+            HomeBarButtons.showLogo(it, SearchBarLogo.fromName(config.logo), surface, config.logoMonochrome)
+        }
+        drawerField?.elevation = if (config.shadow) dp(DRAWER_SHADOW_DP).toFloat() else 0f
     }
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
@@ -1692,11 +1697,12 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private companion object {
         // The home bar's height and side inset, with room above and below.
-        const val SEARCH_BAR_HEIGHT_DP = 48
+        const val SEARCH_BAR_HEIGHT_DP = 44
         const val SEARCH_BAR_INSET_DP = 16
         const val SEARCH_BAR_PAD_DP = 28
         // The drawer field's start icon, hint and box, as the drawer has them.
         const val DRAWER_ICON_DP = 20
+        const val DRAWER_SHADOW_DP = 4
         const val DRAWER_ICON_GAP_DP = 12
         const val DRAWER_HINT_SP = 16f
         const val DRAWER_HINT_ALPHA = 0x8A

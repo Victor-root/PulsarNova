@@ -1329,9 +1329,24 @@ object SettingsCatalogue {
                     preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
                 ).waitsOnDrawerField(),
                 SettingItem.Toggle(
+                    R.string.search_bar_shadow,
+                    get = { SearchBarPrefs.drawerBar(it).shadow },
+                    set = { on -> rows.editDrawerBar { it.copy(shadow = on) } }
+                ).hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
+                SettingItem.Toggle(
                     R.string.drawer_bar_hint_text,
                     get = { SearchBarPrefs.drawerBar(it).hint },
                     set = { on -> rows.editDrawerBar { it.copy(hint = on) } }
+                ).waitsOnDrawerField(),
+                rows.choice(
+                    R.string.search_bar_logo, SearchBarLogo.entries,
+                    { SearchBarLogo.fromName(SearchBarPrefs.drawerBar(it).logo) }, { EnumLabels.of(it) }
+                ) { logo -> rows.editDrawerBar { it.copy(logo = logo.name) } }.waitsOnDrawerField(),
+                SettingItem.Toggle(
+                    R.string.search_bar_monochrome,
+                    get = { SearchBarPrefs.drawerBar(it).logoMonochrome },
+                    set = { on -> rows.editDrawerBar { it.copy(logoMonochrome = on) } },
+                    subtitle = R.string.search_bar_monochrome_summary
                 ).waitsOnDrawerField(),
                 // The buttons inside the field, at its right end; gone with it.
                 SettingItem.Header(R.string.search_bar_chips),

@@ -4,13 +4,16 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.SearchWindowTab
 import com.supernova.launcher.ui.DrawerBarPlacement
+import com.supernova.launcher.ui.DrawerSearchBarConfig
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.ScrollEffect
+import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.roundToInt
 
 // A .novabackup's app drawer settings as Supernova's: its style, grid
 // behaviour, search field and the search window it opens. A setting the backup
@@ -60,6 +63,7 @@ internal object NovaDrawerLook {
         searchWindowMode = SearchWindowMode.WINDOW.takeIf { nova["immersive_drawer_search"] == "false" }
             ?: prefs.searchWindowMode,
         searchBarConfig = searchBar(prefs, nova),
+        drawerActionButtons = actionButtons(prefs, nova),
         searchWindowTab = SearchWindowTab.entries.firstOrNull { it.name == nova["appsearch_default_tab"] }
             ?: prefs.searchWindowTab,
         searchPrivateKeyboard = nova["drawer_search_keyboard_incognito"]?.toBooleanStrictOrNull()
@@ -76,10 +80,31 @@ internal object NovaDrawerLook {
 
     // The drawer's own search field: at the top, at the bottom, or nowhere.
     private fun searchBar(prefs: LauncherPrefs, nova: Map<String, String>): String {
-        val placement = DRAWER_BARS[nova["drawer_searchbar_position"]] ?: return prefs.searchBarConfig
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        return bars.copy(drawer = bars.drawer.copy(placement = placement.name)).encode()
+        val placed = DRAWER_BARS[nova["drawer_searchbar_position"]]?.let { bars.drawer.copy(placement = it.name) }
+        val style = NovaSearchBar.parse(nova["drawer_searchbar_style"])
+        val drawer = (placed ?: bars.drawer).let { bar ->
+            if (style == null) {
+                bar
+            } else {
+                bar.copy(
+                    filled = !style.wireframe,
+                    shadow = style.shadow,
+                    radius = (style.radiusShare * DrawerSearchBarConfig.MAX_RADIUS).roundToInt(),
+                    logo = style.logo.name,
+                    logoMonochrome = style.monochrome,
+                    hint = false
+                )
+            }
+        }
+        return bars.copy(drawer = drawer).encode()
     }
+
+    // The buttons the field has among those the drawer offers.
+    private fun actionButtons(prefs: LauncherPrefs, nova: Map<String, String>): String =
+        NovaSearchBar.parse(nova["drawer_searchbar_style"])
+            ?.let { style -> SearchBarButtons.encode(style.chips.filter { it in SearchBarButtons.ROWS }) }
+            ?: prefs.drawerActionButtons
 
     private val DRAWER_STYLES = mapOf(
         "VERTICAL" to DrawerStyle.VERTICAL_GRID,

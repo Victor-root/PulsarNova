@@ -170,21 +170,7 @@ class SearchBarView @JvmOverloads constructor(
     // mark, in the text colour or in their own.
     private fun showLogo(logo: SearchBarLogo, resolved: ResolvedSurface, monochrome: Boolean) {
         setPaddingRelative(dp(if (logo == SearchBarLogo.APPS) APPS_LOGO_PAD_DP else LOGO_PAD_DP), 0, dp(END_PAD_DP), 0)
-        // A colour filter, not an image tint: a tint list, even a cleared one,
-        // is passed to every layer of the app search mark and wipes theirs.
-        searchIcon.clearColorFilter()
-        when (logo) {
-            SearchBarLogo.SEARCH -> {
-                searchIcon.setImageResource(R.drawable.ic_search)
-                searchIcon.setColorFilter(resolved.text)
-            }
-            SearchBarLogo.GOOGLE -> {
-                searchIcon.setImageResource(R.drawable.ic_bar_google)
-                if (monochrome) searchIcon.setColorFilter(resolved.text)
-            }
-            SearchBarLogo.APPS ->
-                searchIcon.setImageDrawable(HomeBarButtons.appSearchLogo(context, resolved, monochrome))
-        }
+        HomeBarButtons.showLogo(searchIcon, logo, resolved, monochrome)
     }
 
     private companion object {

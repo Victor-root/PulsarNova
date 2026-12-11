@@ -37,6 +37,25 @@ object HomeBarButtons {
             )
         )
 
+    // The logo on a bar's left: the magnifier, the Google mark or the app
+    // search mark, in the text colour or in their own.
+    fun showLogo(icon: ImageView, logo: SearchBarLogo, bar: ResolvedSurface, monochrome: Boolean) {
+        // A colour filter, not an image tint: a tint list, even a cleared one,
+        // is passed to every layer of the app search mark and wipes theirs.
+        icon.clearColorFilter()
+        when (logo) {
+            SearchBarLogo.SEARCH -> {
+                icon.setImageResource(R.drawable.ic_search)
+                icon.setColorFilter(bar.text)
+            }
+            SearchBarLogo.GOOGLE -> {
+                icon.setImageResource(R.drawable.ic_bar_google)
+                if (monochrome) icon.setColorFilter(bar.text)
+            }
+            SearchBarLogo.APPS -> icon.setImageDrawable(appSearchLogo(icon.context, bar, monochrome))
+        }
+    }
+
     fun view(context: Context, chip: SearchBarChip, bar: ResolvedSurface, look: Look, onClick: () -> Unit): View {
         val pad = context.dp(PAD_DP)
         val view = when {

@@ -802,20 +802,19 @@ class DrawerController(
         }
     }
 
-    // A 44dp field, on the line the old 52dp one was centred on; no field
-    // leaves no row.
+    // A 44dp field, as far from the sides and the list as the reference
+    // keeps it; no field leaves no row.
     private fun padSearchRow(onNavBar: Boolean) {
         val row = binding.drawerSearchRow
         if (!searchFieldVisible) {
             row.setPadding(0, 0, 0, 0)
             return
         }
-        row.setPadding(
-            context.dp(16),
-            context.dp(16),
-            context.dp(16),
-            context.dp(10) + if (onNavBar) barInsets.bottom else 0
-        )
+        val res = context.resources
+        val side = res.getDimensionPixelSize(R.dimen.drawer_field_side)
+        val below = res.getDimensionPixelSize(R.dimen.drawer_field_below)
+        val overNav = if (onNavBar) barInsets.bottom + res.getDimensionPixelSize(R.dimen.drawer_field_above_nav) else 0
+        row.setPadding(side, context.dp(16), side, below + overNav)
     }
 
     // Nothing above the grid or the pages: no search field at the top and no tab bar.
@@ -2719,11 +2718,14 @@ class DrawerController(
                 (0x5A shl 24) or (resolvedField.text and 0xFFFFFF)
             )
         }
-        // The magnifier on the left is fixed, in the drawer's text colour.
         binding.drawerSearchIcon.visibility = View.VISIBLE
-        binding.drawerSearchIcon.setImageResource(R.drawable.ic_search)
-        binding.drawerSearchIcon.imageTintList =
-            android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolvedField.text))
+        val logo = SearchBarLogo.fromName(searchConfig.logo)
+        HomeBarButtons.showLogo(binding.drawerSearchIcon, logo, resolvedField, searchConfig.logoMonochrome)
+        binding.drawerSearchIcon.layoutParams = binding.drawerSearchIcon.layoutParams.apply {
+            width = (density * if (logo == SearchBarLogo.APPS) APPS_LOGO_DP else LOGO_DP).toInt()
+            height = width
+        }
+        binding.drawerSearchField.elevation = if (searchConfig.shadow) SEARCH_SHADOW_DP * density else 0f
         // The field isn't on a Material card, so its text follows its own style.
         binding.drawerSearch.setTextColor(resolvedField.text)
         binding.drawerSearchGhost.setTextColor((0x80 shl 24) or (resolvedField.text and 0xFFFFFF))
@@ -3370,6 +3372,9 @@ class DrawerController(
 
     private companion object {
         const val MAX_SHORTCUT_CHIPS = 8
+        const val SEARCH_SHADOW_DP = 4
+        const val LOGO_DP = 20
+        const val APPS_LOGO_DP = 30
         const val TOP_ROWS_RULE_ALPHA = 0x3C
         // What the empty top row adds to an icon's height: the label under
         // it and the padding around.
@@ -3412,7 +3417,7 @@ class DrawerController(
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
         // The row at rest away from the navigation bar: 16 + the 48dp field + 10.
-        const val SEARCH_ROW_HEIGHT_DP = 74
+        const val SEARCH_ROW_HEIGHT_DP = 61
         const val FIELD_END_WITH_BUTTONS_DP = 4
         const val MAX_COLUMNS = 12
         // A switched-to tab's list starts a quarter of its width aside and

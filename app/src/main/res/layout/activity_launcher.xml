@@ -149,7 +149,7 @@
             <LinearLayout
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="@dimen/drawer_field_height"
                 android:layout_weight="1"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
