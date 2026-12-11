@@ -397,6 +397,12 @@ data class LauncherPrefs(
     // Drop shadow under the folder card. Off flattens it onto the wallpaper,
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
+    // The full-screen folder: its card (off, the whole screen takes the
+    // folder's colour), the card held to the bottom, and the rows its grid
+    // has (the columns are folderColumns).
+    val folderCardBackground: Boolean = true,
+    val folderAlignBottom: Boolean = false,
+    val folderRows: Int = 3,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,

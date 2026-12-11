@@ -459,6 +459,9 @@
     <string name="dock_bg_behind_nav">Фон за панелью навигации</string>
     <string name="dock_bg_padding">Отступ фона от краёв</string>
     <string name="folder_shadow">Тень окна</string>
+    <string name="folder_card_background">Фон карточки</string>
+    <string name="folder_align_bottom">Прижать к низу</string>
+    <string name="folder_rows">Строки</string>
     <string name="drawer_infinite_scroll">Бесконечная прокрутка</string>
     <string name="drawer_page_effect">Эффект смены страниц</string>
     <string name="drawer_transition">Анимация перехода</string>

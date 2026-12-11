@@ -459,6 +459,9 @@
     <string name="dock_bg_behind_nav">Rysuj pod paskiem nawigacji</string>
     <string name="dock_bg_padding">Margines tła od krawędzi</string>
     <string name="folder_shadow">Cień okna</string>
+    <string name="folder_card_background">Tło karty</string>
+    <string name="folder_align_bottom">Wyrównaj do dołu</string>
+    <string name="folder_rows">Wiersze</string>
     <string name="drawer_infinite_scroll">Nieskończone przewijanie</string>
     <string name="drawer_page_effect">Efekt przejścia stron</string>
     <string name="drawer_transition">Animacja przejścia</string>

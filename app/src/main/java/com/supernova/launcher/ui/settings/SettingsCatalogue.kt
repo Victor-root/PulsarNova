@@ -1456,6 +1456,14 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() }
                 ),
+                SettingItem.Slider(
+                    R.string.folder_rows,
+                    min = 1, max = com.supernova.launcher.data.GridLimits.FOLDER_ROWS,
+                    bigGridMax = com.supernova.launcher.data.GridLimits.FOLDER_ROWS_BIG,
+                    get = { it.folderRows },
+                    set = { viewModel.set(Pref.folderRows, it) },
+                    display = { it.toString() }
+                ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode != FolderMode.IMMERSIVE) },
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.folderMatchDesktop },
@@ -1535,7 +1543,17 @@ object SettingsCatalogue {
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ),
+                ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode == FolderMode.IMMERSIVE) },
+                SettingItem.Toggle(
+                    R.string.folder_card_background,
+                    get = { it.folderCardBackground },
+                    set = { viewModel.set(Pref.folderCardBackground, it) }
+                ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode != FolderMode.IMMERSIVE) },
+                SettingItem.Toggle(
+                    R.string.folder_align_bottom,
+                    get = { it.folderAlignBottom },
+                    set = { viewModel.set(Pref.folderAlignBottom, it) }
+                ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode != FolderMode.IMMERSIVE) },
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }

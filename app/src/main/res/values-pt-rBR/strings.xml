@@ -447,6 +447,9 @@
     <string name="dock_bg_behind_nav">Estender atrás da barra de navegação</string>
     <string name="dock_bg_padding">Afastar o fundo das bordas</string>
     <string name="folder_shadow">Sombra da janela</string>
+    <string name="folder_card_background">Fundo do cartão</string>
+    <string name="folder_align_bottom">Alinhar embaixo</string>
+    <string name="folder_rows">Linhas</string>
     <string name="drawer_infinite_scroll">Rolagem infinita</string>
     <string name="drawer_page_effect">Efeito de transição das páginas</string>
     <string name="drawer_transition">Animação de transição</string>

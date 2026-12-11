@@ -456,6 +456,9 @@
     <string name="dock_bg_corners">Coins du fond</string>
     <string name="dock_bg_padding">Détacher l’arrière-plan des bords</string>
     <string name="folder_shadow">Ombre de la fenêtre</string>
+    <string name="folder_card_background">Fond de la carte</string>
+    <string name="folder_align_bottom">Aligner en bas</string>
+    <string name="folder_rows">Lignes</string>
     <string name="drawer_infinite_scroll">Défilement infini</string>
     <string name="drawer_page_effect">Effet de transition des pages</string>
     <string name="drawer_transition">Animation de transition</string>

@@ -484,6 +484,9 @@
     <string name="dock_bg_corners">Background corners</string>
     <string name="dock_bg_padding">Inset background from edges</string>
     <string name="folder_shadow">Window shadow</string>
+    <string name="folder_card_background">Card background</string>
+    <string name="folder_align_bottom">Align bottom</string>
+    <string name="folder_rows">Rows</string>
     <string name="drawer_infinite_scroll">Infinite scroll</string>
     <string name="drawer_page_effect">Page transition effect</string>
     <string name="drawer_transition">Transition animation</string>

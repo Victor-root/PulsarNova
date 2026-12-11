@@ -435,6 +435,9 @@
     <string name="dock_bg_behind_nav">Hintergrund bis hinter die Navigationsleiste</string>
     <string name="dock_bg_padding">Hintergrund vom Rand einrücken</string>
     <string name="folder_shadow">Schatten des Fensters</string>
+    <string name="folder_card_background">Kartenhintergrund</string>
+    <string name="folder_align_bottom">Unten ausrichten</string>
+    <string name="folder_rows">Zeilen</string>
     <string name="drawer_infinite_scroll">Endlos blättern</string>
     <string name="drawer_page_effect">Effekt beim Seitenwechsel</string>
     <string name="drawer_transition">Übergangsanimation</string>

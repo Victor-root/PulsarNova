@@ -118,23 +118,31 @@ internal object NovaLook {
 
     // The window: "mode:alpha:color:radius:shadow:name:rows:columns:scroll:...";
     // the icon: "shape:style:...". The icon's plate takes the window's colour.
-    // Its grid is only the full-screen mode's: a window sizes itself.
+    // Its grid and bottom alignment are only the full-screen mode's: a window sizes itself.
     private fun folders(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
         val window = nova["folder_window_config"]?.split(':') ?: return prefs
         val radius = window.getOrNull(WINDOW_RADIUS)?.toFloatOrNull()
         val styles = StyleConfig.decode(prefs.styleConfig)
         val style = FOLDER_STYLES[nova["folder_icon_config"]?.split(':')?.getOrNull(1)]
         val mode = FolderMode.entries.firstOrNull { it.name == window.firstOrNull() } ?: prefs.folderMode
+        val immersive = mode == FolderMode.IMMERSIVE
+        // One stored flag is the window's shadow, or the full-screen card's background.
+        val shadowOrCard = window.getOrNull(WINDOW_SHADOW)?.toBooleanStrictOrNull()
+        val rows = window.getOrNull(WINDOW_ROWS)?.toIntOrNull()?.let(Pref.folderRows::clamped)
+        val alignBottom = window.getOrNull(WINDOW_ALIGN_BOTTOM)?.toBooleanStrictOrNull()
         return prefs.copy(
             folderPreviewStyle = style ?: prefs.folderPreviewStyle,
             folderMatchWindowColor = true,
             folderMode = mode,
-            folderColumns = if (mode == FolderMode.IMMERSIVE) {
+            folderColumns = if (immersive) {
                 window.getOrNull(WINDOW_COLUMNS)?.toIntOrNull()?.let(Pref.folderColumns::clamped) ?: prefs.folderColumns
             } else {
                 0
             },
-            folderShadow = window.getOrNull(WINDOW_SHADOW)?.toBooleanStrictOrNull() ?: prefs.folderShadow,
+            folderRows = rows?.takeIf { immersive } ?: prefs.folderRows,
+            folderShadow = shadowOrCard?.takeUnless { immersive } ?: prefs.folderShadow,
+            folderCardBackground = shadowOrCard?.takeIf { immersive } ?: prefs.folderCardBackground,
+            folderAlignBottom = alignBottom?.takeIf { immersive } ?: prefs.folderAlignBottom,
             folderShowName = window.getOrNull(WINDOW_NAME)?.toBooleanStrictOrNull() ?: prefs.folderShowName,
             folderScroll = FolderScroll.entries.firstOrNull { it.name == window.getOrNull(WINDOW_SCROLL) }
                 ?: prefs.folderScroll,
@@ -286,8 +294,10 @@ internal object NovaLook {
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
     private const val WINDOW_NAME = 5
+    private const val WINDOW_ROWS = 6
     private const val WINDOW_COLUMNS = 7
     private const val WINDOW_SCROLL = 8
+    private const val WINDOW_ALIGN_BOTTOM = 10
     private const val CORNERS = 4
     private val FOLDER_STYLES = mapOf("RADIAL_5" to FolderPreviewStyle.RADIAL)
     private const val ON_FIELD = 1

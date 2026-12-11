@@ -4515,6 +4515,13 @@ class LauncherActivity :
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
+            cardBackground = prefs.folderCardBackground,
+            alignBottom = prefs.folderAlignBottom,
+            rows = prefs.folderRows,
+            hideBehind = listOf(
+                binding.workspacePager, binding.dockBar, binding.dockSwipeIndicator,
+                binding.desktopSearchBar, binding.pageIndicator
+            ),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             keepAboveScreenY = dockTopOnScreen(),
@@ -4750,6 +4757,9 @@ class LauncherActivity :
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
+            cardBackground = prefs.folderCardBackground,
+            alignBottom = prefs.folderAlignBottom,
+            rows = prefs.folderRows,
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             onRename = { newName -> groupName = viewModel.renameGroup(group, newName) },

@@ -15,6 +15,8 @@ object GridLimits {
     const val DRAWER_ROWS_BIG = 20
     const val FOLDER_COLUMNS = 6
     const val FOLDER_COLUMNS_BIG = 10
+    const val FOLDER_ROWS = 6
+    const val FOLDER_ROWS_BIG = 10
 
     fun desktop(prefs: LauncherPrefs) = if (prefs.labsBigGrid) DESKTOP_BIG else DESKTOP
     fun drawerColumns(prefs: LauncherPrefs) = if (prefs.labsBigGrid) DRAWER_COLUMNS_BIG else DRAWER_COLUMNS

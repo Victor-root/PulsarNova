@@ -915,7 +915,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val columns = com.supernova.launcher.ui.FolderPopup.columnsFor(
             context, FOLDER_SAMPLE_APPS, prefs.folderColumns, immersive, scale
         )
-        val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
+        val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale, immersive) / columns
         folderColumnCount = columns
         val apps = sampleApps(viewModel, columns)
         repeat(2) { rowIndex ->

@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.GridLayoutManager
 import com.supernova.launcher.data.LauncherItem
 import kotlin.math.ceil
@@ -64,6 +65,15 @@ class FolderPopup(private val context: Context) {
         // so the only thing that could cut this shadow off is the card sitting
         // too close to the window's edge, which the margin below covers.
         shadow: Boolean = true,
+        // The full-screen card's own settings: its background (off, the
+        // whole screen takes the folder's colour), held to the bottom, and
+        // the rows of its grid.
+        cardBackground: Boolean = true,
+        alignBottom: Boolean = false,
+        rows: Int = 3,
+        // What the full-screen card hides: the home screen's own views, which
+        // fade out under it and come back as it closes.
+        hideBehind: List<View> = emptyList(),
         // Animations.enabled: false skips the open/close transition.
         animate: Boolean = true,
         // Duration multiplier from the animation-speed pref.
@@ -139,12 +149,13 @@ class FolderPopup(private val context: Context) {
         }
 
         val immersive = mode == FolderMode.IMMERSIVE
+        val hidden = if (immersive) hideBehind else emptyList()
         val metrics = context.resources.displayMetrics
         val columns = columnsFor(context, members.size, columnsOverride, immersive, adapter.iconScale)
 
         // The grid width is fixed so GridLayoutManager centres each tile in
         // its span instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale)
+        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, immersive)
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
@@ -159,13 +170,16 @@ class FolderPopup(private val context: Context) {
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
             roomAboveDock ?: Int.MAX_VALUE
         ).coerceAtLeast(context.dp(MIN_GRID_DP))
-        // A full-screen card centres between the bars and, over the dock,
-        // above it.
+        // A full-screen card held to the bottom stays above the dock.
         val dockClearance = keepAboveScreenY?.let { y ->
-            screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
+            screenTop + anchor.rootView.height - y + context.dp(FULL_SCREEN_DOCK_GAP_DP).toInt()
         } ?: 0
         adapter.cellWidthPx = gridWidth / columns
         adapter.cellHeightPx = cellHeightPx(context, adapter.iconScale, adapter.labelLines)
+        // The full-screen card is as many rows tall as the setting says,
+        // whatever the folder holds.
+        val fittingRows = (maxGridHeight / adapter.cellHeightPx).coerceAtLeast(1)
+        val fixedRows = rows.coerceAtMost(fittingRows)
 
         when (scroll) {
             FolderScroll.VERTICAL -> {
@@ -174,11 +188,12 @@ class FolderPopup(private val context: Context) {
                 binding.folderGrid.maxHeight = maxGridHeight
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
                     width = gridWidth
+                    if (immersive) height = fixedRows * adapter.cellHeightPx
                 }
             }
             FolderScroll.HORIZONTAL -> {
                 val cellHeight = adapter.cellHeightPx
-                val visibleRows = rowsNeeded.coerceAtMost((maxGridHeight / cellHeight).coerceAtLeast(1))
+                val visibleRows = if (immersive) fixedRows else rowsNeeded.coerceAtMost(fittingRows)
                 // Pages filled row by row, the order the preview reads.
                 binding.folderGrid.layoutManager = PagedGridLayoutManager(columns, visibleRows)
                 // Fixed viewport so paging has a page to snap to.
@@ -190,7 +205,11 @@ class FolderPopup(private val context: Context) {
             }
         }
 
-        if (!shadow) binding.folderCard.elevation = 0f
+        if (!shadow || (immersive && !cardBackground)) binding.folderCard.elevation = 0f
+        if (immersive && !cardBackground) binding.folderCard.background = null
+        // Under a name the title row closes the card; without one the grid
+        // gets the same room below as above.
+        if (immersive && !showTitle) binding.folderCard.updatePadding(bottom = context.dp(CARD_END_DP))
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
@@ -246,12 +265,24 @@ class FolderPopup(private val context: Context) {
 
         // The root always fills the window so the card can expand from the
         // icon underneath it; WINDOW mode just keeps the scrim transparent.
-        if (immersive) binding.folderScrim.setBackgroundColor(IMMERSIVE_SCRIM)
+        if (immersive) {
+            binding.folderScrim.setBackgroundColor(
+                if (cardBackground) {
+                    IMMERSIVE_SCRIM
+                } else {
+                    surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground)
+                }
+            )
+        }
         binding.folderCard.layoutParams = FrameLayout.LayoutParams(
-            if (immersive) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            if (immersive) Gravity.CENTER else Gravity.TOP or Gravity.START
-        ).apply { if (immersive) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24)) }
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            when {
+                !immersive -> Gravity.TOP or Gravity.START
+                alignBottom -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                else -> Gravity.CENTER
+            }
+        )
         // The card swallows taps; only true outside taps reach the scrim.
         binding.folderCard.isClickable = true
 
@@ -263,12 +294,17 @@ class FolderPopup(private val context: Context) {
         // out. Closed before that, there is nothing to see go.
         var reveal: FolderReveal? = null
         var closing = false
+        fun fadeBehind(alpha: Float, durationMs: Long) = hidden.forEach {
+            it.animate().cancel()
+            it.animate().alpha(alpha).setDuration(durationMs).start()
+        }
         fun collapse(): Animator {
             binding.root.animate().cancel()
             binding.folderCard.animate().cancel()
             val closeMs = (FolderReveal.CLOSE_MS * speed).toLong()
             // A window card goes back into its icon whole. A full-screen
             // card's dimming fades with it, after most of the way.
+            fadeBehind(1f, closeMs)
             val fade = ObjectAnimator.ofFloat(binding.root, View.ALPHA, 0f).apply {
                 startDelay = (closeMs * FADE_AFTER).toLong()
                 duration = closeMs - startDelay
@@ -312,7 +348,9 @@ class FolderPopup(private val context: Context) {
                 val bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
                 )
-                root.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, dockClearance))
+                // Centred, it sits at the screen's middle.
+                val bottom = if (alignBottom) maxOf(bars.bottom, dockClearance) else maxOf(bars.top, bars.bottom)
+                root.setPadding(bars.left, if (alignBottom) bars.top else bottom, bars.right, bottom)
             }
             clearKeyboard()
             insets
@@ -325,6 +363,10 @@ class FolderPopup(private val context: Context) {
 
         popup.setOnDismissListener {
             closing = true
+            hidden.forEach {
+                it.animate().cancel()
+                it.alpha = 1f
+            }
             // Touches elsewhere still reach the window while it collapses,
             // as outside ones; they are no business of a closed card's.
             popup.setTouchInterceptor(null)
@@ -343,6 +385,7 @@ class FolderPopup(private val context: Context) {
         fun startExpand() {
             if (!animate) {
                 binding.root.alpha = 1f
+                hidden.forEach { it.alpha = 0f }
                 return
             }
             val opening = FolderReveal(binding.folderCard, anchor, listOf(binding.folderGrid, binding.folderTitleRow))
@@ -355,6 +398,7 @@ class FolderPopup(private val context: Context) {
                 if (immersive) {
                     binding.root.animate().alpha(1f).setInterpolator(Motion.OUT)
                         .setDuration((SCRIM_MS * speed).toLong()).start()
+                    fadeBehind(0f, (SCRIM_MS * speed).toLong())
                 } else {
                     binding.root.alpha = 1f
                 }
@@ -484,8 +528,10 @@ class FolderPopup(private val context: Context) {
         private fun iconBoxPx(context: Context, iconScale: Float): Int =
             (context.dp(ICON_BOX_DP) * iconScale).toInt()
 
-        private fun cellWidthPx(context: Context, iconScale: Float): Int =
-            min(iconBoxPx(context, iconScale) + context.dp(CELL_SIDE_DP).toInt(), context.dp(CELL_WIDTH_CAP_DP))
+        private fun cellWidthPx(context: Context, iconScale: Float, immersive: Boolean = false): Int {
+            val wide = iconBoxPx(context, iconScale) + context.dp(CELL_SIDE_DP).toInt()
+            return if (immersive) wide else min(wide, context.dp(CELL_WIDTH_CAP_DP))
+        }
 
         fun cellHeightPx(context: Context, iconScale: Float, labelLines: Int): Int =
             iconBoxPx(context, iconScale) + context.dp(CELL_LABEL_BASE_DP + labelLines * CELL_LABEL_LINE_DP).toInt()
@@ -493,10 +539,11 @@ class FolderPopup(private val context: Context) {
         // The member grid's width: a cell per column, as wide as the icon
         // size needs, held inside the screen. The settings preview draws
         // its window at this width too.
-        fun gridWidthPx(context: Context, columns: Int, iconScale: Float): Int =
+        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, immersive: Boolean = false): Int =
             min(
-                columns * cellWidthPx(context, iconScale),
-                context.resources.displayMetrics.widthPixels - 2 * context.dp(CARD_MARGIN_DP)
+                columns * cellWidthPx(context, iconScale, immersive),
+                context.resources.displayMetrics.widthPixels -
+                    2 * context.dp(if (immersive) FULL_SCREEN_MARGIN_DP else CARD_MARGIN_DP)
             )
 
         // How many columns a folder of `count` apps opens with. The preview
@@ -526,8 +573,8 @@ class FolderPopup(private val context: Context) {
             }
         }
 
-        // 70%-black dim behind the immersive card (#B3000000).
-        private const val IMMERSIVE_SCRIM = -0x4D000000
+        // 37%-black dim behind the immersive card (#5E000000).
+        private const val IMMERSIVE_SCRIM = 0x5E000000
 
         // item_icon's icon box, before the size setting scales it.
         private const val ICON_BOX_DP = 48
@@ -551,10 +598,15 @@ class FolderPopup(private val context: Context) {
 
         // Room left between the card's title row and the keyboard's top.
         private const val KEYBOARD_GAP_DP = 12
-        // A window card's distance from the screen's edges.
+        // A window card's distance from the screen's edges, and the full-screen card's.
         private const val CARD_MARGIN_DP = 8
-        // Between a card and the dock it stays above.
+        private const val FULL_SCREEN_MARGIN_DP = 28
+        // What the full-screen card has under its grid when it has no name row.
+        private const val CARD_END_DP = 8
+        // Between a card and the dock it stays above; the full-screen card's
+        // bottom edge sits just under the dock's top.
         private const val DOCK_GAP_DP = 8
+        private const val FULL_SCREEN_DOCK_GAP_DP = -2.33f
         // Estimates for sizing the grid above the dock before the card is
         // measured: the status bar, the title row with the card's padding,
         // the padding alone, and the least grid left to scroll in.

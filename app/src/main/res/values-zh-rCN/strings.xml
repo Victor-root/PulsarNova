@@ -423,6 +423,9 @@
     <string name="dock_bg_behind_nav">背景延伸到导航栏后方</string>
     <string name="dock_bg_padding">背景与屏幕边缘留出间距</string>
     <string name="folder_shadow">窗口阴影</string>
+    <string name="folder_card_background">卡片背景</string>
+    <string name="folder_align_bottom">底部对齐</string>
+    <string name="folder_rows">行数</string>
     <string name="drawer_infinite_scroll">循环滑动</string>
     <string name="drawer_page_effect">页面切换效果</string>
     <string name="drawer_transition">过渡动画</string>
