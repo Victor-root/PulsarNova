@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Edit-mode overlay: the home-page marker above the zoomed page (with
      Remove page beside it on an empty page) and the Wallpapers/Settings
-     chips above the peeking add sheet. The root is not clickable so page
+     chips above the peeking add sheet, each 128 dp wide and centred as a row. The root is not clickable so page
      swipes still reach the workspace underneath. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -47,16 +47,15 @@
 
     <LinearLayout
         android:id="@+id/editChips"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+        android:layout_gravity="bottom|center_horizontal"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/editChipWallpapers"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            android:layout_width="128dp"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -83,8 +82,7 @@
 
         <LinearLayout
             android:id="@+id/editChipSettings"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            android:layout_width="128dp"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
