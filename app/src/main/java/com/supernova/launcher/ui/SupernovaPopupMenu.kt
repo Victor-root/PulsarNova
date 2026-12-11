@@ -180,6 +180,7 @@ class SupernovaPopupMenu(
 
     // The item's icon and name over the sheet's tiles; set when it opens.
     private var headerView: View? = null
+    private var sheetTop: View? = null
 
     // The menu's three groups, each in a container of its own so that the
     // order they are shown in can follow where the menu opens (assemble).
@@ -503,7 +504,9 @@ class SupernovaPopupMenu(
     // inset, so its icon and label line up with the slab's own rows.
     private fun addGroupRow(row: View, parent: LinearLayout) {
         val tiles = tileGroup
-        if (tiles != null || parent === shortcutCard) {
+        if (sheet) {
+            row.setPaddingRelative(context.dp(SHEET_ROW_START_DP), row.paddingTop, row.paddingEnd, row.paddingBottom)
+        } else if (tiles != null || parent === shortcutCard) {
             row.setPaddingRelative(
                 row.paddingStart - context.dp(GROUP_INSET_DP), row.paddingTop, row.paddingEnd, row.paddingBottom
             )
@@ -717,8 +720,13 @@ class SupernovaPopupMenu(
         content.removeAllViews()
         val side = context.dp(SHEET_SIDE_DP)
         content.setPadding(side, context.dp(SHEET_TOP_DP), side, context.dp(SHEET_BOTTOM_DP) + navInset)
-        content.addView(SheetParts.grab(context, textColor))
-        headerView?.let(content::addView)
+        // What the finger takes to pull the sheet down: the handle and the header.
+        sheetTop = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(SheetParts.grab(context, textColor))
+            headerView?.let(::addView)
+        }
+        content.addView(sheetTop)
         val tiles = orderedActions().map { it.view }
         val blocks = listOfNotNull(
             sections.getValue(Group.NOTIFICATION),
@@ -766,6 +774,7 @@ class SupernovaPopupMenu(
                 )
             )
         }
+        sheetTop?.let { SheetParts.dragToClose(it, shadowRoom, scrim) { popup.dismiss() } }
         popup.contentView = scrim
         popup.width = window.width
         popup.height = window.height
@@ -1015,6 +1024,7 @@ class SupernovaPopupMenu(
         private const val ANDROID12_PAD_DP = 10
         // The sheet's padding round its content, and the widest it opens.
         private const val SHEET_SIDE_DP = 14
+        private const val SHEET_ROW_START_DP = 14
         private const val SHEET_TOP_DP = 8
         private const val SHEET_BOTTOM_DP = 18
         private const val SHEET_MAX_WIDTH_DP = 560

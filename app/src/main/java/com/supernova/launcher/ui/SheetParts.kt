@@ -5,6 +5,8 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -37,6 +39,11 @@ internal object SheetParts {
     private const val HEAD_ICON_DP = 40
     private const val LABEL_SP = 11f
     private const val NAME_SP = 15f
+    private const val CLOSE_FRACTION = 0.3f
+    private const val CLOSE_VELOCITY = 1000f
+    private const val PER_SECOND_MS = 1000
+    private const val SETTLE_MS = 180L
+    private const val OPAQUE = 255
     private const val GRAB_TOP_DP = 2
     private const val GRAB_BOTTOM_DP = 10
     private const val HEAD_SIDE_DP = 4
@@ -195,6 +202,56 @@ internal object SheetParts {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { if (index > 0) topMargin = gap }
             )
+        }
+    }
+
+    // Dragging the top of the sheet down takes it with the finger, the scrim
+    // fading as it goes; let go far enough, or with a flick, and it closes,
+    // else it comes back.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    fun dragToClose(handle: View, sheet: View, scrim: View, onClose: () -> Unit) {
+        var startY = 0f
+        var tracker: VelocityTracker? = null
+        fun follow(dy: Float) {
+            sheet.translationY = dy
+            val shown = 1f - (dy / sheet.height).coerceIn(0f, 1f)
+            scrim.background?.alpha = (OPAQUE * shown).toInt()
+        }
+        handle.setOnTouchListener { view, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startY = ev.rawY
+                    tracker = VelocityTracker.obtain().also { it.addMovement(ev) }
+                    view.parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    tracker?.addMovement(ev)
+                    follow(maxOf(0f, ev.rawY - startY))
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    tracker?.apply {
+                        addMovement(ev)
+                        computeCurrentVelocity(PER_SECOND_MS)
+                    }
+                    val flick = (tracker?.yVelocity ?: 0f) > CLOSE_VELOCITY
+                    tracker?.recycle()
+                    tracker = null
+                    val close = ev.actionMasked == MotionEvent.ACTION_UP &&
+                        (flick || sheet.translationY > sheet.height * CLOSE_FRACTION)
+                    val target = if (close) sheet.height.toFloat() else 0f
+                    android.animation.ValueAnimator.ofFloat(sheet.translationY, target).apply {
+                        duration = SETTLE_MS
+                        interpolator = android.view.animation.DecelerateInterpolator()
+                        addUpdateListener { follow(it.animatedValue as Float) }
+                        addListener(object : android.animation.AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(animation: android.animation.Animator) {
+                                if (close) onClose()
+                            }
+                        })
+                    }.start()
+                }
+            }
+            true
         }
     }
 }
