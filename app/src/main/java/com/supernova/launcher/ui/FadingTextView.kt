@@ -67,7 +67,37 @@ class FadingTextView @JvmOverloads constructor(
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
+    // A label's two shadows: the text is drawn once under each, a wide faint
+    // one all round and a tight one offset down and right, so its edges are
+    // drawn twice over. Null for a label with no shadow, drawn once under
+    // TextView's own.
+    private var shadows: Pair<TextShadow, TextShadow>? = null
+
+    class TextShadow(val radius: Float, val dx: Float, val dy: Float, val color: Int)
+
+    fun setShadows(ambient: TextShadow, key: TextShadow) {
+        shadows = ambient to key
+        // The clip TextView draws within takes the wider of the two.
+        super.setShadowLayer(maxOf(ambient.radius, key.radius), key.dx, key.dy, key.color)
+    }
+
+    override fun setShadowLayer(radius: Float, dx: Float, dy: Float, color: Int) {
+        shadows = null
+        super.setShadowLayer(radius, dx, dy, color)
+    }
+
     override fun onDraw(canvas: Canvas) {
+        val (ambient, key) = shadows ?: run {
+            drawText(canvas)
+            return
+        }
+        paint.setShadowLayer(ambient.radius, ambient.dx, ambient.dy, ambient.color)
+        drawText(canvas)
+        paint.setShadowLayer(key.radius, key.dx, key.dy, key.color)
+        drawText(canvas)
+    }
+
+    private fun drawText(canvas: Canvas) {
         val layout = layout
         val room = width - compoundPaddingLeft - compoundPaddingRight
         // Fits in maxLines, or maxLines is -1: the height is capped some

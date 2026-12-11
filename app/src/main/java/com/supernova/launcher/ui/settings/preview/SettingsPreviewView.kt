@@ -81,7 +81,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The drawer's and the dock's icon size bars tick this view as they move
     // (see onMeasure).
     private var keepsLargestIconRoom = false
-    private val labelViews = mutableListOf<TextView>()
+    private val labelViews = mutableListOf<com.supernova.launcher.ui.FadingTextView>()
     private val slotViews = mutableListOf<View>()
     private var surfaceBg: android.graphics.drawable.Drawable? = null
     // Folder preview: the open window's card, its background and its title, so

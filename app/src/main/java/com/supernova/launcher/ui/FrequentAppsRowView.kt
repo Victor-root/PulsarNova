@@ -28,7 +28,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
     // when set, gets the cell (the drawer's rows: menu and drag); it comes
     // before onTap so every caller keeps passing the tap as a trailing lambda.
     // The grid's icon box in px, and how it styles a label.
-    class CellLook(val iconSizePx: Int, val styleLabel: (android.widget.TextView) -> Unit)
+    class CellLook(val iconSizePx: Int, val styleLabel: (FadingTextView) -> Unit)
 
     class Entry(
         val label: String,

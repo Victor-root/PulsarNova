@@ -55,7 +55,7 @@ object LabelStyler {
     // resolves per-surface overrides (labelConfig pref); every unset field
     // inherits the desktop label prefs.
     fun apply(
-        view: TextView,
+        view: FadingTextView,
         prefs: LauncherPrefs,
         onWallpaper: Boolean,
         context: LabelContext = LabelContext.DESKTOP,
@@ -84,7 +84,13 @@ object LabelStyler {
         view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
         applyLines(view, prefs, context, inGrid)
         if (override.shadow ?: prefs.labelShadow) {
-            view.setShadowLayer(3f, 0f, 1f, 0xB3000000.toInt())
+            val density = view.resources.displayMetrics.density
+            view.setShadows(
+                FadingTextView.TextShadow(AMBIENT_RADIUS_DP * density, 0f, 0f, AMBIENT_COLOR),
+                FadingTextView.TextShadow(
+                    KEY_RADIUS_DP * density, KEY_DX_DP * density, KEY_DY_DP * density, KEY_COLOR
+                )
+            )
         } else {
             view.setShadowLayer(0f, 0f, 0f, 0)
         }
@@ -157,4 +163,13 @@ object LabelStyler {
 
     fun parseColor(raw: String, fallback: Int = Color.WHITE): Int =
         if (raw.isEmpty()) fallback else runCatching { Color.parseColor(raw) }.getOrDefault(fallback)
+
+    // The label's shadows, as measured: a wide faint one all round and a
+    // tight dark one down and to the right.
+    private const val AMBIENT_RADIUS_DP = 2.5f
+    private const val AMBIENT_COLOR = 0x26000000
+    private const val KEY_RADIUS_DP = 1f
+    private const val KEY_DX_DP = 0.5f
+    private const val KEY_DY_DP = 0.6f
+    private const val KEY_COLOR = 0xCC000000.toInt()
 }
