@@ -477,6 +477,7 @@
     <string name="popup_style_block">Блок</string>
     <string name="popup_style_pills">Капсулы</string>
     <string name="popup_style_android12">Android 12</string>
+    <string name="popup_style_sheet">Нижняя панель</string>
     <string name="folder_show_name">Показывать название папки</string>
     <string name="folder_show_count">Показывать число приложений</string>
     <string name="folder_window_radius">Радиус углов окна</string>

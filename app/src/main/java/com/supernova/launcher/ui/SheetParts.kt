@@ -1,0 +1,200 @@
+package com.supernova.launcher.ui
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.R
+
+// The pieces of the bottom-sheet long-press menu (PopupMenuStyle.SHEET): a
+// grab handle, the item's name over its icon, and the actions as labelled
+// tiles, four to a row.
+internal object SheetParts {
+
+    const val CORNER_DP = 28
+    // What is above the sheet: the screen, dimmed.
+    const val SCRIM = 0x6B000000
+
+    private const val COLUMNS = 4
+    private const val TILE_HEIGHT_DP = 68
+    private const val TILE_GAP_DP = 8
+    private const val TILE_CORNER_DP = 16
+    private const val TILE_WASH_ALPHA = 0x14
+    private const val GLYPH_DP = 24
+    private const val GRAB_WIDTH_DP = 36
+    private const val GRAB_HEIGHT_DP = 4
+    private const val GRAB_ALPHA = 0x40
+    private const val HEAD_ICON_DP = 40
+    private const val LABEL_SP = 11f
+    private const val NAME_SP = 15f
+    private const val GRAB_TOP_DP = 2
+    private const val GRAB_BOTTOM_DP = 10
+    private const val HEAD_SIDE_DP = 4
+    private const val HEAD_BOTTOM_DP = 12
+    private const val HEAD_GAP_DP = 12
+    private const val TILE_SIDE_DP = 2
+    private const val LABEL_GAP_DP = 4
+
+    // The sheet's own line drawings of the launcher's menu glyphs.
+    private val GLYPHS = mapOf(
+        R.drawable.ic_menu_edit to R.drawable.ic_sheet_edit,
+        R.drawable.ic_menu_info to R.drawable.ic_sheet_info,
+        R.drawable.ic_menu_widgets to R.drawable.ic_sheet_widgets,
+        R.drawable.ic_menu_remove to R.drawable.ic_sheet_remove,
+        R.drawable.ic_menu_remove_item to R.drawable.ic_sheet_remove_item,
+        R.drawable.ic_menu_sort to R.drawable.ic_sheet_sort,
+        R.drawable.ic_menu_resize to R.drawable.ic_sheet_resize,
+        R.drawable.ic_menu_uninstall to R.drawable.ic_sheet_uninstall,
+        R.drawable.ic_menu_hide to R.drawable.ic_sheet_hide,
+        R.drawable.ic_menu_show to R.drawable.ic_sheet_show,
+        R.drawable.ic_menu_store to R.drawable.ic_sheet_store,
+        R.drawable.ic_menu_close_app to R.drawable.ic_sheet_close_app,
+        R.drawable.ic_menu_relaunch to R.drawable.ic_sheet_relaunch,
+        R.drawable.ic_menu_save to R.drawable.ic_sheet_save,
+        R.drawable.ic_menu_export to R.drawable.ic_sheet_save,
+        R.drawable.ic_menu_open to R.drawable.ic_sheet_open,
+        R.drawable.ic_menu_add to R.drawable.ic_sheet_add,
+        R.drawable.ic_menu_select_apps to R.drawable.ic_sheet_select_apps,
+        R.drawable.ic_menu_settings to R.drawable.ic_sheet_settings,
+        R.drawable.ic_menu_paste to R.drawable.ic_sheet_paste
+    )
+
+    @DrawableRes
+    fun glyph(@DrawableRes menuIcon: Int): Int = GLYPHS[menuIcon] ?: menuIcon
+
+    private fun ripple(context: Context): Drawable? {
+        val value = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+        return if (value.resourceId != 0) context.getDrawable(value.resourceId) else null
+    }
+
+    fun wash(textColor: Int): Int = ColorUtils.setAlphaComponent(textColor, TILE_WASH_ALPHA)
+
+    // [TL, TR, BR, BL]: the top corners are round, the bottom ones run off the screen.
+    fun cornerRadii(context: Context): FloatArray {
+        val radius = context.dp(CORNER_DP).toFloat()
+        return floatArrayOf(radius, radius, 0f, 0f)
+    }
+
+    fun grab(context: Context, textColor: Int): View = View(context).apply {
+        background = GradientDrawable().apply {
+            setColor(ColorUtils.setAlphaComponent(textColor, GRAB_ALPHA))
+            cornerRadius = context.dp(GRAB_HEIGHT_DP).toFloat()
+        }
+        layoutParams = LinearLayout.LayoutParams(context.dp(GRAB_WIDTH_DP), context.dp(GRAB_HEIGHT_DP)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = context.dp(GRAB_TOP_DP)
+            bottomMargin = context.dp(GRAB_BOTTOM_DP)
+        }
+    }
+
+    // What the menu is for: the item's icon and name.
+    fun header(context: Context, icon: Drawable?, label: CharSequence, textColor: Int): View =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(context.dp(HEAD_SIDE_DP), 0, context.dp(HEAD_SIDE_DP), context.dp(HEAD_BOTTOM_DP))
+            if (icon != null) {
+                addView(
+                    ImageView(context).apply {
+                        setImageDrawable(icon.constantState?.newDrawable()?.mutate() ?: icon)
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    },
+                    LinearLayout.LayoutParams(context.dp(HEAD_ICON_DP), context.dp(HEAD_ICON_DP)).apply {
+                        marginEnd = context.dp(HEAD_GAP_DP)
+                    }
+                )
+            }
+            addView(
+                TextView(context).apply {
+                    text = label
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(textColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, NAME_SP)
+                },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            )
+        }
+
+    // An action: its glyph over its name, on a faint tile.
+    fun tile(
+        context: Context,
+        label: CharSequence,
+        @DrawableRes icon: Int,
+        textColor: Int,
+        onClick: () -> Unit
+    ): LinearLayout = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(context.dp(TILE_SIDE_DP), 0, context.dp(TILE_SIDE_DP), 0)
+        background = GradientDrawable().apply {
+            setColor(wash(textColor))
+            cornerRadius = context.dp(TILE_CORNER_DP).toFloat()
+        }
+        foreground = ripple(context)
+        clipToOutline = true
+        contentDescription = label
+        addView(
+            ImageView(context).apply {
+                setImageResource(glyph(icon))
+                imageTintList = ColorStateList.valueOf(textColor)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
+            LinearLayout.LayoutParams(context.dp(GLYPH_DP), context.dp(GLYPH_DP))
+        )
+        addView(
+            TextView(context).apply {
+                text = label
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(textColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = context.dp(LABEL_GAP_DP) }
+        )
+        setOnClickListener { onClick() }
+    }
+
+    // The tiles in rows of four, each as wide as the others, the last row
+    // left-aligned.
+    fun grid(context: Context, tiles: List<View>): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        val gap = context.dp(TILE_GAP_DP)
+        tiles.chunked(COLUMNS).forEachIndexed { index, row ->
+            addView(
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    repeat(COLUMNS) { column ->
+                        val view = row.getOrNull(column) ?: View(context)
+                        (view.parent as? android.view.ViewGroup)?.removeView(view)
+                        addView(
+                            view,
+                            LinearLayout.LayoutParams(0, context.dp(TILE_HEIGHT_DP), 1f).apply {
+                                if (column > 0) marginStart = gap
+                            }
+                        )
+                    }
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { if (index > 0) topMargin = gap }
+            )
+        }
+    }
+}

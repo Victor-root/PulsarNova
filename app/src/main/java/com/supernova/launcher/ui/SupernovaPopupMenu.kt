@@ -95,16 +95,22 @@ object PopupRows {
 // Long-press menu layout (popupStyle pref, C4). BLOCK is the classic single
 // slab; PILLS floats every row as a bubble of its own, the actions as a bar of
 // icons in one more; ANDROID12 is the large-radius spaced look of the
-// platform's 12-era menus.
+// platform's 12-era menus; SHEET comes up from the bottom of the screen,
+// the actions as labelled tiles over the shortcuts.
 @kotlinx.serialization.Serializable(with = PopupMenuStyle.Names::class)
 enum class PopupMenuStyle {
     BLOCK,
     PILLS,
-    ANDROID12;
+    ANDROID12,
+    SHEET;
 
     // "Visually group shortcuts" splits a group into tiles; bubbles are
-    // one row each already, so there it has nothing to do.
-    val canGroup: Boolean get() = this != PILLS
+    // one row each already, and the sheet keeps its shortcuts in a card of
+    // its own, so there it has nothing to do.
+    val canGroup: Boolean get() = this != PILLS && this != SHEET
+
+    // The corners are the layout's own, not the slider's.
+    val fixedCorners: Boolean get() = this == ANDROID12 || this == SHEET
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<PopupMenuStyle>("PopupMenuStyle", entries, BLOCK)
@@ -134,8 +140,10 @@ class SupernovaPopupMenu(
     prefs: LauncherPrefs
 ) {
 
-    private val cardBackground = prefs.popupCardBg
     private val style = prefs.popupStyle
+    private val sheet = style == PopupMenuStyle.SHEET
+    // The sheet's shortcuts always sit in a card.
+    private val cardBackground = prefs.popupCardBg || sheet
     private val cornerRadiusDp = prefs.popupCornerRadius
 
     // popupActionIcons, or a menu that always has them: addRow's rows go
@@ -167,7 +175,11 @@ class SupernovaPopupMenu(
         surface.surface
     )
     private val bubbles = style == PopupMenuStyle.PILLS
-    private val elevation = (if (bubbles) BUBBLE_ELEVATION_DP else ELEVATION_DP) * density
+    // The sheet stands on a dimmed screen, not on a shadow.
+    private val elevation = (if (sheet) 0 else if (bubbles) BUBBLE_ELEVATION_DP else ELEVATION_DP) * density
+
+    // The item's icon and name over the sheet's tiles; set when it opens.
+    private var headerView: View? = null
 
     // The menu's three groups, each in a container of its own so that the
     // order they are shown in can follow where the menu opens (assemble).
@@ -185,7 +197,7 @@ class SupernovaPopupMenu(
             if (android12) setPadding(0, context.dp(ANDROID12_PAD_DP), 0, context.dp(ANDROID12_PAD_DP))
             background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 surface.surface,
-                null,
+                if (sheet) SheetParts.cornerRadii(context) else null,
                 context.dp(if (android12) ANDROID12_CORNER_DP else cornerRadiusDp).toFloat()
             )
             clipToOutline = true
@@ -213,7 +225,7 @@ class SupernovaPopupMenu(
         addView(
             content,
             LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
+                if (sheet) LinearLayout.LayoutParams.MATCH_PARENT else LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         )
@@ -226,12 +238,13 @@ class SupernovaPopupMenu(
     private val shadowRoom = android.widget.FrameLayout(context).apply {
         clipToPadding = false
         clipChildren = false
-        val room = context.dp(SHADOW_PAD_DP - if (bubbles) BUBBLE_SHADOW_ROOM_DP else 0)
+        val room = if (sheet) 0 else context.dp(SHADOW_PAD_DP - if (bubbles) BUBBLE_SHADOW_ROOM_DP else 0)
         setPadding(room, room, room, room)
         addView(
             scroller,
             android.widget.FrameLayout.LayoutParams(
-                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                if (sheet) android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                else android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
             )
         )
@@ -329,7 +342,12 @@ class SupernovaPopupMenu(
         onClick: () -> Unit
     ) {
         beginGroup(Group.MAIN)
-        val view = if (actionIcons) {
+        val view = if (sheet) {
+            SheetParts.tile(context, label, icon, textColor) {
+                dismiss()
+                onClick()
+            }.also { if (dimmed) dim(it, it.children.toList()) }
+        } else if (actionIcons) {
             addActionIcon(label, icon, onClick).also { if (dimmed) dim(it, listOf(it)) }
         } else {
             buildRow(label, MenuIcon.Glyph(icon, solid = anchored), sub = false, onClick).also {
@@ -595,8 +613,8 @@ class SupernovaPopupMenu(
     // The menu as built, never shown: the Icons & labels preview draws it
     // beside its icons.
     fun previewView(): View {
-        assemble(above = false)
-        return popup.contentView
+        if (sheet) assembleSheet(navInset = 0) else assemble(above = false)
+        return shadowRoom
     }
 
     // touchX is where the finger went down, in window coordinates. An icon is
@@ -605,7 +623,10 @@ class SupernovaPopupMenu(
     // row's leading edge opens nowhere near the finger that opened it. Callers
     // with no touch to point at pass nothing and get the anchor's edge. An
     // anchored menu places itself by its icon instead.
-    fun show(anchor: View, touchX: Float? = null): SupernovaPopupMenu {
+    fun show(anchor: View, touchX: Float? = null): SupernovaPopupMenu =
+        if (sheet) showSheet(anchor) else showMenu(anchor, touchX)
+
+    private fun showMenu(anchor: View, touchX: Float?): SupernovaPopupMenu {
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
@@ -687,6 +708,70 @@ class SupernovaPopupMenu(
         MenuMotion.show(popup, MenuMotion.Origin(pivotX, pivotY), speed, folds = true) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
+        return this
+    }
+
+    // The sheet: notifications, then the actions as tiles, then the shortcuts,
+    // under the item's own icon and name.
+    private fun assembleSheet(navInset: Int) {
+        content.removeAllViews()
+        val side = context.dp(SHEET_SIDE_DP)
+        content.setPadding(side, context.dp(SHEET_TOP_DP), side, context.dp(SHEET_BOTTOM_DP) + navInset)
+        content.addView(SheetParts.grab(context, textColor))
+        headerView?.let(content::addView)
+        val tiles = orderedActions().map { it.view }
+        val blocks = listOfNotNull(
+            sections.getValue(Group.NOTIFICATION),
+            tiles.takeIf { it.isNotEmpty() }?.let { SheetParts.grid(context, it) },
+            sections.getValue(Group.SHORTCUT)
+        ).filter { it !is ViewGroup || it.childCount > 0 }
+        var first = true
+        blocks.forEach {
+            it.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { if (!first) topMargin = context.dp(GROUP_GAP_DP + 2) }
+            content.addView(it)
+            first = false
+        }
+    }
+
+    // The icon and name of the item the menu was opened from, where the anchor has them.
+    private fun sheetHeader(anchor: View): View? {
+        val icon = anchor.findViewById<ImageView>(R.id.icon)?.drawable
+        val label = anchor.findViewById<TextView>(R.id.label)?.text
+        return if (icon == null || label == null) null else SheetParts.header(context, icon, label, textColor)
+    }
+
+    // The sheet's window covers the screen: what is above the sheet is its
+    // scrim, and a tap on it closes the menu. (A dim behind a window that lets
+    // touches through would block them: the system treats the dim as
+    // another app's overlay.)
+    private fun showSheet(anchor: View): SupernovaPopupMenu {
+        anchor.hideKeyboardForWindow()
+        val window = anchor.rootView
+        val navBar = ViewCompat.getRootWindowInsets(anchor)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        headerView = sheetHeader(anchor)
+        assembleSheet(navBar)
+        shadowRoom.isClickable = true
+        val scrim = android.widget.FrameLayout(context).apply {
+            setBackgroundColor(SheetParts.SCRIM)
+            setOnClickListener { dismiss() }
+            addView(
+                shadowRoom,
+                android.widget.FrameLayout.LayoutParams(
+                    minOf(window.width, context.dp(SHEET_MAX_WIDTH_DP)),
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                )
+            )
+        }
+        popup.contentView = scrim
+        popup.width = window.width
+        popup.height = window.height
+        popup.animationStyle = if (speed > 0f) R.style.Animation_Supernova_BottomSheet else 0
+        val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
+        popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, 0, 0)
         return this
     }
 
@@ -928,6 +1013,11 @@ class SupernovaPopupMenu(
         // A row, and the bar of action icons: 56dp tall with one row of them.
         private const val ROW_HEIGHT_DP = 56
         private const val ANDROID12_PAD_DP = 10
+        // The sheet's padding round its content, and the widest it opens.
+        private const val SHEET_SIDE_DP = 14
+        private const val SHEET_TOP_DP = 8
+        private const val SHEET_BOTTOM_DP = 18
+        private const val SHEET_MAX_WIDTH_DP = 560
         private const val ANDROID12_CORNER_DP = 28
         // The action icons: a touch target 48dp tall round a 24dp glyph, in
         // places 4 or, up to five of them, as many as there are across the

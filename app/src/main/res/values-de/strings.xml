@@ -453,6 +453,7 @@
     <string name="popup_style_block">Block</string>
     <string name="popup_style_pills">Pillen</string>
     <string name="popup_style_android12">Android 12</string>
+    <string name="popup_style_sheet">Bodenblatt</string>
     <string name="folder_show_name">Ordnernamen anzeigen</string>
     <string name="folder_show_count">Anzahl der Apps anzeigen</string>
     <string name="folder_window_radius">Eckenradius des Fensters</string>

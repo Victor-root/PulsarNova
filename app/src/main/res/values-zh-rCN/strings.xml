@@ -441,6 +441,7 @@
     <string name="popup_style_block">块状</string>
     <string name="popup_style_pills">胶囊</string>
     <string name="popup_style_android12">Android 12</string>
+    <string name="popup_style_sheet">底部面板</string>
     <string name="folder_show_name">显示文件夹名称</string>
     <string name="folder_show_count">显示应用数量</string>
     <string name="folder_window_radius">窗口圆角半径</string>

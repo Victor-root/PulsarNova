@@ -1845,7 +1845,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.popupCornerRadius, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
                 ).hiddenWhen {
-                    dependsOn(R.string.popup_style, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.ANDROID12)
+                    dependsOn(R.string.popup_style, it.popupStyle.fixedCorners)
                 },
                 SettingItem.Toggle(
                     R.string.popup_group_shortcuts,

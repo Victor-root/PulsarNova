@@ -477,6 +477,7 @@
     <string name="popup_style_block">Blok</string>
     <string name="popup_style_pills">Pigułki</string>
     <string name="popup_style_android12">Android 12</string>
+    <string name="popup_style_sheet">Dolny panel</string>
     <string name="folder_show_name">Pokazuj nazwę folderu</string>
     <string name="folder_show_count">Pokazuj liczbę aplikacji</string>
     <string name="folder_window_radius">Promień zaokrąglenia okna</string>

@@ -476,6 +476,7 @@
     <string name="popup_style_block">Bloc</string>
     <string name="popup_style_pills">Bulles</string>
     <string name="popup_style_android12">Android 12</string>
+    <string name="popup_style_sheet">Feuille du bas</string>
     <string name="folder_show_name">Afficher le nom du dossier</string>
     <string name="folder_show_count">Afficher le nombre d’applis</string>
     <string name="folder_window_radius">Rayon des coins de la fenêtre</string>

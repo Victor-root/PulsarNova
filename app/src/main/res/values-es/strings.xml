@@ -465,6 +465,7 @@
     <string name="popup_style_block">Bloque</string>
     <string name="popup_style_pills">Píldoras</string>
     <string name="popup_style_android12">Android 12</string>
+    <string name="popup_style_sheet">Hoja inferior</string>
     <string name="folder_show_name">Mostrar el nombre de la carpeta</string>
     <string name="folder_show_count">Mostrar el número de apps</string>
     <string name="folder_window_radius">Radio de las esquinas de la ventana</string>

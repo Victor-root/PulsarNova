@@ -20,3 +20,4 @@ PulsarNova is a fork of [Supernova](https://github.com/tanujnotes/Supernova) by 
 
 ### Credits
 * Original app: [Supernova](https://github.com/tanujnotes/Supernova) by [tanujnotes](https://tanujnotes.github.io).
+* Bottom sheet menu icons: [Tabler Icons](https://tabler.io/icons), MIT license.
