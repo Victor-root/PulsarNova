@@ -13,6 +13,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.R
 
 // The drawer's row of the shortcuts used most: a chip each, an app's icon and
 // the shortcut's name, scrolling sideways past the screen's width.
@@ -30,6 +31,7 @@ class ShortcutChipsRow(context: Context) : HorizontalScrollView(context) {
         isHorizontalScrollBarEnabled = false
         overScrollMode = OVER_SCROLL_NEVER
         clipToPadding = false
+        setPadding(0, 0, 0, resources.getDimensionPixelSize(R.dimen.drawer_chips_gap))
         addView(chips)
     }
 

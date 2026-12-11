@@ -188,6 +188,7 @@
     <string name="drawer_tab_bar_no_tabs">%1$s · ajoutez des onglets dans Groupes du tiroir</string>
     <string name="drawer_frequent_row">Ligne du haut</string>
     <string name="drawer_frequent_row_summary">Une ligne d’applis au-dessus de la liste</string>
+    <string name="drawer_no_frequent_apps">Aucune application fréquente</string>
     <string name="drawer_frequent_shortcuts">Raccourcis fréquents</string>
     <string name="drawer_frequent_shortcuts_summary">Une ligne des raccourcis d’applis que vous ouvrez le plus, au-dessus des applis</string>
     <string name="drawer_sort_buttons">Boutons de tri</string>

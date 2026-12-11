@@ -195,6 +195,7 @@
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
     <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
+    <string name="drawer_no_frequent_apps">No Frequent Apps</string>
     <string name="drawer_frequent_shortcuts">Frequent shortcuts</string>
     <string name="drawer_frequent_shortcuts_summary">A row of the app shortcuts you open most, above the apps</string>
     <string name="drawer_sort_buttons">Sort buttons</string>

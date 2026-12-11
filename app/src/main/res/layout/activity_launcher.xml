@@ -289,10 +289,11 @@
 
         <View
             android:id="@+id/drawerFrequentDivider"
-            android:layout_width="72dp"
+            android:layout_width="@dimen/drawer_rule_width"
             android:layout_height="2dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginVertical="@dimen/space_ms"
+            android:layout_marginTop="@dimen/drawer_rule_gap_top"
+            android:layout_marginBottom="@dimen/drawer_rule_gap_bottom"
             android:background="@drawable/bg_drawer_divider"
             android:importantForAccessibility="no"
             android:visibility="gone" />

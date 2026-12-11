@@ -22,8 +22,14 @@ class DrawerOrderTest {
     private val zoom = app("Zoom", installed = 20)
     private val apps = listOf(zoom, maps, camera, bank)
 
-    private fun usage(counts: Map<LaunchableApp, Int> = emptyMap(), recent: List<LaunchableApp> = emptyList()) =
-        AppUsage(counts.mapKeys { it.key.packageName }, recent.map { it.packageName }) { it.packageName }
+    private fun usage(
+        counts: Map<LaunchableApp, Int> = emptyMap(),
+        recent: List<LaunchableApp> = emptyList(),
+        firstLaunch: Map<LaunchableApp, Long> = emptyMap()
+    ) = AppUsage(
+        counts.mapKeys { it.key.packageName }, recent.map { it.packageName }, { it.packageName },
+        firstLaunch.mapKeys { it.key.packageName }
+    )
 
     private fun labels(list: List<LaunchableApp>) = list.map { it.label }
 
@@ -70,6 +76,18 @@ class DrawerOrderTest {
     fun topRowTakesTheRecentAppsInRecencyOrder() {
         val used = usage(counts = mapOf(camera to 9), recent = listOf(zoom, bank, maps))
         assertEquals(listOf("Zoom", "Bank"), row(used, limit = 2))
+    }
+
+    // Apps opened as often keep the order they were first opened in, not
+    // their names.
+    @Test
+    fun mostUsedRowOrdersEqualCountsByFirstLaunch() {
+        val used = usage(
+            counts = mapOf(zoom to 1, maps to 2, bank to 2, camera to 1),
+            firstLaunch = mapOf(zoom to 1L, maps to 5L, bank to 3L, camera to 2L)
+        )
+        assertEquals(listOf("Bank", "maps", "Zoom", "Camera"), labels(DrawerOrder.mostUsedRow(apps, used, 4)))
+        assertEquals(listOf("Bank", "maps", "Zoom"), labels(DrawerOrder.mostUsedRow(apps, used, 3)))
     }
 
     // Before anything was opened recently, the most opened stand in.

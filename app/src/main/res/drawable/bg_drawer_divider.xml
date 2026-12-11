@@ -3,5 +3,5 @@
      controller tints it from the resolved drawer text color. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="1dp" />
-    <solid android:color="#33FFFFFF" />
+    <solid android:color="#3CFFFFFF" />
 </shape>

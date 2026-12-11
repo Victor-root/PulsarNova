@@ -305,12 +305,23 @@ class LauncherPreferences(private val context: Context) {
             .map { it.substringBeforeLast('=') }
     }
 
+    val firstLaunchesFlow: Flow<Map<String, Long>> = context.supernovaUsageStore.data.map { values ->
+        values[UsageKeys.firstLaunches].orEmpty().mapNotNull { entry ->
+            val at = entry.substringAfterLast('=').toLongOrNull() ?: return@mapNotNull null
+            entry.substringBeforeLast('=') to at
+        }.toMap()
+    }
+
     suspend fun recordLaunch(key: String) {
         context.supernovaUsageStore.edit { prefs ->
             val current = prefs[UsageKeys.launchCounts].orEmpty()
             val existing = current.firstOrNull { it.substringBeforeLast('=') == key }
             val count = existing?.substringAfterLast('=')?.toIntOrNull() ?: 0
             prefs[UsageKeys.launchCounts] = (current - setOfNotNull(existing)) + "$key=${count + 1}"
+            val firsts = prefs[UsageKeys.firstLaunches].orEmpty()
+            if (firsts.none { it.substringBeforeLast('=') == key }) {
+                prefs[UsageKeys.firstLaunches] = firsts + "$key=${System.currentTimeMillis()}"
+            }
             val recents = prefs[UsageKeys.recentLaunches].orEmpty()
                 .filterNot { it.substringBeforeLast('=') == key } + "$key=${System.currentTimeMillis()}"
             prefs[UsageKeys.recentLaunches] = recents

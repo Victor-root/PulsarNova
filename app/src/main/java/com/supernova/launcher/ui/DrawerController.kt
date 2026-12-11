@@ -391,10 +391,6 @@ class DrawerController(
         }
     }
 
-    // Whether the All tab's header holds the top row (updateFrequentRow).
-    private fun allTopRowShows(prefs: LauncherPrefs): Boolean =
-        prefs.drawerFrequentRow && viewModel.recentApps(columnCount(prefs)).isNotEmpty()
-
     // The header a tab's list shows when it is at most the sort strip: any
     // group tab, and the All tab without its top row. Null for no strip.
     private fun peekStrip(prefs: LauncherPrefs): View? {
@@ -417,7 +413,7 @@ class DrawerController(
                 ViewGroup.LayoutParams.MATCH_PARENT, snapshot.height
             )
         }
-        val roomForTopRow = snapshot == null && tab == null && allTopRowShows(prefs)
+        val roomForTopRow = snapshot == null && tab == null && prefs.drawerFrequentRow
         adapter.setHeader(
             when {
                 snapshot != null -> peekHeader
@@ -2332,28 +2328,46 @@ class DrawerController(
             setFrequentRowVisible(prefs, false, list = !searching, shortcuts = shortcuts)
             return
         }
-        // The top row: the recently opened apps, labelled, one per grid
-        // column.
+        // The top row: the apps opened most, labelled, one per grid column;
+        // a line saying so while none has been opened.
         val columns = columnCount(prefs)
-        val apps = viewModel.recentApps(columns)
-        if (apps.isEmpty()) {
-            setFrequentRowVisible(prefs, false, list = true, shortcuts = shortcuts)
-            return
-        }
+        val apps = viewModel.frequentApps(columns)
         setFrequentRowVisible(prefs, true, list = true, shortcuts = shortcuts)
         val textColor = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
         // The icon box the list under it draws (AppDrawerAdapter.sizeIcon):
         // the style's base icon at the drawer's icon scale, kept inside one
         // column, so the row's icons match the list's at any size.
-        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
+        val tile = if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
+        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns, tile)
+        val rowPx = tile?.rowPx ?: 0
+        val paddingPx = tile?.fit?.paddingPx ?: 0
         val key = apps.joinToString { "${it.userSerial}/${it.packageName}/${it.className}" } +
-            "|$columns|$textColor|$lastIconGeneration|$iconSizePx|$labelScale|${styleKey(prefs)}"
+            "|$columns|$textColor|$lastIconGeneration|$iconSizePx|$labelScale|$rowPx|$paddingPx|${styleKey(prefs)}"
         if (key == frequentRowKey) return
         frequentRowKey = key
-        // Long-pressed, each is a drawer icon like any other: its menu, and a
-        // drag to the home screen.
-        // Icons not rendered yet come in off the main thread, and the row
-        // is built again once they are.
+        if (apps.isEmpty()) {
+            binding.drawerFrequentRow.bindEmpty(
+                context.getString(R.string.drawer_no_frequent_apps), textColor,
+                rowPx.takeIf { it > 0 } ?: (iconSizePx + context.dp(EMPTY_ROW_EXTRA_DP))
+            )
+            return
+        }
+        val entries = frequentEntries(apps)
+        val catalog = viewModel.appCatalog()
+        val look = FrequentAppsRowView.CellLook(
+            iconSizePx, rowPx, paddingPx, styleIcon = { icon -> CellGeometry.insetIcon(icon, prefs, catalog) }
+        ) { label ->
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
+            label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
+        }
+        binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
+    }
+
+    // The top row's cells. Long-pressed, each is a drawer icon like any
+    // other: its menu, and a drag to the home screen. Icons not rendered yet
+    // come in off the main thread, and the row is built again once they are.
+    private fun frequentEntries(apps: List<LaunchableApp>): List<FrequentAppsRowView.Entry> {
         val catalog = viewModel.appCatalog()
         val lateRound = frequentRowLate
         frequentRowLate = false
@@ -2365,7 +2379,7 @@ class DrawerController(
                 updateFrequentRow()
             }
         }
-        val entries = apps.map { app ->
+        return apps.map { app ->
             FrequentAppsRowView.Entry(
                 app.label,
                 // The round after late icons draws any still missing now,
@@ -2376,12 +2390,6 @@ class DrawerController(
                 onAppClick(view, app)
             }
         }
-        val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
-            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
-            if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
-            label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
-        }
-        binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
     }
 
     // The row of the shortcuts opened most over the top row; whether it has
@@ -2391,10 +2399,11 @@ class DrawerController(
     private fun updateShortcutsRow(prefs: LauncherPrefs): Boolean {
         val refs = if (prefs.drawerFrequentShortcuts) viewModel.frequentShortcuts() else emptyList()
         val style = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
-        val key = "${refs.joinToString { ShortcutUsage.key(it) }}|${style.surface}|${style.accent}|${style.text}"
+        val apps = viewModel.state.value.apps
+        val key = "${refs.joinToString { ShortcutUsage.key(it) }}|${style.surface}|${style.accent}|${style.text}" +
+            "|$lastIconGeneration|${apps.size}"
         if (key == shortcutsKey) return shortcutsRowFilled
         shortcutsKey = key
-        val apps = viewModel.state.value.apps
         val catalog = viewModel.appCatalog()
         val chips = refs.mapNotNull { ref ->
             val label = shortcutLabel(ref) ?: return@mapNotNull null
@@ -2433,8 +2442,11 @@ class DrawerController(
     // shrinks the grid's icons and labels (DrawerTileFit); the row takes the
     // same fit, or it stood over the list with bigger icons than the apps
     // under it (#268).
-    private fun frequentRowSizes(prefs: LauncherPrefs, columns: Int): Pair<Int, Float> {
-        val tileLook = if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
+    private fun frequentRowSizes(
+        prefs: LauncherPrefs,
+        columns: Int,
+        tileLook: AppDrawerAdapter.TileLook?
+    ): Pair<Int, Float> {
         if (tileLook != null) {
             return (tileLook.iconPx * tileLook.fit.iconScale).roundToInt().coerceAtLeast(1) to tileLook.fit.labelScale
         }
@@ -2447,11 +2459,13 @@ class DrawerController(
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
         shortcutsRow.visibility = if (shortcuts) View.VISIBLE else View.GONE
         sortBars.show(prefs, topRow = visible || shortcuts, list = list)
-        headerVisible = visible || shortcuts || sortBars.listBar.visibility == View.VISIBLE
+        topRowsVisible = visible || shortcuts
+        headerVisible = topRowsVisible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
 
     private var headerVisible = false
+    private var topRowsVisible = false
 
     private fun placeListHeader() {
         val header = listHeader
@@ -2459,7 +2473,8 @@ class DrawerController(
         // In the list it takes the list's side padding; over the pages it
         // takes the same itself, so the row lines up with the columns.
         val side = if (currentStyle == DrawerStyle.PAGED_GRID) sidePaddingPx() else 0
-        header.setPadding(side, 0, side, 0)
+        val top = if (topRowsVisible) context.resources.getDimensionPixelSize(R.dimen.drawer_top_rows_top) else 0
+        header.setPadding(side, top, side, 0)
         if (currentStyle == DrawerStyle.PAGED_GRID) {
             adapter.setHeader(null)
             if (header.parent !== sheet) {
@@ -2900,12 +2915,12 @@ class DrawerController(
         // resolved DRAWER surface reproduces the legacy
         // drawerBgColor/drawerBgOpacity pair when no style override exists.
         val resolvedDrawer = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
+        (binding.drawerFrequentDivider.background?.mutate() as? GradientDrawable)
+            ?.setColor((TOP_ROWS_RULE_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF))
+        sortBars.applyColors(resolvedDrawer.text)
         // Fast scrollbar: the thumb and its letter bubble follow the accent
         // (or a fixed color from the pref, "Scroll accent color"), the
         // track the drawer text at Launcher3's 30/255.
-        (binding.drawerFrequentDivider.background?.mutate() as? GradientDrawable)
-            ?.setColor((0x33 shl 24) or (resolvedDrawer.text and 0xFFFFFF))
-        sortBars.applyColors(resolvedDrawer.text)
         binding.drawerFastScroller.setColors(
             thumb = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
@@ -3393,6 +3408,10 @@ class DrawerController(
 
     private companion object {
         const val MAX_SHORTCUT_CHIPS = 8
+        const val TOP_ROWS_RULE_ALPHA = 0x3C
+        // What the empty top row adds to an icon's height: the label under
+        // it and the padding around.
+        const val EMPTY_ROW_EXTRA_DP = 60
         // showKeyboard's retries: up to ten, 50ms apart (half a second in
         // all), and how long after the ask a window that gets focus (back)
         // asks again.

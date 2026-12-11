@@ -27,8 +27,16 @@ class FrequentAppsRowView @JvmOverloads constructor(
     // One cell: apps and search providers both reduce to this. onLongPress,
     // when set, gets the cell (the drawer's rows: menu and drag); it comes
     // before onTap so every caller keeps passing the tap as a trailing lambda.
-    // The grid's icon box in px, and how it styles a label.
-    class CellLook(val iconSizePx: Int, val styleLabel: (FadingTextView) -> Unit)
+    // The grid's icon box in px, and how it styles a label. rowPx > 0: the
+    // grid's rows have a height of their own and a cell is one of them,
+    // its content paddingPx under its top; 0: the cell wraps its content.
+    class CellLook(
+        val iconSizePx: Int,
+        val rowPx: Int = 0,
+        val paddingPx: Int = 0,
+        val styleIcon: (ImageView) -> Unit = {},
+        val styleLabel: (FadingTextView) -> Unit
+    )
 
     class Entry(
         val label: String,
@@ -87,58 +95,17 @@ class FrequentAppsRowView @JvmOverloads constructor(
     ) {
         removeAllViews()
         val gridAligned = columns > 0
+        val rowPx = look?.rowPx ?: 0
         // Room above and below, clear of the field or pills over the row and
-        // the hairline or pills under it.
-        val vertical = dp(LABELED_ROW_VERTICAL_DP)
+        // the hairline or pills under it; a grid row brings its own.
+        val vertical = if (rowPx > 0) 0 else dp(LABELED_ROW_VERTICAL_DP)
         setPadding(dp(sidePaddingDp), vertical, dp(sidePaddingDp), vertical)
         val iconSize = look?.iconSizePx ?: dp(if (gridAligned) APP_ICON_DP else LABELED_ICON_DP)
         val shown = entries.take(if (gridAligned) columns else MAX_LABELED)
         shown.forEach { entry ->
-            val cell = LinearLayout(context).apply {
-                orientation = VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-                setPadding(dp(4), dp(6), dp(4), dp(6))
-                // The icon's shadow falls outside its image view, into this
-                // padding (data/ShadowedIconDrawable); clipped, it was cut
-                // square at the icon's edges.
-                clipChildren = false
-                clipToPadding = false
-                contentDescription = entry.label
-                foreground = context.getDrawable(R.drawable.focus_icon)
-                setOnClickListener { entry.onTap(it) }
-                entry.onLongPress?.let { onLongPress ->
-                    setOnLongClickListener {
-                        onLongPress(it)
-                        true
-                    }
-                }
-            }
-            val icon = ImageView(context).apply {
-                // The drawer tile's id: a drag lifts its picture from it, and
-                // a launch opens out of the icon rather than the whole cell.
-                id = R.id.appIcon
-                PressScale.attachIcon(this)
-                val drawable = entry.icon
-                setImageDrawable(drawable?.constantState?.newDrawable(resources)?.mutate() ?: drawable)
-            }
-            cell.addView(icon, LayoutParams(iconSize, iconSize))
-            cell.addView(
-                FadingTextView(context).apply {
-                    text = entry.label
-                    setTextColor(textColor)
-                    textSize = 12f
-                    maxLines = 1
-                    gravity = android.view.Gravity.CENTER_HORIZONTAL
-                    setPadding(dp(LABEL_SIDE_PADDING_DP), 0, dp(LABEL_SIDE_PADDING_DP), 0)
-                    look?.styleLabel?.invoke(this)
-                },
-                LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
-                }
-            )
             addView(
-                cell,
-                if (gridAligned) LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+                labeledCell(entry, textColor, iconSize, rowPx, look),
+                if (gridAligned) LayoutParams(0, if (rowPx > 0) rowPx else LayoutParams.WRAP_CONTENT, 1f)
                 else LayoutParams(dp(LABELED_CELL_DP), LayoutParams.WRAP_CONTENT)
             )
         }
@@ -146,8 +113,74 @@ class FrequentAppsRowView @JvmOverloads constructor(
         if (gridAligned) repeat(columns - shown.size) { addView(View(context), LayoutParams(0, 1, 1f)) }
     }
 
+    private fun labeledCell(entry: Entry, textColor: Int, iconSize: Int, rowPx: Int, look: CellLook?): LinearLayout {
+        val cell = LinearLayout(context).apply {
+            orientation = VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            val cellVertical = if (rowPx > 0) look?.paddingPx ?: 0 else dp(6)
+            setPadding(dp(4), cellVertical, dp(4), cellVertical)
+            // The icon's shadow falls outside its image view, into this
+            // padding (data/ShadowedIconDrawable); clipped, it was cut
+            // square at the icon's edges.
+            clipChildren = false
+            clipToPadding = false
+            contentDescription = entry.label
+            foreground = context.getDrawable(R.drawable.focus_icon)
+            setOnClickListener { entry.onTap(it) }
+            entry.onLongPress?.let { onLongPress ->
+                setOnLongClickListener {
+                    onLongPress(it)
+                    true
+                }
+            }
+        }
+        val icon = ImageView(context).apply {
+            // The drawer tile's id: a drag lifts its picture from it, and
+            // a launch opens out of the icon rather than the whole cell.
+            id = R.id.appIcon
+            PressScale.attachIcon(this)
+            val drawable = entry.icon
+            setImageDrawable(drawable?.constantState?.newDrawable(resources)?.mutate() ?: drawable)
+        }
+        cell.addView(icon, LayoutParams(iconSize, iconSize))
+        look?.styleIcon?.invoke(icon)
+        cell.addView(
+            FadingTextView(context).apply {
+                text = entry.label
+                setTextColor(textColor)
+                textSize = 12f
+                maxLines = if (look != null) 2 else 1
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                setPadding(dp(LABEL_SIDE_PADDING_DP), 0, dp(LABEL_SIDE_PADDING_DP), 0)
+                look?.styleLabel?.invoke(this)
+            },
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                topMargin = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
+            }
+        )
+        return cell
+    }
+
+    // The row with nothing to show yet: a dimmed line, as tall as a row of
+    // apps.
+    fun bindEmpty(message: String, textColor: Int, heightPx: Int) {
+        removeAllViews()
+        setPadding(0, 0, 0, 0)
+        addView(
+            android.widget.TextView(context).apply {
+                text = message
+                textSize = EMPTY_TEXT_SP
+                setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(textColor, EMPTY_TEXT_ALPHA))
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                setPadding(0, resources.getDimensionPixelSize(R.dimen.drawer_empty_text_top), 0, 0)
+            },
+            LayoutParams(LayoutParams.MATCH_PARENT, heightPx)
+        )
+    }
 
     private companion object {
+        const val EMPTY_TEXT_SP = 18f
+        const val EMPTY_TEXT_ALPHA = 0x76
         const val MAX_ITEMS = 8
         const val APP_ICON_DP = 48
         const val MAX_LABELED = 4

@@ -99,6 +99,7 @@ class LauncherViewModel(
     // Launch counts for most-used sort; device-local, collected eagerly.
     private var launchCounts: Map<String, Int> = emptyMap()
     private var recentLaunches: List<String> = emptyList()
+    private var firstLaunches: Map<String, Long> = emptyMap()
     // Bumped whenever either of those moves. Launches stay out of state (each
     // would re-render every screen), so the rows that list them - the
     // drawer's frequent row, the feed's - watch this to catch up while open.
@@ -334,6 +335,9 @@ class LauncherViewModel(
                 recentLaunches = it
                 launches.value += 1
             }
+        }
+        viewModelScope.launch {
+            preferences.firstLaunchesFlow.distinctUntilChanged().collect { firstLaunches = it }
         }
         // Smart folders are on by default, so the category folders are made
         // automatically; the toggle and the install hook regenerate them, so
@@ -1356,14 +1360,14 @@ class LauncherViewModel(
     private fun sortedApps(apps: List<LaunchableApp>): List<LaunchableApp> =
         DrawerOrder.sorted(apps, state.value.prefs.drawerSort, usage())
 
-    private fun usage(): AppUsage = AppUsage(launchCounts, recentLaunches, ::hiddenKey)
+    private fun usage(): AppUsage = AppUsage(launchCounts, recentLaunches, ::hiddenKey, firstLaunches)
 
     // The apps opened most recently (search's row of them, and the drawer's
     // top row). Until there is any recency to go on, the most-launched stand
     // in.
     fun recentApps(limit: Int): List<LaunchableApp> = DrawerOrder.recentRow(visibleApps(), usage(), limit)
 
-    // The window's Frequent tab.
+    // The drawer's top row and the window's Frequent tab.
     fun frequentApps(limit: Int): List<LaunchableApp> = DrawerOrder.mostUsedRow(visibleApps(), usage(), limit)
 
     // The window's New/Updated tab, read off the main thread: each app's

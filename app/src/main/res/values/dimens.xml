@@ -24,6 +24,14 @@
     <dimen name="space_ml">20dp</dimen>
     <dimen name="space_lg">24dp</dimen>
     <dimen name="space_xl">32dp</dimen>
+    <!-- The drawer's top rows: the room over the first, the gap under the
+         shortcut chips, the empty line's, and above and below the short rule under them. -->
+    <dimen name="drawer_top_rows_top">15dp</dimen>
+    <dimen name="drawer_chips_gap">3.67dp</dimen>
+    <dimen name="drawer_rule_width">130dp</dimen>
+    <dimen name="drawer_empty_text_top">37.67dp</dimen>
+    <dimen name="drawer_rule_gap_top">8dp</dimen>
+    <dimen name="drawer_rule_gap_bottom">15.33dp</dimen>
     <!-- Between an app's icon and its label, the same wherever the launcher
          draws one over the other (#398). -->
     <dimen name="icon_label_gap">2dp</dimen>

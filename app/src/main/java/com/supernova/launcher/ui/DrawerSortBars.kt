@@ -29,9 +29,13 @@ class DrawerSortBars(
     // Over the app list: the hairline centred, the button at the end.
     val listBar: FrameLayout = FrameLayout(context).apply {
         (divider.parent as? android.view.ViewGroup)?.removeView(divider)
-        val rule = FrameLayout.LayoutParams(context.dp(DIVIDER_WIDTH_DP), context.dp(DIVIDER_HEIGHT_DP), Gravity.CENTER)
-        rule.topMargin = context.dp(DIVIDER_MARGIN_DP)
-        rule.bottomMargin = context.dp(DIVIDER_MARGIN_DP)
+        val res = context.resources
+        val rule = FrameLayout.LayoutParams(
+            res.getDimensionPixelSize(R.dimen.drawer_rule_width), context.dp(DIVIDER_HEIGHT_DP),
+            Gravity.CENTER_HORIZONTAL or Gravity.TOP
+        )
+        rule.topMargin = res.getDimensionPixelSize(R.dimen.drawer_rule_gap_top)
+        rule.bottomMargin = res.getDimensionPixelSize(R.dimen.drawer_rule_gap_bottom)
         addView(divider, rule)
         addView(listButton, buttonParams())
         visibility = View.GONE
@@ -97,9 +101,7 @@ class DrawerSortBars(
         // The glyph's bars end 3dp inside its 24dp box, so with the 12dp
         // padding they end 16dp from the edge, in line with the search bar.
         const val BUTTON_MARGIN_END_DP = 1
-        // drawerFrequentDivider's size and margins in activity_launcher.
-        const val DIVIDER_WIDTH_DP = 72
+        // drawerFrequentDivider's height in activity_launcher.
         const val DIVIDER_HEIGHT_DP = 2
-        const val DIVIDER_MARGIN_DP = 10
     }
 }

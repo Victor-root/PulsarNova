@@ -8,13 +8,15 @@ import com.supernova.launcher.data.LaunchableApp
 class AppUsage(
     val launchCounts: Map<String, Int>,
     val recent: List<String>,
-    val keyOf: (LaunchableApp) -> String
+    val keyOf: (LaunchableApp) -> String,
+    val firstLaunch: Map<String, Long> = emptyMap()
 ) {
     fun count(app: LaunchableApp): Int = launchCounts[keyOf(app)] ?: 0
+    fun firstLaunchOf(app: LaunchableApp): Long = firstLaunch[keyOf(app)] ?: Long.MAX_VALUE
 }
 
-// The drawer's orders: the app list by DrawerSort, the top row by how
-// recently its apps were opened. Apps level on the measure keep name order (LabelOrder), so a
+// The drawer's orders: the app list by DrawerSort, the top row by how often
+// its apps were opened. Apps level on the measure keep name order (LabelOrder), so a
 // list never shuffles between two opens.
 object DrawerOrder {
 
@@ -46,8 +48,11 @@ object DrawerOrder {
     }
 
     // Only apps opened at least once: a never-opened app is not "most used".
+    // Of those opened as often, the one opened first for the first time.
     fun mostUsedRow(apps: List<LaunchableApp>, usage: AppUsage, limit: Int): List<LaunchableApp> =
-        byName(apps.filter { usage.count(it) > 0 }).sortedByDescending(usage::count).take(limit)
+        byName(apps.filter { usage.count(it) > 0 })
+            .sortedWith(compareByDescending<LaunchableApp> { usage.count(it) }.thenBy { usage.firstLaunchOf(it) })
+            .take(limit)
 
     // The recently opened apps newest first, then the rest by how often they
     // were opened (the recents only go back so far), then by name.
