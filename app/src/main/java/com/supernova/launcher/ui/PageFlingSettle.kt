@@ -1,10 +1,8 @@
 package com.supernova.launcher.ui
 
-import android.util.DisplayMetrics
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.Interpolator
-import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import kotlin.math.abs
@@ -16,9 +14,9 @@ import kotlin.math.sin
 // every fling in about 300ms however fast it was, so a quick flick sat ~100ms
 // behind; a slow release keeps that 300ms ceiling. A page let go of without a
 // fling takes its own, longer time to come to rest. Both follow the curve
-// measured on the reference launcher, a deceleration that ends gently. The snap
-// helper still picks the target page and the distance; only the settle's
-// timing changes.
+// measured on the reference launcher, a deceleration that ends gently. The page
+// a release ends on follows the reference's rule too (PageRelease); the snap
+// helper only tells where the pages are and how far each is.
 internal object PageFlingSettle {
     fun attach(recycler: RecyclerView) {
         val snap = recycler.onFlingListener as? SnapHelper ?: return
@@ -32,26 +30,29 @@ internal object PageFlingSettle {
         private val snap: SnapHelper
     ) : RecyclerView.OnFlingListener() {
         private var dragged = false
-        private var flung = false
+        private var handled = false
+        private var startPosition = RecyclerView.NO_POSITION
 
         override fun onFling(velocityX: Int, velocityY: Int): Boolean {
-            flung = settle(recycler, snap, velocityX, velocityY)
-            return flung
+            // Set first: the settle's own state change is reported from inside.
+            handled = true
+            handled = release(recycler, snap, startPosition, velocityX, velocityY)
+            return handled
         }
 
         // The snap helper starts its own settle the moment a drag is let go of
         // without a fling, in the same callbacks; it is run again here over the
-        // release's time.
+        // release's time, towards the page the release rule picks.
         val releaseListener = object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 when (newState) {
                     RecyclerView.SCROLL_STATE_DRAGGING -> {
                         dragged = true
-                        flung = false
+                        handled = false
+                        startPosition = PageRelease.nearestPosition(recyclerView, snap)
                     }
                     RecyclerView.SCROLL_STATE_SETTLING -> {
-                        // Posted: the snap helper's own scroll is still being set up.
-                        if (dragged && !flung) recyclerView.post { retime(recyclerView, snap) }
+                        if (dragged && !handled) retime(recyclerView, snap, startPosition)
                         dragged = false
                     }
                     else -> if (dragged) recyclerView.post { dragged = false }
@@ -60,39 +61,46 @@ internal object PageFlingSettle {
         }
     }
 
-    private fun retime(recycler: RecyclerView, snap: SnapHelper) {
-        val layout = recycler.layoutManager
-        val distance = layout?.let { snap.findSnapView(it) }
-            ?.let { snap.calculateDistanceToFinalSnap(layout, it) }
-            ?.takeIf { left -> left.any { it != 0 } }
-        if (distance != null && recycler.scrollState == RecyclerView.SCROLL_STATE_SETTLING) {
-            recycler.smoothScrollBy(distance[0], distance[1], SettleOut, RELEASE_SETTLE_MS)
+    // The target is read now, before the snap helper's own settle moves the
+    // pages; the settle is run again once that has been set up.
+    private fun retime(recycler: RecyclerView, snap: SnapHelper, startPosition: Int) {
+        val target = PageRelease.target(recycler, snap, startPosition, 0f)
+        if (target != null) {
+            recycler.post {
+                if (recycler.scrollState == RecyclerView.SCROLL_STATE_SETTLING) {
+                    scrollTo(recycler, snap, target) { RELEASE_SETTLE_MS }
+                }
+            }
         }
     }
 
-    // RecyclerView only calls this past its minimum fling speed.
-    private fun settle(recycler: RecyclerView, snap: SnapHelper, velocityX: Int, velocityY: Int): Boolean {
-        val layout = recycler.layoutManager
-        val target = layout?.let { snap.findTargetSnapPosition(it, velocityX, velocityY) } ?: RecyclerView.NO_POSITION
-        if (layout == null || target == RecyclerView.NO_POSITION) return false
-        val horizontal = layout.canScrollHorizontally()
-        val velocity = abs(if (horizontal) velocityX else velocityY).toFloat()
-        val pageSize = if (horizontal) recycler.width else recycler.height
+    // RecyclerView only calls this past its own minimum fling speed, well
+    // under the speed a flick needs here to turn the page.
+    private fun release(
+        recycler: RecyclerView,
+        snap: SnapHelper,
+        startPosition: Int,
+        velocityX: Int,
+        velocityY: Int
+    ): Boolean {
+        val velocity = PageRelease.alongList(recycler, velocityX, velocityY)
+        val target = PageRelease.target(recycler, snap, startPosition, velocity)
+        val pageSize = if (recycler.layoutManager?.canScrollHorizontally() == true) recycler.width else recycler.height
         val density = recycler.resources.displayMetrics.density
-        val scroller = object : LinearSmoothScroller(recycler.context) {
-            override fun onTargetFound(targetView: View, state: RecyclerView.State, action: Action) {
-                val distance = snap.calculateDistanceToFinalSnap(layout, targetView) ?: return
-                val (dx, dy) = distance[0] to distance[1]
-                val duration = durationMs(abs(if (horizontal) dx else dy), pageSize, velocity, density)
-                if (duration > 0) action.update(dx, dy, duration, SettleOut)
-            }
-
-            override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float =
-                MS_PER_INCH / displayMetrics.densityDpi
+        val flung = abs(velocity) >= PageRelease.minFling(recycler)
+        return target != null && scrollTo(recycler, snap, target) {
+            if (flung) durationMs(it, pageSize, abs(velocity), density) else RELEASE_SETTLE_MS
         }
-        scroller.targetPosition = target
-        layout.startSmoothScroll(scroller)
-        return true
+    }
+
+    private fun scrollTo(recycler: RecyclerView, snap: SnapHelper, target: Int, duration: (Int) -> Int): Boolean {
+        val layout = recycler.layoutManager
+        val distance = layout?.findViewByPosition(target)?.let { snap.calculateDistanceToFinalSnap(layout, it) }
+        val left = distance?.let { if (layout.canScrollHorizontally()) it[0] else it[1] } ?: 0
+        val ms = duration(abs(left))
+        val moves = left != 0 && ms > 0
+        distance?.takeIf { moves }?.let { recycler.smoothScrollBy(it[0], it[1], SettleOut, ms) }
+        return distance != null && moves
     }
 
     // The classic pager's snap time: the remaining distance, weighted toward
@@ -119,7 +127,6 @@ internal object PageFlingSettle {
         u * u * u * u * u + 1f
     }
 
-    private const val MS_PER_INCH = 100f
     private const val MS_PER_S = 1000f
     private const val SNAP_FACTOR = 4
     private const val MIN_SNAP_VELOCITY_DP = 1500f
