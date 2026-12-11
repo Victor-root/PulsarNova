@@ -176,9 +176,15 @@ class IconRenderer(context: Context) {
         // icons must fill the frame rather than sit inset inside the mask.
         val shapePath = shape.pathFor(iconSizePx.toFloat(), customShape)
         // Glass sizes and places a legacy icon itself; Reshape legacy On
-        // puts it on a plate. Otherwise it is drawn as it is.
-        val asIs = isRawLegacy(source, decoration, shapePath) && glass == IconGlass.OFF &&
-            reshapeLegacy != ReshapeLegacy.ON
+        // puts it on a plate. Otherwise it is drawn as it is, and with
+        // Reshape legacy Off whatever the shape: the shape is for adaptive
+        // icons then.
+        val legacy = source !is AdaptiveIconDrawable && decoration == null
+        val asIs = legacy && glass == IconGlass.OFF && when (reshapeLegacy) {
+            ReshapeLegacy.OFF -> true
+            ReshapeLegacy.AUTO -> shapePath == null
+            ReshapeLegacy.ON -> false
+        }
         return if (asIs) {
             legacyAsIs(source, shape, customShape)
         } else {
@@ -503,6 +509,7 @@ class IconRenderer(context: Context) {
             canvas.withSave {
                 if (plated) scale(scale, scale, iconSizePx / 2f, iconSizePx / 2f)
                 clipPath(shapePath)
+                if (!plated && source is AdaptiveIconDrawable) drawColor(Color.BLACK)
                 drawShapedBase(this, source)
             }
         } else {
@@ -627,6 +634,8 @@ class IconRenderer(context: Context) {
         return output
     }
 
+    // An adaptive icon's layers lie on black, so a clear or half-clear
+    // background reads dark, as the reference draws it.
     private fun drawBase(
         canvas: Canvas,
         source: Drawable,
@@ -643,6 +652,10 @@ class IconRenderer(context: Context) {
         }
         val drawnSize = (iconSizePx * fraction).roundToInt()
         val offset = (iconSizePx - drawnSize) / 2
+        if (!plated && source is AdaptiveIconDrawable) {
+            val black = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
+            canvas.drawPath(glassPainter.systemMask(source, iconSizePx), black)
+        }
         source.setBounds(offset, offset, offset + drawnSize, offset + drawnSize)
         source.draw(canvas)
     }
