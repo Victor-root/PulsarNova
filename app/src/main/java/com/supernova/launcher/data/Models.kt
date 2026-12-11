@@ -529,9 +529,9 @@ data class LauncherPrefs(
     val searchBarConfig: String = "",
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
-    // App-shortcut rows render inside a rounded inner card (C3). On by
-    // default.
-    val popupCardBg: Boolean = true,
+    // App-shortcut rows render inside a rounded inner card (C3). Off by
+    // default: a card menu is flat, a thin line between its shortcuts.
+    val popupCardBg: Boolean = false,
     // "Visually group shortcuts": the shortcut and notification rows
     // stand apart from the menu as tiles of their own.
     val popupGroupShortcuts: Boolean = false,

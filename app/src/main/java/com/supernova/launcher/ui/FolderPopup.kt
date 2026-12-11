@@ -205,6 +205,10 @@ class FolderPopup(private val context: Context) {
             }
         }
 
+        // A window that pages sideways is a little wider than its columns.
+        if (scroll == FolderScroll.HORIZONTAL && !immersive) {
+            binding.folderCard.updatePadding(left = context.dp(PAGED_SIDE_DP), right = context.dp(PAGED_SIDE_DP))
+        }
         if (!shadow || (immersive && !cardBackground)) binding.folderCard.elevation = 0f
         if (immersive && !cardBackground) binding.folderCard.background = null
         // Under a name the title row closes the card; without one the grid
@@ -601,6 +605,8 @@ class FolderPopup(private val context: Context) {
         // A window card's distance from the screen's edges, and the full-screen card's.
         private const val CARD_MARGIN_DP = 8
         private const val FULL_SCREEN_MARGIN_DP = 28
+        // What a paging window has beside its columns, each side.
+        private const val PAGED_SIDE_DP = 2
         // What the full-screen card has under its grid when it has no name row.
         private const val CARD_END_DP = 8
         // Between a card and the dock it stays above; the full-screen card's

@@ -157,10 +157,14 @@ class SupernovaPopupMenu(
     private val density = context.resources.displayMetrics.density
     private val textColor = surface.text
     private val subTextColor = (0xB3 shl 24) or (surface.text and 0xFFFFFF)
-    private val dividerColor = (0x33 shl 24) or (surface.text and 0xFFFFFF)
-    // The icon bar stands out from the surface by a faint wash of the text.
+    private val dividerColor = (DIVIDER_ALPHA shl 24) or (surface.text and 0xFFFFFF)
+    // The icon bar stands out from the surface by a faint wash of the text,
+    // fainter on a card than between bubbles.
     private val barColor = ColorUtils.compositeColors(
-        ColorUtils.setAlphaComponent(surface.text, BAR_WASH_ALPHA), surface.surface
+        ColorUtils.setAlphaComponent(
+            surface.text, if (style == PopupMenuStyle.PILLS) BAR_WASH_ALPHA else CARD_BAR_WASH_ALPHA
+        ),
+        surface.surface
     )
     private val bubbles = style == PopupMenuStyle.PILLS
     private val elevation = (if (bubbles) BUBBLE_ELEVATION_DP else ELEVATION_DP) * density
@@ -435,7 +439,9 @@ class SupernovaPopupMenu(
                 LinearLayout.LayoutParams(context.dp(MenuIcon.GLYPH_DP), context.dp(MenuIcon.GLYPH_DP))
             )
         }
-        addGroupRow(row, shortcutCard ?: sections.getValue(Group.SHORTCUT))
+        val parent = shortcutCard ?: sections.getValue(Group.SHORTCUT)
+        if (onFlatCard() && parent.childCount > 0) parent.addView(rowDivider())
+        addGroupRow(row, parent)
         rowCount++
     }
 
@@ -574,13 +580,17 @@ class SupernovaPopupMenu(
         fun inSlab(group: Group) = !bubbles && !(grouped && group != Group.MAIN) &&
             !(cardBackground && group == Group.SHORTCUT)
         return when {
-            !inSlab(before) || !inSlab(after) -> null
+            againstBar(before, after) || !inSlab(before) || !inSlab(after) -> null
             style == PopupMenuStyle.ANDROID12 -> View(context).apply {
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
             }
             else -> divider()
         }
     }
+
+    // A card has no line between its shortcuts and the icon bar: the bar has its own tone.
+    private fun againstBar(before: Group, after: Group) =
+        style == PopupMenuStyle.BLOCK && actionIcons && (before == Group.MAIN || after == Group.MAIN)
 
     // The menu as built, never shown: the Icons & labels preview draws it
     // beside its icons.
@@ -811,6 +821,16 @@ class SupernovaPopupMenu(
         return row
     }
 
+    private fun onFlatCard() = style == PopupMenuStyle.BLOCK && tileGroup == null && shortcutCard == null
+
+    // Between two shortcuts of a flat card: a thin line from the labels' start to the edge.
+    private fun rowDivider(): View = View(context).apply {
+        setBackgroundColor(dividerColor)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, context.dp(ROW_DIVIDER_DP).toInt().coerceAtLeast(1)
+        ).apply { marginStart = context.dp(ROW_DIVIDER_START_DP) }
+    }
+
     private fun divider(): View = View(context).apply {
         setBackgroundColor(dividerColor)
         layoutParams = LinearLayout.LayoutParams(
@@ -912,6 +932,11 @@ class SupernovaPopupMenu(
         private const val ACTION_ICON_CENTER_DP = 28
         private const val ACTION_ROW_MIN_WIDTH_DP = 216
         private const val BAR_WASH_ALPHA = 0x22
+        private const val CARD_BAR_WASH_ALPHA = 0x14
+        private const val DIVIDER_ALPHA = 0x1C
+        // The line between two shortcuts on a card, starting under the label.
+        private const val ROW_DIVIDER_DP = 0.67f
+        private const val ROW_DIVIDER_START_DP = 42
         private const val NOTIFICATION_ICON_DP = 18
         private const val DIMMED_ALPHA = 0.38f
         // How far the shortcut card and tile groups sit in from the edge.
