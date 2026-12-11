@@ -7,6 +7,8 @@ import android.graphics.ColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
@@ -80,6 +82,14 @@ class BadgeDrawable(
 
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = spec.color }
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = OUTLINE_COLOR }
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = SHADOW_COLOR
+        setShadowLayer(SHADOW_RADIUS_DP * density, 0f, 0f, SHADOW_COLOR)
+    }
+    private val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+    }
+    private val shape = RectF()
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = spec.textColor
         textAlign = Paint.Align.CENTER
@@ -127,8 +137,21 @@ class BadgeDrawable(
         }
     }
 
+    // The soft shadow round a badge, outside its shape only.
+    private fun castShadow(canvas: Canvas, rect: RectF, corner: Float) {
+        val reach = SHADOW_RADIUS_DP * density
+        val layer = canvas.saveLayer(
+            rect.left - reach, rect.top - reach, rect.right + reach, rect.bottom + reach, null
+        )
+        canvas.drawRoundRect(rect, corner, corner, shadowPaint)
+        canvas.drawRoundRect(rect, corner, corner, clearPaint)
+        canvas.restoreToCount(layer)
+    }
+
     // A dot, or the notification's picture cut to a circle.
     private fun drawCircle(canvas: Canvas, cx: Float, cy: Float, radius: Float) {
+        shape.set(cx - radius, cy - radius, cx + radius, cy + radius)
+        castShadow(canvas, shape, radius)
         val picture = face
         if (picture == null || faceShader == null) {
             canvas.drawCircle(cx, cy, radius, badgePaint)
@@ -153,6 +176,7 @@ class BadgeDrawable(
         pill.set(left, cy - height / 2f, left + width, cy + height / 2f)
         val corner = height / 2f * spec.cornerFraction.coerceIn(0f, 1f)
         val ring = if (spec.outline) OUTLINE_WIDTH_DP * density else 0f
+        castShadow(canvas, pill, corner)
         if (ring > 0f) {
             canvas.drawRoundRect(pill, corner, corner, outlinePaint)
             inner.set(pill)
@@ -203,5 +227,7 @@ class BadgeDrawable(
         private const val TEXT_PADDING = 0.567f
         private const val MAX_COUNT = 999
         private const val CORNER_INSET = 0.06f
+        private const val SHADOW_COLOR = 0x4D000000
+        private const val SHADOW_RADIUS_DP = 0.9f
     }
 }
