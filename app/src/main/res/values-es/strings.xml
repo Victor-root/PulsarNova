@@ -901,7 +901,7 @@
     <string name="anim_speed_relaxed">Pausada</string>
     <string name="anim_speed_fast">Rápida</string>
     <string name="drop_targets">Zonas para soltar al arrastrar</string>
-    <string name="drop_targets_summary">Quitar, Información de la app y Desinstalar, en la parte superior al arrastrar</string>
+    <string name="drop_targets_summary">Reduce la pantalla de inicio y muestra Quitar y Desinstalar en la parte superior al arrastrar</string>
     <string name="undo_remove">Barra para deshacer al quitar algo</string>
     <string name="item_removed">Elemento quitado</string>
     <string name="undo">Deshacer</string>

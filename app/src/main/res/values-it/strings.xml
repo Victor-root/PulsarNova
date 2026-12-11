@@ -901,7 +901,7 @@
     <string name="anim_speed_relaxed">Rilassata</string>
     <string name="anim_speed_fast">Rapida</string>
     <string name="drop_targets">Aree di rilascio</string>
-    <string name="drop_targets_summary">“Rimuovi”, “Informazioni app” e “Disinstalla” in alto durante il trascinamento</string>
+    <string name="drop_targets_summary">Riduce la schermata Home e mostra “Rimuovi” e “Disinstalla” in alto durante il trascinamento</string>
     <string name="undo_remove">Barra “Annulla” dopo la rimozione</string>
     <string name="item_removed">Elemento rimosso</string>
     <string name="undo">Annulla</string>

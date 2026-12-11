@@ -2507,7 +2507,7 @@ class LauncherActivity :
         binding.navBarBand.updateLayoutParams { height = systemInsets.bottom }
         if (::drawer.isInitialized) drawer.setSystemInsets(systemInsets)
         binding.dropTargetBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            topMargin = systemInsets.top + dp(16)
+            topMargin = systemInsets.top
         }
         // applyDockChrome's guard key carries systemInsets, so this re-applies.
         applyDockChrome(viewModel.state.value.prefs)
@@ -4893,6 +4893,9 @@ class LauncherActivity :
 
     override val drawerExpanded: Boolean
         get() = ::drawer.isInitialized && drawer.isExpanded
+
+    override val editModeOpen: Boolean
+        get() = ::editMode.isInitialized && editMode.isOpen
 
     // The dock's top on screen, which a folder card opened over the home
     // screen stays above: none with the dock hidden or the drawer over it.

@@ -940,7 +940,7 @@
     <string name="anim_speed_relaxed">Détendue</string>
     <string name="anim_speed_fast">Rapide</string>
     <string name="drop_targets">Cibles de dépôt</string>
-    <string name="drop_targets_summary">Retirer, Infos sur l’appli et Désinstaller en haut pendant le glissement</string>
+    <string name="drop_targets_summary">Réduit l’écran d’accueil et affiche Retirer et Désinstaller en haut pendant le glissement</string>
     <string name="undo_remove">Barre d’annulation après suppression</string>
     <string name="item_removed">Élément retiré</string>
     <string name="undo">Annuler</string>

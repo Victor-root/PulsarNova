@@ -919,7 +919,7 @@
     <string name="anim_speed_relaxed">Spokojna</string>
     <string name="anim_speed_fast">Szybka</string>
     <string name="drop_targets">Cele przeciągania i upuszczania</string>
-    <string name="drop_targets_summary">„Usuń”, „O aplikacji” i „Odinstaluj” u góry ekranu podczas przeciągania</string>
+    <string name="drop_targets_summary">Pomniejsza ekran główny i pokazuje „Usuń” i „Odinstaluj” u góry ekranu podczas przeciągania</string>
     <string name="undo_remove">Pasek „Cofnij” po usunięciu</string>
     <string name="item_removed">Usunięto</string>
     <string name="undo">Cofnij</string>

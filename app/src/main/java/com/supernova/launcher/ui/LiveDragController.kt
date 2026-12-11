@@ -19,6 +19,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.PopupWindow
 import androidx.appcompat.content.res.AppCompatResources
@@ -110,6 +111,7 @@ class LiveDragController(
         val workspaceAdapter: WorkspacePagerAdapter
         val activeResizeFrame: WidgetResizeFrame?
         val drawerExpanded: Boolean
+        val editModeOpen: Boolean
 
         // The press that may become a menu or a drag has landed; the item
         // menus open at that finger.
@@ -972,7 +974,6 @@ class LiveDragController(
         if (target != dragTarget) {
             leaveDragTarget(dragTarget)
             dragTarget = target
-            enterDragTarget(target)
         }
         if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
         showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
@@ -1112,18 +1113,10 @@ class LiveDragController(
         return hitLocation[0] - pagerLocation[0]
     }
 
-    private fun enterDragTarget(target: DragTarget) {
-        if (target is DragTarget.Zone) target.view.setBackgroundColor(DROP_ZONE_HIGHLIGHT)
-    }
-
     private fun leaveDragTarget(target: DragTarget) {
-        when (target) {
-            is DragTarget.Zone -> target.view.setBackgroundColor(0)
-            is DragTarget.Workspace -> {
-                drops.cancelReorderPreview(animate = true)
-                dragGrid.hide(animate = true)
-            }
-            else -> Unit
+        if (target is DragTarget.Workspace) {
+            drops.cancelReorderPreview(animate = true)
+            dragGrid.hide(animate = true)
         }
     }
 
@@ -1265,6 +1258,7 @@ class LiveDragController(
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()
+        zoomPageBack()
         dragGrid.hide(animate = true)
         stopIconWiggle()
         val payload = activeDragPayload ?: return cancel()
@@ -1274,7 +1268,6 @@ class LiveDragController(
         showDockMerge(null)
         // Leaving a workspace target here would wipe the reorder preview the
         // drop is about to commit; onDropToWorkspace clears it itself.
-        if (dragTarget is DragTarget.Zone) leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
 
         when (target) {
@@ -1282,7 +1275,6 @@ class LiveDragController(
                 // A preview the drag had started on the page must not go on
                 // to shift the neighbours once the item is gone.
                 drops.cancelReorderPreview(animate = true)
-                target.view.setBackgroundColor(0)
                 dropZoneActions[target.view]?.invoke(payload)
                 dropHaptic(landed = true)
                 val rect = target.view.screenRect()
@@ -1348,16 +1340,24 @@ class LiveDragController(
         }
             ?.let { sourceRect(it, payload) }
         if (home != null) {
-            dragLayer.settle(RectF(home), settleMs) { finishDrag(accepted = false, flewBack = true) }
+            dragLayer.settle(home, settleMs) { finishDrag(accepted = false, flewBack = true) }
         } else {
             dragLayer.consume(rawX, rawY, settleMs) { finishDrag(accepted = false) }
         }
     }
 
     // The rect the picture was lifted from, for the fly-back.
-    private fun sourceRect(anchor: View, payload: DragPayload): Rect = when {
-        payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET -> anchor.screenRect()
-        else -> anchor.findViewById<View>(R.id.icon)?.let { it.screenRect() } ?: anchor.screenRect()
+    // Where the page will have it once its drag zoom is back.
+    private fun sourceRect(anchor: View, payload: DragPayload): RectF {
+        val rect = RectF(
+            when {
+                payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET ->
+                    anchor.screenRect()
+                else -> anchor.findViewById<View>(R.id.icon)?.screenRect() ?: anchor.screenRect()
+            }
+        )
+        val pager = binding.workspacePager
+        return if (generateSequence(anchor.parent) { it.parent }.any { it === pager }) pager.atRest(rect) else rect
     }
 
     private fun markSettling(payload: DragPayload) {
@@ -1422,9 +1422,11 @@ class LiveDragController(
         val scale = canvas.screenScale()
         val originX = (hitLocation[0] - slide).toFloat()
         val originY = hitLocation[1].toFloat()
-        return RectF(
-            originX + local.left * scale.x, originY + local.top * scale.y,
-            originX + local.right * scale.x, originY + local.bottom * scale.y
+        return binding.workspacePager.atRest(
+            RectF(
+                originX + local.left * scale.x, originY + local.top * scale.y,
+                originX + local.right * scale.x, originY + local.bottom * scale.y
+            )
         )
     }
 
@@ -1542,6 +1544,7 @@ class LiveDragController(
         stopIconWiggle()
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
+        zoomPageBack()
         dragLayer.cancel()
         finishDrag(accepted = false)
     }
@@ -1693,11 +1696,6 @@ class LiveDragController(
                 itemById(payload.itemId)?.let(host::removeItemWithUndo)
             }
         }
-        dropZoneActions[binding.dropAppInfo] = { payload ->
-            dragPayloadApp(payload)?.let { app ->
-                viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
-            }
-        }
         dropZoneActions[binding.dropUninstall] = { payload ->
             dragPayloadApp(payload)?.let { app ->
                 context.startActivity(viewModel.appCatalog().uninstallIntent(app.packageName, app.userSerial))
@@ -1729,15 +1727,12 @@ class LiveDragController(
         val payload = activeDragPayload ?: return
         val app = dragPayloadApp(payload)
         // What isn't on the home screen yet has nothing to remove: the same
-        // zone drops it, and nothing comes of the drag.
+        // zone drops it, and nothing comes of the drag. Only a placed app
+        // can be uninstalled from here.
         val placed = payload is DragPayload.ExistingItem
-        binding.dropRemove.setText(if (placed) R.string.remove else R.string.cancel)
-        binding.dropRemove.setCompoundDrawablesWithIntrinsicBounds(
-            0, if (placed) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_remove, 0, 0
-        )
-        binding.dropAppInfo.visibility = if (app != null) View.VISIBLE else View.GONE
+        binding.dropRemoveLabel.setText(if (placed) R.string.remove else R.string.cancel)
         binding.dropUninstall.visibility =
-            if (app != null && isUninstallable(app)) View.VISIBLE else View.GONE
+            if (placed && app != null && isUninstallable(app)) View.VISIBLE else View.GONE
         binding.dropTargetBar.animate().cancel()
         if (Animations.enabled(prefs)) {
             binding.dropTargetBar.animate().alpha(1f).setInterpolator(Motion.OUT)
@@ -1745,6 +1740,32 @@ class LiveDragController(
         } else {
             binding.dropTargetBar.alpha = 1f
         }
+        zoomPageOut(prefs)
+    }
+
+    private var pageZoomed = false
+
+    // With drop targets on, the page shrinks under the strip while an item
+    // is carried and grows back at the drop. Not out of edit mode, whose own
+    // zoom is still easing back as the drag starts.
+    private fun zoomPageOut(prefs: LauncherPrefs) {
+        if (host.editModeOpen) return
+        pageZoomed = true
+        val pager = binding.workspacePager
+        pager.pivotX = pager.width / 2f
+        pager.pivotY = binding.root.height / 2f + context.dp(DRAG_ZOOM_PIVOT_DP) - pager.top
+        pager.animate().cancel()
+        pager.animate().scaleX(DRAG_ZOOM_SCALE).scaleY(DRAG_ZOOM_SCALE).setInterpolator(DecelerateInterpolator())
+            .setDuration(Animations.duration(prefs, DRAG_ZOOM_MS)).start()
+    }
+
+    private fun zoomPageBack() {
+        if (!pageZoomed) return
+        pageZoomed = false
+        val pager = binding.workspacePager
+        pager.animate().cancel()
+        pager.animate().scaleX(1f).scaleY(1f).setInterpolator(DecelerateInterpolator())
+            .setDuration(Animations.duration(viewModel.state.value.prefs, DRAG_ZOOM_MS)).start()
     }
 
     private fun hideDropTargetBar() {
@@ -1771,9 +1792,6 @@ class LiveDragController(
         private const val WIGGLE_DEGREES = 2.5f
         private const val WIGGLE_MS = 140L
 
-        // Drop-zone hover tint (accent-free so it reads on any wallpaper).
-        private const val DROP_ZONE_HIGHLIGHT = 0x33FFFFFF
-
         // Own drag layer: how much an icon grows in the hand, how long the
         // pickup and the settle take, and the edge band that flips pages
         // after a short hover (then keeps flipping while the finger stays).
@@ -1782,7 +1800,12 @@ class LiveDragController(
         // How far a finger on a locked layout moves before it hears why the item stays.
         private const val LOCKED_DRAG_DP = 24
         private const val DRAG_SETTLE_MS = 220L
-        private const val DROP_BAR_FADE_MS = 150L
+        private const val DROP_BAR_FADE_MS = 100L
+        // The page's zoom while an item is carried: its size, how long it
+        // takes either way, and the pivot's height below the screen's middle.
+        private const val DRAG_ZOOM_SCALE = 0.8f
+        private const val DRAG_ZOOM_MS = 170L
+        private const val DRAG_ZOOM_PIVOT_DP = 74
         // Half-width of a dock icon's merge zone, as a share of its slot.
         private const val DOCK_MERGE_ZONE = 0.3f
         private const val DOCK_MERGE_SCALE = 1.15f

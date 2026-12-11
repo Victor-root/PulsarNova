@@ -919,7 +919,7 @@
     <string name="anim_speed_relaxed">Спокойная</string>
     <string name="anim_speed_fast">Быстрая</string>
     <string name="drop_targets">Кнопки при перетаскивании</string>
-    <string name="drop_targets_summary">«Убрать», «О приложении» и «Удалить» вверху во время перетаскивания</string>
+    <string name="drop_targets_summary">Уменьшает главный экран и показывает «Убрать» и «Удалить» вверху во время перетаскивания</string>
     <string name="undo_remove">Панель отмены после удаления</string>
     <string name="item_removed">Убрано</string>
     <string name="undo">Отменить</string>

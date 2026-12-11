@@ -865,7 +865,7 @@
     <string name="anim_speed_relaxed">舒缓</string>
     <string name="anim_speed_fast">快速</string>
     <string name="drop_targets">拖动时的操作区</string>
-    <string name="drop_targets_summary">拖动时在顶部显示“移除”“应用信息”和“卸载”</string>
+    <string name="drop_targets_summary">拖动时缩小主屏幕，并在顶部显示“移除”和“卸载”</string>
     <string name="undo_remove">移除后显示撤销栏</string>
     <string name="item_removed">已移除</string>
     <string name="undo">撤销</string>

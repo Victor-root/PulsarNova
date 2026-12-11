@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
+import android.graphics.Matrix
 import android.graphics.PointF
 import android.graphics.Rect
+import android.graphics.RectF
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -39,6 +41,22 @@ internal fun View.screenScale(): PointF {
     return PointF(scaleX.takeIf { it > 0f } ?: 1f, scaleY.takeIf { it > 0f } ?: 1f)
 }
 
+
+// A screen rect, as it will be once this view is back at rest: its own scale,
+// pivot and shift taken off. For a drop that flies to a spot while the page
+// zooms back under it.
+internal fun View.atRest(rect: RectF): RectF {
+    val inverse = Matrix()
+    if (!matrix.invert(inverse)) return rect
+    val parentOrigin = IntArray(2)
+    (parent as? View)?.getLocationOnScreen(parentOrigin)
+    val dx = (parentOrigin[0] + left).toFloat()
+    val dy = (parentOrigin[1] + top).toFloat()
+    val out = RectF(rect).apply { offset(-dx, -dy) }
+    inverse.mapRect(out)
+    out.offset(dx, dy)
+    return out
+}
 
 // The canvas of the page the pager is showing (or heading to).
 internal fun ViewPager2.currentWorkspaceCanvas(): ViewGroup? {

@@ -883,7 +883,7 @@
     <string name="anim_speed_relaxed">Ruhig</string>
     <string name="anim_speed_fast">Schnell</string>
     <string name="drop_targets">Ablageziele beim Ziehen</string>
-    <string name="drop_targets_summary">„Entfernen“, „App-Info“ und „Deinstallieren“ oben anzeigen, während du ziehst</string>
+    <string name="drop_targets_summary">Startbildschirm verkleinern und „Entfernen“ und „Deinstallieren“ oben anzeigen, während du ziehst</string>
     <string name="undo_remove">Rückgängig-Leiste nach dem Entfernen</string>
     <string name="item_removed">Entfernt</string>
     <string name="undo">Rückgängig</string>

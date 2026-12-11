@@ -1027,7 +1027,7 @@
 
     <!-- Phase 6: drag UX -->
     <string name="drop_targets">Drag drop targets</string>
-    <string name="drop_targets_summary">Remove, App info and Uninstall at the top while dragging</string>
+    <string name="drop_targets_summary">Zoom the home screen out and show Remove and Uninstall at the top while dragging</string>
     <!-- The bar with an Undo button, shown after something is removed. -->
     <string name="undo_remove">Undo bar after removing</string>
     <string name="item_removed">Item removed</string>

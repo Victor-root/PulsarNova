@@ -397,74 +397,56 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Drag drop targets (Remove or Cancel / App info / Uninstall). Kept VISIBLE at
-         alpha 0 so its zones are offered ACTION_DRAG_STARTED when a drag
-         begins (GONE views never receive DragEvents); the activity fades it
-         in only once real drag movement is confirmed. Elevation puts it over
-         the drawer sheet (12dp) for drags that start there. -->
-    <!-- Bounds must hug the zone pills: a drag-accepting subtree becomes the
-         frontmost drop candidate for its WHOLE bounds, so a full-width padded
-         bar silently ate every drop in the top strip that missed a pill
-         (margin positions the bar without growing its droppable area). -->
+    <!-- Drag drop targets (Remove or Cancel, Uninstall). A strip across the
+         top, below the status bar, split in equal zones whose label and
+         icon sit at each zone's middle; a zone that is not offered goes
+         away and the rest share the width. Kept at alpha 0 until a drag is
+         live (LiveDragController hit-tests the zones only while it shows).
+         Elevation puts it over the drawer sheet (12dp) for drags that start
+         there. -->
     <LinearLayout
         android:id="@+id/dropTargetBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="40dp"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/drop_bar_height"
+        android:layout_gravity="top"
         android:alpha="0"
         android:elevation="20dp"
         android:gravity="center"
         android:importantForAccessibility="noHideDescendants"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="3dp"
+        android:paddingEnd="6dp">
 
-        <TextView
+        <LinearLayout
             android:id="@+id/dropRemove"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableTop="@drawable/ic_menu_remove_item"
-            android:drawablePadding="4dp"
-            android:drawableTint="@android:color/white"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:paddingVertical="@dimen/space_sm"
-            android:shadowColor="#80000000"
-            android:shadowRadius="6"
-            android:text="@string/remove"
-            android:textColor="@android:color/white"
-            android:textSize="@dimen/text_caption" />
+            style="@style/DropTarget">
 
-        <TextView
-            android:id="@+id/dropAppInfo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableTop="@drawable/ic_menu_info"
-            android:drawablePadding="4dp"
-            android:drawableTint="@android:color/white"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:paddingVertical="@dimen/space_sm"
-            android:shadowColor="#80000000"
-            android:shadowRadius="6"
-            android:text="@string/app_info"
-            android:textColor="@android:color/white"
-            android:textSize="@dimen/text_caption" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_drop_close" />
 
-        <TextView
+            <TextView
+                android:id="@+id/dropRemoveLabel"
+                style="@style/DropTargetLabel"
+                android:text="@string/remove" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/dropUninstall"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableTop="@drawable/ic_menu_uninstall"
-            android:drawablePadding="4dp"
-            android:drawableTint="@android:color/white"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:paddingVertical="@dimen/space_sm"
-            android:shadowColor="#80000000"
-            android:shadowRadius="6"
-            android:text="@string/uninstall"
-            android:textColor="@android:color/white"
-            android:textSize="@dimen/text_caption" />
+            style="@style/DropTarget">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_drop_uninstall" />
+
+            <TextView
+                style="@style/DropTargetLabel"
+                android:text="@string/uninstall" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Global search overlay: stub-lazy so cold start pays nothing; its

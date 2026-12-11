@@ -48,4 +48,7 @@
     <dimen name="touch_min">48dp</dimen>
     <!-- The folder icon in the Move to drawer dialog. -->
     <dimen name="move_folder_icon">40dp</dimen>
+    <!-- The drag drop-target strip under the status bar, and its labels. -->
+    <dimen name="drop_bar_height">68dp</dimen>
+    <dimen name="drop_target_text">15.5sp</dimen>
 </resources>
