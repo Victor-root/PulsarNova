@@ -30,6 +30,7 @@ import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.abs
@@ -543,14 +544,21 @@ class DrawerController(
         }
     }
 
-    // drawerPullToSearch pref: dragging on past the end of the list opens the
-    // global search overlay. Observe-only like the tab swipe: the anchor is
-    // taken the moment the list stops being able to scroll further, so only
-    // the genuine overscroll distance counts.
-    private var pullToSearch = false
+    // The drawerPullToSearch pref: a pull down from the lower third of the
+    // screen opens the global search overlay (DrawerPullToSearch).
+    private val pullToSearch = DrawerPullToSearch(
+        host = binding.root,
+        enabled = { viewModel.state.value.prefs.drawerPullToSearch },
+        mark = {
+            val bar = Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER_SEARCH_BAR)
+            val onDisc = ResolvedSurface(bar.surface, android.graphics.Color.WHITE, bar.accent, null)
+            HomeBarButtons.appSearchLogo(context, onDisc, monochrome = false)
+        },
+        onFire = onGlobalSearch
+    )
 
     private fun attachPullToSearch() {
-        binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
+        binding.drawerRecycler.addOnItemTouchListener(pullToSearch.newListener())
     }
 
     // The paged style's swipe down to close. The sheet behavior closes the
@@ -641,51 +649,6 @@ class DrawerController(
             }
 
             override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) = Unit
-        }
-    }
-
-    // Built per list: the paged style's pages are their own RecyclerViews, and
-    // each needs its own anchor state.
-    private fun newPullToSearchListener(): RecyclerView.OnItemTouchListener {
-        val threshold = binding.root.resources.displayMetrics.density * PULL_TO_SEARCH_DP
-        var anchorY = -1f
-        var armed = false
-        return object : RecyclerView.SimpleOnItemTouchListener() {
-            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-                when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        anchorY = -1f
-                        armed = false
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        if (!pullToSearch) return false
-                        if (rv.canScrollVertically(1)) {
-                            // Still scrollable content below: not an overscroll.
-                            anchorY = -1f
-                            armed = false
-                            return false
-                        }
-                        if (anchorY < 0f) {
-                            anchorY = e.y
-                            return false
-                        }
-                        // Arm on the threshold but fire only on release:
-                        // hiding the sheet mid-gesture fights the active drag.
-                        armed = anchorY - e.y > threshold
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        val fire = armed && pullToSearch
-                        anchorY = -1f
-                        armed = false
-                        if (fire) onGlobalSearch()
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        anchorY = -1f
-                        armed = false
-                    }
-                }
-                return false
-            }
         }
     }
 
@@ -1981,7 +1944,6 @@ class DrawerController(
     fun onState(state: LauncherUiState) {
         applyStyle(state.prefs)
         applyImeOptions(state.prefs)
-        pullToSearch = state.prefs.drawerPullToSearch
         val drawerScale = drawnIconScale(state.prefs)
         lastDisplay = Triple(drawerScale, state.prefs.drawerLabels, state.prefs)
         // A tile's content height follows the icon size and the labels.
@@ -3105,7 +3067,7 @@ class DrawerController(
                 isNestedScrollingEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
                 clipToPadding = false
-                addOnItemTouchListener(newPullToSearchListener())
+                addOnItemTouchListener(pullToSearch.newListener())
                 addOnItemTouchListener(newPageSwipeClose())
                 addOnScrollListener(newScrollKeyboardHider())
             }
@@ -3480,7 +3442,6 @@ class DrawerController(
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
         const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
-        const val PULL_TO_SEARCH_DP = 56f
         const val VELOCITY_UNITS_MS = 1000
     }
 }
