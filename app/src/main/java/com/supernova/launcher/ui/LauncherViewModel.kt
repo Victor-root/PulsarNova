@@ -1375,6 +1375,11 @@ class LauncherViewModel(
 
     fun noteLaunch(app: LaunchableApp) = persist { preferences.recordLaunch(hiddenKey(app)) }
 
+    fun noteShortcutLaunch(shortcut: ShortcutRef) = persist { preferences.recordLaunch(ShortcutUsage.key(shortcut)) }
+
+    // The shortcuts opened most, for the drawer's row of them.
+    fun frequentShortcuts(): List<ShortcutRef> = ShortcutUsage.mostUsed(launchCounts, recentLaunches)
+
     fun personalApps(): List<LaunchableApp> = visibleApps().filterNot { it.work }
 
     fun workApps(): List<LaunchableApp> = visibleApps().filter { it.work }

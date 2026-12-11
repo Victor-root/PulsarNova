@@ -188,6 +188,8 @@
     <string name="drawer_tab_bar_no_tabs">%1$s · ajoutez des onglets dans Groupes du tiroir</string>
     <string name="drawer_frequent_row">Ligne du haut</string>
     <string name="drawer_frequent_row_summary">Une ligne d’applis au-dessus de la liste</string>
+    <string name="drawer_frequent_shortcuts">Raccourcis fréquents</string>
+    <string name="drawer_frequent_shortcuts_summary">Une ligne des raccourcis d’applis que vous ouvrez le plus, au-dessus des applis</string>
     <string name="drawer_sort_buttons">Boutons de tri</string>
     <string name="drawer_sort_buttons_summary">Modifier l’ordre depuis le haut de la liste des applis</string>
     <string name="drawer_sort_apps_desc">Ordre des applis : %1$s</string>
@@ -306,6 +308,8 @@
     <string name="label_color">Couleur des libellés</string>
     <string name="style_home_label_color">Couleur des libellés de l\'écran d\'accueil</string>
     <string name="label_shadow">Ombre des libellés</string>
+    <string name="adaptive_icon_animations">Animations des icônes adaptatives</string>
+    <string name="adaptive_icon_animations_summary">Faire frétiller les icônes pendant le glisser-déposer</string>
     <string name="icon_shadow">Ombre des icônes</string>
     <string name="icon_glass">Fond vitré</string>
     <string name="icon_glass_frosted">Dépoli</string>
@@ -938,7 +942,7 @@
     <string name="drop_targets">Cibles de dépôt</string>
     <string name="drop_targets_summary">Retirer, Infos sur l’appli et Désinstaller en haut pendant le glissement</string>
     <string name="undo_remove">Barre d’annulation après suppression</string>
-    <string name="item_removed">Retiré</string>
+    <string name="item_removed">Élément retiré</string>
     <string name="undo">Annuler</string>
     <string name="folder_sorted">Trié de A à Z</string>
     <string name="popup_menu_rows">Éléments du menu contextuel</string>

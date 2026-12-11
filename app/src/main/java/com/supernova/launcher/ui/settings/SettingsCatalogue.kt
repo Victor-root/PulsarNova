@@ -857,6 +857,12 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
                     subtitle = R.string.drawer_frequent_row_summary
                 ),
+                SettingItem.Toggle(
+                    R.string.drawer_frequent_shortcuts,
+                    get = { it.drawerFrequentShortcuts },
+                    set = { viewModel.set(Pref.drawerFrequentShortcuts, it) },
+                    subtitle = R.string.drawer_frequent_shortcuts_summary
+                ),
                 // Horizontal Scroll group: paged style only.
                 SettingItem.Toggle(
                     R.string.drawer_infinite_scroll,
@@ -1559,6 +1565,12 @@ object SettingsCatalogue {
                     val reshape = com.supernova.launcher.data.ReshapeLegacy.fromPrefs(it)
                     dependsOn(R.string.reshape_legacy, reshape != com.supernova.launcher.data.ReshapeLegacy.OFF)
                 },
+                SettingItem.Toggle(
+                    R.string.adaptive_icon_animations,
+                    get = { it.adaptiveIconAnimations },
+                    set = { viewModel.set(Pref.adaptiveIconAnimations, it) },
+                    subtitle = R.string.adaptive_icon_animations_summary
+                ),
                 SettingItem.Toggle(
                     R.string.icon_shadow,
                     get = { it.iconShadow },

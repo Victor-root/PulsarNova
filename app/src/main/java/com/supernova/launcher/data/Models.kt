@@ -269,8 +269,10 @@ data class LauncherPrefs(
     // Isolate tabs: a sideways swipe on the list stays on the tab.
     val drawerTabsNoSwipe: Boolean = false,
     val drawerTabsLoop: Boolean = false,
-    // The top row over the drawer list: the recently opened apps.
+    // The top row over the drawer list: the recently opened apps; and the
+    // row of the shortcuts opened most above it.
     val drawerFrequentRow: Boolean = true,
+    val drawerFrequentShortcuts: Boolean = true,
     // Keep the scroll position across close/reopen instead of resetting to top.
     val drawerRememberPosition: Boolean = false,
     // Hide the drawer when an app is launched from it; false keeps it open
@@ -350,6 +352,8 @@ data class LauncherPrefs(
     // On by default. The shadow falls outside the icon, which keeps
     // its size (ShadowedIconDrawable).
     val iconShadow: Boolean = true,
+    // The workspace's icons wiggle during a drag and drop.
+    val adaptiveIconAnimations: Boolean = true,
     // IconGlass name (OFF/FROSTED/CLEAR/SMOKED): icon backgrounds as glass.
     val iconGlass: IconGlass = IconGlass.OFF,
     // A short bar under any icon that has a swipe action bound. An icon swipe

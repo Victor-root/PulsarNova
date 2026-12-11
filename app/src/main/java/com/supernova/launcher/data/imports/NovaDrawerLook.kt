@@ -50,6 +50,8 @@ internal object NovaDrawerLook {
         drawerFoldersFirst = nova["drawer_folders_before_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFoldersFirst,
         drawerAutoClose = nova["drawer_autoclose"]?.toBooleanStrictOrNull() ?: prefs.drawerAutoClose,
         drawerFrequentRow = nova["drawer_predictive_apps"]?.toBooleanStrictOrNull() ?: prefs.drawerFrequentRow,
+        drawerFrequentShortcuts = nova["drawer_predictive_shortcuts"]?.toBooleanStrictOrNull()
+            ?: prefs.drawerFrequentShortcuts,
         drawerWorkTab = nova["drawer_work_tab"]?.toBooleanStrictOrNull() ?: prefs.drawerWorkTab,
         smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders
     )

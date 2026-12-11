@@ -58,7 +58,7 @@ internal object NovaLook {
         }
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
-        out = dock(icons(out, nova), nova)
+        out = NovaInteraction.applied(dock(NovaIconShape.applied(icons(out, nova), nova), nova), nova)
         out = popup(out, nova)
         out = NovaBadges.applied(
             nova, home(folders(NovaSearch.applied(NovaDrawerLook.applied(out, nova), nova), nova), nova)
@@ -70,7 +70,9 @@ internal object NovaLook {
     private fun icons(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs = prefs.copy(
         reshapeLegacy = ReshapeLegacy.entries.firstOrNull { it.name == nova["adaptive_icon_reshape"] }?.name
             ?: prefs.reshapeLegacy,
-        iconNormalization = nova["icon_normalization"]?.toBooleanStrictOrNull() ?: prefs.iconNormalization
+        iconNormalization = nova["icon_normalization"]?.toBooleanStrictOrNull() ?: prefs.iconNormalization,
+        adaptiveIconAnimations = nova["adaptive_icon_anim"]?.toBooleanStrictOrNull() ?: true,
+        iconShadow = nova["icon_normalization_shadows"]?.toBooleanStrictOrNull() ?: true
     )
 
     private fun desktop(prefs: LauncherPrefs, cells: Cells): LauncherPrefs = prefs.copy(
@@ -293,8 +295,8 @@ internal object NovaLook {
     private const val PADDING_FIELD = 3
     private const val BEHIND_NAV_FIELD = 4
     private val DOCK_BACKGROUND = Regex("""(true|false):\{(.*)\}:(\d+):(true|false)""")
-    private val CORNER = Regex("""\{(\d+):([A-Z]+)\}""")
-    private val CORNER_CUTS = mapOf(
+    internal val CORNER = Regex("""\{(\d+):([A-Z]+)\}""")
+    internal val CORNER_CUTS = mapOf(
         "ROUND" to CornerCut.ROUND, "SQUIRCLE" to CornerCut.SQUIRCLE, "CROP" to CornerCut.CUT
     )
     private val LAUNCH_ANIMATIONS = mapOf(

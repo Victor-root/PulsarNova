@@ -195,6 +195,8 @@
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
     <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
+    <string name="drawer_frequent_shortcuts">Frequent shortcuts</string>
+    <string name="drawer_frequent_shortcuts_summary">A row of the app shortcuts you open most, above the apps</string>
     <string name="drawer_sort_buttons">Sort buttons</string>
     <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
@@ -324,6 +326,8 @@
     <string name="label_color">Label color</string>
     <string name="style_home_label_color">Home screen label color</string>
     <string name="label_shadow">Label shadow</string>
+    <string name="adaptive_icon_animations">Adaptive icon animations</string>
+    <string name="adaptive_icon_animations_summary">Wiggle icons during drag and drop</string>
     <string name="icon_shadow">Icon shadow</string>
     <string name="icon_glass">Glass background</string>
     <!-- Kinds of glass behind an icon. Clear is see-through glass, not the verb. -->
@@ -1026,7 +1030,7 @@
     <string name="drop_targets_summary">Remove, App info and Uninstall at the top while dragging</string>
     <!-- The bar with an Undo button, shown after something is removed. -->
     <string name="undo_remove">Undo bar after removing</string>
-    <string name="item_removed">Removed</string>
+    <string name="item_removed">Item removed</string>
     <string name="undo">Undo</string>
     <string name="folder_sorted">Sorted A-Z</string>
 

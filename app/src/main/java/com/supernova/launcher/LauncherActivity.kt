@@ -47,6 +47,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.supernova.launcher.ui.ShortcutItem
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.ShortcutRef
+import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.showTracked
 import com.supernova.launcher.data.Pref
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -1580,7 +1582,15 @@ class LauncherActivity :
             customTabIcon = { group ->
                 itemIcons.customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw)
             },
-            onSearchBarLongPress = ::showDrawerSearchBarMenu
+            onSearchBarLongPress = ::showDrawerSearchBarMenu,
+            shortcutLabel = { shortcut ->
+                shortcutInfo(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)?.let {
+                    it.shortLabel ?: it.longLabel
+                }
+            },
+            onShortcutClick = { view, shortcut ->
+                launchShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, view)
+            }
         )
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
@@ -3220,6 +3230,7 @@ class LauncherActivity :
             runLogged("launch shortcut") {
                 launcherApps.startShortcut(packageName, shortcutId, bounds, options, user)
             }.onSuccess {
+                viewModel.noteShortcutLaunch(ShortcutRef(packageName, shortcutId, userSerial))
                 maybeAutoCloseDock()
                 maybeAutoCloseDrawer()
             }.onFailure {
@@ -3927,9 +3938,11 @@ class LauncherActivity :
                     onUndo?.invoke(before)
                 }
             }
-        if (host === binding.root && binding.dockBar.visibility == View.VISIBLE) {
-            snackbar.anchorView = binding.dockBar
-        }
+        UndoBar.style(
+            snackbar,
+            com.supernova.launcher.ui.theme.Styles.resolve(this, viewModel.state.value.prefs)
+                .of(com.supernova.launcher.ui.theme.SurfaceId.POPUP).accent
+        )
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 // Before the check below: a bar replaced by the next removal's

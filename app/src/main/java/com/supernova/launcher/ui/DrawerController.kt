@@ -70,7 +70,10 @@ class DrawerController(
     private val customTabIcon: (DrawerGroup) -> Drawable? = { null },
     // The search bar held: its menu (Paste, Search bar settings), anchored
     // to the pill.
-    private val onSearchBarLongPress: (View) -> Unit = {}
+    private val onSearchBarLongPress: (View) -> Unit = {},
+    // A frequent shortcut's name (null once its app dropped it), and its chip tapped.
+    private val shortcutLabel: (ShortcutRef) -> CharSequence? = { null },
+    private val onShortcutClick: (View, ShortcutRef) -> Unit = { _, _ -> }
 ) {
 
     // Tab identity: null = All (or Personal when the work tab is on).
@@ -811,7 +814,17 @@ class DrawerController(
         padSearchRow(rowOnNavBar)
         updateStatusScrim()
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
-        binding.drawerTabs.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
+        // The room a pill bar keeps under its chips is already clear of the
+        // navigation bar's gesture area, so only what overruns it is padded.
+        val clear = if (tabPillAccent != null) context.dp(DrawerTabPills.BELOW_DP) else 0
+        val ruleRoom = if (clear > 0 && prefs.drawerTabBar == DrawerTabBar.BOTTOM) {
+            context.dp(DrawerTabPills.RULE_GAP_DP)
+        } else {
+            0
+        }
+        binding.drawerTabs.setPadding(
+            0, ruleRoom, 0, if (tabsAtBottom) (barInsets.bottom - clear).coerceAtLeast(0) else 0
+        )
     }
 
     private fun gridTopPad(underBar: Boolean, endTop: Int): Int = when {
@@ -912,12 +925,15 @@ class DrawerController(
     // list.
     private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel)
 
+    private val shortcutsRow = ShortcutChipsRow(context).apply { visibility = View.GONE }
+
     private val listHeader: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         )
         binding.drawerSheet.removeView(binding.drawerFrequentRow)
+        addView(shortcutsRow)
         addView(binding.drawerFrequentRow)
         addView(sortBars.listBar)
     }
@@ -2310,8 +2326,10 @@ class DrawerController(
     private fun updateFrequentRow() {
         val prefs = viewModel.state.value.prefs
         val searching = !binding.drawerSearch.text.isNullOrBlank()
-        if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
-            setFrequentRowVisible(prefs, false, list = !searching)
+        val onAll = selectedTab == null && !searching
+        val shortcuts = onAll && updateShortcutsRow(prefs)
+        if (!prefs.drawerFrequentRow || !onAll) {
+            setFrequentRowVisible(prefs, false, list = !searching, shortcuts = shortcuts)
             return
         }
         // The top row: the recently opened apps, labelled, one per grid
@@ -2319,10 +2337,10 @@ class DrawerController(
         val columns = columnCount(prefs)
         val apps = viewModel.recentApps(columns)
         if (apps.isEmpty()) {
-            setFrequentRowVisible(prefs, false, list = true)
+            setFrequentRowVisible(prefs, false, list = true, shortcuts = shortcuts)
             return
         }
-        setFrequentRowVisible(prefs, true, list = true)
+        setFrequentRowVisible(prefs, true, list = true, shortcuts = shortcuts)
         val textColor = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
         // The icon box the list under it draws (AppDrawerAdapter.sizeIcon):
         // the style's base icon at the drawer's icon scale, kept inside one
@@ -2366,6 +2384,30 @@ class DrawerController(
         binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
     }
 
+    // The row of the shortcuts opened most over the top row; whether it has
+    // any to show. Rebound only when they or the drawer's colours change.
+    private var shortcutsKey: String? = null
+
+    private fun updateShortcutsRow(prefs: LauncherPrefs): Boolean {
+        val refs = if (prefs.drawerFrequentShortcuts) viewModel.frequentShortcuts() else emptyList()
+        val style = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
+        val key = "${refs.joinToString { ShortcutUsage.key(it) }}|${style.surface}|${style.accent}|${style.text}"
+        if (key == shortcutsKey) return shortcutsRowFilled
+        shortcutsKey = key
+        val apps = viewModel.state.value.apps
+        val catalog = viewModel.appCatalog()
+        val chips = refs.mapNotNull { ref ->
+            val label = shortcutLabel(ref) ?: return@mapNotNull null
+            val app = apps.firstOrNull { it.packageName == ref.packageName && it.userSerial == ref.userSerial }
+            ShortcutChipsRow.Chip(label.toString(), app?.let(catalog::iconFor)) { view -> onShortcutClick(view, ref) }
+        }.take(MAX_SHORTCUT_CHIPS)
+        shortcutsRowFilled = chips.isNotEmpty()
+        if (chips.isNotEmpty()) shortcutsRow.bind(chips, style.surface, style.accent, style.text)
+        return chips.isNotEmpty()
+    }
+
+    private var shortcutsRowFilled = false
+
     // The label prefs LabelStyler reads for the drawer (its style too) and the
     // badge prefs decorateIcon reads, so a change to any of them rebinds the
     // recents row.
@@ -2401,10 +2443,11 @@ class DrawerController(
         return iconSizePx to 1f
     }
 
-    private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
+    private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean, shortcuts: Boolean) {
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
-        sortBars.show(prefs, topRow = visible, list = list)
-        headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
+        shortcutsRow.visibility = if (shortcuts) View.VISIBLE else View.GONE
+        sortBars.show(prefs, topRow = visible || shortcuts, list = list)
+        headerVisible = visible || shortcuts || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
 
@@ -2748,7 +2791,7 @@ class DrawerController(
         when (prefs.drawerTabStyle) {
             DrawerTabStyle.PILLS -> {
                 tabPillAccent = resolvedForBar.accent
-                DrawerTabPills.style(tabs, resolvedForBar.accent, resolvedForBar.text)
+                DrawerTabPills.style(tabs, resolvedForBar.accent, resolvedForBar.text, atBottom = wantBottom)
             }
             DrawerTabStyle.BUBBLE -> {
                 DrawerTabPills.undress(tabs)
@@ -3349,6 +3392,7 @@ class DrawerController(
     private val context: Context get() = binding.root.context
 
     private companion object {
+        const val MAX_SHORTCUT_CHIPS = 8
         // showKeyboard's retries: up to ten, 50ms apart (half a second in
         // all), and how long after the ask a window that gets focus (back)
         // asks again.
