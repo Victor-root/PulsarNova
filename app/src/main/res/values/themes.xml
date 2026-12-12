@@ -585,4 +585,12 @@
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
     </style>
+
+    <!-- The Android TV home (tv/TvActivity): drawn edge to edge in Compose
+         on its own dark ground. -->
+    <style name="Theme.Supernova.Tv" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/tvGround</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
 </resources>

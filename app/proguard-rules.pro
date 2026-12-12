@@ -15,3 +15,7 @@
 # Named only by the themes' viewInflaterClass. Without it AppCompat falls back
 # to its own inflater, and buttons lose Material's look.
 -keep class com.supernova.launcher.ui.PressViewInflater { <init>(); }
+
+# Started by Shizuku in its own process from the class name alone
+# (tv/TvShizuku, Shizuku.UserServiceArgs).
+-keep class com.supernova.launcher.tv.TvShellService { <init>(); }

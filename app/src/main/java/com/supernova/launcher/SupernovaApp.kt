@@ -23,6 +23,7 @@ class SupernovaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         installCrashHandler()
+        com.supernova.launcher.tv.TvMode.apply(this)
         Diagnostics.install(this)
         com.supernova.launcher.data.StoreRecovery.install(this)
         applyStoredTheme()

@@ -1,0 +1,102 @@
+package com.supernova.launcher.tv
+
+import androidx.compose.runtime.Immutable
+
+// Where things sit on the TV home's 960 x 540 dp stage: 58 dp from the sides,
+// 28 dp from the top, as Android TV's layout guide asks.
+internal object TvLayout {
+    const val STAGE_W = 960
+    const val STAGE_H = 540
+    const val SIDE = 58
+    const val TOP = 28
+    const val GAP = 16
+    const val CORNER = 8
+
+    // The home's rows: the first title under the hero, the cards under each
+    // title, and how far the rows rise once a lower row has the focus.
+    const val FIRST_ROW_Y = 218
+    const val TITLE_TO_CARDS = 34
+    const val ROW_GAP = 29
+    const val RAISED_ROW_Y = 176
+
+    fun cardHeight(widthDp: Int) = Math.round(widthDp * 9f / 16f)
+    fun rowY(index: Int, cardHeight: Int) = FIRST_ROW_Y + (TITLE_TO_CARDS + cardHeight + ROW_GAP) * index
+    fun raise(cardHeight: Int) = rowY(1, cardHeight) - RAISED_ROW_Y
+
+    // The all-apps grid: banners four to a row, square tiles seven.
+    const val GRID_TOP = 112
+    const val GRID_BANNER_W = 188
+    const val GRID_BANNER_H = 106
+    const val GRID_BANNER_GAP = 30
+    const val GRID_BANNER_COLUMNS = 4
+    const val GRID_SQUARE = 106
+    const val GRID_SQUARE_COLUMNS = 7
+    const val GRID_PITCH = 22
+    const val GRID_SECTION = 28
+    const val GRID_SECTION_GAP = 8
+    const val GRID_FOCUS_Y = 150
+
+    @Immutable
+    data class Cell(val app: TvApp, val x: Int, val y: Int, val w: Int, val h: Int)
+
+    @Immutable
+    data class Grid(val cells: List<Cell>, val bannerTitleY: Int?, val squareTitleY: Int?, val banners: Int, val squares: Int)
+
+    fun grid(apps: List<TvApp>): Grid {
+        val banners = apps.filter { it.banner != null }
+        val squares = apps.filter { it.banner == null }
+        val cells = ArrayList<Cell>(apps.size)
+        var y = 0
+        var bannerTitle: Int? = null
+        var squareTitle: Int? = null
+        if (banners.isNotEmpty()) {
+            bannerTitle = y
+            y += GRID_SECTION
+            banners.forEachIndexed { i, app ->
+                val x = SIDE + (i % GRID_BANNER_COLUMNS) * (GRID_BANNER_W + GRID_BANNER_GAP)
+                val cy = y + (i / GRID_BANNER_COLUMNS) * (GRID_BANNER_H + GRID_PITCH)
+                cells += Cell(app, x, cy, GRID_BANNER_W, GRID_BANNER_H)
+            }
+            y += (banners.size + GRID_BANNER_COLUMNS - 1) / GRID_BANNER_COLUMNS * (GRID_BANNER_H + GRID_PITCH) +
+                GRID_SECTION_GAP
+        }
+        if (squares.isNotEmpty()) {
+            squareTitle = y
+            y += GRID_SECTION
+            val width = STAGE_W - 2 * SIDE
+            val gap = (width - GRID_SQUARE_COLUMNS * GRID_SQUARE) / (GRID_SQUARE_COLUMNS - 1)
+            squares.forEachIndexed { i, app ->
+                val x = SIDE + (i % GRID_SQUARE_COLUMNS) * (GRID_SQUARE + gap)
+                val cy = y + (i / GRID_SQUARE_COLUMNS) * (GRID_SQUARE + GRID_PITCH)
+                cells += Cell(app, x, cy, GRID_SQUARE, GRID_SQUARE)
+            }
+        }
+        return Grid(cells, bannerTitle, squareTitle, banners.size, squares.size)
+    }
+
+    // The cell an arrow leads to from [from], or null at the grid's edge.
+    fun gridStep(cells: List<Cell>, from: Int, dx: Int, dy: Int): Int? {
+        val here = cells[from]
+        val cx = here.x + here.w / 2f
+        val cy = here.y + here.h / 2f
+        var best: Int? = null
+        var bestScore = Float.MAX_VALUE
+        cells.forEachIndexed { i, cell ->
+            if (i == from) return@forEachIndexed
+            val ox = cell.x + cell.w / 2f - cx
+            val oy = cell.y + cell.h / 2f - cy
+            val sideways = dx != 0 && (Math.signum(ox).toInt() != dx || Math.abs(oy) > here.h * SAME_LINE)
+            val vertical = dy != 0 && Math.signum(oy).toInt() != dy
+            if (sideways || vertical) return@forEachIndexed
+            val score = if (dx != 0) Math.abs(ox) else Math.abs(oy) * FAR + Math.abs(ox)
+            if (score < bestScore) {
+                bestScore = score
+                best = i
+            }
+        }
+        return best
+    }
+
+    private const val SAME_LINE = 0.6f
+    private const val FAR = 1000f
+}

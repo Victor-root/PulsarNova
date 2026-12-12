@@ -1317,4 +1317,108 @@
     <string name="prime_reply_3">You saved €0.00. Again.</string>
     <string name="prime_reply_4">You can\'t not have it: Prime is already here. Maybe star the project?</string>
     <string name="prime_footer">PulsarNova is free software (AGPL-3.0). The basic version already is the premium version.</string>
+
+    <!-- Android TV home. "Home" is the TV's home screen. -->
+    <string name="tv_home_title">Home</string>
+    <!-- Under the selected app's name: what OK does, and what holding it does. -->
+    <string name="tv_key_open">Open</string>
+    <string name="tv_key_options">Options</string>
+    <string name="tv_key_move">Move</string>
+    <string name="tv_key_info">Info</string>
+    <string name="tv_row_favourites">Favourites</string>
+    <string name="tv_row_recent">Recent</string>
+    <string name="tv_row_all">All apps</string>
+    <string name="tv_see_all">See all</string>
+    <plurals name="tv_installed_count">
+        <item quantity="one">%d app installed</item>
+        <item quantity="other">%d apps installed</item>
+    </plurals>
+    <!-- %1$s is a relative time from Android: "2 hr. ago", "yesterday". -->
+    <string name="tv_opened">opened %1$s</string>
+    <string name="tv_never_opened">not opened from here yet</string>
+    <!-- An app's version, as "v2.0.1". -->
+    <string name="tv_version">v%1$s</string>
+    <!-- On the tile of an app made for phones, which has no TV banner. -->
+    <string name="tv_phone_tag">Mobile</string>
+    <plurals name="tv_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="tv_hidden_count">
+        <item quantity="one">%d hidden</item>
+        <item quantity="other">%d hidden</item>
+    </plurals>
+    <plurals name="tv_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="tv_search_hint">Search for an app</string>
+    <string name="tv_section_tv">TV apps · %d</string>
+    <string name="tv_section_phone">Phone apps, no banner · %d</string>
+    <string name="tv_no_match">No app matches “%1$s”</string>
+    <string name="tv_menu_open">Open</string>
+    <string name="tv_menu_add_favourite">Add to favourites</string>
+    <string name="tv_menu_remove_favourite">Remove from favourites</string>
+    <string name="tv_menu_move">Move</string>
+    <string name="tv_menu_hide">Hide</string>
+    <string name="tv_menu_info">App info</string>
+    <string name="tv_menu_uninstall">Uninstall</string>
+    <string name="tv_menu_phone_app">Phone app, no banner</string>
+    <string name="tv_toast_hidden">%1$s hidden, show it again from the settings</string>
+    <string name="tv_toast_favourite_added">Added to favourites</string>
+    <string name="tv_toast_favourite_removed">Removed from favourites</string>
+    <string name="tv_toast_one_section">At least one section must stay shown</string>
+    <string name="tv_toast_all_shown">All apps are shown again</string>
+    <string name="tv_toast_move">Left and right to move it, OK when done</string>
+    <string name="tv_toast_cant_open">%1$s can\'t be opened</string>
+    <string name="tv_settings_title">Home settings</string>
+    <string name="tv_settings_sub">Everything is set here, nothing is fixed</string>
+    <string name="tv_pref_display">Display</string>
+    <string name="tv_pref_tile_size">Tile size</string>
+    <string name="tv_pref_tile_size_note">Small 160 × 90 dp, medium 176 × 99, large 208 × 117</string>
+    <string name="tv_size_small">Small</string>
+    <string name="tv_size_medium">Medium</string>
+    <string name="tv_size_large">Large</string>
+    <string name="tv_pref_background">Background</string>
+    <string name="tv_pref_background_note">Follows the selected app\'s banner, or stays plain</string>
+    <string name="tv_background_app">App colour</string>
+    <string name="tv_background_plain">Plain dark</string>
+    <string name="tv_pref_clock">Show the time</string>
+    <string name="tv_pref_sections">Home sections</string>
+    <string name="tv_pref_sections_note">At least one section stays shown</string>
+    <string name="tv_pref_remote">Remote</string>
+    <string name="tv_pref_options_key">Options key</string>
+    <string name="tv_pref_options_key_note">For remotes that have a menu key</string>
+    <string name="tv_pref_ok_hold">Hold OK</string>
+    <string name="tv_pref_ok_hold_note">The basic gesture, on every remote</string>
+    <string name="tv_action_menu">App menu</string>
+    <string name="tv_action_info">App info</string>
+    <string name="tv_action_hide">Hide the app</string>
+    <string name="tv_action_search">Search for an app</string>
+    <string name="tv_action_settings">Home settings</string>
+    <string name="tv_action_move">Move the app</string>
+    <string name="tv_pref_apps">Apps</string>
+    <string name="tv_pref_hidden">Hidden apps</string>
+    <string name="tv_pref_hidden_note">OK shows them all again</string>
+    <string name="tv_pref_default">Default home</string>
+    <string name="tv_pref_set_default">Make PulsarNova the home</string>
+    <string name="tv_pref_set_default_note">Shizuku or a computer</string>
+    <string name="tv_setup_title">Set as home</string>
+    <string name="tv_setup_not_yet">PulsarNova is not the home yet</string>
+    <string name="tv_setup_done">PulsarNova is the default home</string>
+    <string name="tv_recommended">Recommended</string>
+    <string name="tv_method_shizuku">Shizuku</string>
+    <string name="tv_method_shizuku_note">If Shizuku is already running on the TV, one permission is enough.</string>
+    <string name="tv_step_shizuku_start">Start Shizuku</string>
+    <string name="tv_step_shizuku_allow">Allow PulsarNova in Shizuku</string>
+    <string name="tv_step_role">The home role is given to it</string>
+    <string name="tv_method_computer">From a computer</string>
+    <string name="tv_method_computer_note">A single ADB command, nothing else to install.</string>
+    <string name="tv_step_debugging">Turn on network debugging</string>
+    <string name="tv_step_connect_computer">Connect to the TV with adb</string>
+    <string name="tv_step_command">Run the command below</string>
+    <string name="tv_shizuku_not_running">Shizuku isn\'t running. Start it, then try again.</string>
+    <string name="tv_shizuku_too_old">This version of Shizuku is too old. Update it, then try again.</string>
+    <string name="tv_shizuku_refused">Shizuku didn\'t allow PulsarNova.</string>
+    <string name="tv_setup_failed">It didn\'t work: %1$s</string>
 </resources>

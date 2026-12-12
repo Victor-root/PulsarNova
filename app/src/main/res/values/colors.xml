@@ -94,4 +94,6 @@
     <color name="primeGold">#C9962B</color>
     <color name="primeRedStart">#FF3B3B</color>
     <color name="primeRedEnd">#8B0A1A</color>
+    <!-- The TV home's ground, behind its first frame. -->
+    <color name="tvGround">#0D0A0B</color>
 </resources>

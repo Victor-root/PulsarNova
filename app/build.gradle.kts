@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.detekt)
     alias(libs.plugins.baselineprofile)
 }
@@ -69,6 +70,10 @@ android {
 
     buildFeatures {
         viewBinding = true
+        // The Android TV home (tv/) is drawn with Compose; the phone one stays on views.
+        compose = true
+        // tv/ITvShell: the command Shizuku runs for the TV home (TvShizuku).
+        aidl = true
     }
 
     // The app's language can be picked in Android's settings (13 and later),
@@ -199,6 +204,11 @@ dependencies {
     implementation(libs.serialization.json)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.fragment.ktx)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
+    implementation(libs.activity.compose)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     // Installs the baseline profile on devices that take one (API 28+), so a
     // fresh install runs pre-compiled code for the start-up path the
