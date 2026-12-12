@@ -24,8 +24,8 @@ internal object TvTheme {
 
     val ground = Color(0xFF0D0A0B)
     val surface = Color(0xFF1C1416)
-    // The rail style's apps list: the surface, a little see-through.
-    val panel = Color(0xF0140E10)
+    // The rail style's apps list.
+    val panel = Color(0xFF140E10)
     val text = Color(0xFFF7EFF1)
     val muted = Color(0xFFB9A9AE)
     val accent = Color(0xFFFF5A5F)

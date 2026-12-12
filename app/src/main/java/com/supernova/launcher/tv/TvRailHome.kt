@@ -35,9 +35,9 @@ private const val FADE_MS = 300
 private const val PAST_ROW = 0.3f
 private const val FADE_TOP = 40
 private const val FADE_BOTTOM = 20
-private const val CLIP_FADE = 40
-private const val CLIP_ABOVE = 20
-private const val CLIP_BELOW = 40
+private const val CLIP_FADE = 12
+private const val CLIP_ABOVE = 44
+private const val CLIP_BELOW = 68
 
 // The rail style of the TV home, an Android 8 style rail with PulsarNova's
 // look: a row of cards for each source, an icon in the rail on its left
@@ -66,7 +66,7 @@ internal fun TvRailHome(
             Modifier.at(0, TvLayout.RAIL_VIEW_TOP)
                 .size(TvLayout.STAGE_W.dp, (TvLayout.STAGE_H - TvLayout.RAIL_VIEW_TOP).dp)
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
-                .fadeEdges(top = FADE_TOP, bottom = FADE_BOTTOM)
+                .fadeEdges(top = if (state.row >= 1) FADE_TOP else 0, bottom = FADE_BOTTOM)
         ) {
             Box(Modifier.graphicsLayer { translationY = scroll * density }) {
                 rows.forEachIndexed { index, row ->
@@ -109,15 +109,17 @@ private fun RailRow(
             row, focused = state.onRail && state.row == index, current = state.row == index,
             Modifier.at(TvLayout.RAIL_X, y + height / 2 - TvLayout.RAIL_ITEM_H / 2)
         )
-        // The clip reaches beyond the row for the halo and the ring; once the
-        // row has slid, its left edge fades.
+        // Nothing cuts the halo and the ring of the cards: the clip reaches
+        // past the row on every side, and the cards only slide under the rail
+        // (with a fade) once the row has slid.
+        val left = if (shift > 0) TvLayout.RAIL_CLIP_X else 0
         Box(
-            Modifier.at(TvLayout.RAIL_CLIP_X, y - CLIP_ABOVE)
-                .size((TvLayout.STAGE_W - TvLayout.RAIL_CLIP_X).dp, (height + CLIP_ABOVE + CLIP_BELOW).dp)
+            Modifier.at(left, y - CLIP_ABOVE)
+                .size((TvLayout.STAGE_W - left).dp, (height + CLIP_ABOVE + CLIP_BELOW).dp)
                 .then(if (shift > 0) Modifier.fadeLeft(CLIP_FADE) else Modifier)
                 .clipToBounds()
         ) {
-            Box(Modifier.at(-TvLayout.RAIL_CLIP_X, CLIP_ABOVE)) {
+            Box(Modifier.at(-left, CLIP_ABOVE)) {
                 RowCards(state, posters, index, row, height, glow, widths, xs, shift, add = true, onFocusBounds)
             }
         }
@@ -143,9 +145,11 @@ private fun RailTopBar(state: TvHomeState, now: Long) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(R.drawable.ic_onboarding_logo), null, Modifier.size(34.dp))
-        Spacer(Modifier.width(14.dp))
-        TvSearchPill(state.row < 0 && state.topButton == 0, Modifier.width(TvLayout.RAIL_SEARCH_W.dp))
         Spacer(Modifier.weight(1f))
+        TvRoundButton(
+            R.drawable.ic_tv_search, state.row < 0 && state.topButton == 0, stringResource(R.string.tv_search_hint)
+        )
+        Spacer(Modifier.width(10.dp))
         TvRoundButton(
             R.drawable.ic_tv_settings, state.row < 0 && state.topButton == 1, stringResource(R.string.tv_settings_title)
         )

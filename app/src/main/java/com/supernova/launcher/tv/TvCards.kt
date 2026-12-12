@@ -1,13 +1,11 @@
 package com.supernova.launcher.tv
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -180,31 +178,3 @@ private const val TEXT_SHADOW_BLUR = 8f
 internal val textShadow = androidx.compose.ui.graphics.Shadow(
     Color.Black.copy(alpha = TEXT_SHADOW_ALPHA), Offset(0f, TEXT_SHADOW_Y), TEXT_SHADOW_BLUR
 )
-
-
-// The search field of the rail style's top bar: a pill that opens the apps
-// list with the keyboard.
-@Composable
-internal fun TvSearchPill(focused: Boolean, modifier: Modifier = Modifier) {
-    val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(PILL_MS), label = "pill")
-    val fill by animateColorAsState(if (focused) Color.White else TvTheme.faint8, label = "pillFill")
-    val ink by animateColorAsState(if (focused) Color(0xFF111111) else TvTheme.muted, label = "pillInk")
-    Row(
-        modifier.height(40.dp)
-            .graphicsLayer {
-                val s = 1f + PILL_GROW * lift
-                scaleX = s
-                scaleY = s
-            }
-            .background(fill, RoundedCornerShape(20.dp))
-            .padding(start = 14.dp, end = 18.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TvIcon(R.drawable.ic_tv_search, 20.dp, ink)
-        Spacer(Modifier.width(10.dp))
-        TvText(stringResource(R.string.tv_search_hint), style = TvTheme.search.copy(color = ink))
-    }
-}
-
-private const val PILL_MS = 200
-private const val PILL_GROW = 0.08f

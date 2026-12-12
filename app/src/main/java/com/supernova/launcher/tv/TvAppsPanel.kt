@@ -52,9 +52,10 @@ internal fun TvAppsPanel(state: TvHomeState, glow: Color, onFocusBounds: (androi
             }
             .background(TvTheme.panel)
     ) {
-        val title = stringResource(R.string.tv_row_all)
+        val title = stringResource(if (state.picking) R.string.tv_pick_title else R.string.tv_row_all)
+        val sub = if (state.picking) stringResource(R.string.tv_pick_hint) else subtitle(state)
         TvText(title, Modifier.at(TvLayout.PANEL_PAD, TITLE_Y), style = TvTheme.panelTitle)
-        TvText(subtitle(state), Modifier.at(TvLayout.PANEL_PAD, TITLE_Y + PANEL_SUB_GAP), style = TvTheme.screenSub)
+        TvText(sub, Modifier.at(TvLayout.PANEL_PAD, TITLE_Y + PANEL_SUB_GAP), style = TvTheme.screenSub)
         SearchField(state, Modifier.align(Alignment.TopEnd).padding(top = SEARCH_Y.dp, end = SEARCH_END.dp))
         PanelGrid(state, glow, onFocusBounds)
     }
@@ -76,7 +77,7 @@ private fun PanelGrid(state: TvHomeState, glow: Color, onFocusBounds: (android.g
             .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
             .fadeEdges(top = 0, bottom = FADE_BOTTOM)
     ) {
-        Box(Modifier.graphicsLayer { translationY = scroll * density }) {
+        Box(Modifier.graphicsLayer { translationY = (scroll + TvLayout.PANEL_GRID_TOP_PAD) * density }) {
             grid.bannerTitleY?.let {
                 TvText(
                     stringResource(R.string.tv_section_tv, grid.banners).uppercase(),
@@ -88,6 +89,10 @@ private fun PanelGrid(state: TvHomeState, glow: Color, onFocusBounds: (android.g
                     stringResource(R.string.tv_section_phone, grid.squares).uppercase(),
                     Modifier.at(TvLayout.PANEL_PAD, it), style = TvTheme.section
                 )
+            }
+            if (grid.cells.isEmpty() && state.picking) {
+                val empty = stringResource(R.string.tv_pick_empty)
+                TvText(empty, Modifier.at(TvLayout.PANEL_PAD, 0), style = TvTheme.screenSub)
             }
             grid.cells.forEachIndexed { i, cell ->
                 if (cell.y - target !in -height..2 * height) return@forEachIndexed

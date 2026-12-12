@@ -59,28 +59,30 @@ internal object TvLayout {
     const val GRID_FOCUS_Y = 150
 
     // The rail style: icons in the rail at 58 dp, the cards from 160 dp, a row
-    // under the other with 38 dp between, the focused one at 150 dp. Cards
-    // slide under a clip that starts at 126 dp, so a focused first card keeps
-    // its ring and halo.
+    // under the other with 38 dp between, the focused one at 150 dp. Once a
+    // row has slid, its cards go under a clip that starts at 148 dp, so none
+    // shows as a sliver beside the rail; before, nothing cuts the first
+    // card's ring and halo.
     const val RAIL_X = 58
     const val RAIL_W = 84
     const val RAIL_ICON = 52
     // The icon and the first line of its name, centred on the row.
     const val RAIL_ITEM_H = 86
-    const val RAIL_CLIP_X = 126
+    const val RAIL_CLIP_X = 148
     const val RAIL_CARDS_X = 160
     const val RAIL_FIRST_Y = 150
     const val RAIL_ROW_GAP = 38
     const val RAIL_VIEW_TOP = 100
     const val RAIL_INFO_Y = 82
-    const val RAIL_SEARCH_W = 270
 
     fun railTops(heights: List<Int>): List<Int> = heights.runningFold(RAIL_FIRST_Y) { y, h -> y + h + RAIL_ROW_GAP }
 
     // The apps list that slides over the rail style: banners three to a row,
     // square tiles five. Positions start at the list's own corner.
     const val PANEL_W = 600
-    const val PANEL_PAD = 34
+    const val PANEL_PAD = 44
+    // Room above the first row of the list for its halo.
+    const val PANEL_GRID_TOP_PAD = 16
     const val PANEL_TOP = 112
     const val PANEL_FOCUS_Y = 100
     private const val PANEL_BANNER_W = 160

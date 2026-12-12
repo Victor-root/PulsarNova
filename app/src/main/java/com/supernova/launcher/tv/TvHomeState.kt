@@ -79,6 +79,10 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     var query by mutableStateOf("")
     var typing by mutableStateOf(false)
         private set
+    // The apps list opened from the "add" card: OK puts the app in the
+    // favourites instead of opening it.
+    var picking by mutableStateOf(false)
+        private set
 
     // The menu of one app or one program, opened by holding OK.
     var menuApp by mutableStateOf<TvApp?>(null)
@@ -184,7 +188,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
 
     val grid by derivedStateOf {
         val wanted = fold(query)
-        val shown = if (wanted.isEmpty()) visible else visible.filter { fold(it.label).contains(wanted) }
+        val named = if (wanted.isEmpty()) visible else visible.filter { fold(it.label).contains(wanted) }
+        val shown = if (picking) named.filter { it.packageName !in store.favourites } else named
         if (rail) TvLayout.panelGrid(shown) else TvLayout.grid(shown)
     }
 
@@ -258,6 +263,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     // The Home key while the home is shown: back to its start.
     fun reset() {
         closeMenu()
+        picking = false
         colMemory.clear()
         onRail = false
         moving = false
@@ -270,6 +276,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     }
 
     fun open(next: TvScreen) {
+        picking = false
         screen = next
         when (next) {
             TvScreen.APPS -> {
@@ -386,7 +393,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             moving -> moving = false
             screen == TvScreen.HOME -> activateHome()
             screen == TvScreen.APPS ->
-                if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { host.launch(it.app) }
+                if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { chosen(it.app) }
             else -> Unit
         }
     }
@@ -404,8 +411,31 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             current == null -> Unit
             onRail -> activateRail(current)
             current.hasPrograms -> current.programs.getOrNull(col)?.let(host::play)
-            else -> current.apps.getOrNull(col)?.let(host::launch) ?: open(TvScreen.APPS)
+            else -> current.apps.getOrNull(col)?.let(host::launch) ?: if (rail) startPicking() else open(TvScreen.APPS)
         }
+    }
+
+    // The apps list, to choose an app for the favourites.
+    private fun startPicking() {
+        open(TvScreen.APPS)
+        picking = true
+    }
+
+    // An app of the apps list: opened, or (picking) added to the favourites,
+    // where the focus follows it.
+    private fun chosen(app: TvApp) {
+        if (!picking) {
+            host.launch(app)
+            return
+        }
+        store.saveFavourites(store.favourites + app.packageName)
+        picking = false
+        screen = TvScreen.HOME
+        row = rows.indexOfFirst { it.section == TvStore.Section.FAVOURITES }.coerceAtLeast(0)
+        col = store.favourites.indexOf(app.packageName).coerceAtLeast(0)
+        onRail = false
+        anchorFocus()
+        host.message(TvMessage.FAVOURITE_ADDED, app)
     }
 
     // On a row's icon: the favourites open the apps list, an app's row opens
@@ -424,7 +454,10 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             menuOpen -> closeMenu()
             moving -> moving = false
             screen == TvScreen.SETUP -> screen = TvScreen.SETTINGS
-            screen != TvScreen.HOME -> screen = TvScreen.HOME
+            screen != TvScreen.HOME -> {
+                screen = TvScreen.HOME
+                picking = false
+            }
             rail -> backOnRail()
             else -> return false
         }
