@@ -18,6 +18,7 @@ internal class TvStore(context: Context) {
 
     enum class TileSize(val widthDp: Int) { SMALL(160), MEDIUM(176), LARGE(208) }
     enum class Background { APP, PLAIN }
+    enum class Style { RAIL, CLASSIC }
     enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS }
     enum class OkHold { MENU, MOVE, INFO }
     enum class Section(@param:StringRes val title: Int) {
@@ -33,6 +34,8 @@ internal class TvStore(context: Context) {
     var tileSize by stored(enumAt(TILE, TileSize.MEDIUM)) { putInt(TILE, it.ordinal) }
     var background by stored(enumAt(BACKGROUND, Background.APP)) { putInt(BACKGROUND, it.ordinal) }
     var clock by stored(prefs.getBoolean(CLOCK, true)) { putBoolean(CLOCK, it) }
+    var dateFull by stored(prefs.getBoolean(DATE_FULL, false)) { putBoolean(DATE_FULL, it) }
+    var style by stored(enumAt(STYLE, Style.RAIL)) { putInt(STYLE, it.ordinal) }
     var optionsKey by stored(enumAt(OPTIONS, OptionsKey.MENU)) { putInt(OPTIONS, it.ordinal) }
     var okHold by stored(enumAt(OK_HOLD, OkHold.MENU)) { putInt(OK_HOLD, it.ordinal) }
     var sections by mutableStateOf(
@@ -124,6 +127,8 @@ internal class TvStore(context: Context) {
         const val TILE = "tile_size"
         const val BACKGROUND = "background"
         const val CLOCK = "clock"
+        const val DATE_FULL = "date_full"
+        const val STYLE = "style"
         const val OPTIONS = "options_key"
         const val OK_HOLD = "ok_hold"
         const val SECTION = "section_"
