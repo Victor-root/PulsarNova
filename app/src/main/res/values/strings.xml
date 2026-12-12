@@ -1448,6 +1448,9 @@
     <string name="tv_search_note">Search your apps with the TV keyboard</string>
     <string name="tv_settings_note">Display, rows, remote, default home</string>
     <string name="tv_add_app">Add an app</string>
+    <string name="tv_pick_title">Add to favourites</string>
+    <string name="tv_pick_hint">OK adds the app to the favourites</string>
+    <string name="tv_pick_empty">All your apps are already in the favourites</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episode %1$s</string>
     <string name="tv_program_left">%1$s left</string>

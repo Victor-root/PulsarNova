@@ -1270,6 +1270,9 @@
     <string name="tv_search_note">Cerca nelle tue app con la tastiera della TV</string>
     <string name="tv_settings_note">Schermo, righe, telecomando, home predefinita</string>
     <string name="tv_add_app">Aggiungi un\'app</string>
+    <string name="tv_pick_title">Aggiungi ai preferiti</string>
+    <string name="tv_pick_hint">OK aggiunge l\'app ai preferiti</string>
+    <string name="tv_pick_empty">Tutte le tue app sono già nei preferiti</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episodio %1$s</string>
     <string name="tv_program_left">mancano %1$s</string>

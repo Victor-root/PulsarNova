@@ -1244,6 +1244,9 @@
     <string name="tv_search_note">Durchsuche deine Apps mit der TV-Tastatur</string>
     <string name="tv_settings_note">Anzeige, Reihen, Fernbedienung, Standard-Startseite</string>
     <string name="tv_add_app">App hinzufügen</string>
+    <string name="tv_pick_title">Zu den Favoriten hinzufügen</string>
+    <string name="tv_pick_hint">OK fügt die App den Favoriten hinzu</string>
+    <string name="tv_pick_empty">Alle deine Apps sind schon in den Favoriten</string>
     <string name="tv_program_episode">S%1$s F%2$s</string>
     <string name="tv_program_episode_only">Folge %1$s</string>
     <string name="tv_program_left">noch %1$s</string>

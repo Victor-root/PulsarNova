@@ -1270,6 +1270,9 @@
     <string name="tv_search_note">Busque seus apps com o teclado da TV</string>
     <string name="tv_settings_note">Exibição, fileiras, controle, tela inicial padrão</string>
     <string name="tv_add_app">Adicionar um app</string>
+    <string name="tv_pick_title">Adicionar aos favoritos</string>
+    <string name="tv_pick_hint">OK adiciona o app aos favoritos</string>
+    <string name="tv_pick_empty">Todos os seus apps já estão nos favoritos</string>
     <string name="tv_program_episode">T%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episódio %1$s</string>
     <string name="tv_program_left">faltam %1$s</string>

@@ -1296,6 +1296,9 @@
     <string name="tv_search_note">Ищите приложения с помощью клавиатуры телевизора</string>
     <string name="tv_settings_note">Экран, ряды, пульт, главный экран по умолчанию</string>
     <string name="tv_add_app">Добавить приложение</string>
+    <string name="tv_pick_title">Добавить в избранное</string>
+    <string name="tv_pick_hint">OK добавляет приложение в избранное</string>
+    <string name="tv_pick_empty">Все ваши приложения уже в избранном</string>
     <string name="tv_program_episode">С%1$s Э%2$s</string>
     <string name="tv_program_episode_only">Эпизод %1$s</string>
     <string name="tv_program_left">осталось %1$s</string>

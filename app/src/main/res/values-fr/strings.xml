@@ -1328,6 +1328,9 @@
     <string name="tv_search_note">Cherche dans tes applis, au clavier de la TV</string>
     <string name="tv_settings_note">Affichage, rangées, télécommande, accueil par défaut</string>
     <string name="tv_add_app">Ajouter une appli</string>
+    <string name="tv_pick_title">Ajouter aux favoris</string>
+    <string name="tv_pick_hint">OK ajoute l\'appli aux favoris</string>
+    <string name="tv_pick_empty">Toutes tes applis sont déjà dans les favoris</string>
     <string name="tv_program_episode">S%1$s É%2$s</string>
     <string name="tv_program_episode_only">Épisode %1$s</string>
     <string name="tv_program_left">il reste %1$s</string>

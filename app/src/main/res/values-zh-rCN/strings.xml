@@ -1218,6 +1218,9 @@
     <string name="tv_search_note">用电视键盘搜索你的应用</string>
     <string name="tv_settings_note">显示、行、遥控器、默认主屏幕</string>
     <string name="tv_add_app">添加应用</string>
+    <string name="tv_pick_title">添加到收藏</string>
+    <string name="tv_pick_hint">按 OK 将应用添加到收藏</string>
+    <string name="tv_pick_empty">你的所有应用都已在收藏中</string>
     <string name="tv_program_episode">第 %1$s 季第 %2$s 集</string>
     <string name="tv_program_episode_only">第 %1$s 集</string>
     <string name="tv_program_left">剩余 %1$s</string>

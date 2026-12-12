@@ -1296,6 +1296,9 @@
     <string name="tv_search_note">Szukaj w aplikacjach klawiaturą telewizora</string>
     <string name="tv_settings_note">Wygląd, rzędy, pilot, domyślny ekran główny</string>
     <string name="tv_add_app">Dodaj aplikację</string>
+    <string name="tv_pick_title">Dodaj do ulubionych</string>
+    <string name="tv_pick_hint">OK dodaje aplikację do ulubionych</string>
+    <string name="tv_pick_empty">Wszystkie twoje aplikacje są już w ulubionych</string>
     <string name="tv_program_episode">S%1$s O%2$s</string>
     <string name="tv_program_episode_only">Odcinek %1$s</string>
     <string name="tv_program_left">zostało %1$s</string>
