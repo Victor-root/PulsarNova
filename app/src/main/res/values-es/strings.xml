@@ -1247,4 +1247,15 @@
     <string name="tv_pref_restore_home">Recuperar el inicio de la TV</string>
     <string name="tv_pref_restore_home_note">Reactiva el inicio pausado para PulsarNova, con Shizuku</string>
     <string name="tv_toast_restore_with_computer">Shizuku no está disponible. Desde un ordenador: %1$s</string>
+    <string name="tv_row_continue">Seguir viendo</string>
+    <string name="tv_pref_channels">Filas de tus apps</string>
+    <string name="tv_pref_channels_allow">Mostrar las filas de tus apps</string>
+    <string name="tv_pref_channels_allow_note">Novedades y próximos episodios de Jellyfin y otras apps de vídeo</string>
+    <string name="tv_pref_continue_note">Lo que empezaste en tus apps</string>
+    <string name="tv_menu_open_app">Abrir %1$s</string>
+    <string name="tv_menu_hide_row">Ocultar esta fila</string>
+    <string name="tv_toast_row_hidden">Fila oculta, puedes volver a mostrarla en los ajustes</string>
+    <string name="tv_program_episode">T%1$s E%2$s</string>
+    <string name="tv_program_episode_only">Episodio %1$s</string>
+    <string name="tv_program_left">quedan %1$s</string>
 </resources>

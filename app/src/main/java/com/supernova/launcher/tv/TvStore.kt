@@ -23,7 +23,8 @@ internal class TvStore(context: Context) {
     enum class Section(@param:StringRes val title: Int) {
         FAVOURITES(R.string.tv_row_favourites),
         RECENT(R.string.tv_row_recent),
-        ALL(R.string.tv_row_all)
+        ALL(R.string.tv_row_all),
+        CONTINUE(R.string.tv_row_continue)
     }
 
     private val prefs = context.getSharedPreferences("tv_home", Context.MODE_PRIVATE)
@@ -44,6 +45,11 @@ internal class TvStore(context: Context) {
         prefs.getString(FAVOURITES, "")!!.split(',').filter { it.isNotEmpty() }
     )
         private set
+    // The apps' rows the user turned on or off; the others follow the app.
+    var channelsShown by mutableStateOf(prefs.getStringSet(CHANNELS_SHOWN, emptySet())!!.toSet())
+        private set
+    var channelsHidden by mutableStateOf(prefs.getStringSet(CHANNELS_HIDDEN, emptySet())!!.toSet())
+        private set
     val opened = mutableStateMapOf<String, Long>().apply {
         openedPrefs.all.forEach { (pkg, time) -> if (time is Long) put(pkg, time) }
     }
@@ -62,13 +68,22 @@ internal class TvStore(context: Context) {
             }
         }
 
-    // False when it would leave the home with no section at all.
+    // False when it would leave the home with no row of apps at all.
     fun setSection(section: Section, shown: Boolean): Boolean {
         val next = if (shown) sections + section else sections - section
-        if (next.isEmpty()) return false
+        if ((next - Section.CONTINUE).isEmpty()) return false
         sections = next
         prefs.edit { putBoolean(SECTION + section.name, shown) }
         return true
+    }
+
+    fun showChannel(key: String, shown: Boolean) {
+        channelsShown = if (shown) channelsShown + key else channelsShown - key
+        channelsHidden = if (shown) channelsHidden - key else channelsHidden + key
+        prefs.edit {
+            putStringSet(CHANNELS_SHOWN, channelsShown)
+            putStringSet(CHANNELS_HIDDEN, channelsHidden)
+        }
     }
 
     fun hide(pkg: String) {
@@ -114,5 +129,7 @@ internal class TvStore(context: Context) {
         const val SECTION = "section_"
         const val HIDDEN = "hidden"
         const val FAVOURITES = "favourites"
+        const val CHANNELS_SHOWN = "channels_shown"
+        const val CHANNELS_HIDDEN = "channels_hidden"
     }
 }

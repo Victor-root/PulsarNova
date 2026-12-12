@@ -44,7 +44,7 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
 
     private fun arrow(dx: Int, dy: Int) {
         when {
-            state.menuApp != null -> state.move(dx, dy)
+            state.menuOpen -> state.move(dx, dy)
             state.screen == TvScreen.SETTINGS -> TvSettings.move(state, dx, dy)
             state.screen == TvScreen.SETUP -> if (dy != 0) {
                 state.setupIndex = (state.setupIndex + dy).coerceIn(0, TvSetup.Method.entries.lastIndex)
@@ -74,7 +74,7 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
 
     private fun activate() {
         when {
-            state.menuApp != null -> state.activate()
+            state.menuOpen -> state.activate()
             state.screen == TvScreen.SETTINGS -> TvSettings.activate(state)
             state.screen == TvScreen.SETUP -> runSetup(TvSetup.Method.entries[state.setupIndex])
             else -> state.activate()

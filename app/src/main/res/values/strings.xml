@@ -1425,4 +1425,15 @@
     <string name="tv_pref_restore_home">Bring back the TV\'s home</string>
     <string name="tv_pref_restore_home_note">Wakes the home paused for PulsarNova, with Shizuku</string>
     <string name="tv_toast_restore_with_computer">Shizuku isn\'t available. From a computer: %1$s</string>
+    <string name="tv_row_continue">Continue watching</string>
+    <string name="tv_pref_channels">Rows from your apps</string>
+    <string name="tv_pref_channels_allow">Show your apps\' rows</string>
+    <string name="tv_pref_channels_allow_note">New releases and what to watch next, from Jellyfin and other video apps</string>
+    <string name="tv_pref_continue_note">What you started in your apps</string>
+    <string name="tv_menu_open_app">Open %1$s</string>
+    <string name="tv_menu_hide_row">Hide this row</string>
+    <string name="tv_toast_row_hidden">Row hidden, show it again from the settings</string>
+    <string name="tv_program_episode">S%1$s E%2$s</string>
+    <string name="tv_program_episode_only">Episode %1$s</string>
+    <string name="tv_program_left">%1$s left</string>
 </resources>

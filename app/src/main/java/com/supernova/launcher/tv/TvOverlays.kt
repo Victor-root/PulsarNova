@@ -49,16 +49,16 @@ private const val ITEM_MS = 180
 private const val ITEM_GROW = 0.03f
 private const val DISABLED = 0.4f
 
-// The menu of one app, opened by holding OK: a panel on the right over the
-// dimmed home.
+// The menu of one app or program, opened by holding OK: a panel on the
+// right over the dimmed home.
 @Composable
-internal fun TvMenu(state: TvHomeState) {
-    val app = state.menuApp
+internal fun TvMenu(state: TvHomeState, posters: TvPosters) {
+    val open = state.menuOpen
     // Keeps the panel's content while it fades out.
-    val shown = remember { arrayOfNulls<TvApp>(1) }
-    if (app != null) shown[0] = app
+    val shown = remember { arrayOfNulls<Any>(1) }
+    if (open) shown[0] = state.menuProgram ?: state.menuApp
     AnimatedVisibility(
-        app != null,
+        open,
         enter = fadeIn(tween(MENU_FADE_MS)),
         exit = fadeOut(tween(MENU_FADE_MS))
     ) {
@@ -79,11 +79,15 @@ internal fun TvMenu(state: TvHomeState) {
                     .background(TvTheme.surface, RoundedCornerShape(16.dp))
                     .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 14.dp)
             ) {
-                MenuHead(item)
-                val items = if (app != null) state.menuItems() else emptyList()
-                val favourite = item.packageName in state.store.favourites
+                val owner = (item as? TvProgram)?.let { state.appOf(it.packageName) }
+                when (item) {
+                    is TvApp -> MenuHead(item)
+                    is TvProgram -> ProgramHead(item, owner, posters)
+                }
+                val items = if (open) state.menuItems() else emptyList()
+                val favourite = item is TvApp && item.packageName in state.store.favourites
                 items.forEachIndexed { i, entry ->
-                    MenuRow(entry, favourite, i == state.menuIndex)
+                    MenuRow(entry, favourite, owner?.label.orEmpty(), i == state.menuIndex)
                 }
             }
         }
@@ -113,7 +117,28 @@ private fun MenuHead(app: TvApp) {
 }
 
 @Composable
-private fun MenuRow(item: TvHomeState.MenuItem, favourite: Boolean, focused: Boolean) {
+private fun ProgramHead(program: TvProgram, owner: TvApp?, posters: TvPosters) {
+    Row(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        val poster = posters[program.poster]
+        val width = if (program.wide) 92 else 36
+        if (poster != null) {
+            Image(
+                poster, null, Modifier.size(width.dp, 52.dp).clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(Modifier.width(14.dp))
+        }
+        Column {
+            TvText(program.title, style = TvTheme.panelName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            TvText(
+                programDetails(program, owner), style = TvTheme.panelSub, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuRow(item: TvHomeState.MenuItem, favourite: Boolean, appName: String, focused: Boolean) {
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(ITEM_MS), label = "item")
     val fill by animateColorAsState(if (focused) TvTheme.focusFill else Color.Transparent, label = "itemFill")
     val ink by animateColorAsState(if (focused) TvTheme.focusInk else TvTheme.text, label = "itemInk")
@@ -126,6 +151,8 @@ private fun MenuRow(item: TvHomeState.MenuItem, favourite: Boolean, focused: Boo
         TvHomeState.MenuAction.HIDE -> R.drawable.ic_tv_hide to R.string.tv_menu_hide
         TvHomeState.MenuAction.INFO -> R.drawable.ic_tv_info to R.string.tv_menu_info
         TvHomeState.MenuAction.UNINSTALL -> R.drawable.ic_tv_uninstall to R.string.tv_menu_uninstall
+        TvHomeState.MenuAction.OPEN_APP -> R.drawable.ic_tv_apps to R.string.tv_menu_open_app
+        TvHomeState.MenuAction.HIDE_ROW -> R.drawable.ic_tv_hide to R.string.tv_menu_hide_row
     }
     Row(
         Modifier.padding(bottom = 2.dp).fillMaxWidth().height(52.dp)
@@ -141,7 +168,7 @@ private fun MenuRow(item: TvHomeState.MenuItem, favourite: Boolean, focused: Boo
     ) {
         TvIcon(icon, 22.dp, ink)
         Spacer(Modifier.width(14.dp))
-        TvText(stringResource(label), style = TvTheme.menuItem.copy(color = ink))
+        TvText(stringResource(label, appName), style = TvTheme.menuItem.copy(color = ink))
     }
 }
 

@@ -52,21 +52,33 @@ private const val HERO_MS = 350
 private const val DIMMED_ROW = 0.35f
 private const val HERO_DROP = 16
 
-// The home: the bar at the top, the selected app's name and details, and the
-// rows of cards. Once a lower row has the focus, the bar and the details give
-// way and the rows rise.
+// The home: the bar at the top, the selected app's or program's name and
+// details, and the rows of cards. Once a lower row of apps has the focus, the
+// bar and the details give way and the rows rise; a lower row of programs
+// takes the first row's place and keeps the details above it.
 @Composable
-internal fun TvHomeScreen(state: TvHomeState, glow: Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
-    val raised = state.row >= 1
-    val chrome by animateFloatAsState(if (raised) 0f else 1f, TvTheme.move(FADE_MS), label = "chrome")
+internal fun TvHomeScreen(
+    state: TvHomeState,
+    posters: TvPosters,
+    glow: Color,
+    onFocusBounds: (android.graphics.Rect) -> Unit
+) {
+    val rows = state.rows
+    val focusedRow = state.row
+    val programs = rows.getOrNull(focusedRow)?.hasPrograms == true
+    val chrome by animateFloatAsState(if (focusedRow >= 1) 0f else 1f, TvTheme.move(FADE_MS), label = "chrome")
+    val heroShown = focusedRow <= 0 || programs
+    val hero by animateFloatAsState(if (heroShown) 1f else 0f, TvTheme.move(FADE_MS), label = "heroAlpha")
+    // Without the bar above, a program's details sit higher, clear of its row.
     val heroShift by animateFloatAsState(
-        if (raised) -HERO_DROP.toFloat() else 0f, TvTheme.move(HERO_MS), label = "hero"
+        if (heroShown && focusedRow < 1) 0f else -HERO_DROP.toFloat(), TvTheme.move(HERO_MS), label = "hero"
     )
     val tileW = state.store.tileSize.widthDp
     val tileH = TvLayout.cardHeight(tileW)
-    val rise by animateFloatAsState(
-        if (raised) -TvLayout.raise(tileH).toFloat() else 0f, TvTheme.move(RISE_MS), label = "rise"
-    )
+    val heights = remember(rows, tileH) { rows.map { TvLayout.rowHeight(it, tileH) } }
+    val tops = remember(heights) { TvLayout.rowTops(heights) }
+    val target = TvLayout.rise(tops, heights, focusedRow, programs)
+    val rise by animateFloatAsState(-target.toFloat(), TvTheme.move(RISE_MS), label = "rise")
     val now by rememberNow()
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         TopBar(
@@ -76,15 +88,31 @@ internal fun TvHomeScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
         )
-        Hero(state, now, Modifier.at(TvLayout.SIDE, HERO_Y).graphicsLayer {
-            alpha = chrome
+        val heroModifier = Modifier.at(TvLayout.SIDE, HERO_Y).graphicsLayer {
+            alpha = hero
             compositingStrategy = CompositingStrategy.ModulateAlpha
             translationY = heroShift * density
-        })
+        }
+        // From the top bar, still the card left in the first row.
+        val program = state.focusedProgram
+            ?: rows.firstOrNull()?.programs?.getOrNull(state.col)?.takeIf { focusedRow < 0 }
+        if (program != null) {
+            ProgramHero(program, state.appOf(program.packageName), heroModifier.width(HERO_W.dp))
+        } else {
+            Hero(state, now, heroModifier)
+        }
         Box(Modifier.graphicsLayer { translationY = rise * density }) {
-            state.rows.forEachIndexed { index, row ->
-                key(row.section) {
-                    HomeRow(state, index, row, tileW, tileH, raised, glow, onFocusBounds)
+            rows.forEachIndexed { index, row ->
+                // Rows far off the stage are left out.
+                if (tops[index] - target !in -TvLayout.STAGE_H..2 * TvLayout.STAGE_H) return@forEachIndexed
+                val alpha = when {
+                    focusedRow <= 0 || index >= focusedRow -> 1f
+                    programs -> 0f
+                    tops[index] - target < TvLayout.RAISED_ROW_Y -> DIMMED_ROW
+                    else -> 1f
+                }
+                key(row.key) {
+                    HomeRow(state, posters, index, row, tops[index], tileW, heights[index], alpha, glow, onFocusBounds)
                 }
             }
         }
@@ -92,6 +120,7 @@ internal fun TvHomeScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
 }
 
 private const val HERO_Y = 92
+private const val HERO_W = 620
 
 @Composable
 private fun TopBar(state: TvHomeState, now: Long, modifier: Modifier) {
@@ -152,9 +181,7 @@ private fun Hero(state: TvHomeState, now: Long, modifier: Modifier) {
                 TvText(
                     app?.label ?: stringResource(R.string.tv_row_all), style = TvTheme.heroName,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    // The focus is drawn, not Android's: TalkBack reads the
-                    // selected app's name as it changes.
-                    modifier = Modifier.padding(bottom = 2.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                    modifier = Modifier.padding(bottom = 2.dp).heroLive()
                 )
                 TvText(
                     if (app != null) details(state, app, now)
@@ -178,6 +205,10 @@ private fun Hero(state: TvHomeState, now: Long, modifier: Modifier) {
         }
     }
 }
+
+// The focus is drawn, not Android's: TalkBack reads the selected name as it
+// changes.
+internal fun Modifier.heroLive(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
 
 // An app's icon, round and lifted off the background.
 @Composable
@@ -231,18 +262,23 @@ private fun details(state: TvHomeState, app: TvApp, now: Long): String {
 @Composable
 private fun HomeRow(
     state: TvHomeState,
+    posters: TvPosters,
     index: Int,
     row: TvRow,
+    y: Int,
     tileW: Int,
-    tileH: Int,
-    raised: Boolean,
+    height: Int,
+    alpha: Float,
     glow: Color,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
-    val y = TvLayout.rowY(index, tileH)
-    val dim by animateFloatAsState(if (raised && index == 0) DIMMED_ROW else 1f, TvTheme.move(FADE_MS), label = "dim")
-    val widths = remember(row, tileW, tileH) {
-        row.apps.map { if (it.banner != null) tileW else tileH } + if (row.seeAll) listOf(tileW) else emptyList()
+    val dim by animateFloatAsState(alpha, TvTheme.move(FADE_MS), label = "dim")
+    val widths = remember(row, tileW, height) {
+        if (row.hasPrograms) {
+            row.programs.map { TvLayout.programWidth(it, height) }
+        } else {
+            row.apps.map { if (it.banner != null) tileW else height } + if (row.seeAll) listOf(tileW) else emptyList()
+        }
     }
     val xs = remember(widths) { widths.runningFold(TvLayout.SIDE) { x, w -> x + w + TvLayout.GAP } }
     val focusedCol = if (state.row == index) state.col else 0
@@ -251,19 +287,34 @@ private fun HomeRow(
     val slide by animateFloatAsState(-target.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
     // Alpha drawn straight onto each card: an offscreen layer would be the
     // size of this box and cut the cards placed outside it.
-    Box(Modifier.graphicsLayer { alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
-        TvText(stringResource(row.section.title), Modifier.at(TvLayout.SIDE, y), style = TvTheme.rowTitle)
+    Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
+        val titleAt = Modifier.at(TvLayout.SIDE, y)
+        if (row.hasPrograms) {
+            ProgramRowTitle(row, titleAt)
+        } else {
+            TvText(stringResource(row.section?.title ?: R.string.tv_row_all), titleAt, style = TvTheme.rowTitle)
+        }
         Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS).graphicsLayer { translationX = slide * density }) {
             // Only the cards near the screen are composed; the margin covers
             // a slide still under way.
             widths.indices.filter { xs[it] - target in -TvLayout.STAGE_W..2 * TvLayout.STAGE_W }.forEach { i ->
-                val app = row.apps.getOrNull(i)
                 val focused = state.row == index && state.col == i
+                if (row.hasPrograms) {
+                    val program = row.programs[i]
+                    key(program.key) {
+                        TvProgramCard(
+                            program, state.appOf(program.packageName), posters, widths[i], height, focused, glow,
+                            Modifier.offset { IntOffset(xs[i].dp.roundToPx(), 0) }.reportBounds(focused, onFocusBounds)
+                        )
+                    }
+                    return@forEach
+                }
+                val app = row.apps.getOrNull(i)
                 key(app?.packageName ?: "all") {
                     // A favourite being moved slides to its new place.
                     val x by animateIntAsState(xs[i], TvTheme.move(ROW_SLIDE_MS), label = "x")
                     TvCard(
-                        app, widths[i], tileH, focused, glow,
+                        app, widths[i], height, focused, glow,
                         Modifier.offset { IntOffset(x.dp.roundToPx(), 0) }.reportBounds(focused, onFocusBounds),
                         ringColor = if (focused && state.moving) TvTheme.accent else Color.White
                     )
@@ -272,4 +323,3 @@ private fun HomeRow(
         }
     }
 }
-

@@ -1273,4 +1273,15 @@
     <string name="tv_pref_restore_home">Przywróć ekran główny telewizora</string>
     <string name="tv_pref_restore_home_note">Wznawia ekran główny wstrzymany dla PulsarNova, przez Shizuku</string>
     <string name="tv_toast_restore_with_computer">Shizuku jest niedostępne. Z komputera: %1$s</string>
+    <string name="tv_row_continue">Oglądaj dalej</string>
+    <string name="tv_pref_channels">Rzędy z twoich aplikacji</string>
+    <string name="tv_pref_channels_allow">Pokaż rzędy z twoich aplikacji</string>
+    <string name="tv_pref_channels_allow_note">Nowości i kolejne odcinki z Jellyfin i innych aplikacji wideo</string>
+    <string name="tv_pref_continue_note">To, co zacząłeś w swoich aplikacjach</string>
+    <string name="tv_menu_open_app">Otwórz %1$s</string>
+    <string name="tv_menu_hide_row">Ukryj ten rząd</string>
+    <string name="tv_toast_row_hidden">Rząd ukryty, możesz go przywrócić w ustawieniach</string>
+    <string name="tv_program_episode">S%1$s O%2$s</string>
+    <string name="tv_program_episode_only">Odcinek %1$s</string>
+    <string name="tv_program_left">zostało %1$s</string>
 </resources>

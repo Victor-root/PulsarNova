@@ -125,8 +125,8 @@ private fun PrefRow(row: TvPref.Row, focused: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            TvText(stringResource(row.name), style = TvTheme.prefName.copy(color = ink))
-            row.note?.let { TvText(stringResource(it), style = TvTheme.prefNote.copy(color = noteInk)) }
+            TvText(row.name.text(), style = TvTheme.prefName.copy(color = ink))
+            row.note?.let { TvText(it.text(), style = TvTheme.prefNote.copy(color = noteInk)) }
         }
         when (row) {
             is TvPref.Choice -> Row(verticalAlignment = Alignment.CenterVertically) {

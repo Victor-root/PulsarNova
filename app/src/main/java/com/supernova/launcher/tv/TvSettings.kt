@@ -1,8 +1,28 @@
 package com.supernova.launcher.tv
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.res.stringResource
 import com.supernova.launcher.R
+
+// A row's words: from the app's strings, or as another app wrote them (the
+// name of one of its rows).
+internal sealed interface TvLabel {
+    @Immutable
+    data class Res(@param:StringRes val id: Int) : TvLabel
+
+    @Immutable
+    data class Text(val text: String) : TvLabel
+}
+
+@Composable
+internal fun TvLabel.text(): String = when (this) {
+    is TvLabel.Res -> stringResource(id)
+    is TvLabel.Text -> text
+}
+
+private fun label(@StringRes id: Int?) = id?.let(TvLabel::Res)
 
 // The rows of the TV home's settings screen, and what the remote does on each.
 internal sealed interface TvPref {
@@ -11,42 +31,53 @@ internal sealed interface TvPref {
     data class Head(@param:StringRes val title: Int) : TvPref
 
     sealed interface Row : TvPref {
-        val name: Int
-        val note: Int?
+        val name: TvLabel
+        val note: TvLabel?
     }
 
     // Left and right step through the values, OK takes the next one.
     @Immutable
     data class Choice(
-        @param:StringRes override val name: Int,
-        @param:StringRes override val note: Int?,
+        override val name: TvLabel,
+        override val note: TvLabel?,
         val values: List<Int>,
         val index: Int,
         val set: (Int) -> Unit
-    ) : Row
+    ) : Row {
+        constructor(name: Int, note: Int?, values: List<Int>, index: Int, set: (Int) -> Unit) :
+            this(TvLabel.Res(name), label(note), values, index, set)
+    }
 
     @Immutable
     data class Toggle(
-        @param:StringRes override val name: Int,
-        @param:StringRes override val note: Int?,
+        override val name: TvLabel,
+        override val note: TvLabel?,
         val on: Boolean,
         val set: (Boolean) -> Unit
-    ) : Row
+    ) : Row {
+        constructor(name: Int, note: Int?, on: Boolean, set: (Boolean) -> Unit) :
+            this(TvLabel.Res(name), label(note), on, set)
+    }
 
     @Immutable
     data class Count(
-        @param:StringRes override val name: Int,
-        @param:StringRes override val note: Int?,
+        override val name: TvLabel,
+        override val note: TvLabel?,
         val count: Int,
         val run: () -> Unit
-    ) : Row
+    ) : Row {
+        constructor(name: Int, note: Int?, count: Int, run: () -> Unit) :
+            this(TvLabel.Res(name), label(note), count, run)
+    }
 
     @Immutable
     data class Link(
-        @param:StringRes override val name: Int,
-        @param:StringRes override val note: Int?,
+        override val name: TvLabel,
+        override val note: TvLabel?,
         val run: () -> Unit
-    ) : Row
+    ) : Row {
+        constructor(name: Int, note: Int?, run: () -> Unit) : this(TvLabel.Res(name), label(note), run)
+    }
 }
 
 internal object TvSettings {
@@ -75,7 +106,8 @@ internal object TvSettings {
             TvPref.Head(R.string.tv_pref_sections),
             section(state, TvStore.Section.FAVOURITES, null),
             section(state, TvStore.Section.RECENT, null),
-            section(state, TvStore.Section.ALL, R.string.tv_pref_sections_note),
+            section(state, TvStore.Section.ALL, R.string.tv_pref_sections_note)
+        ) + channels(state) + listOf(
             TvPref.Head(R.string.tv_pref_remote),
             TvPref.Choice(
                 R.string.tv_pref_options_key, R.string.tv_pref_options_key_note,
@@ -92,6 +124,28 @@ internal object TvSettings {
         ) + if (state.setup.paused.isEmpty()) emptyList() else listOf(
             TvPref.Link(R.string.tv_pref_restore_home, R.string.tv_pref_restore_home_note, state::restoreHome)
         )
+    }
+
+    // The rows video apps publish: asked for once, then each one on or off.
+    private fun channels(state: TvHomeState): List<TvPref> = when {
+        !state.channelsAvailable -> emptyList()
+        !state.channelsAllowed -> listOf(
+            TvPref.Head(R.string.tv_pref_channels),
+            TvPref.Link(R.string.tv_pref_channels_allow, R.string.tv_pref_channels_allow_note, state::allowChannels)
+        )
+        else -> listOf(TvPref.Head(R.string.tv_pref_channels)) + published(state)
+    }
+
+    private fun published(state: TvHomeState): List<TvPref> {
+        val continueRow = section(state, TvStore.Section.CONTINUE, R.string.tv_pref_continue_note)
+        val published = state.listings.channels.mapNotNull { channel ->
+            val app = state.appOf(channel.packageName) ?: return@mapNotNull null
+            TvPref.Toggle(TvLabel.Text(channel.name), TvLabel.Text(app.label), state.channelShown(channel)) {
+                state.store.showChannel(channel.key, it)
+                state.clampFocus()
+            }
+        }
+        return listOf(continueRow) + published
     }
 
     private fun section(state: TvHomeState, section: TvStore.Section, note: Int?) =

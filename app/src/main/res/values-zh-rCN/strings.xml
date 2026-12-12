@@ -1195,4 +1195,15 @@
     <string name="tv_pref_restore_home">恢复电视的主屏幕</string>
     <string name="tv_pref_restore_home_note">通过 Shizuku 重新启用为 PulsarNova 暂停的主屏幕</string>
     <string name="tv_toast_restore_with_computer">Shizuku 不可用。从电脑：%1$s</string>
+    <string name="tv_row_continue">继续观看</string>
+    <string name="tv_pref_channels">应用推荐行</string>
+    <string name="tv_pref_channels_allow">显示应用推荐行</string>
+    <string name="tv_pref_channels_allow_note">来自 Jellyfin 和其他视频应用的新内容和下一集</string>
+    <string name="tv_pref_continue_note">你在应用中开始观看的内容</string>
+    <string name="tv_menu_open_app">打开%1$s</string>
+    <string name="tv_menu_hide_row">隐藏此行</string>
+    <string name="tv_toast_row_hidden">此行已隐藏，可在设置中重新显示</string>
+    <string name="tv_program_episode">第 %1$s 季第 %2$s 集</string>
+    <string name="tv_program_episode_only">第 %1$s 集</string>
+    <string name="tv_program_left">剩余 %1$s</string>
 </resources>

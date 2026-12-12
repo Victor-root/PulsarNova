@@ -22,8 +22,28 @@ internal object TvLayout {
     // Banners are 16:9.
     private const val BANNER_RATIO = 9f / 16f
     fun cardHeight(widthDp: Int) = Math.round(widthDp * BANNER_RATIO)
-    fun rowY(index: Int, cardHeight: Int) = FIRST_ROW_Y + (TITLE_TO_CARDS + cardHeight + ROW_GAP) * index
-    fun raise(cardHeight: Int) = rowY(1, cardHeight) - RAISED_ROW_Y
+
+    // A row of posters only stands taller than a row of banners; a program's
+    // card keeps its picture's shape.
+    private const val POSTER_ROW = 1.45f
+    fun rowHeight(row: TvRow, cardHeight: Int) =
+        if (row.hasPrograms && row.programs.none { it.wide }) Math.round(cardHeight * POSTER_ROW) else cardHeight
+    fun programWidth(program: TvProgram, height: Int) = Math.round(height * program.ratio)
+
+    // Each row's top, from the rows' heights.
+    fun rowTops(heights: List<Int>): List<Int> =
+        heights.runningFold(FIRST_ROW_Y) { y, h -> y + TITLE_TO_CARDS + h + ROW_GAP }
+
+    // How far the rows rise for the focused one. A row of apps rises under
+    // the dimmed row before it, no further than needed to be seen whole; a
+    // row of programs takes the first row's place, under the program's
+    // details.
+    private const val VISIBLE_BOTTOM = STAGE_H - 24
+    fun rise(tops: List<Int>, heights: List<Int>, focused: Int, programs: Boolean): Int = when {
+        focused <= 0 -> 0
+        programs -> tops[focused] - FIRST_ROW_Y
+        else -> maxOf(tops[1] - RAISED_ROW_Y, tops[focused] + TITLE_TO_CARDS + heights[focused] - VISIBLE_BOTTOM)
+    }
 
     // The all-apps grid: banners four to a row, square tiles seven.
     const val GRID_TOP = 112

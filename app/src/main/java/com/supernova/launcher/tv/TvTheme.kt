@@ -32,6 +32,10 @@ internal object TvTheme {
     val focusInk = Color(0xFF151011)
     val focusMuted = Color(0xFF4D4044)
 
+    // A card's face when it has no picture of its own.
+    val cardTop = Color(0xFF2A2124)
+    val cardBottom = Color(0xFF191214)
+
     val faint = Color.White.copy(alpha = 0.05f)
     val faint6 = Color.White.copy(alpha = 0.06f)
     val faint8 = Color.White.copy(alpha = 0.08f)
@@ -80,6 +84,7 @@ internal object TvTheme {
     val date = style(body, MEDIUM, 12, 16).copy(color = muted)
     val heroName = style(display, BOLD, 40, 44).copy(letterSpacing = (-0.01).em)
     val heroMeta = style(body, REGULAR, 15, 22).copy(color = muted)
+    val heroDescription = style(body, REGULAR, 13, 19).copy(color = muted.copy(alpha = 0.85f))
     val keyHint = style(body, MEDIUM, 13, 18).copy(color = muted)
     val rowTitle = style(display, SEMIBOLD, 16, 20).copy(color = text.copy(alpha = 0.9f))
     val cardName = style(body, SEMIBOLD, 14, 18).copy(color = Color.White)

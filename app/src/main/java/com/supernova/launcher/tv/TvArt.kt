@@ -54,10 +54,12 @@ internal object TvArtMaker {
     private const val BUCKET_MIDDLE = 0.5f
     private const val HSV_SIZE = 3
 
-    fun of(app: TvApp): TvArt {
-        val source = (app.banner ?: app.icon).asAndroidBitmap()
+    fun of(app: TvApp): TvArt = of(app.banner ?: app.icon, round = app.banner == null)
+
+    // A program's poster, cut to the banner's shape.
+    fun of(image: ImageBitmap, round: Boolean = false): TvArt {
+        val source = image.asAndroidBitmap()
         val (light, deep) = colours(source) ?: (neutral.light to neutral.deep)
-        val round = app.banner == null
         return TvArt(light, deep, blurred(source, round).asImageBitmap(), round)
     }
 
@@ -102,12 +104,26 @@ internal object TvArtMaker {
         if (round) {
             canvas.clipPath(Path().apply { addCircle(cw / 2f, ch / 2f, cw / 2f, Path.Direction.CW) })
         }
-        canvas.drawBitmap(source, null, android.graphics.Rect(0, 0, cw, ch), Paint(Paint.FILTER_BITMAP_FLAG))
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(source, centreCrop(source, cw, ch), android.graphics.Rect(0, 0, cw, ch), paint)
         val pixels = IntArray(w * h)
         small.getPixels(pixels, 0, w, 0, 0, w, h)
         repeat(PASSES) { boxBlur(pixels, w, h) }
         small.setPixels(pixels, 0, w, 0, 0, w, h)
         return small
+    }
+
+    // The middle of [source] with the shape of [w] x [h].
+    private fun centreCrop(source: Bitmap, w: Int, h: Int): android.graphics.Rect {
+        val sw = source.width
+        val sh = source.height
+        return if (sw * h > sh * w) {
+            val cut = sh * w / h
+            android.graphics.Rect((sw - cut) / 2, 0, (sw + cut) / 2, sh)
+        } else {
+            val cut = sw * h / w
+            android.graphics.Rect(0, (sh - cut) / 2, sw, (sh + cut) / 2)
+        }
     }
 
     // One horizontal and one vertical running-average pass.
