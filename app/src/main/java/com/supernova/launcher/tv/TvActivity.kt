@@ -117,7 +117,8 @@ class TvActivity : ComponentActivity() {
     // which slides over it.
     @Composable
     private fun Screens(glow: Color) {
-        val shown = if (state.rail && state.screen == TvScreen.APPS) TvScreen.HOME else state.screen
+        val overHome = state.screen == TvScreen.CUSTOM || (state.rail && state.screen == TvScreen.APPS)
+        val shown = if (overHome) TvScreen.HOME else state.screen
         Crossfade(shown, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
             when (screen) {
                 TvScreen.HOME ->
@@ -126,9 +127,11 @@ class TvActivity : ComponentActivity() {
                 TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
                 TvScreen.SETTINGS -> TvSettingsScreen(state)
                 TvScreen.SETUP -> TvSetupScreen(state, setup)
+                TvScreen.CUSTOM -> Unit
             }
         }
         if (state.rail) TvAppsPanel(state, glow) { focusBounds = it }
+        TvCustomPanel(state)
     }
 
     private fun reload() {

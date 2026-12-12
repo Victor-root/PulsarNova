@@ -145,7 +145,7 @@ private fun PrefRow(row: TvPref.Row, focused: Boolean) {
 
 // On: the logo's red gradient, the knob to the right.
 @Composable
-private fun Switch(on: Boolean) {
+internal fun Switch(on: Boolean) {
     val knob by animateFloatAsState(if (on) 1f else 0f, TvTheme.move(SWITCH_MS), label = "knob")
     Box(
         Modifier.size(46.dp, 26.dp)

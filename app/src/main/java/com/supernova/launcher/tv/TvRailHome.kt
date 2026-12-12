@@ -53,9 +53,13 @@ internal fun TvRailHome(
     val rows = state.rows
     val tileW = state.store.tileSize.widthDp
     val tileH = TvLayout.cardHeight(tileW)
-    val heights = remember(rows, tileH) { rows.map { TvLayout.rowHeight(it, tileH) } }
+    val custom = state.customizeShown
+    val heights = remember(rows, tileH, custom) {
+        rows.map { TvLayout.rowHeight(it, tileH) } + if (custom) listOf(TvLayout.RAIL_BUTTON_H) else emptyList()
+    }
     val tops = remember(heights) { TvLayout.railTops(heights) }
-    val focused = state.row.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+    // The focus is on a row, or on the button after the last.
+    val focused = if (state.onCustomize) rows.size else state.row.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
     val shift = (tops.getOrElse(focused) { TvLayout.RAIL_FIRST_Y } - TvLayout.RAIL_FIRST_Y)
     val scroll by animateFloatAsState(-shift.toFloat(), TvTheme.move(SLIDE_MS), label = "scroll")
     // The rows slide right to make room for the controls of an app's row.
@@ -79,18 +83,29 @@ internal fun TvRailHome(
                     val y = tops[index] - TvLayout.RAIL_VIEW_TOP
                     // Rows far off the stage are left out.
                     if (tops[index] - shift !in -TvLayout.STAGE_H..2 * TvLayout.STAGE_H) return@forEachIndexed
-                    val alpha = when {
-                        state.row < 1 || index >= state.row -> 1f
-                        index == state.row - 1 -> PAST_ROW
-                        else -> 0f
-                    }
                     key(row.key) {
+                        val alpha = rowAlpha(index, focused)
                         RailRow(state, posters, index, row, y, tileW, heights[index], alpha, glow, onFocusBounds)
                     }
+                }
+                if (custom) {
+                    val index = rows.size
+                    CustomizeButton(
+                        state.onCustomize,
+                        Modifier.at(TvLayout.RAIL_CARDS_X, tops[index] - TvLayout.RAIL_VIEW_TOP)
+                            .graphicsLayer { alpha = rowAlpha(index, focused) }
+                    )
                 }
             }
         }
     }
+}
+
+// The row above the focused one is dimmed, those before it are gone.
+private fun rowAlpha(index: Int, focused: Int): Float = when {
+    focused < 1 || index >= focused -> 1f
+    index == focused - 1 -> PAST_ROW
+    else -> 0f
 }
 
 @Composable
@@ -192,6 +207,7 @@ private fun railInfo(state: TvHomeState, now: Long): Pair<String, String> {
     val railRow = state.railRow
     val current = state.rows.getOrNull(state.row)
     return when {
+        state.onCustomize -> stringResource(R.string.tv_custom_button) to stringResource(R.string.tv_custom_button_hint)
         state.row < 0 -> if (state.topButton == 0) {
             stringResource(R.string.tv_search_title) to stringResource(R.string.tv_search_note)
         } else {

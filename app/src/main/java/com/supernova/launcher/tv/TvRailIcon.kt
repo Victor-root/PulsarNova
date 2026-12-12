@@ -37,7 +37,14 @@ private const val TILE_RADIUS = 16
 // the logo's red; on the icon itself the focus is the light pill of the
 // buttons.
 @Composable
-internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, hint: Boolean, modifier: Modifier) {
+internal fun RailIcon(
+    row: TvRow,
+    focused: Boolean,
+    current: Boolean,
+    hint: Boolean,
+    controls: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier
+) {
     val owner = row.owner
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(FOCUS_MS), label = "railLift")
     val lit by animateFloatAsState(if (current && !focused) 1f else 0f, TvTheme.move(FADE_MS), label = "railLit")
@@ -51,6 +58,7 @@ internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, hint: Bool
     )
     val shape = RoundedCornerShape(TILE_RADIUS.dp)
     Box(modifier.width(TvLayout.RAIL_W.dp)) {
+    controls?.invoke()
     // The controls of an app's row lie to the left of its icon.
     if (hint) {
         TvIcon(
@@ -80,21 +88,25 @@ internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, hint: Bool
                 GlassTile(row, lift, lit)
             }
         }
-        val label = railLabel(row, owner)
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            TvText(
-                label.first, Modifier.widthIn(max = TvLayout.RAIL_W.dp),
-                style = TvTheme.railName.copy(color = name),
-                overflow = TextOverflow.Ellipsis
-            )
-            label.second?.let {
-                TvText(
-                    it, Modifier.widthIn(max = TvLayout.RAIL_W.dp),
-                    style = TvTheme.railSub.copy(textAlign = TextAlign.Center), maxLines = 2
-                )
-            }
-        }
+        RailLabel(railLabel(row, owner), name)
     }
+    }
+}
+
+// The name under an icon, and for an app's row the row's own name.
+@Composable
+private fun RailLabel(label: Pair<String, String?>, name: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        TvText(
+            label.first, Modifier.widthIn(max = TvLayout.RAIL_W.dp),
+            style = TvTheme.railName.copy(color = name), overflow = TextOverflow.Ellipsis
+        )
+        label.second?.let {
+            TvText(
+                it, Modifier.widthIn(max = TvLayout.RAIL_W.dp),
+                style = TvTheme.railSub.copy(textAlign = TextAlign.Center), maxLines = 2
+            )
+        }
     }
 }
 

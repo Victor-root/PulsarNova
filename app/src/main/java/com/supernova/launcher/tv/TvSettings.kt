@@ -20,6 +20,10 @@ internal sealed interface TvLabel {
     // Today's date written with [skeleton], as a sample of a format.
     @Immutable
     data class Date(val skeleton: String) : TvLabel
+
+    // How many of an app's rows are shown.
+    @Immutable
+    data class Shown(val shown: Int, val total: Int) : TvLabel
 }
 
 @Composable
@@ -27,6 +31,7 @@ internal fun TvLabel.text(): String = when (this) {
     is TvLabel.Res -> stringResource(id)
     is TvLabel.Text -> text
     is TvLabel.Date -> AppFormat.date(LocalContext.current, System.currentTimeMillis(), skeleton)
+    is TvLabel.Shown -> stringResource(R.string.tv_custom_shown, shown, total)
 }
 
 private fun label(@StringRes id: Int?) = id?.let(TvLabel::Res)
@@ -102,7 +107,7 @@ internal object TvSettings {
 
     fun rows(state: TvHomeState): List<TvPref> {
         val store = state.store
-        return display(state) + sections(state) + channels(state) + listOf(
+        return display(state) + sections(state) + listOf(
             TvPref.Head(R.string.tv_pref_remote),
             TvPref.Choice(
                 R.string.tv_pref_options_key, R.string.tv_pref_options_key_note,
@@ -150,52 +155,35 @@ internal object TvSettings {
                 store.background.ordinal
             ) { store.background = TvStore.Background.entries[it] },
             TvPref.Toggle(R.string.tv_pref_clock, null, store.clock) { store.clock = it }
-        ) + date
+        ) + date + web(state)
     }
 
-    // The rail style has its favourites and, once the apps' rows can be read,
-    // its "up next" row here; the classic one has three sections.
-    private fun sections(state: TvHomeState): List<TvPref> = if (state.rail) {
+    // Posters that are web addresses, fetched only when allowed.
+    private fun web(state: TvHomeState): List<TvPref> = if (state.channelsAvailable) {
         listOf(
-            TvPref.Head(R.string.tv_pref_rows),
-            section(state, TvStore.Section.FAVOURITES, null)
-        ) + if (state.channelsAvailable && state.channelsAllowed) {
-            listOf(section(state, TvStore.Section.CONTINUE, R.string.tv_pref_continue_note))
-        } else {
-            emptyList()
-        }
-    } else {
-        listOf(
-            TvPref.Head(R.string.tv_pref_sections),
-            section(state, TvStore.Section.FAVOURITES, null),
-            section(state, TvStore.Section.RECENT, null),
-            section(state, TvStore.Section.ALL, R.string.tv_pref_sections_note)
-        )
-    }
-
-    // The rows video apps publish: asked for once, then each one on or off.
-    private fun channels(state: TvHomeState): List<TvPref> = when {
-        !state.channelsAvailable -> emptyList()
-        !state.channelsAllowed -> listOf(
-            TvPref.Head(R.string.tv_pref_channels),
-            TvPref.Link(R.string.tv_pref_channels_allow, R.string.tv_pref_channels_allow_note, state::allowChannels)
-        )
-        else -> listOf(TvPref.Head(R.string.tv_pref_channels)) + published(state)
-    }
-
-    private fun published(state: TvHomeState): List<TvPref> {
-        val webImages = TvPref.Toggle(
-            R.string.tv_pref_web_images, R.string.tv_pref_web_images_note, state.store.webImages
-        ) { state.store.webImages = it }
-        val published = state.listings.channels.mapNotNull { channel ->
-            val app = state.appOf(channel.packageName) ?: return@mapNotNull null
-            TvPref.Toggle(TvLabel.Text(channel.name), TvLabel.Text(app.label), state.channelShown(channel)) {
-                state.store.showChannel(channel.key, it)
-                state.clampFocus()
+            TvPref.Toggle(R.string.tv_pref_web_images, R.string.tv_pref_web_images_note, state.store.webImages) {
+                state.store.webImages = it
             }
+        )
+    } else {
+        emptyList()
+    }
+
+    // The home's own rows (the rail style has its favourites, the classic one
+    // three sections), then a single way into the apps' rows.
+    private fun sections(state: TvHomeState): List<TvPref> {
+        val own = if (state.rail) {
+            listOf(TvPref.Head(R.string.tv_pref_rows), section(state, TvStore.Section.FAVOURITES, null))
+        } else {
+            listOf(
+                TvPref.Head(R.string.tv_pref_sections),
+                section(state, TvStore.Section.FAVOURITES, null),
+                section(state, TvStore.Section.RECENT, null),
+                section(state, TvStore.Section.ALL, R.string.tv_pref_sections_note)
+            )
         }
-        val continueRow = section(state, TvStore.Section.CONTINUE, R.string.tv_pref_continue_note)
-        return (if (state.rail) emptyList() else listOf(continueRow)) + webImages + published
+        val custom = TvPref.Link(R.string.tv_pref_custom, R.string.tv_pref_custom_note) { state.open(TvScreen.CUSTOM) }
+        return own + if (state.channelsAvailable) listOf(custom) else emptyList()
     }
 
     private fun section(state: TvHomeState, section: TvStore.Section, note: Int?) =
