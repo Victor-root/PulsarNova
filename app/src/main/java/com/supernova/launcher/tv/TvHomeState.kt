@@ -21,6 +21,7 @@ internal interface TvHost {
     fun openApp(packageName: String, link: android.content.Intent?)
     fun allowChannels()
     fun showInfo(app: TvApp)
+    fun openAndroidSettings()
     fun uninstall(app: TvApp)
     fun message(kind: TvMessage, app: TvApp? = null)
     fun restoreHome()
@@ -595,6 +596,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
                 startTyping()
             }
             TvStore.OptionsKey.SETTINGS -> open(TvScreen.SETTINGS)
+            TvStore.OptionsKey.ANDROID_SETTINGS -> host.openAndroidSettings()
         }
     }
 

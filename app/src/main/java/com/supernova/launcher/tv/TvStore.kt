@@ -20,7 +20,7 @@ internal class TvStore(context: Context) {
     enum class TileSize(val widthDp: Int) { EXTRA_SMALL(124), SMALL(144), MEDIUM(176), LARGE(208) }
     enum class Background { APP, PLAIN }
     enum class Style { RAIL, CLASSIC }
-    enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS }
+    enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS, ANDROID_SETTINGS }
     enum class OkHold { MENU, MOVE, INFO }
     enum class Section(@param:StringRes val title: Int) {
         FAVOURITES(R.string.tv_row_favourites),

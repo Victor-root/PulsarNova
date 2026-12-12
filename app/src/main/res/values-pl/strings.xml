@@ -1246,6 +1246,7 @@
     <string name="tv_action_hide">Ukryj aplikację</string>
     <string name="tv_action_search">Szukaj aplikacji</string>
     <string name="tv_action_settings">Ustawienia ekranu głównego</string>
+    <string name="tv_action_android_settings">Ustawienia Androida</string>
     <string name="tv_action_move">Przenieś aplikację</string>
     <string name="tv_pref_apps">Aplikacje</string>
     <string name="tv_pref_hidden">Ukryte aplikacje</string>

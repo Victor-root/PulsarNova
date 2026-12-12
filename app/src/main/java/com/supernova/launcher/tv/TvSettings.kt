@@ -91,7 +91,7 @@ internal object TvSettings {
 
     private val optionsKeyLabels = listOf(
         R.string.tv_action_menu, R.string.tv_action_info, R.string.tv_action_hide,
-        R.string.tv_action_search, R.string.tv_action_settings
+        R.string.tv_action_search, R.string.tv_action_settings, R.string.tv_action_android_settings
     )
     private val tileSizeLabels = listOf(
         R.string.tv_size_xsmall, R.string.tv_size_small, R.string.tv_size_medium, R.string.tv_size_large

@@ -1398,6 +1398,7 @@
     <string name="tv_action_hide">Hide the app</string>
     <string name="tv_action_search">Search for an app</string>
     <string name="tv_action_settings">Home settings</string>
+    <string name="tv_action_android_settings">Android settings</string>
     <string name="tv_action_move">Move the app</string>
     <string name="tv_pref_apps">Apps</string>
     <string name="tv_pref_hidden">Hidden apps</string>

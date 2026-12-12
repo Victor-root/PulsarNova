@@ -197,6 +197,7 @@ class TvActivity : ComponentActivity() {
 
     // What the home asks of the activity: starting apps and system screens,
     // and the short messages.
+    @Suppress("TooManyFunctions")
     private val host = object : TvHost {
         // Wakes the system home paused for us, with Shizuku; without it, says
         // what to type on a computer.
@@ -243,6 +244,11 @@ class TvActivity : ComponentActivity() {
                 ActivityOptions.makeScaleUpAnimation(window.decorView, it.left, it.top, it.width(), it.height())
                     .toBundle()
             }
+
+        // Android's own settings, not the home's.
+        override fun openAndroidSettings() {
+            start(Intent(Settings.ACTION_SETTINGS), getString(R.string.tv_action_android_settings))
+        }
 
         override fun showInfo(app: TvApp) {
             start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri(app)), app.label)

@@ -1194,6 +1194,7 @@
     <string name="tv_action_hide">App ausblenden</string>
     <string name="tv_action_search">App suchen</string>
     <string name="tv_action_settings">Einstellungen der Startseite</string>
+    <string name="tv_action_android_settings">Android-Einstellungen</string>
     <string name="tv_action_move">App verschieben</string>
     <string name="tv_pref_apps">Apps</string>
     <string name="tv_pref_hidden">Ausgeblendete Apps</string>

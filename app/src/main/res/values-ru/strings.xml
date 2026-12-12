@@ -1246,6 +1246,7 @@
     <string name="tv_action_hide">Скрыть приложение</string>
     <string name="tv_action_search">Найти приложение</string>
     <string name="tv_action_settings">Настройки главного экрана</string>
+    <string name="tv_action_android_settings">Настройки Android</string>
     <string name="tv_action_move">Переместить приложение</string>
     <string name="tv_pref_apps">Приложения</string>
     <string name="tv_pref_hidden">Скрытые приложения</string>
