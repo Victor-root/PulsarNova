@@ -68,7 +68,7 @@ internal object TvLayout {
     const val RAIL_ICON = 52
     // The icon and the first line of its name (more lines hang below), as one
     // block centred on the row.
-    const val RAIL_ITEM_H = 72
+    const val RAIL_ITEM_H = 80
     const val RAIL_CLIP_X = 108
     const val RAIL_CARDS_X = 120
     // Text lines up with the icons of the rail; the rows slide right by

@@ -109,7 +109,7 @@ private fun RailLabel(label: Pair<String, String?>, name: Color) {
     }
 }
 
-private const val TILE_TO_NAME = 6
+private const val TILE_TO_NAME = 14
 private const val HINT = 18
 // Halfway between the screen's edge and the focused icon's ring, from the
 // rail's own left edge.

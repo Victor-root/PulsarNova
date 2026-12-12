@@ -119,14 +119,14 @@ private fun SquareFace(app: TvApp) {
             style = TvTheme.cardName.copy(fontSize = 12.sp, shadow = textShadow),
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
-        // An app made for phones carries a small phone, in the accent colour.
+        // An app made for phones carries a small phone on a tile in the accent colour.
         val phone = stringResource(R.string.tv_menu_phone_app)
         Box(
             Modifier.align(Alignment.TopEnd).padding(7.dp).size(26.dp)
-                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(7.dp))
+                .background(TvTheme.accent, RoundedCornerShape(7.dp))
                 .semantics { contentDescription = phone },
             contentAlignment = Alignment.Center
-        ) { TvIcon(R.drawable.ic_tv_phone, 18.dp, TvTheme.accent) }
+        ) { TvIcon(R.drawable.ic_tv_phone, 18.dp, Color.White) }
     }
 }
 

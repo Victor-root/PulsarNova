@@ -256,6 +256,12 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         if (hasPrograms) programs.getOrNull(index)?.key else apps.getOrNull(index)?.packageName
 
     private fun anchorFocus() {
+        // Before the apps are loaded a row has only its "add" card: the focus
+        // must not be anchored to it.
+        if (apps.isEmpty()) {
+            anchor = null
+            return
+        }
         val current = rows.getOrNull(row)
         anchor = current?.let { it.key to it.cardKey(col) }
     }

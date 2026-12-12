@@ -121,7 +121,7 @@ private fun RailControlButton(
         }
         label?.let {
             TvText(
-                stringResource(it), Modifier.padding(top = 6.dp).wrapContentWidth(unbounded = true),
+                stringResource(it), Modifier.padding(top = 10.dp).wrapContentWidth(unbounded = true),
                 style = TvTheme.railName.copy(color = name)
             )
         }
