@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -47,7 +46,7 @@ internal fun RailIcon(
 ) {
     val owner = row.owner
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(FOCUS_MS), label = "railLift")
-    val lit by animateFloatAsState(if (current && !focused) 1f else 0f, TvTheme.move(FADE_MS), label = "railLit")
+    val lit by animateFloatAsState(if (current) 1f else 0f, TvTheme.move(FADE_MS), label = "railLit")
     val name by animateColorAsState(
         when {
             focused -> Color.White
@@ -85,7 +84,7 @@ internal fun RailIcon(
             if (owner != null) {
                 OwnerTile(owner)
             } else {
-                GlassTile(row, lift, lit)
+                GlassTile(row, lit)
             }
         }
         RailLabel(railLabel(row, owner), name)
@@ -118,17 +117,14 @@ private const val HINT_X = 8 - TvLayout.RAIL_X
 
 // Glass for the rows no app owns; the logo's red for the one the focus is in.
 @Composable
-private fun GlassTile(row: TvRow, lift: Float, lit: Float) {
+private fun GlassTile(row: TvRow, lit: Float) {
     Box(Modifier.size(TvLayout.RAIL_ICON.dp).background(TvTheme.glassBrush)) {
         Box(Modifier.size(TvLayout.RAIL_ICON.dp).graphicsLayer { alpha = lit }.background(TvTheme.logoBrush))
-        Box(Modifier.size(TvLayout.RAIL_ICON.dp).graphicsLayer { alpha = lift }.background(TvTheme.focusFill))
         val apps = row.section == TvStore.Section.FAVOURITES
         val icon = if (apps) R.drawable.ic_tv_rail_apps else R.drawable.ic_tv_rail_next
-        TvIcon(icon, 26.dp, lerpInk(lift), Modifier.align(Alignment.Center))
+        TvIcon(icon, 26.dp, TvTheme.text, Modifier.align(Alignment.Center))
     }
 }
-
-private fun lerpInk(lift: Float): Color = lerp(TvTheme.text, TvTheme.focusInk, lift)
 
 // An app's own icon, on a dark tile when it is not full-bleed.
 @Composable

@@ -15,7 +15,7 @@ internal object TvLayout {
     // The home's rows: the first title under the hero, the cards under each
     // title, and how far the rows rise once a lower row has the focus.
     const val FIRST_ROW_Y = 218
-    const val TITLE_TO_CARDS = 34
+    const val TITLE_TO_CARDS = 40
     const val ROW_GAP = 29
     const val RAISED_ROW_Y = 176
 
@@ -54,7 +54,7 @@ internal object TvLayout {
     const val GRID_SQUARE = 106
     const val GRID_SQUARE_COLUMNS = 7
     const val GRID_PITCH = 22
-    const val GRID_SECTION = 28
+    const val GRID_SECTION = 36
     const val GRID_SECTION_GAP = 8
     const val GRID_FOCUS_Y = 150
 
@@ -66,8 +66,9 @@ internal object TvLayout {
     const val RAIL_X = 24
     const val RAIL_W = 84
     const val RAIL_ICON = 52
-    // The icon and the first line of its name, centred on the row.
-    const val RAIL_ITEM_H = 86
+    // The icon and the first line of its name (more lines hang below), as one
+    // block centred on the row.
+    const val RAIL_ITEM_H = 72
     const val RAIL_CLIP_X = 108
     const val RAIL_CARDS_X = 120
     // Text lines up with the icons of the rail; the rows slide right by
@@ -99,7 +100,7 @@ internal object TvLayout {
     private const val PANEL_SQUARE = 96
     private const val PANEL_SQUARE_COLUMNS = 5
     private const val PANEL_GAP = 14
-    private const val PANEL_SECTION = 26
+    private const val PANEL_SECTION = 34
     private const val PANEL_SECTION_GAP = 10
 
     // How a block of the list is laid out: the size of a cell, the cells per row.

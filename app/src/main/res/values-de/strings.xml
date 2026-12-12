@@ -1136,7 +1136,6 @@
     <string name="tv_opened_now">gerade geöffnet</string>
     <string name="tv_never_opened">hier noch nicht geöffnet</string>
     <string name="tv_version">v%1$s</string>
-    <string name="tv_phone_tag">Mobil</string>
     <plurals name="tv_apps_count">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>
@@ -1201,7 +1200,7 @@
     <string name="tv_pref_hidden_note">OK blendet alle wieder ein</string>
     <string name="tv_pref_default">Standard-Startseite</string>
     <string name="tv_pref_set_default">PulsarNova als Startseite festlegen</string>
-    <string name="tv_pref_set_default_note">Shizuku oder ein Computer</string>
+    <string name="tv_pref_set_default_note">Shizuku, Root oder Computer</string>
     <string name="tv_setup_title">Als Startseite festlegen</string>
     <string name="tv_setup_not_yet">PulsarNova ist noch nicht die Startseite</string>
     <string name="tv_setup_done">PulsarNova ist die Standard-Startseite</string>
@@ -1212,6 +1211,11 @@
     <string name="tv_step_role">PulsarNova übernimmt die Home-Taste</string>
     <string name="tv_method_computer">Von einem Computer</string>
     <string name="tv_method_computer_note">Ein paar ADB-Befehle, sonst nichts zu installieren.</string>
+    <string name="tv_method_root">Root</string>
+    <string name="tv_method_root_note">Bei einem gerooteten Gerät genügt eine einzige Freigabe.</string>
+    <string name="tv_step_root_allow">PulsarNova im Root-Manager zulassen</string>
+    <string name="tv_root_unavailable">Root-Zugriff ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="tv_root_refused">Root-Zugriff wurde abgelehnt.</string>
     <string name="tv_step_debugging">Netzwerk-Debugging aktivieren</string>
     <string name="tv_step_connect_computer">Mit adb mit dem Fernseher verbinden</string>
     <string name="tv_step_command">Die Befehle unten ausführen</string>
@@ -1221,8 +1225,8 @@
     <string name="tv_setup_failed">Das hat nicht geklappt: %1$s</string>
     <string name="tv_setup_pause_note">Die eigene Startseite des Fernsehers (%1$s) wird pausiert: Sie bleibt installiert und lässt sich in den Einstellungen zurückholen.</string>
     <string name="tv_pref_restore_home">Startseite des Fernsehers zurückholen</string>
-    <string name="tv_pref_restore_home_note">Weckt die für PulsarNova pausierte Startseite, mit Shizuku</string>
-    <string name="tv_toast_restore_with_computer">Shizuku ist nicht verfügbar. Von einem Computer: %1$s</string>
+    <string name="tv_pref_restore_home_note">Reaktiviert die für PulsarNova pausierte Startseite, mit Shizuku oder Root</string>
+    <string name="tv_toast_restore_with_computer">Weder Shizuku noch Root sind verfügbar. Von einem Computer: %1$s</string>
     <string name="tv_row_continue">Als Nächstes</string>
     <string name="tv_pref_channels_allow_note">Neuheiten und nächste Folgen aus Jellyfin und anderen Video-Apps</string>
     <string name="tv_pref_continue_note">Was Sie in Ihren Apps begonnen haben</string>

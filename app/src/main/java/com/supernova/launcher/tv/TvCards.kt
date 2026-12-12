@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,13 +119,14 @@ private fun SquareFace(app: TvApp) {
             style = TvTheme.cardName.copy(fontSize = 12.sp, shadow = textShadow),
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
-        TvText(
-            stringResource(R.string.tv_phone_tag).uppercase(),
-            Modifier.align(Alignment.TopEnd).padding(7.dp)
-                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                .padding(horizontal = 5.dp, vertical = 1.dp),
-            style = TvTheme.tag
-        )
+        // An app made for phones carries a small phone, in the accent colour.
+        val phone = stringResource(R.string.tv_menu_phone_app)
+        Box(
+            Modifier.align(Alignment.TopEnd).padding(7.dp).size(26.dp)
+                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(7.dp))
+                .semantics { contentDescription = phone },
+            contentAlignment = Alignment.Center
+        ) { TvIcon(R.drawable.ic_tv_phone, 18.dp, TvTheme.accent) }
     }
 }
 

@@ -1159,7 +1159,6 @@
     <string name="tv_opened_now">aberto agora mesmo</string>
     <string name="tv_never_opened">ainda não aberto daqui</string>
     <string name="tv_version">v%1$s</string>
-    <string name="tv_phone_tag">Celular</string>
     <plurals name="tv_apps_count">
         <item quantity="one">%d app</item>
         <item quantity="many">%d apps</item>
@@ -1227,7 +1226,7 @@
     <string name="tv_pref_hidden_note">OK mostra todos de novo</string>
     <string name="tv_pref_default">Início padrão</string>
     <string name="tv_pref_set_default">Usar o PulsarNova como início</string>
-    <string name="tv_pref_set_default_note">Shizuku ou um computador</string>
+    <string name="tv_pref_set_default_note">Shizuku, root ou computador</string>
     <string name="tv_setup_title">Definir como início</string>
     <string name="tv_setup_not_yet">O PulsarNova ainda não é o início</string>
     <string name="tv_setup_done">O PulsarNova é o início padrão</string>
@@ -1238,6 +1237,11 @@
     <string name="tv_step_role">O PulsarNova assume o botão Início</string>
     <string name="tv_method_computer">De um computador</string>
     <string name="tv_method_computer_note">Alguns comandos ADB, nada mais para instalar.</string>
+    <string name="tv_method_root">Root</string>
+    <string name="tv_method_root_note">Se o dispositivo tiver root, uma única autorização basta.</string>
+    <string name="tv_step_root_allow">Autorizar o PulsarNova no gerenciador de root</string>
+    <string name="tv_root_unavailable">O acesso root não está disponível neste dispositivo.</string>
+    <string name="tv_root_refused">O acesso root foi recusado.</string>
     <string name="tv_step_debugging">Ativar a depuração pela rede</string>
     <string name="tv_step_connect_computer">Conectar à TV com adb</string>
     <string name="tv_step_command">Executar os comandos abaixo</string>
@@ -1247,8 +1251,8 @@
     <string name="tv_setup_failed">Não funcionou: %1$s</string>
     <string name="tv_setup_pause_note">O início próprio da TV (%1$s) será pausado: continua instalado e pode voltar pelas configurações.</string>
     <string name="tv_pref_restore_home">Trazer de volta o início da TV</string>
-    <string name="tv_pref_restore_home_note">Reativa o início pausado para o PulsarNova, com o Shizuku</string>
-    <string name="tv_toast_restore_with_computer">O Shizuku não está disponível. De um computador: %1$s</string>
+    <string name="tv_pref_restore_home_note">Reativa a tela inicial pausada para o PulsarNova, com Shizuku ou root</string>
+    <string name="tv_toast_restore_with_computer">Shizuku e root não estão disponíveis. Em um computador: %1$s</string>
     <string name="tv_row_continue">A seguir</string>
     <string name="tv_pref_channels_allow_note">Novidades e próximos episódios do Jellyfin e de outros apps de vídeo</string>
     <string name="tv_pref_continue_note">O que foi iniciado nos seus apps</string>

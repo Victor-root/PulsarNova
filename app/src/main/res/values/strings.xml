@@ -1340,7 +1340,6 @@
     <!-- An app's version, as "v2.0.1". -->
     <string name="tv_version">v%1$s</string>
     <!-- On the tile of an app made for phones, which has no TV banner. -->
-    <string name="tv_phone_tag">Mobile</string>
     <plurals name="tv_apps_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
@@ -1405,7 +1404,7 @@
     <string name="tv_pref_hidden_note">OK shows them all again</string>
     <string name="tv_pref_default">Default home</string>
     <string name="tv_pref_set_default">Make PulsarNova the home</string>
-    <string name="tv_pref_set_default_note">Shizuku or a computer</string>
+    <string name="tv_pref_set_default_note">Shizuku, root or a computer</string>
     <string name="tv_setup_title">Set as home</string>
     <string name="tv_setup_not_yet">PulsarNova is not the home yet</string>
     <string name="tv_setup_done">PulsarNova is the default home</string>
@@ -1416,6 +1415,11 @@
     <string name="tv_step_role">PulsarNova takes the Home button</string>
     <string name="tv_method_computer">From a computer</string>
     <string name="tv_method_computer_note">A few ADB commands, nothing else to install.</string>
+    <string name="tv_method_root">Root</string>
+    <string name="tv_method_root_note">If the device is rooted, one authorization is enough.</string>
+    <string name="tv_step_root_allow">Allow PulsarNova in the root manager</string>
+    <string name="tv_root_unavailable">Root access is not available on this device.</string>
+    <string name="tv_root_refused">Root access was refused.</string>
     <string name="tv_step_debugging">Turn on network debugging</string>
     <string name="tv_step_connect_computer">Connect to the TV with adb</string>
     <string name="tv_step_command">Run the commands below</string>
@@ -1425,8 +1429,8 @@
     <string name="tv_setup_failed">It didn\'t work: %1$s</string>
     <string name="tv_setup_pause_note">The TV\'s own home (%1$s) will be paused: it stays installed and can come back from the settings.</string>
     <string name="tv_pref_restore_home">Bring back the TV\'s home</string>
-    <string name="tv_pref_restore_home_note">Wakes the home paused for PulsarNova, with Shizuku</string>
-    <string name="tv_toast_restore_with_computer">Shizuku isn\'t available. From a computer: %1$s</string>
+    <string name="tv_pref_restore_home_note">Wakes the home paused for PulsarNova, with Shizuku or root</string>
+    <string name="tv_toast_restore_with_computer">Neither Shizuku nor root is available. From a computer: %1$s</string>
     <string name="tv_row_continue">Up next</string>
     <string name="tv_pref_channels_allow_note">New releases and what to watch next, from Jellyfin and other video apps</string>
     <string name="tv_pref_continue_note">What you started in your apps</string>

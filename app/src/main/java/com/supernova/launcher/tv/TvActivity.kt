@@ -190,8 +190,13 @@ class TvActivity : ComponentActivity() {
         if (method == TvSetup.Method.COMPUTER || setup.held || !setup.begin()) return
         lifecycleScope.launch {
             try {
-                TvShizuku.run(this@TvActivity, setup.takeOver()) { setup.reached(method, it) }
-                    ?.let { setup.fail(method, it) }
+                val steps = { step: Int -> setup.reached(method, step) }
+                val error = if (method == TvSetup.Method.ROOT) {
+                    TvRoot.run(this@TvActivity, setup.takeOver(), steps)
+                } else {
+                    TvShizuku.run(this@TvActivity, setup.takeOver(), steps)
+                }
+                error?.let { setup.fail(method, it) }
             } finally {
                 setup.end()
             }
@@ -209,7 +214,10 @@ class TvActivity : ComponentActivity() {
             if (commands.isEmpty() || !setup.begin()) return
             lifecycleScope.launch {
                 try {
-                    if (TvShizuku.run(this@TvActivity, commands) {} != null) {
+                    // Shizuku, then root; with neither, the commands for a computer.
+                    val failed = TvShizuku.run(this@TvActivity, commands) {} != null &&
+                        TvRoot.run(this@TvActivity, commands) {} != null
+                    if (failed) {
                         state.say(getString(R.string.tv_toast_restore_with_computer, setup.typed(commands)))
                     }
                 } finally {

@@ -1113,7 +1113,6 @@
     <string name="tv_opened_now">刚刚打开</string>
     <string name="tv_never_opened">尚未从这里打开</string>
     <string name="tv_version">v%1$s</string>
-    <string name="tv_phone_tag">手机</string>
     <plurals name="tv_apps_count">
         <item quantity="other">%d 个应用</item>
     </plurals>
@@ -1175,7 +1174,7 @@
     <string name="tv_pref_hidden_note">按 OK 全部重新显示</string>
     <string name="tv_pref_default">默认主屏幕</string>
     <string name="tv_pref_set_default">将 PulsarNova 设为主屏幕</string>
-    <string name="tv_pref_set_default_note">Shizuku 或电脑</string>
+    <string name="tv_pref_set_default_note">Shizuku、root 或电脑</string>
     <string name="tv_setup_title">设为主屏幕</string>
     <string name="tv_setup_not_yet">PulsarNova 还不是主屏幕</string>
     <string name="tv_setup_done">PulsarNova 是默认主屏幕</string>
@@ -1186,6 +1185,11 @@
     <string name="tv_step_role">PulsarNova 接管主屏幕按钮</string>
     <string name="tv_method_computer">从电脑</string>
     <string name="tv_method_computer_note">几条 ADB 命令，无需安装其他东西。</string>
+    <string name="tv_method_root">Root</string>
+    <string name="tv_method_root_note">如果设备已 root，只需一次授权。</string>
+    <string name="tv_step_root_allow">在 root 管理器中允许 PulsarNova</string>
+    <string name="tv_root_unavailable">此设备无法使用 root 权限。</string>
+    <string name="tv_root_refused">root 权限被拒绝。</string>
     <string name="tv_step_debugging">开启网络调试</string>
     <string name="tv_step_connect_computer">用 adb 连接到电视</string>
     <string name="tv_step_command">运行下面的命令</string>
@@ -1195,8 +1199,8 @@
     <string name="tv_setup_failed">未成功：%1$s</string>
     <string name="tv_setup_pause_note">电视自带的主屏幕（%1$s）将被暂停：它仍保持安装，可在设置中恢复。</string>
     <string name="tv_pref_restore_home">恢复电视的主屏幕</string>
-    <string name="tv_pref_restore_home_note">通过 Shizuku 重新启用为 PulsarNova 暂停的主屏幕</string>
-    <string name="tv_toast_restore_with_computer">Shizuku 不可用。从电脑：%1$s</string>
+    <string name="tv_pref_restore_home_note">通过 Shizuku 或 root 重新启用为 PulsarNova 暂停的主屏幕</string>
+    <string name="tv_toast_restore_with_computer">Shizuku 和 root 均不可用。请在电脑上运行：%1$s</string>
     <string name="tv_row_continue">接下来</string>
     <string name="tv_pref_channels_allow_note">来自 Jellyfin 和其他视频应用的新内容和下一集</string>
     <string name="tv_pref_continue_note">你在应用中开始观看的内容</string>

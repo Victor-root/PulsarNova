@@ -26,6 +26,10 @@ internal class TvSetup(private val context: Context) {
             R.string.tv_method_shizuku, R.string.tv_method_shizuku_note,
             listOf(R.string.tv_step_shizuku_start, R.string.tv_step_shizuku_allow, R.string.tv_step_role)
         ),
+        ROOT(
+            R.string.tv_method_root, R.string.tv_method_root_note,
+            listOf(R.string.tv_step_root_allow, R.string.tv_step_role)
+        ),
         COMPUTER(
             R.string.tv_method_computer, R.string.tv_method_computer_note,
             listOf(R.string.tv_step_debugging, R.string.tv_step_connect_computer, R.string.tv_step_command)

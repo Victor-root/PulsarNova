@@ -1,6 +1,5 @@
 package com.supernova.launcher.tv
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -13,7 +12,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
-private const val ROW_SLIDE_MS = 340
+internal const val ROW_SLIDE_MS = 340
 
 // The cards of a row: apps (the last one, the card that opens the apps list)
 // or programs, as wide as their pictures.
@@ -30,7 +29,8 @@ internal fun rowWidths(row: TvRow, tileW: Int, height: Int, add: Boolean): List<
 internal fun rowShift(xs: List<Int>, startX: Int, focusedCol: Int): Int =
     if (focusedCol >= 1) xs[(focusedCol - 1).coerceAtMost(xs.lastIndex)] - startX else 0
 
-// [xs] are the cards' positions, [shift] how far the row has slid.
+// [xs] are the cards' positions, [shift] how far the row is to slide and
+// [slide] how far it has, on its way there.
 @Composable
 internal fun RowCards(
     state: TvHomeState,
@@ -42,10 +42,10 @@ internal fun RowCards(
     widths: List<Int>,
     xs: List<Int>,
     shift: Int,
+    slide: Float,
     add: Boolean,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
-    val slide by animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
     Box(Modifier.graphicsLayer { translationX = slide * density }) {
         // Only the cards near the screen are composed; the margin covers a
         // slide still under way.

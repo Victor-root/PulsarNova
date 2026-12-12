@@ -225,6 +225,7 @@ private fun HomeRow(
     val widths = remember(row, tileW, height) { rowWidths(row, tileW, height, add = false) }
     val xs = remember(widths) { widths.runningFold(TvLayout.SIDE) { x, w -> x + w + TvLayout.GAP } }
     val shift = rowShift(xs, TvLayout.SIDE, if (state.row == index) state.col else 0)
+    val slide by animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
     // Alpha drawn straight onto each card: an offscreen layer would be the
     // size of this box and cut the cards placed outside it.
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
@@ -235,7 +236,7 @@ private fun HomeRow(
             TvText(stringResource(row.section?.title ?: R.string.tv_row_all), titleAt, style = TvTheme.rowTitle)
         }
         Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS)) {
-            RowCards(state, posters, index, row, height, glow, widths, xs, shift, add = false, onFocusBounds)
+            RowCards(state, posters, index, row, height, glow, widths, xs, shift, slide, add = false, onFocusBounds)
         }
     }
 }

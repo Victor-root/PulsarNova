@@ -261,6 +261,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     }
 
     fun follow() {
+        // Until the apps are loaded, the focus stays on the first card.
+        if (apps.isEmpty()) return
         val (key, card) = anchor ?: run {
             clampFocus()
             anchorFocus()

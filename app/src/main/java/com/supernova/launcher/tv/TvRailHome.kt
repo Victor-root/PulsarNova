@@ -36,6 +36,7 @@ private const val PAST_ROW = 0.3f
 private const val FADE_TOP = 40
 private const val FADE_BOTTOM = 20
 private const val CLIP_FADE = 12
+private const val SLID = 0.5f
 private const val CLIP_ABOVE = 44
 private const val CLIP_BELOW = 68
 
@@ -125,20 +126,24 @@ private fun RailRow(
     val widths = remember(row, tileW, height) { rowWidths(row, tileW, height, add = true) }
     val xs = remember(widths) { widths.runningFold(TvLayout.RAIL_CARDS_X) { x, w -> x + w + TvLayout.GAP } }
     val shift = rowShift(xs, TvLayout.RAIL_CARDS_X, state.rowCol(index))
+    val slide by animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
+    // Cards go under the rail's clip as long as the row is slid, also on its
+    // way back.
+    val slid = slide < -SLID
+    val left = if (slid) TvLayout.RAIL_CLIP_X else 0
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
         RailItem(state, row, index, y, height)
         // Nothing cuts the halo and the ring of the cards: the clip reaches
         // past the row on every side, and the cards only slide under the rail
         // (with a fade) once the row has slid.
-        val left = if (shift > 0) TvLayout.RAIL_CLIP_X else 0
         Box(
             Modifier.at(left, y - CLIP_ABOVE)
                 .size((TvLayout.STAGE_W - left).dp, (height + CLIP_ABOVE + CLIP_BELOW).dp)
-                .then(if (shift > 0) Modifier.fadeLeft(CLIP_FADE) else Modifier)
+                .then(if (slid) Modifier.fadeLeft(CLIP_FADE) else Modifier)
                 .clipToBounds()
         ) {
             Box(Modifier.at(-left, CLIP_ABOVE)) {
-                RowCards(state, posters, index, row, height, glow, widths, xs, shift, add = true, onFocusBounds)
+                RowCards(state, posters, index, row, height, glow, widths, xs, shift, slide, add = true, onFocusBounds)
             }
         }
     }

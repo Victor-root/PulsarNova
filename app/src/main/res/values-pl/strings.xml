@@ -1182,7 +1182,6 @@
     <string name="tv_opened_now">otwarta przed chwilą</string>
     <string name="tv_never_opened">jeszcze nie otwierana stąd</string>
     <string name="tv_version">v%1$s</string>
-    <string name="tv_phone_tag">Telefon</string>
     <plurals name="tv_apps_count">
         <item quantity="one">%d aplikacja</item>
         <item quantity="few">%d aplikacje</item>
@@ -1253,7 +1252,7 @@
     <string name="tv_pref_hidden_note">OK przywraca wszystkie</string>
     <string name="tv_pref_default">Domyślny ekran główny</string>
     <string name="tv_pref_set_default">Ustaw PulsarNova jako ekran główny</string>
-    <string name="tv_pref_set_default_note">Shizuku lub komputer</string>
+    <string name="tv_pref_set_default_note">Shizuku, root lub komputer</string>
     <string name="tv_setup_title">Ustaw jako ekran główny</string>
     <string name="tv_setup_not_yet">PulsarNova nie jest jeszcze ekranem głównym</string>
     <string name="tv_setup_done">PulsarNova jest domyślnym ekranem głównym</string>
@@ -1264,6 +1263,11 @@
     <string name="tv_step_role">PulsarNova przejmuje przycisk ekranu głównego</string>
     <string name="tv_method_computer">Z komputera</string>
     <string name="tv_method_computer_note">Kilka poleceń ADB, nic więcej do instalowania.</string>
+    <string name="tv_method_root">Root</string>
+    <string name="tv_method_root_note">Jeśli urządzenie ma roota, wystarczy jedna zgoda.</string>
+    <string name="tv_step_root_allow">Zezwól PulsarNova w menedżerze roota</string>
+    <string name="tv_root_unavailable">Dostęp root nie jest dostępny na tym urządzeniu.</string>
+    <string name="tv_root_refused">Odmówiono dostępu root.</string>
     <string name="tv_step_debugging">Włącz debugowanie przez sieć</string>
     <string name="tv_step_connect_computer">Połącz się z telewizorem przez adb</string>
     <string name="tv_step_command">Uruchom poniższe polecenia</string>
@@ -1273,8 +1277,8 @@
     <string name="tv_setup_failed">Nie udało się: %1$s</string>
     <string name="tv_setup_pause_note">Własny ekran główny telewizora (%1$s) zostanie wstrzymany: pozostaje zainstalowany i można go przywrócić w ustawieniach.</string>
     <string name="tv_pref_restore_home">Przywróć ekran główny telewizora</string>
-    <string name="tv_pref_restore_home_note">Wznawia ekran główny wstrzymany dla PulsarNova, przez Shizuku</string>
-    <string name="tv_toast_restore_with_computer">Shizuku jest niedostępne. Z komputera: %1$s</string>
+    <string name="tv_pref_restore_home_note">Przywraca ekran główny wstrzymany dla PulsarNova, przez Shizuku lub root</string>
+    <string name="tv_toast_restore_with_computer">Shizuku ani root nie są dostępne. Z komputera: %1$s</string>
     <string name="tv_row_continue">Do obejrzenia</string>
     <string name="tv_pref_channels_allow_note">Nowości i kolejne odcinki z Jellyfin i innych aplikacji wideo</string>
     <string name="tv_pref_continue_note">To, co rozpoczęto w aplikacjach</string>

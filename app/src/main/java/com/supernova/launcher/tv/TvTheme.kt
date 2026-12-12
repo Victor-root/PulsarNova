@@ -100,7 +100,6 @@ internal object TvTheme {
     val keyHint = style(body, MEDIUM, 13, 18).copy(color = muted)
     val rowTitle = style(display, SEMIBOLD, 16, 20).copy(color = text.copy(alpha = 0.9f))
     val cardName = style(body, SEMIBOLD, 14, 18).copy(color = Color.White)
-    val tag = style(body, SEMIBOLD, 11, 14).copy(letterSpacing = 0.04.em, color = Color(0xFFD8C9CD))
     val screenTitle = style(display, BOLD, 28, 32)
     val screenSub = style(body, REGULAR, 14, 20).copy(color = muted)
     val search = style(body, MEDIUM, 14, 20).copy(color = muted)
