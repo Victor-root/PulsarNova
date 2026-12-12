@@ -1214,6 +1214,7 @@
         <item quantity="other">%d applis installées</item>
     </plurals>
     <string name="tv_opened">ouverte %1$s</string>
+    <string name="tv_opened_now">ouverte à l\'instant</string>
     <string name="tv_never_opened">pas encore ouverte ici</string>
     <string name="tv_version">v%1$s</string>
     <string name="tv_phone_tag">Mobile</string>
@@ -1286,19 +1287,22 @@
     <string name="tv_setup_title">Définir comme accueil</string>
     <string name="tv_setup_not_yet">PulsarNova n\'est pas encore l\'accueil</string>
     <string name="tv_setup_done">PulsarNova est l\'accueil par défaut</string>
-    <string name="tv_recommended">Recommandé</string>
     <string name="tv_method_shizuku">Shizuku</string>
     <string name="tv_method_shizuku_note">Si Shizuku tourne déjà sur la TV, une seule autorisation suffit.</string>
     <string name="tv_step_shizuku_start">Démarrer Shizuku</string>
     <string name="tv_step_shizuku_allow">Autoriser PulsarNova dans Shizuku</string>
-    <string name="tv_step_role">Le rôle d\'accueil lui est attribué</string>
+    <string name="tv_step_role">PulsarNova prend le bouton Accueil</string>
     <string name="tv_method_computer">Depuis un ordinateur</string>
-    <string name="tv_method_computer_note">Une seule commande ADB, sans rien installer de plus.</string>
+    <string name="tv_method_computer_note">Quelques commandes ADB, sans rien installer de plus.</string>
     <string name="tv_step_debugging">Activer le débogage réseau</string>
     <string name="tv_step_connect_computer">Se connecter à la TV avec adb</string>
-    <string name="tv_step_command">Lancer la commande ci-dessous</string>
+    <string name="tv_step_command">Lancer les commandes ci-dessous</string>
     <string name="tv_shizuku_not_running">Shizuku n\'est pas démarré. Démarrez-le, puis réessayez.</string>
     <string name="tv_shizuku_too_old">Cette version de Shizuku est trop ancienne. Mettez-la à jour, puis réessayez.</string>
     <string name="tv_shizuku_refused">Shizuku n\'a pas autorisé PulsarNova.</string>
     <string name="tv_setup_failed">Échec : %1$s</string>
+    <string name="tv_setup_pause_note">L\'accueil d\'origine de la TV (%1$s) sera mis en pause : il reste installé et se réactive depuis les réglages.</string>
+    <string name="tv_pref_restore_home">Remettre l\'accueil d\'origine</string>
+    <string name="tv_pref_restore_home_note">Réactive l\'accueil mis en pause pour PulsarNova, avec Shizuku</string>
+    <string name="tv_toast_restore_with_computer">Shizuku n\'est pas disponible. Depuis un ordinateur : %1$s</string>
 </resources>

@@ -20,6 +20,7 @@ import java.text.Collator
 // its 16:9 banner; an app made for phones has none and is drawn as a square
 // tile from its icon.
 @Immutable
+@Suppress("LongParameterList")
 internal class TvApp(
     val packageName: String,
     val component: ComponentName,

@@ -16,6 +16,7 @@ internal interface TvHost {
     fun showInfo(app: TvApp)
     fun uninstall(app: TvApp)
     fun message(kind: TvMessage, app: TvApp? = null)
+    fun restoreHome()
 }
 
 // A short line at the bottom of the screen; [id] tells two equal lines apart.
@@ -33,7 +34,8 @@ internal data class TvRow(val section: TvStore.Section, val apps: List<TvApp>, v
 // The TV home's whole state and what each key of the remote does to it, as
 // the mockup the owner approved: a focus that is ours, not Compose's, so its
 // moves are exact and instant.
-internal class TvHomeState(val store: TvStore, private val host: TvHost) {
+@Suppress("TooManyFunctions")
+internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val host: TvHost) {
 
     var apps by mutableStateOf<List<TvApp>>(emptyList())
     var screen by mutableStateOf(TvScreen.HOME)
@@ -82,7 +84,7 @@ internal class TvHomeState(val store: TvStore, private val host: TvHost) {
 
     val rows by derivedStateOf {
         val byPackage = visible.associateBy { it.packageName }
-        val result = ArrayList<TvRow>(3)
+        val result = ArrayList<TvRow>()
         if (TvStore.Section.FAVOURITES in store.sections) {
             val favourites = store.favourites.mapNotNull(byPackage::get)
             if (favourites.isNotEmpty()) result += TvRow(TvStore.Section.FAVOURITES, favourites, false)
@@ -231,18 +233,13 @@ internal class TvHomeState(val store: TvStore, private val host: TvHost) {
 
     // OK, pressed and let go.
     fun activate() {
-        menuApp?.let {
-            val item = menuItems().getOrNull(menuIndex) ?: return
-            if (item.enabled) runMenu(item.action, it)
-            return
-        }
-        if (moving) {
-            moving = false
-            return
-        }
-        when (screen) {
-            TvScreen.HOME -> activateHome()
-            TvScreen.APPS -> if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { host.launch(it.app) }
+        val app = menuApp
+        when {
+            app != null -> menuItems().getOrNull(menuIndex)?.takeIf { it.enabled }?.let { runMenu(it.action, app) }
+            moving -> moving = false
+            screen == TvScreen.HOME -> activateHome()
+            screen == TvScreen.APPS ->
+                if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { host.launch(it.app) }
             else -> Unit
         }
     }
@@ -378,6 +375,8 @@ internal class TvHomeState(val store: TvStore, private val host: TvHost) {
     fun setSection(section: TvStore.Section, shown: Boolean) {
         if (!store.setSection(section, shown)) host.message(TvMessage.ONE_SECTION) else clampFocus()
     }
+
+    fun restoreHome() = host.restoreHome()
 
     fun showAllApps() {
         if (store.hidden.isEmpty()) return

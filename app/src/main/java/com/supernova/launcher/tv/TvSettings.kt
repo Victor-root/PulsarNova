@@ -65,35 +65,37 @@ internal object TvSettings {
                 R.string.tv_pref_tile_size, R.string.tv_pref_tile_size_note,
                 listOf(R.string.tv_size_small, R.string.tv_size_medium, R.string.tv_size_large),
                 store.tileSize.ordinal
-            ) { store.changeTileSize(TvStore.TileSize.entries[it]) },
+            ) { store.tileSize = TvStore.TileSize.entries[it] },
             TvPref.Choice(
                 R.string.tv_pref_background, R.string.tv_pref_background_note,
                 listOf(R.string.tv_background_app, R.string.tv_background_plain),
                 store.background.ordinal
-            ) { store.changeBackground(TvStore.Background.entries[it]) },
-            TvPref.Toggle(R.string.tv_pref_clock, null, store.clock, store::changeClock),
+            ) { store.background = TvStore.Background.entries[it] },
+            TvPref.Toggle(R.string.tv_pref_clock, null, store.clock) { store.clock = it },
             TvPref.Head(R.string.tv_pref_sections),
-            section(state, TvStore.Section.FAVOURITES, R.string.tv_row_favourites, null),
-            section(state, TvStore.Section.RECENT, R.string.tv_row_recent, null),
-            section(state, TvStore.Section.ALL, R.string.tv_row_all, R.string.tv_pref_sections_note),
+            section(state, TvStore.Section.FAVOURITES, null),
+            section(state, TvStore.Section.RECENT, null),
+            section(state, TvStore.Section.ALL, R.string.tv_pref_sections_note),
             TvPref.Head(R.string.tv_pref_remote),
             TvPref.Choice(
                 R.string.tv_pref_options_key, R.string.tv_pref_options_key_note,
                 optionsKeyLabels, store.optionsKey.ordinal
-            ) { store.changeOptionsKey(TvStore.OptionsKey.entries[it]) },
+            ) { store.optionsKey = TvStore.OptionsKey.entries[it] },
             TvPref.Choice(
                 R.string.tv_pref_ok_hold, R.string.tv_pref_ok_hold_note,
                 okHoldLabels, store.okHold.ordinal
-            ) { store.changeOkHold(TvStore.OkHold.entries[it]) },
+            ) { store.okHold = TvStore.OkHold.entries[it] },
             TvPref.Head(R.string.tv_pref_apps),
             TvPref.Count(R.string.tv_pref_hidden, R.string.tv_pref_hidden_note, state.hiddenCount, state::showAllApps),
             TvPref.Head(R.string.tv_pref_default),
             TvPref.Link(R.string.tv_pref_set_default, R.string.tv_pref_set_default_note) { state.open(TvScreen.SETUP) }
+        ) + if (state.setup.paused.isEmpty()) emptyList() else listOf(
+            TvPref.Link(R.string.tv_pref_restore_home, R.string.tv_pref_restore_home_note, state::restoreHome)
         )
     }
 
-    private fun section(state: TvHomeState, section: TvStore.Section, name: Int, note: Int?) =
-        TvPref.Toggle(name, note, section in state.store.sections) { state.setSection(section, it) }
+    private fun section(state: TvHomeState, section: TvStore.Section, note: Int?) =
+        TvPref.Toggle(section.title, note, section in state.store.sections) { state.setSection(section, it) }
 
     fun focusable(rows: List<TvPref>): List<TvPref.Row> = rows.filterIsInstance<TvPref.Row>()
 

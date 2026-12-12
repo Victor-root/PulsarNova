@@ -7,7 +7,7 @@ import kotlin.system.exitProcess
 class TvShellService : ITvShell.Stub() {
 
     override fun run(command: Array<String>): String {
-        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+        val process = ProcessBuilder(command.toList()).redirectErrorStream(true).start()
         val output = process.inputStream.bufferedReader().use { it.readText() }
         return "${process.waitFor()}\n$output"
     }

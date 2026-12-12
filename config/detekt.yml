@@ -1,0 +1,14 @@
+# On top of detekt's defaults (buildUponDefaultConfig). Composable functions
+# (the Android TV home, tv/) are named like classes, take their layout's
+# values and options as parameters, and lay things out in dp numbers read
+# off the mockup, as Compose code does.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+style:
+  MagicNumber:
+    ignoreAnnotated: ['Composable']
+    ignoreEnums: true

@@ -19,7 +19,9 @@ internal object TvLayout {
     const val ROW_GAP = 29
     const val RAISED_ROW_Y = 176
 
-    fun cardHeight(widthDp: Int) = Math.round(widthDp * 9f / 16f)
+    // Banners are 16:9.
+    private const val BANNER_RATIO = 9f / 16f
+    fun cardHeight(widthDp: Int) = Math.round(widthDp * BANNER_RATIO)
     fun rowY(index: Int, cardHeight: Int) = FIRST_ROW_Y + (TITLE_TO_CARDS + cardHeight + ROW_GAP) * index
     fun raise(cardHeight: Int) = rowY(1, cardHeight) - RAISED_ROW_Y
 
@@ -40,7 +42,13 @@ internal object TvLayout {
     data class Cell(val app: TvApp, val x: Int, val y: Int, val w: Int, val h: Int)
 
     @Immutable
-    data class Grid(val cells: List<Cell>, val bannerTitleY: Int?, val squareTitleY: Int?, val banners: Int, val squares: Int)
+    data class Grid(
+        val cells: List<Cell>,
+        val bannerTitleY: Int?,
+        val squareTitleY: Int?,
+        val banners: Int,
+        val squares: Int
+    )
 
     fun grid(apps: List<TvApp>): Grid {
         val banners = apps.filter { it.banner != null }

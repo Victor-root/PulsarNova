@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.supernova.launcher.R
 
@@ -42,6 +44,9 @@ private const val SWITCH_MS = 200
 @Composable
 internal fun TvSettingsScreen(state: TvHomeState) {
     val rows = TvSettings.rows(state)
+    // A row can go away under the focus (the one bringing the TV's home back).
+    val last = TvSettings.focusable(rows).lastIndex
+    if (state.settingsIndex > last) SideEffect { state.settingsIndex = last }
     // Each row with its index among the focusable ones (-1 for a heading)
     // and its top.
     val placed = ArrayList<Triple<TvPref, Int, Int>>(rows.size)
@@ -64,7 +69,8 @@ internal fun TvSettingsScreen(state: TvHomeState) {
         TvText(stringResource(R.string.tv_settings_title), Modifier.at(TvLayout.SIDE, 34), style = TvTheme.screenTitle)
         TvText(stringResource(R.string.tv_settings_sub), Modifier.at(TvLayout.SIDE, 68), style = TvTheme.screenSub)
         Box(
-            Modifier.at(LIST_X, LIST_Y).size((TvLayout.STAGE_W - 2 * LIST_X).dp, (TvLayout.STAGE_H - LIST_Y - LIST_BOTTOM).dp)
+            Modifier.at(LIST_X, LIST_Y)
+                .size((TvLayout.STAGE_W - 2 * LIST_X).dp, (TvLayout.STAGE_H - LIST_Y - LIST_BOTTOM).dp)
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
                 .fadeEdges(top = FADE_TOP, bottom = FADE_BOTTOM)
                 .padding(horizontal = LIST_PAD.dp)
@@ -154,7 +160,7 @@ private fun Switch(on: Boolean) {
             }
     ) {
         Box(
-            Modifier.padding(3.dp).offset(x = (20 * knob).dp).size(20.dp)
+            Modifier.padding(3.dp).offset { IntOffset((20 * knob).dp.roundToPx(), 0) }.size(20.dp)
                 .background(Color.White, RoundedCornerShape(10.dp))
         )
     }

@@ -170,7 +170,8 @@ internal fun TvToastLine(state: TvHomeState) {
         ) {
             TvText(
                 last[0]?.text.orEmpty(),
-                Modifier.background(TvTheme.focusFill, RoundedCornerShape(10.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
+                Modifier.background(TvTheme.focusFill, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 style = TvTheme.toast
             )
         }

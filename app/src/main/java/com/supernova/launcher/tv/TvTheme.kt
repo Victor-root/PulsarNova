@@ -1,9 +1,11 @@
+// The TV home's design tokens: colours, sizes and type, as numbers.
+@file:Suppress("MagicNumber")
+
 package com.supernova.launcher.tv
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -24,7 +26,6 @@ internal object TvTheme {
     val text = Color(0xFFF7EFF1)
     val muted = Color(0xFFB9A9AE)
     val accent = Color(0xFFFF5A5F)
-    val accentInk = Color(0xFF1A0A0C)
 
     // A focused row or button: a light pill with dark ink.
     val focusFill = Color(0xFFF4EAEC)
@@ -42,7 +43,6 @@ internal object TvTheme {
     // The logo's gradient, from its top left corner to its bottom right one.
     val logoStart = Color(0xFFFF3B3B)
     val logoEnd = Color(0xFF8B0A1A)
-    val logoBrush: Brush get() = Brush.linearGradient(listOf(logoStart, logoEnd))
 
     // A brisk start and a long, soft landing: every move of the TV home.
     val ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
@@ -97,7 +97,6 @@ internal object TvTheme {
     val prefValue = style(body, SEMIBOLD, 15, 20)
     val methodName = style(body, SEMIBOLD, 17, 22)
     val methodNote = style(body, REGULAR, 13, 18).copy(color = muted)
-    val badge = style(body, SEMIBOLD, 10, 14).copy(letterSpacing = 0.08.em, color = accentInk)
     val stepsTitle = style(display, BOLD, 18, 22)
     val step = style(body, REGULAR, 14, 20).copy(color = muted)
     val status = style(body, SEMIBOLD, 13, 18)

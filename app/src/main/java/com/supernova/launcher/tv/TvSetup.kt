@@ -1,22 +1,26 @@
 package com.supernova.launcher.tv
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
 
-// Becoming the TV's home. Android TV has no screen to pick another home, so
-// the role is given by a shell command, run through one of these ways.
+// Becoming the TV's home. Android TV has no screen to pick another home, and
+// a home the system ships with a higher priority (the TV's own launcher)
+// keeps the Home key even when the role is given away: it has to be paused
+// too. Both take shell commands, run through one of these ways.
 internal class TvSetup(private val context: Context) {
 
     enum class Method(
         @param:StringRes val title: Int,
         @param:StringRes val note: Int,
-        val steps: List<Int>,
-        val recommended: Boolean = false
+        val steps: List<Int>
     ) {
         SHIZUKU(
             R.string.tv_method_shizuku, R.string.tv_method_shizuku_note,
@@ -28,7 +32,17 @@ internal class TvSetup(private val context: Context) {
         )
     }
 
-    var held by mutableStateOf(HomeRole.isHeld(context))
+    // A home app the system ships, by package and name.
+    @Immutable
+    data class Home(val packageName: String, val label: String)
+
+    var held by mutableStateOf(false)
+        private set
+    // The system homes that would keep the Home key from us, and the ones
+    // already paused for us.
+    var overriding by mutableStateOf(emptyList<Home>())
+        private set
+    var paused by mutableStateOf(emptyList<Home>())
         private set
     var busy by mutableStateOf(false)
         private set
@@ -38,11 +52,30 @@ internal class TvSetup(private val context: Context) {
     var errorMethod by mutableStateOf<Method?>(null)
         private set
 
-    fun refresh() {
-        held = HomeRole.isHeld(context)
+    init {
+        refresh()
     }
 
-    // Every step is done once the role is ours, whichever way gave it.
+    fun refresh() {
+        held = HomeRole.defaultHomePackage(context) == context.packageName
+        val pm = context.packageManager
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        overriding = pm.queryIntentActivities(home, 0)
+            .filter { it.priority > 0 && it.activityInfo.packageName != context.packageName }
+            .map { Home(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .distinctBy { it.packageName }
+        paused = pm.queryIntentActivities(home, PackageManager.MATCH_DISABLED_COMPONENTS)
+            .filter {
+                val pkg = it.activityInfo.packageName
+                pkg != context.packageName && runCatching {
+                    pm.getApplicationEnabledSetting(pkg) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+                }.getOrDefault(false)
+            }
+            .map { Home(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .distinctBy { it.packageName }
+    }
+
+    // Every step is done once the Home key is ours, whichever way gave it.
     fun stepsDone(method: Method): Int = if (held) method.steps.size else progress[method] ?: 0
 
     fun reached(method: Method, steps: Int) {
@@ -67,8 +100,14 @@ internal class TvSetup(private val context: Context) {
         refresh()
     }
 
-    companion object {
-        fun command(pkg: String) = "adb shell cmd role add-role-holder android.app.role.HOME $pkg"
-        fun shellCommand(pkg: String) = listOf("cmd", "role", "add-role-holder", "android.app.role.HOME", pkg)
-    }
+    // The role, then a pause for each system home in the way.
+    fun takeOver(): List<List<String>> =
+        listOf(listOf("cmd", "role", "add-role-holder", "android.app.role.HOME", context.packageName)) +
+            overriding.map { listOf("pm", "disable-user", "--user", "0", it.packageName) }
+
+    fun giveBack(): List<List<String>> = paused.map { listOf("pm", "enable", it.packageName) }
+
+    // The same, typed on a computer.
+    fun typed(commands: List<List<String>>): String =
+        commands.joinToString("\n") { "adb shell " + it.joinToString(" ") }
 }

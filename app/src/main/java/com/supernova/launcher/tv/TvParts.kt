@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -20,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -27,22 +27,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import com.supernova.launcher.R
 
@@ -54,10 +51,21 @@ internal fun TvStage(content: @Composable BoxScope.() -> Unit) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(TvTheme.ground)) {
         val scale = minOf(maxWidth.value / TvLayout.STAGE_W, maxHeight.value / TvLayout.STAGE_H)
         CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale)) {
-            Box(Modifier.align(Alignment.Center).requiredSize(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp), content = content)
+            Box(
+                Modifier.align(Alignment.Center).requiredSize(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp),
+                content = content
+            )
         }
     }
 }
+
+// Tells [report] where the focused card is on screen, for the launch
+// animation to grow from it.
+internal fun Modifier.reportBounds(focused: Boolean, report: (android.graphics.Rect) -> Unit): Modifier =
+    if (focused) onGloballyPositioned { report(it.boundsInWindow().toRect()) } else this
+
+private fun androidx.compose.ui.geometry.Rect.toRect() =
+    android.graphics.Rect(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
 
 // Something placed at its spot on the stage.
 internal fun Modifier.at(x: Int, y: Int): Modifier = offset(x.dp, y.dp)
@@ -167,7 +175,13 @@ private fun SeeAllFace() {
     }
 }
 
-internal val textShadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.5f), Offset(0f, 2f), 8f)
+// The mockup's text-shadow on card names: 0 1px 4px at half black.
+private const val TEXT_SHADOW_ALPHA = 0.5f
+private const val TEXT_SHADOW_Y = 2f
+private const val TEXT_SHADOW_BLUR = 8f
+internal val textShadow = androidx.compose.ui.graphics.Shadow(
+    Color.Black.copy(alpha = TEXT_SHADOW_ALPHA), Offset(0f, TEXT_SHADOW_Y), TEXT_SHADOW_BLUR
+)
 
 // A Tabler glyph in a colour.
 @Composable
@@ -193,28 +207,4 @@ internal fun TvRoundButton(res: Int, focused: Boolean, label: String, modifier: 
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) { TvIcon(res, 24.dp, ink) }
-}
-
-// A line of text set as the mockup's CSS sets it: a box as tall as the
-// style's line height, the text centred in it. (Compose keeps a font's own
-// height when the line height asks for less.)
-@Composable
-internal fun TvText(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle,
-    maxLines: Int = 1,
-    overflow: TextOverflow = TextOverflow.Ellipsis
-) {
-    BasicText(
-        text,
-        if (maxLines == 1) modifier.lineBox(style.lineHeight) else modifier,
-        style = style, maxLines = maxLines, overflow = overflow
-    )
-}
-
-private fun Modifier.lineBox(line: TextUnit): Modifier = layout { measurable, constraints ->
-    val height = line.roundToPx()
-    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-    layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
 }

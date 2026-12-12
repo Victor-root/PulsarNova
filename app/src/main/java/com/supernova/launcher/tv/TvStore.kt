@@ -1,11 +1,16 @@
 package com.supernova.launcher.tv
 
 import android.content.Context
+import android.content.SharedPreferences
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 
 // The TV home's settings, favourites, hidden apps and when each app was last
 // opened from it. Each value is Compose state, written through on change.
@@ -15,21 +20,20 @@ internal class TvStore(context: Context) {
     enum class Background { APP, PLAIN }
     enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS }
     enum class OkHold { MENU, MOVE, INFO }
-    enum class Section { FAVOURITES, RECENT, ALL }
+    enum class Section(@param:StringRes val title: Int) {
+        FAVOURITES(R.string.tv_row_favourites),
+        RECENT(R.string.tv_row_recent),
+        ALL(R.string.tv_row_all)
+    }
 
     private val prefs = context.getSharedPreferences("tv_home", Context.MODE_PRIVATE)
     private val openedPrefs = context.getSharedPreferences("tv_home_opened", Context.MODE_PRIVATE)
 
-    var tileSize by mutableStateOf(enumAt(TILE, TileSize.MEDIUM))
-        private set
-    var background by mutableStateOf(enumAt(BACKGROUND, Background.APP))
-        private set
-    var clock by mutableStateOf(prefs.getBoolean(CLOCK, true))
-        private set
-    var optionsKey by mutableStateOf(enumAt(OPTIONS, OptionsKey.MENU))
-        private set
-    var okHold by mutableStateOf(enumAt(OK_HOLD, OkHold.MENU))
-        private set
+    var tileSize by stored(enumAt(TILE, TileSize.MEDIUM)) { putInt(TILE, it.ordinal) }
+    var background by stored(enumAt(BACKGROUND, Background.APP)) { putInt(BACKGROUND, it.ordinal) }
+    var clock by stored(prefs.getBoolean(CLOCK, true)) { putBoolean(CLOCK, it) }
+    var optionsKey by stored(enumAt(OPTIONS, OptionsKey.MENU)) { putInt(OPTIONS, it.ordinal) }
+    var okHold by stored(enumAt(OK_HOLD, OkHold.MENU)) { putInt(OK_HOLD, it.ordinal) }
     var sections by mutableStateOf(
         Section.entries.filter { prefs.getBoolean(SECTION + it.name, true) }.toSet()
     )
@@ -47,30 +51,16 @@ internal class TvStore(context: Context) {
     private inline fun <reified E : Enum<E>> enumAt(key: String, default: E): E =
         enumValues<E>().getOrNull(prefs.getInt(key, default.ordinal)) ?: default
 
-    fun changeTileSize(value: TileSize) {
-        tileSize = value
-        prefs.edit { putInt(TILE, value.ordinal) }
-    }
-
-    fun changeBackground(value: Background) {
-        background = value
-        prefs.edit { putInt(BACKGROUND, value.ordinal) }
-    }
-
-    fun changeClock(value: Boolean) {
-        clock = value
-        prefs.edit { putBoolean(CLOCK, value) }
-    }
-
-    fun changeOptionsKey(value: OptionsKey) {
-        optionsKey = value
-        prefs.edit { putInt(OPTIONS, value.ordinal) }
-    }
-
-    fun changeOkHold(value: OkHold) {
-        okHold = value
-        prefs.edit { putInt(OK_HOLD, value.ordinal) }
-    }
+    // A setting read once, then kept as Compose state and written through.
+    private fun <T> stored(initial: T, save: SharedPreferences.Editor.(T) -> Unit) =
+        object : ReadWriteProperty<Any?, T> {
+            private val state = mutableStateOf(initial)
+            override fun getValue(thisRef: Any?, property: KProperty<*>): T = state.value
+            override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+                state.value = value
+                prefs.edit { save(value) }
+            }
+        }
 
     // False when it would leave the home with no section at all.
     fun setSection(section: Section, shown: Boolean): Boolean {

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 import androidx.core.graphics.scale
 
 // What the background takes from the selected app: two colours from its
@@ -45,7 +46,13 @@ internal object TvArtMaker {
 
     // The logo's colours, for the screens that are not about one app.
     val brand = TvArt(TvTheme.logoStart, TvTheme.logoEnd, null, false)
-    private val neutral = TvArt(Color(0xFF6B5F63), Color(0xFF231C1E), null, false)
+    private const val NEUTRAL_LIGHT = 0xFF6B5F63
+    private const val NEUTRAL_DEEP = 0xFF231C1E
+    private val neutral = TvArt(Color(NEUTRAL_LIGHT), Color(NEUTRAL_DEEP), null, false)
+    // Pixels at least half opaque count; a hue is read at its bucket's middle.
+    private const val OPAQUE_ENOUGH = 0x80
+    private const val BUCKET_MIDDLE = 0.5f
+    private const val HSV_SIZE = 3
 
     fun of(app: TvApp): TvArt {
         val source = (app.banner ?: app.icon).asAndroidBitmap()
@@ -59,12 +66,9 @@ internal object TvArtMaker {
         val small = source.scale(SAMPLE, SAMPLE)
         val weights = FloatArray(HUES)
         val saturation = FloatArray(HUES)
-        val hsv = FloatArray(3)
+        val hsv = FloatArray(HSV_SIZE)
         for (y in 0 until SAMPLE) for (x in 0 until SAMPLE) {
-            val pixel = small.getPixel(x, y)
-            if ((pixel ushr ALPHA_SHIFT) < CHANNEL / 2) continue
-            android.graphics.Color.colorToHSV(pixel, hsv)
-            if (hsv[1] < MIN_SATURATION || hsv[2] < MIN_VALUE) continue
+            if (!colourful(small[x, y], hsv)) continue
             val bucket = (hsv[0] / FULL_TURN * HUES).toInt().coerceIn(0, HUES - 1)
             val weight = hsv[1] * hsv[2]
             weights[bucket] += weight
@@ -73,9 +77,16 @@ internal object TvArtMaker {
         if (small !== source) small.recycle()
         val best = weights.indices.maxBy { weights[it] }
         if (weights[best] == 0f) return null
-        val hue = (best + 0.5f) * FULL_TURN / HUES
+        val hue = (best + BUCKET_MIDDLE) * FULL_TURN / HUES
         val sat = saturation[best] / weights[best]
         return hsv(hue, sat, LIGHT_VALUE) to hsv(hue, sat, DEEP_VALUE)
+    }
+
+    // Opaque enough, not grey and not black; its HSV left in [hsv].
+    private fun colourful(pixel: Int, hsv: FloatArray): Boolean {
+        if ((pixel ushr ALPHA_SHIFT) < OPAQUE_ENOUGH) return false
+        android.graphics.Color.colorToHSV(pixel, hsv)
+        return hsv[1] >= MIN_SATURATION && hsv[2] >= MIN_VALUE
     }
 
     private fun hsv(h: Float, s: Float, v: Float) = Color(android.graphics.Color.HSVToColor(floatArrayOf(h, s, v)))
@@ -111,21 +122,24 @@ internal object TvArtMaker {
         val length = if (horizontal) w else h
         val span = 2 * RADIUS + 1
         for (line in 0 until lines) {
-            val sums = IntArray(4)
+            var alpha = 0
+            var red = 0
+            var green = 0
+            var blue = 0
             fun at(i: Int): Int {
                 val c = i.coerceIn(0, length - 1)
                 return if (horizontal) src[line * w + c] else src[c * w + line]
             }
             fun add(pixel: Int, sign: Int) {
-                sums[0] += sign * (pixel ushr ALPHA_SHIFT and CHANNEL)
-                sums[1] += sign * (pixel ushr RED_SHIFT and CHANNEL)
-                sums[2] += sign * (pixel ushr GREEN_SHIFT and CHANNEL)
-                sums[3] += sign * (pixel and CHANNEL)
+                alpha += sign * (pixel ushr ALPHA_SHIFT and CHANNEL)
+                red += sign * (pixel ushr RED_SHIFT and CHANNEL)
+                green += sign * (pixel ushr GREEN_SHIFT and CHANNEL)
+                blue += sign * (pixel and CHANNEL)
             }
             for (i in -RADIUS..RADIUS) add(at(i), 1)
             for (i in 0 until length) {
-                val value = (sums[0] / span shl ALPHA_SHIFT) or (sums[1] / span shl RED_SHIFT) or
-                    (sums[2] / span shl GREEN_SHIFT) or (sums[3] / span)
+                val value = (alpha / span shl ALPHA_SHIFT) or (red / span shl RED_SHIFT) or
+                    (green / span shl GREEN_SHIFT) or (blue / span)
                 if (horizontal) dst[line * w + i] = value else dst[i * w + line] = value
                 add(at(i + RADIUS + 1), 1)
                 add(at(i - RADIUS), -1)

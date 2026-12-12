@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.supernova.launcher.R
@@ -55,15 +54,24 @@ internal fun TvSetupScreen(state: TvHomeState, setup: TvSetup) {
             }
             if (method == TvSetup.Method.COMPUTER) {
                 TvText(
-                    TvSetup.command(LocalContext.current.packageName),
+                    setup.typed(setup.takeOver()),
                     Modifier.padding(top = 10.dp).fillMaxWidth()
                         .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     style = TvTheme.command, maxLines = Int.MAX_VALUE
                 )
             }
+            if (!setup.held && setup.overriding.isNotEmpty()) {
+                TvText(
+                    stringResource(R.string.tv_setup_pause_note, setup.overriding.joinToString { it.label }),
+                    Modifier.padding(top = 10.dp), style = TvTheme.methodNote, maxLines = Int.MAX_VALUE
+                )
+            }
             setup.error?.takeIf { setup.errorMethod == method }?.let {
-                TvText(it, Modifier.padding(top = 10.dp), style = TvTheme.step.copy(color = TvTheme.accent), maxLines = Int.MAX_VALUE)
+                TvText(
+                    it, Modifier.padding(top = 10.dp),
+                    style = TvTheme.step.copy(color = TvTheme.accent), maxLines = Int.MAX_VALUE
+                )
             }
         }
     }
@@ -106,17 +114,7 @@ private fun MethodCard(method: TvSetup.Method, focused: Boolean) {
             .background(fill, RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TvText(stringResource(method.title), style = TvTheme.methodName.copy(color = ink))
-            if (method.recommended) {
-                Spacer(Modifier.width(10.dp))
-                TvText(
-                    stringResource(R.string.tv_recommended).uppercase(),
-                    Modifier.background(TvTheme.accent, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-                    style = TvTheme.badge
-                )
-            }
-        }
+        TvText(stringResource(method.title), style = TvTheme.methodName.copy(color = ink))
         TvText(
             stringResource(method.note), Modifier.padding(top = 4.dp),
             style = TvTheme.methodNote.copy(color = noteInk), maxLines = Int.MAX_VALUE
@@ -135,6 +133,9 @@ private fun Step(text: String, done: Boolean) {
             contentAlignment = Alignment.Center
         ) { TvIcon(R.drawable.ic_tv_check, 14.dp, TvTheme.goodInk.copy(alpha = tick)) }
         Spacer(Modifier.width(12.dp))
-        TvText(text, style = TvTheme.step.copy(color = if (done) TvTheme.text else TvTheme.muted), maxLines = Int.MAX_VALUE)
+        TvText(
+            text, style = TvTheme.step.copy(color = if (done) TvTheme.text else TvTheme.muted),
+            maxLines = Int.MAX_VALUE
+        )
     }
 }

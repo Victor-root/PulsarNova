@@ -29,7 +29,7 @@ android {
         applicationId = "fr.vroot.pulsarnova"
         minSdk = 28
         targetSdk = 36
-        versionCode = 61
+        versionCode = 62
         versionName = "v0.3.3"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
@@ -185,6 +185,7 @@ detekt {
     // found on 2026-09-24 parked in the baseline so only new findings fail.
     // Refresh with :app:detektBaseline.
     buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt.yml"))
     baseline = file("detekt-baseline.xml")
 }
 

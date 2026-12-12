@@ -21,35 +21,37 @@ internal object TvShizuku {
 
     private const val REQUEST = 7301
     private const val BIND_TIMEOUT_MS = 15_000L
-    private val method = TvSetup.Method.SHIZUKU
-
+    // Runs [commands] one after the other; [reached] hears each step done
+    // (1: Shizuku answers, 2: it lets us in, 3: the commands ran). Returns
+    // what went wrong, or null.
     @Suppress("TooGenericExceptionCaught", "ReturnCount")
-    suspend fun run(context: Context, setup: TvSetup) {
-        if (!Shizuku.pingBinder()) {
-            setup.fail(method, context.getString(R.string.tv_shizuku_not_running))
-            return
-        }
-        setup.reached(method, 1)
-        if (Shizuku.isPreV11()) {
-            setup.fail(method, context.getString(R.string.tv_shizuku_too_old))
-            return
-        }
+    suspend fun run(context: Context, commands: List<List<String>>, reached: (Int) -> Unit): String? {
+        if (!Shizuku.pingBinder()) return context.getString(R.string.tv_shizuku_not_running)
+        reached(1)
+        if (Shizuku.isPreV11()) return context.getString(R.string.tv_shizuku_too_old)
         if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED && !askPermission()) {
-            setup.fail(method, context.getString(R.string.tv_shizuku_refused))
-            return
+            return context.getString(R.string.tv_shizuku_refused)
         }
-        setup.reached(method, 2)
-        try {
-            val result = withShell(context) { it.run(TvSetup.shellCommand(context.packageName).toTypedArray()) }
-            if (result.substringBefore('\n').trim() != "0") {
-                setup.fail(method, context.getString(R.string.tv_setup_failed, result.substringAfter('\n').trim()))
+        reached(2)
+        return try {
+            val failure = withShell(context) { shell ->
+                commands.firstNotNullOfOrNull { command ->
+                    val result = shell.run(command.toTypedArray())
+                    result.substringAfter('\n').trim().takeIf { result.substringBefore('\n').trim() != "0" }
+                }
+            }
+            if (failure == null) {
+                reached(STEPS)
+                null
             } else {
-                setup.reached(method, method.steps.size)
+                context.getString(R.string.tv_setup_failed, failure)
             }
         } catch (e: Exception) {
-            setup.fail(method, context.getString(R.string.tv_setup_failed, e.message ?: e.javaClass.simpleName))
+            context.getString(R.string.tv_setup_failed, e.message ?: e.javaClass.simpleName)
         }
     }
+
+    private const val STEPS = 3
 
     private suspend fun askPermission(): Boolean = suspendCancellableCoroutine { continuation ->
         val listener = object : Shizuku.OnRequestPermissionResultListener {
@@ -64,12 +66,16 @@ internal object TvShizuku {
         Shizuku.requestPermission(REQUEST)
     }
 
+    // A new version of the app gets a new shell process from Shizuku.
+    private fun versionCode(context: Context): Int =
+        PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0)).toInt()
+
     private suspend fun <T> withShell(context: Context, block: (ITvShell) -> T): T {
         val args = Shizuku.UserServiceArgs(ComponentName(context.packageName, TvShellService::class.java.name))
             .daemon(false)
             .processNameSuffix("shell")
             .debuggable(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
-            .version(PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0)).toInt())
+            .version(versionCode(context))
         var connection: ServiceConnection? = null
         try {
             val shell = withTimeout(BIND_TIMEOUT_MS) {

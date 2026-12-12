@@ -1,5 +1,6 @@
 package com.supernova.launcher.tv
 
+import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -9,11 +10,11 @@ import android.os.Bundle
 import android.os.UserHandle
 import android.provider.Settings
 import android.view.KeyEvent
-import android.view.ViewConfiguration
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -21,9 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.supernova.launcher.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,9 +41,7 @@ class TvActivity : ComponentActivity() {
     private var focusBounds: android.graphics.Rect? = null
     private var loadJob: Job? = null
 
-    // OK: pressed, and whether holding it already did its action.
-    private var okDown = false
-    private var okHeld = false
+    private lateinit var keys: TvKeys
 
     private val packageCallback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
@@ -53,55 +50,67 @@ class TvActivity : ComponentActivity() {
         }
         override fun onPackageAdded(packageName: String, user: UserHandle) = reload()
         override fun onPackageChanged(packageName: String, user: UserHandle) = reload()
-        override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
-        override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
+        override fun onPackagesAvailable(packages: Array<out String>, user: UserHandle, replacing: Boolean) =
+            reload()
+        override fun onPackagesUnavailable(packages: Array<out String>, user: UserHandle, replacing: Boolean) =
+            reload()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = TvStore(this)
-        state = TvHomeState(store, host)
         setup = TvSetup(this)
+        state = TvHomeState(store, setup, host)
+        keys = TvKeys(state, ::runSetup)
         getSystemService(LauncherApps::class.java).registerCallback(packageCallback)
         reload()
-        setContent {
-            val focused = state.focusedApp
-            LaunchedEffect(focused) { focused?.let(::prepareArt) }
-            val branded = state.screen == TvScreen.SETTINGS || state.screen == TvScreen.SETUP
-            val wanted = if (branded) TvArtMaker.brand else focused?.let { arts[it.packageName] }
-            // The background keeps the last app's art while the next one is
-            // made, or while the focus is on something else than an app.
-            var art by remember { mutableStateOf<TvArt?>(null) }
-            LaunchedEffect(wanted) { if (wanted != null) art = wanted }
-            val glow = (focused?.let { arts[it.packageName] } ?: art)?.light ?: TvTheme.accent
-            LaunchedEffect(Unit) {
-                // The rows change under the focus (an app opened, hidden,
-                // installed): the focus stays with its app.
-                snapshotFlow { state.rows }.collect { state.follow() }
-            }
-            TvStage {
-                TvBackdrop(art, store.background == TvStore.Background.PLAIN && !branded)
-                Crossfade(state.screen, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
-                    when (screen) {
-                        TvScreen.HOME -> TvHomeScreen(state, glow) { focusBounds = it }
-                        TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
-                        TvScreen.SETTINGS -> TvSettingsScreen(state)
-                        TvScreen.SETUP -> TvSetupScreen(state, setup)
-                    }
+        setContent { Home() }
+    }
+
+    @Composable
+    private fun Home() {
+        val focused = state.focusedApp
+        val branded = state.screen == TvScreen.SETTINGS || state.screen == TvScreen.SETUP
+        val art = rememberArt(focused, branded)
+        val glow = (focused?.let { arts[it.packageName] } ?: art)?.light ?: TvTheme.accent
+        LaunchedEffect(Unit) {
+            // The rows change under the focus (an app opened, hidden,
+            // installed): the focus stays with its app.
+            snapshotFlow { state.rows }.collect { state.follow() }
+        }
+        TvStage {
+            TvBackdrop(art, store.background == TvStore.Background.PLAIN && !branded)
+            Crossfade(state.screen, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
+                when (screen) {
+                    TvScreen.HOME -> TvHomeScreen(state, glow) { focusBounds = it }
+                    TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
+                    TvScreen.SETTINGS -> TvSettingsScreen(state)
+                    TvScreen.SETUP -> TvSetupScreen(state, setup)
                 }
-                TvMenu(state)
-                TvToastLine(state)
             }
-            LaunchedEffect(state.screen) {
-                if (state.screen == TvScreen.SETUP) {
-                    // The role can be given from a computer at any time.
-                    while (true) {
-                        setup.refresh()
-                        delay(SETUP_POLL_MS)
-                    }
+            TvMenu(state)
+            TvToastLine(state)
+        }
+        LaunchedEffect(state.screen) {
+            if (state.screen == TvScreen.SETUP) {
+                // The role can be given from a computer at any time.
+                while (true) {
+                    setup.refresh()
+                    delay(SETUP_POLL_MS)
                 }
             }
         }
+    }
+
+    // The background keeps the last app's art while the next one is made,
+    // or while the focus is on something else than an app.
+    @Composable
+    private fun rememberArt(focused: TvApp?, branded: Boolean): TvArt? {
+        LaunchedEffect(focused) { focused?.let(::prepareArt) }
+        val wanted = if (branded) TvArtMaker.brand else focused?.let { arts[it.packageName] }
+        var art by remember { mutableStateOf<TvArt?>(null) }
+        LaunchedEffect(wanted) { if (wanted != null) art = wanted }
+        return art
     }
 
     private fun prepareArt(app: TvApp) {
@@ -129,10 +138,10 @@ class TvActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Home pressed while the home is already in front: back to its start.
-        if (intent.hasCategory(Intent.CATEGORY_HOME) && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            state.reset()
-        }
+        // The Home key, from an app or from the home's own screens: back to
+        // the start of the home. (Android pauses the activity before handing
+        // it the intent, so it can't tell the two apart anyway.)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) state.reset()
     }
 
     override fun onDestroy() {
@@ -140,76 +149,17 @@ class TvActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    @Suppress("CyclomaticComplexMethod", "ReturnCount")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val down = event.action == KeyEvent.ACTION_DOWN
-        if (state.typing) {
-            when (event.keyCode) {
-                KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                    if (!down) state.stopTyping(toGrid = event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN)
-                    return true
-                }
-                KeyEvent.KEYCODE_DPAD_UP -> return true
-            }
-            return super.dispatchKeyEvent(event)
-        }
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (down) arrow(-1, 0)
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (down) arrow(1, 0)
-            KeyEvent.KEYCODE_DPAD_UP -> if (down) arrow(0, -1)
-            KeyEvent.KEYCODE_DPAD_DOWN -> if (down) arrow(0, 1)
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
-            KeyEvent.KEYCODE_BUTTON_A -> ok(event)
-            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B -> if (!down) back()
-            KeyEvent.KEYCODE_MENU -> if (!down) state.optionsKey()
-            else -> return super.dispatchKeyEvent(event)
-        }
-        return true
-    }
-
-    private fun arrow(dx: Int, dy: Int) {
-        when (state.screen) {
-            TvScreen.SETTINGS -> if (state.menuApp == null) TvSettings.move(state, dx, dy) else state.move(dx, dy)
-            TvScreen.SETUP -> if (dy != 0) {
-                state.setupIndex = (state.setupIndex + dy).coerceIn(0, TvSetup.Method.entries.lastIndex)
-            }
-            else -> state.move(dx, dy)
-        }
-    }
-
-    private fun ok(event: KeyEvent) {
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            if (event.repeatCount == 0) {
-                okDown = true
-                okHeld = false
-            } else if (okDown && !okHeld && event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()) {
-                okHeld = true
-                state.hold()
-            }
-            return
-        }
-        if (okDown && !okHeld) activate()
-        okDown = false
-    }
-
-    private fun activate() {
-        when {
-            state.menuApp != null -> state.activate()
-            state.screen == TvScreen.SETTINGS -> TvSettings.activate(state)
-            state.screen == TvScreen.SETUP -> runSetup(TvSetup.Method.entries[state.setupIndex])
-            else -> state.activate()
-        }
-    }
-
-    private fun back() {
-        state.back()
-    }
+    // The remote's keys go to the home before any view. (Lint takes the
+    // super call for one into androidx.core's restricted API.)
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = keys.handle(event) || super.dispatchKeyEvent(event)
 
     private fun runSetup(method: TvSetup.Method) {
         if (method == TvSetup.Method.COMPUTER || setup.held || !setup.begin()) return
         lifecycleScope.launch {
             try {
-                TvShizuku.run(this@TvActivity, setup)
+                TvShizuku.run(this@TvActivity, setup.takeOver()) { setup.reached(method, it) }
+                    ?.let { setup.fail(method, it) }
             } finally {
                 setup.end()
             }
@@ -219,35 +169,54 @@ class TvActivity : ComponentActivity() {
     // What the home asks of the activity: starting apps and system screens,
     // and the short messages.
     private val host = object : TvHost {
+        // Wakes the system home paused for us, with Shizuku; without it, says
+        // what to type on a computer.
+        override fun restoreHome() {
+            val commands = setup.giveBack()
+            if (commands.isEmpty() || !setup.begin()) return
+            lifecycleScope.launch {
+                try {
+                    if (TvShizuku.run(this@TvActivity, commands) {} != null) {
+                        state.say(getString(R.string.tv_toast_restore_with_computer, setup.typed(commands)))
+                    }
+                } finally {
+                    setup.end()
+                }
+            }
+        }
+
         override fun launch(app: TvApp) {
             val bounds = focusBounds
             val options = bounds?.let {
                 ActivityOptions.makeScaleUpAnimation(window.decorView, it.left, it.top, it.width(), it.height())
             }
-            try {
-                startActivity(app.launchIntent, options?.toBundle())
+            if (start(app.launchIntent, app, options?.toBundle())) {
                 store.markOpened(app.packageName, System.currentTimeMillis())
-            } catch (e: ActivityNotFoundException) {
-                state.say(getString(R.string.tv_toast_cant_open, app.label))
-            } catch (e: SecurityException) {
-                state.say(getString(R.string.tv_toast_cant_open, app.label))
             }
         }
 
         override fun showInfo(app: TvApp) {
-            start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)), app)
+            start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri(app)), app)
         }
 
         override fun uninstall(app: TvApp) {
-            start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)), app)
+            start(Intent(Intent.ACTION_DELETE, packageUri(app)), app)
         }
 
-        private fun start(intent: Intent, app: TvApp) {
-            try {
-                startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (e: ActivityNotFoundException) {
-                state.say(getString(R.string.tv_toast_cant_open, app.label))
+        private fun packageUri(app: TvApp) = Uri.fromParts("package", app.packageName, null)
+
+        // False, and a line saying so, when the app or screen can't open.
+        private fun start(intent: Intent, app: TvApp, options: Bundle? = null): Boolean {
+            val opened = try {
+                startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
+                true
+            } catch (ignored: ActivityNotFoundException) {
+                false
+            } catch (ignored: SecurityException) {
+                false
             }
+            if (!opened) state.say(getString(R.string.tv_toast_cant_open, app.label))
+            return opened
         }
 
         override fun message(kind: TvMessage, app: TvApp?) {

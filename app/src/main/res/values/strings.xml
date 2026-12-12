@@ -1335,6 +1335,7 @@
     </plurals>
     <!-- %1$s is a relative time from Android: "2 hr. ago", "yesterday". -->
     <string name="tv_opened">opened %1$s</string>
+    <string name="tv_opened_now">opened just now</string>
     <string name="tv_never_opened">not opened from here yet</string>
     <!-- An app's version, as "v2.0.1". -->
     <string name="tv_version">v%1$s</string>
@@ -1406,19 +1407,22 @@
     <string name="tv_setup_title">Set as home</string>
     <string name="tv_setup_not_yet">PulsarNova is not the home yet</string>
     <string name="tv_setup_done">PulsarNova is the default home</string>
-    <string name="tv_recommended">Recommended</string>
     <string name="tv_method_shizuku">Shizuku</string>
     <string name="tv_method_shizuku_note">If Shizuku is already running on the TV, one permission is enough.</string>
     <string name="tv_step_shizuku_start">Start Shizuku</string>
     <string name="tv_step_shizuku_allow">Allow PulsarNova in Shizuku</string>
-    <string name="tv_step_role">The home role is given to it</string>
+    <string name="tv_step_role">PulsarNova takes the Home button</string>
     <string name="tv_method_computer">From a computer</string>
-    <string name="tv_method_computer_note">A single ADB command, nothing else to install.</string>
+    <string name="tv_method_computer_note">A few ADB commands, nothing else to install.</string>
     <string name="tv_step_debugging">Turn on network debugging</string>
     <string name="tv_step_connect_computer">Connect to the TV with adb</string>
-    <string name="tv_step_command">Run the command below</string>
+    <string name="tv_step_command">Run the commands below</string>
     <string name="tv_shizuku_not_running">Shizuku isn\'t running. Start it, then try again.</string>
     <string name="tv_shizuku_too_old">This version of Shizuku is too old. Update it, then try again.</string>
     <string name="tv_shizuku_refused">Shizuku didn\'t allow PulsarNova.</string>
     <string name="tv_setup_failed">It didn\'t work: %1$s</string>
+    <string name="tv_setup_pause_note">The TV\'s own home (%1$s) will be paused: it stays installed and can come back from the settings.</string>
+    <string name="tv_pref_restore_home">Bring back the TV\'s home</string>
+    <string name="tv_pref_restore_home_note">Wakes the home paused for PulsarNova, with Shizuku</string>
+    <string name="tv_toast_restore_with_computer">Shizuku isn\'t available. From a computer: %1$s</string>
 </resources>

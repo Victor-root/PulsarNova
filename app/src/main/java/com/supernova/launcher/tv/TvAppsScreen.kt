@@ -32,9 +32,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -85,10 +82,7 @@ internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
                     key(cell.app.packageName) {
                         TvCard(
                             cell.app, cell.w, cell.h, focused, glow,
-                            Modifier.at(cell.x, cell.y).then(
-                                if (focused) Modifier.onGloballyPositioned { onFocusBounds(it.boundsInWindow().toRect()) }
-                                else Modifier
-                            )
+                            Modifier.at(cell.x, cell.y).reportBounds(focused, onFocusBounds)
                         )
                     }
                 }
@@ -141,14 +135,12 @@ private fun SearchField(state: TvHomeState, modifier: Modifier) {
     val ink by animateColorAsState(if (focused) Color(0xFF111111) else TvTheme.muted, label = "searchInk")
     val requester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    val focusManager = LocalFocusManager.current
+    // The field exists only while typing: once gone, Android ends the input
+    // and closes the keyboard, which TV keyboards don't always do otherwise.
     LaunchedEffect(state.typing) {
         if (state.typing) {
             requester.requestFocus()
             keyboard?.show()
-        } else {
-            keyboard?.hide()
-            focusManager.clearFocus()
         }
     }
     Row(
@@ -167,13 +159,13 @@ private fun SearchField(state: TvHomeState, modifier: Modifier) {
         TvIcon(R.drawable.ic_tv_search, 24.dp, ink)
         Spacer(Modifier.width(10.dp))
         Box(Modifier.width(SEARCH_TEXT_W.dp)) {
-            if (state.query.isEmpty()) {
+            if (state.query.isEmpty() || !state.typing) {
                 TvText(
-                    stringResource(R.string.tv_search_hint), style = TvTheme.search.copy(color = ink),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                    state.query.ifEmpty { stringResource(R.string.tv_search_hint) },
+                    style = TvTheme.search.copy(color = ink), maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            BasicTextField(
+            if (state.typing) BasicTextField(
                 value = state.query,
                 onValueChange = { state.query = it },
                 singleLine = true,
