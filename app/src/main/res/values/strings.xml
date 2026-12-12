@@ -1375,7 +1375,7 @@
     <string name="tv_settings_title">Home settings</string>
     <string name="tv_settings_sub">Everything is set here, nothing is fixed</string>
     <string name="tv_pref_display">Display</string>
-    <string name="tv_pref_tile_size">Tile size</string>
+    <string name="tv_pref_tile_size">App tile size</string>
     <string name="tv_pref_tile_size_note">Extra small 124 × 70 dp, small 144 × 81, medium 176 × 99, large 208 × 117</string>
     <string name="tv_size_xsmall">Extra small</string>
     <string name="tv_size_small">Small</string>

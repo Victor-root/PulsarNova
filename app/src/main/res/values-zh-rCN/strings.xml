@@ -1145,7 +1145,7 @@
     <string name="tv_settings_title">主屏幕设置</string>
     <string name="tv_settings_sub">一切都可在这里设置，没有固定不变的</string>
     <string name="tv_pref_display">显示</string>
-    <string name="tv_pref_tile_size">磁贴大小</string>
+    <string name="tv_pref_tile_size">应用磁贴大小</string>
     <string name="tv_pref_tile_size_note">特小 124 × 70 dp，小 144 × 81，中 176 × 99，大 208 × 117</string>
     <string name="tv_size_xsmall">特小</string>
     <string name="tv_size_small">小</string>

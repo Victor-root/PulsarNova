@@ -1197,7 +1197,7 @@
     <string name="tv_settings_title">Ajustes del inicio</string>
     <string name="tv_settings_sub">Todo se ajusta aquí, nada es fijo</string>
     <string name="tv_pref_display">Pantalla</string>
-    <string name="tv_pref_tile_size">Tamaño de los mosaicos</string>
+    <string name="tv_pref_tile_size">Tamaño de los mosaicos de apps</string>
     <string name="tv_pref_tile_size_note">Muy pequeño 124 × 70 dp, pequeño 144 × 81, mediano 176 × 99, grande 208 × 117</string>
     <string name="tv_size_xsmall">Muy pequeño</string>
     <string name="tv_size_small">Pequeño</string>

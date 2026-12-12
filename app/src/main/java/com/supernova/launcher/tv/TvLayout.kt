@@ -23,11 +23,11 @@ internal object TvLayout {
     private const val BANNER_RATIO = 9f / 16f
     fun cardHeight(widthDp: Int) = Math.round(widthDp * BANNER_RATIO)
 
-    // A row of posters only stands taller than a row of banners; a program's
-    // card keeps its picture's shape.
-    private const val POSTER_ROW = 1.45f
-    fun rowHeight(row: TvRow, cardHeight: Int) =
-        if (row.hasPrograms && row.programs.none { it.wide }) Math.round(cardHeight * POSTER_ROW) else cardHeight
+    // The tile size is the apps' (banners and tiles). What apps publish, films
+    // and episodes, keeps the Android 8 TV home's card height whatever it is:
+    // 121 dp, a poster 81 dp wide and a 16:9 picture 215.
+    private const val PROGRAM_ROW = 121
+    fun rowHeight(row: TvRow, cardHeight: Int) = if (row.hasPrograms) PROGRAM_ROW else cardHeight
     fun programWidth(program: TvProgram, height: Int) = Math.round(height * program.ratio)
 
     // Each row's top, from the rows' heights.

@@ -1197,7 +1197,7 @@
     <string name="tv_settings_title">Configurações do início</string>
     <string name="tv_settings_sub">Tudo se ajusta aqui, nada é fixo</string>
     <string name="tv_pref_display">Exibição</string>
-    <string name="tv_pref_tile_size">Tamanho dos blocos</string>
+    <string name="tv_pref_tile_size">Tamanho dos blocos de apps</string>
     <string name="tv_pref_tile_size_note">Muito pequeno 124 × 70 dp, pequeno 144 × 81, médio 176 × 99, grande 208 × 117</string>
     <string name="tv_size_xsmall">Muito pequeno</string>
     <string name="tv_size_small">Pequeno</string>

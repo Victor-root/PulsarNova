@@ -1255,7 +1255,7 @@
     <string name="tv_settings_title">Réglages de l\'accueil</string>
     <string name="tv_settings_sub">Tout se règle ici, rien n\'est figé</string>
     <string name="tv_pref_display">Affichage</string>
-    <string name="tv_pref_tile_size">Taille des tuiles</string>
+    <string name="tv_pref_tile_size">Taille des tuiles d\'applis</string>
     <string name="tv_pref_tile_size_note">Très petite 124 × 70 dp, petite 144 × 81, moyenne 176 × 99, grande 208 × 117</string>
     <string name="tv_size_xsmall">Très petite</string>
     <string name="tv_size_small">Petite</string>

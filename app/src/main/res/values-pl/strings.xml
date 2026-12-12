@@ -1223,7 +1223,7 @@
     <string name="tv_settings_title">Ustawienia ekranu głównego</string>
     <string name="tv_settings_sub">Tu ustawisz wszystko, nic nie jest na stałe</string>
     <string name="tv_pref_display">Wygląd</string>
-    <string name="tv_pref_tile_size">Rozmiar kafelków</string>
+    <string name="tv_pref_tile_size">Rozmiar kafelków aplikacji</string>
     <string name="tv_pref_tile_size_note">Bardzo mały 124 × 70 dp, mały 144 × 81, średni 176 × 99, duży 208 × 117</string>
     <string name="tv_size_xsmall">Bardzo mały</string>
     <string name="tv_size_small">Mały</string>

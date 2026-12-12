@@ -1223,7 +1223,7 @@
     <string name="tv_settings_title">Настройки главного экрана</string>
     <string name="tv_settings_sub">Здесь настраивается всё, ничего не зафиксировано</string>
     <string name="tv_pref_display">Вид</string>
-    <string name="tv_pref_tile_size">Размер плиток</string>
+    <string name="tv_pref_tile_size">Размер плиток приложений</string>
     <string name="tv_pref_tile_size_note">Очень маленький 124 × 70 dp, маленький 144 × 81, средний 176 × 99, большой 208 × 117</string>
     <string name="tv_size_xsmall">Очень маленький</string>
     <string name="tv_size_small">Маленький</string>

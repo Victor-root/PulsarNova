@@ -1171,7 +1171,7 @@
     <string name="tv_settings_title">Einstellungen der Startseite</string>
     <string name="tv_settings_sub">Alles lässt sich hier einstellen, nichts ist fest</string>
     <string name="tv_pref_display">Anzeige</string>
-    <string name="tv_pref_tile_size">Kachelgröße</string>
+    <string name="tv_pref_tile_size">Größe der App-Kacheln</string>
     <string name="tv_pref_tile_size_note">Sehr klein 124 × 70 dp, klein 144 × 81, mittel 176 × 99, groß 208 × 117</string>
     <string name="tv_size_xsmall">Sehr klein</string>
     <string name="tv_size_small">Klein</string>
