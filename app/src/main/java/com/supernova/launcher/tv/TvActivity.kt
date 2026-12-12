@@ -14,6 +14,7 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
@@ -74,6 +75,10 @@ class TvActivity : ComponentActivity() {
         setup = TvSetup(this)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
+        // From Android 16 the Back key reaches the app only as a back gesture,
+        // not as a key event: on a home, it steps back inside the home and
+        // never leaves it.
+        onBackPressedDispatcher.addCallback(this) { state.back() }
         posters = TvPosters(this, lifecycleScope) { store.webImages }
         arts = TvArts(lifecycleScope, posters)
         getSystemService(LauncherApps::class.java).registerCallback(packageCallback)
