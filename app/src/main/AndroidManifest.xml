@@ -41,6 +41,9 @@
          settings rows, in-card grant buttons) - never at startup.
          READ_CALENDAR backs the upcoming-events card. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- TV home: the rows video apps publish for the TV's home (new episodes,
+         continue watching). Runtime-gated, asked for from the TV settings. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
     <queries>
         <intent>
