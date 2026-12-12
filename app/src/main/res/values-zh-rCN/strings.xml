@@ -511,6 +511,10 @@
     <string name="group_folders_header">文件夹</string>
     <string name="group_empty">空</string>
     <string name="picker_tab_apps">应用</string>
+    <string name="long_press_delay">长按延迟</string>
+    <string name="long_press_delay_system">系统默认</string>
+    <string name="long_press_delay_value">%1$d 毫秒</string>
+    <string name="long_press_delay_note">在主屏幕、应用抽屉和文件夹中，按住多久才算长按。</string>
     <string name="swipe_down_haptic">下滑时的触感反馈</string>
     <string name="swipe_down_haptic_summary">下滑打开通知栏时轻微振动一下</string>
     <string name="picker_tab_shortcuts">快捷方式</string>

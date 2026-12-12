@@ -295,6 +295,8 @@ object SettingsCatalogue {
 
     // A stored colour's curated entry; one not in the list reads as Default.
     private const val ANDROID_16 = 36
+    private const val LONG_PRESS_SLIDER_MAX_MS = 1000
+    private const val LONG_PRESS_SLIDER_STEP_MS = 50
 
     // The reasons rows on other pages are greyed (SettingItem.blockedWhen).
     private val animationsOff: (LauncherPrefs) -> Int? = {
@@ -1878,6 +1880,17 @@ object SettingsCatalogue {
                     com.supernova.launcher.ui.PermissionPrompts.gesturesNeedAccessibility(it) &&
                         !com.supernova.launcher.SupernovaAccessibilityService.isEnabled(context)
                 },
+                SettingItem.Slider(
+                    R.string.long_press_delay,
+                    min = 0, max = LONG_PRESS_SLIDER_MAX_MS, step = LONG_PRESS_SLIDER_STEP_MS,
+                    get = { it.longPressDelayMs },
+                    set = { viewModel.set(Pref.longPressDelayMs, it) },
+                    display = {
+                        if (it == 0) context.getString(R.string.long_press_delay_system)
+                        else context.getString(R.string.long_press_delay_value, it)
+                    },
+                    note = { context.getString(R.string.long_press_delay_note) }
+                ),
                 SettingItem.Header(R.string.group_one_finger),
                 rows.gestureRow(Gesture.SWIPE_UP),
                 rows.gestureRow(Gesture.SWIPE_DOWN),

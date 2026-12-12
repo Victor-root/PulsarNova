@@ -310,6 +310,9 @@ data class LauncherPrefs(
     // Expand notifications option (the gear by Swipe down): a tick as
     // a swipe down pulls the shade. On by default.
     val swipeDownHaptic: Boolean = true,
+    // How long a press is held to count as a long press, in ms; 0 follows
+    // the system's touch and hold delay.
+    val longPressDelayMs: Int = 0,
     // Fast-scroller active-letter color; "" follows the drawer accent.
     val drawerScrubberColor: String = "",
     // The buttons inside the drawer search field (comma-joined

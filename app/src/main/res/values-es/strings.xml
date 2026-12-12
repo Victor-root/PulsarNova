@@ -541,6 +541,10 @@
     <string name="group_folders_header">Carpetas</string>
     <string name="group_empty">Sin contenido</string>
     <string name="picker_tab_apps">Apps</string>
+    <string name="long_press_delay">Retardo de pulsación larga</string>
+    <string name="long_press_delay_system">Predeterminado del sistema</string>
+    <string name="long_press_delay_value">%1$d ms</string>
+    <string name="long_press_delay_note">Cuánto se mantiene pulsado antes de contar como pulsación larga, en la pantalla de inicio, el cajón y las carpetas.</string>
     <string name="swipe_down_haptic">Respuesta táctil al deslizar hacia abajo</string>
     <string name="swipe_down_haptic_summary">Una vibración breve cuando se abren las notificaciones al deslizar hacia abajo</string>
     <string name="picker_tab_shortcuts">Accesos directos</string>

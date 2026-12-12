@@ -63,7 +63,7 @@ class IndicatorTaps(
         page = indicator.pageAt(ev.x - location[0], ev.y - location[1])
         if (page < 0) return false
         held = MotionEvent.obtain(ev)
-        indicator.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
+        indicator.postDelayed(longPress, LongPressDelay.timeoutMs())
         return true
     }
 

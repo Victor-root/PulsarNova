@@ -556,6 +556,10 @@
     <string name="group_folders_header">Папки</string>
     <string name="group_empty">Пусто</string>
     <string name="picker_tab_apps">Приложения</string>
+    <string name="long_press_delay">Задержка долгого нажатия</string>
+    <string name="long_press_delay_system">По умолчанию в системе</string>
+    <string name="long_press_delay_value">%1$d мс</string>
+    <string name="long_press_delay_note">Как долго удерживать нажатие, чтобы оно считалось долгим, на главном экране, в списке приложений и в папках.</string>
     <string name="swipe_down_haptic">Виброотклик при свайпе вниз</string>
     <string name="swipe_down_haptic_summary">Лёгкая вибрация, когда свайп вниз открывает уведомления</string>
     <string name="picker_tab_shortcuts">Ярлыки</string>

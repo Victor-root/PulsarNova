@@ -553,6 +553,10 @@
     <string name="group_folders_header">Dossiers</string>
     <string name="group_empty">Vide</string>
     <string name="picker_tab_apps">Applis</string>
+    <string name="long_press_delay">Délai d’appui long</string>
+    <string name="long_press_delay_system">Par défaut du système</string>
+    <string name="long_press_delay_value">%1$d ms</string>
+    <string name="long_press_delay_note">Durée d’un appui avant qu’il compte comme un appui long, sur l’accueil, le tiroir et les dossiers.</string>
     <string name="swipe_down_haptic">Retour haptique au balayage vers le bas</string>
     <string name="swipe_down_haptic_summary">Une vibration lorsque le balayage vers le bas ouvre les notifications</string>
     <string name="picker_tab_shortcuts">Raccourcis</string>

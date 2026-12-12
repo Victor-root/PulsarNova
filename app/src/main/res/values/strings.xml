@@ -586,6 +586,10 @@
     <string name="group_folders_header">Folders</string>
     <string name="group_empty">Empty</string>
     <string name="picker_tab_apps">Apps</string>
+    <string name="long_press_delay">Touch and hold delay</string>
+    <string name="long_press_delay_system">System default</string>
+    <string name="long_press_delay_value">%1$d ms</string>
+    <string name="long_press_delay_note">How long a press is held before it counts as a long press, on the home screen, the drawer and folders.</string>
     <string name="swipe_down_haptic">Haptic feedback on swipe down</string>
     <string name="swipe_down_haptic_summary">A tick as swiping down opens the notifications</string>
     <string name="picker_tab_shortcuts">Shortcuts</string>

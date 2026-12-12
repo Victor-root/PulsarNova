@@ -304,6 +304,7 @@ class LiveDragController(
     // The drag grid on the hovered page: sparkles on the cell corners around
     // the finger, and an outline on the cells the drop would take.
     private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
+    private val longPress = LongPressTimer()
     // The finger's last position, and where the hovered page sat on screen
     // when it was last hovered (see dragPageWatch).
     private var lastDragRawX = 0f
@@ -340,6 +341,9 @@ class LiveDragController(
     // the window their finger went down in, and only its events move them
     // on. True when the event was taken.
     fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean {
+        val longPressDelay = viewModel.state.value.prefs.longPressDelayMs
+        LongPressDelay.ms = longPressDelay
+        longPress.onTouch(ev, window?.contentView ?: binding.root.rootView, longPressDelay)
         // A second finger in another window (split touch) while one window's
         // item is held or dragged: that window's gesture keeps its press point.
         val otherWindowsGesture = (pendingDrag != null && pendingDragWindow !== window) ||

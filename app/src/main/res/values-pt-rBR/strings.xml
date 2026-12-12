@@ -541,6 +541,10 @@
     <string name="group_folders_header">Pastas</string>
     <string name="group_empty">Vazio</string>
     <string name="picker_tab_apps">Apps</string>
+    <string name="long_press_delay">Atraso do toque longo</string>
+    <string name="long_press_delay_system">Padrão do sistema</string>
+    <string name="long_press_delay_value">%1$d ms</string>
+    <string name="long_press_delay_note">Quanto tempo manter pressionado até contar como toque longo, na tela inicial, na gaveta e nas pastas.</string>
     <string name="swipe_down_haptic">Retorno tátil ao deslizar para baixo</string>
     <string name="swipe_down_haptic_summary">Vibra de leve ao deslizar para baixo para abrir as notificações</string>
     <string name="picker_tab_shortcuts">Atalhos</string>

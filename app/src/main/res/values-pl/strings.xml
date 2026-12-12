@@ -556,6 +556,10 @@
     <string name="group_folders_header">Foldery</string>
     <string name="group_empty">Puste</string>
     <string name="picker_tab_apps">Aplikacje</string>
+    <string name="long_press_delay">Opóźnienie długiego naciśnięcia</string>
+    <string name="long_press_delay_system">Domyślne systemu</string>
+    <string name="long_press_delay_value">%1$d ms</string>
+    <string name="long_press_delay_note">Jak długo trzeba przytrzymać, by liczyło się jako długie naciśnięcie, na ekranie głównym, w szufladzie i w folderach.</string>
     <string name="swipe_down_haptic">Wibracje zwrotne przy przesunięciu w dół</string>
     <string name="swipe_down_haptic_summary">Krótkie kliknięcie wibracji, gdy przesunięcie w dół otwiera powiadomienia</string>
     <string name="picker_tab_shortcuts">Skróty</string>

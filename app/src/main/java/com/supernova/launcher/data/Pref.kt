@@ -128,6 +128,7 @@ object Pref {
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_RADIUS_MAX = 20
     private const val POPUP_RADIUS_MAX = 28
+    private const val LONG_PRESS_MAX_MS = 1000
     private const val LABEL_SIZE_MIN = 9
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439
@@ -227,6 +228,7 @@ object Pref {
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")
     val drawerSwipeHaptic = bool("drawer_swipe_haptic")
     val swipeDownHaptic = bool("swipe_down_haptic")
+    val longPressDelayMs = int("long_press_delay_ms", 0..LONG_PRESS_MAX_MS)
     val drawerScrubberColor = text("drawer_scrubber_color")
     val drawerActionButtons = text("drawer_action_buttons")
     val drawerIsolateTabs = bool("drawer_isolate_tabs")
