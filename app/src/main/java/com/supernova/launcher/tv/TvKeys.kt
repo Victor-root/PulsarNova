@@ -59,7 +59,7 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
                 okDown = true
                 okHeld = false
                 okSince = SystemClock.uptimeMillis()
-            } else if (okDown && !okHeld && (event.isLongPress || SystemClock.uptimeMillis() - okSince >= HOLD_MS)) {
+            } else if (okDown && !okHeld && heldLongEnough(event)) {
                 okHeld = true
                 state.hold()
             }
@@ -68,6 +68,9 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
         if (okDown && !okHeld) activate()
         okDown = false
     }
+
+    private fun heldLongEnough(event: KeyEvent) =
+        event.isLongPress || SystemClock.uptimeMillis() - okSince >= HOLD_MS
 
     private fun activate() {
         when {
