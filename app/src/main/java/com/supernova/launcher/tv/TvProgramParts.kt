@@ -31,6 +31,11 @@ private const val TRACK_ALPHA = 0.25f
 private const val SHADE_TOP = 0.45f
 private const val SHADE_ALPHA = 0.75f
 private const val TITLE_LINES = 3
+private const val TITLE_LINE = 17
+private const val BADGE = 24
+private const val BADGE_MARGIN = 8
+// The badge and its margin above, the title's own margin below.
+private const val BADGE_AND_MARGINS = BADGE + BADGE_MARGIN + 12
 private const val MINUTES_IN_HOUR = 60
 private const val MS_IN_MINUTE = 60_000L
 
@@ -54,21 +59,23 @@ internal fun TvProgramCard(
         if (poster != null) {
             Image(poster, program.title, Modifier.fillMaxSize().background(blankFace), contentScale = ContentScale.Crop)
         } else {
-            BlankProgram(program, owner)
+            BlankProgram(program, owner, height)
         }
         program.progress?.let { Progress(it) }
     }
 }
 
 @Composable
-private fun BlankProgram(program: TvProgram, owner: TvApp?) {
+private fun BlankProgram(program: TvProgram, owner: TvApp?, height: Int) {
+    // As many lines of the title as fit under the app's badge.
+    val lines = ((height - BADGE_AND_MARGINS) / TITLE_LINE).coerceIn(1, TITLE_LINES)
     Box(Modifier.fillMaxSize().background(blankFace)) {
-        owner?.let { AppBadge(it, 28, Modifier.align(Alignment.TopStart).padding(10.dp)) }
+        owner?.let { AppBadge(it, BADGE, Modifier.align(Alignment.TopStart).padding(BADGE_MARGIN.dp)) }
         TvText(
             program.title,
             Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
             style = TvTheme.cardName.copy(shadow = textShadow),
-            maxLines = TITLE_LINES, overflow = TextOverflow.Ellipsis
+            maxLines = lines, overflow = TextOverflow.Ellipsis
         )
     }
 }

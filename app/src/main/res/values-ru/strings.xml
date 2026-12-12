@@ -1224,7 +1224,8 @@
     <string name="tv_settings_sub">Здесь настраивается всё, ничего не зафиксировано</string>
     <string name="tv_pref_display">Вид</string>
     <string name="tv_pref_tile_size">Размер плиток</string>
-    <string name="tv_pref_tile_size_note">Маленький 160 × 90 dp, средний 176 × 99, большой 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Очень маленький 144 × 81 dp, маленький 160 × 90, средний 176 × 99, большой 208 × 117</string>
+    <string name="tv_size_xsmall">Очень маленький</string>
     <string name="tv_size_small">Маленький</string>
     <string name="tv_size_medium">Средний</string>
     <string name="tv_size_large">Большой</string>

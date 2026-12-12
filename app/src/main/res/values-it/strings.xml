@@ -1198,7 +1198,8 @@
     <string name="tv_settings_sub">Qui si regola tutto, niente è fisso</string>
     <string name="tv_pref_display">Visualizzazione</string>
     <string name="tv_pref_tile_size">Dimensione dei riquadri</string>
-    <string name="tv_pref_tile_size_note">Piccola 160 × 90 dp, media 176 × 99, grande 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Molto piccola 144 × 81 dp, piccola 160 × 90, media 176 × 99, grande 208 × 117</string>
+    <string name="tv_size_xsmall">Molto piccola</string>
     <string name="tv_size_small">Piccola</string>
     <string name="tv_size_medium">Media</string>
     <string name="tv_size_large">Grande</string>

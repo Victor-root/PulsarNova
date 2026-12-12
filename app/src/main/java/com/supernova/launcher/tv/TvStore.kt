@@ -16,7 +16,7 @@ import kotlin.reflect.KProperty
 // opened from it. Each value is Compose state, written through on change.
 internal class TvStore(context: Context) {
 
-    enum class TileSize(val widthDp: Int) { SMALL(160), MEDIUM(176), LARGE(208) }
+    enum class TileSize(val widthDp: Int) { EXTRA_SMALL(144), SMALL(160), MEDIUM(176), LARGE(208) }
     enum class Background { APP, PLAIN }
     enum class Style { RAIL, CLASSIC }
     enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS }

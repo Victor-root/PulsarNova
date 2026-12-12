@@ -1146,7 +1146,8 @@
     <string name="tv_settings_sub">一切都可在这里设置，没有固定不变的</string>
     <string name="tv_pref_display">显示</string>
     <string name="tv_pref_tile_size">磁贴大小</string>
-    <string name="tv_pref_tile_size_note">小 160 × 90 dp，中 176 × 99，大 208 × 117</string>
+    <string name="tv_pref_tile_size_note">特小 144 × 81 dp，小 160 × 90，中 176 × 99，大 208 × 117</string>
+    <string name="tv_size_xsmall">特小</string>
     <string name="tv_size_small">小</string>
     <string name="tv_size_medium">中</string>
     <string name="tv_size_large">大</string>

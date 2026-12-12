@@ -93,6 +93,9 @@ internal object TvSettings {
         R.string.tv_action_menu, R.string.tv_action_info, R.string.tv_action_hide,
         R.string.tv_action_search, R.string.tv_action_settings
     )
+    private val tileSizeLabels = listOf(
+        R.string.tv_size_xsmall, R.string.tv_size_small, R.string.tv_size_medium, R.string.tv_size_large
+    )
     private const val DATE_SHORT = "EEEdMMM"
     private const val DATE_FULL = "EEEEdMMMM"
     private val okHoldLabels = listOf(R.string.tv_action_menu, R.string.tv_action_move, R.string.tv_action_info)
@@ -138,7 +141,7 @@ internal object TvSettings {
             ) { state.setStyle(TvStore.Style.entries[it]) },
             TvPref.Choice(
                 R.string.tv_pref_tile_size, R.string.tv_pref_tile_size_note,
-                listOf(R.string.tv_size_small, R.string.tv_size_medium, R.string.tv_size_large),
+                tileSizeLabels,
                 store.tileSize.ordinal
             ) { store.tileSize = TvStore.TileSize.entries[it] },
             TvPref.Choice(

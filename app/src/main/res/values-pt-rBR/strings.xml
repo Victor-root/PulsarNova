@@ -1198,7 +1198,8 @@
     <string name="tv_settings_sub">Tudo se ajusta aqui, nada é fixo</string>
     <string name="tv_pref_display">Exibição</string>
     <string name="tv_pref_tile_size">Tamanho dos blocos</string>
-    <string name="tv_pref_tile_size_note">Pequeno 160 × 90 dp, médio 176 × 99, grande 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Muito pequeno 144 × 81 dp, pequeno 160 × 90, médio 176 × 99, grande 208 × 117</string>
+    <string name="tv_size_xsmall">Muito pequeno</string>
     <string name="tv_size_small">Pequeno</string>
     <string name="tv_size_medium">Médio</string>
     <string name="tv_size_large">Grande</string>
