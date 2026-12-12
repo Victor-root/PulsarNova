@@ -168,8 +168,10 @@ class TvActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         setup.refresh()
-        // The permission can be given from the system's settings meanwhile.
-        if (state.channelsAllowed != TvChannels.allowed(this)) loadChannels()
+        // Back on the home (after a video, from the system's settings): read
+        // the apps' rows again, as an app can have changed them while this
+        // process was cached, when no change notice reaches it.
+        loadChannels()
     }
 
     override fun onNewIntent(intent: Intent) {
