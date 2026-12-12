@@ -58,18 +58,24 @@ internal object TvLayout {
     const val GRID_SECTION_GAP = 8
     const val GRID_FOCUS_Y = 150
 
-    // The rail style: icons in the rail at 58 dp, the cards from 160 dp, a row
+    // The rail style: icons in the rail at 24 dp, the cards from 120 dp, a row
     // under the other with 38 dp between, the focused one at 150 dp. Once a
-    // row has slid, its cards go under a clip that starts at 148 dp, so none
+    // row has slid, its cards go under a clip that starts at 108 dp, so none
     // shows as a sliver beside the rail; before, nothing cuts the first
     // card's ring and halo.
-    const val RAIL_X = 58
+    const val RAIL_X = 24
     const val RAIL_W = 84
     const val RAIL_ICON = 52
     // The icon and the first line of its name, centred on the row.
     const val RAIL_ITEM_H = 86
-    const val RAIL_CLIP_X = 148
-    const val RAIL_CARDS_X = 160
+    const val RAIL_CLIP_X = 108
+    const val RAIL_CARDS_X = 120
+    // Text lines up with the icons of the rail; the rows slide right by
+    // [RAIL_CONTROLS_SHIFT] to make room for a row's controls.
+    const val RAIL_TEXT_X = 40
+    const val RAIL_CONTROLS_SHIFT = 120
+    const val RAIL_CONTROL = 40
+    const val RAIL_CONTROL_GAP = 28
     const val RAIL_FIRST_Y = 150
     const val RAIL_ROW_GAP = 38
     const val RAIL_VIEW_TOP = 100

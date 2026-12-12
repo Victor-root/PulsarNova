@@ -14,9 +14,10 @@ import kotlin.reflect.KProperty
 
 // The TV home's settings, favourites, hidden apps and when each app was last
 // opened from it. Each value is Compose state, written through on change.
+@Suppress("TooManyFunctions")
 internal class TvStore(context: Context) {
 
-    enum class TileSize(val widthDp: Int) { EXTRA_SMALL(144), SMALL(160), MEDIUM(176), LARGE(208) }
+    enum class TileSize(val widthDp: Int) { EXTRA_SMALL(124), SMALL(144), MEDIUM(176), LARGE(208) }
     enum class Background { APP, PLAIN }
     enum class Style { RAIL, CLASSIC }
     enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS }
@@ -50,6 +51,9 @@ internal class TvStore(context: Context) {
         private set
     // The apps' rows the user turned on or off; the others follow the app.
     var channelsShown by mutableStateOf(prefs.getStringSet(CHANNELS_SHOWN, emptySet())!!.toSet())
+        private set
+    // The order the user gave the apps' rows; the others follow.
+    var channelOrder by mutableStateOf(prefs.getString(CHANNEL_ORDER, "")!!.split(',').filter { it.isNotEmpty() })
         private set
     var channelsHidden by mutableStateOf(prefs.getStringSet(CHANNELS_HIDDEN, emptySet())!!.toSet())
         private set
@@ -87,6 +91,11 @@ internal class TvStore(context: Context) {
             putStringSet(CHANNELS_SHOWN, channelsShown)
             putStringSet(CHANNELS_HIDDEN, channelsHidden)
         }
+    }
+
+    fun saveChannelOrder(keys: List<String>) {
+        channelOrder = keys
+        prefs.edit { putString(CHANNEL_ORDER, keys.joinToString(",")) }
     }
 
     fun hide(pkg: String) {
@@ -134,6 +143,7 @@ internal class TvStore(context: Context) {
         const val SECTION = "section_"
         const val HIDDEN = "hidden"
         const val FAVOURITES = "favourites"
+        const val CHANNEL_ORDER = "channel_order"
         const val CHANNELS_SHOWN = "channels_shown"
         const val CHANNELS_HIDDEN = "channels_hidden"
     }

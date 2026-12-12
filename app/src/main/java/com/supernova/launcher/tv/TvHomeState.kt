@@ -10,6 +10,10 @@ import java.text.Normalizer
 
 internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP }
 
+// What the focus is on in the rail, for an app's row: its icon, or, to the
+// left of it, the controls that move the row and hide it.
+internal enum class RailControl { ICON, REORDER, REMOVE }
+
 // What a menu or a key asks the activity to do outside the home itself.
 internal interface TvHost {
     fun launch(app: TvApp)
@@ -72,6 +76,11 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     var onRail by mutableStateOf(false)
         private set
     private val colMemory = HashMap<String, Int>()
+    var railControl by mutableStateOf(RailControl.ICON)
+        private set
+    // The row is being moved: up and down take it along, OK drops it.
+    var reordering by mutableStateOf(false)
+        private set
 
     // All apps: the focused cell, -1 for the search field.
     var gridIndex by mutableIntStateOf(0)
@@ -177,7 +186,10 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
                 result += TvRow(TvStore.Section.CONTINUE.name, TvStore.Section.CONTINUE, programs = next)
             }
         }
-        listings.channels.forEach { channel ->
+        // In the order the user gave; the rows with none keep theirs.
+        val order = store.channelOrder
+        val ordered = listings.channels.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
+        ordered.forEach { channel ->
             val owner = byPackage[channel.packageName] ?: return@forEach
             if (channelShown(channel)) {
                 result += TvRow(channel.key, null, programs = channel.programs, channel = channel, owner = owner)
@@ -264,6 +276,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     fun reset() {
         closeMenu()
         picking = false
+        reordering = false
+        railControl = RailControl.ICON
         colMemory.clear()
         onRail = false
         moving = false
@@ -311,11 +325,51 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         when {
             row < 0 -> if (dy > 0) enterRow(0) else topButton = (topButton + dx).coerceIn(0, 1)
             current == null -> Unit
-            onRail -> if (dx > 0) onRail = false else if (dy != 0) stepRow(dy)
+            reordering -> if (dy != 0) moveChannelRow(dy)
+            onRail && railControl != RailControl.ICON -> moveOnControls(dx)
+            onRail -> moveOnIcon(current, dx, dy)
             dx < 0 && col == 0 -> onRail = true
             dx != 0 -> col = (col + dx).coerceIn(0, current.size - 1)
             else -> stepRow(dy)
         }
+    }
+
+    // An app's row has controls to the left of its icon.
+    private fun moveOnIcon(current: TvRow, dx: Int, dy: Int) {
+        when {
+            dx > 0 -> onRail = false
+            dx < 0 -> if (current.channel != null) railControl = RailControl.REORDER
+            else -> stepRow(dy)
+        }
+    }
+
+    // Left goes from the move control to the hide one, right comes back.
+    private fun moveOnControls(dx: Int) {
+        railControl = when {
+            dx < 0 -> RailControl.REMOVE
+            dx > 0 && railControl == RailControl.REMOVE -> RailControl.REORDER
+            dx > 0 -> RailControl.ICON
+            else -> railControl
+        }
+    }
+
+    // The rows of apps, in order: the ones a row can swap places with.
+    private fun channelKeys(): List<String> = rows.mapNotNull { it.channel?.key }
+
+    fun canMove(dy: Int, index: Int = row): Boolean {
+        val keys = channelKeys()
+        val at = keys.indexOf(rows.getOrNull(index)?.channel?.key)
+        return at >= 0 && at + dy in keys.indices
+    }
+
+    private fun moveChannelRow(dy: Int) {
+        val current = rows.getOrNull(row)?.takeIf { canMove(dy) } ?: return
+        val keys = channelKeys().toMutableList()
+        val at = keys.indexOf(current.key)
+        keys.add(at + dy, keys.removeAt(at))
+        store.saveChannelOrder(keys + store.channelOrder.filter { it !in keys })
+        row = rows.indexOfFirst { it.key == current.key }
+        anchorFocus()
     }
 
     private fun stepRow(dy: Int) {
@@ -326,6 +380,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
                 row = -1
                 onRail = false
                 topButton = 0
+                railControl = RailControl.ICON
             }
             next < rows.size -> {
                 remember()
@@ -339,6 +394,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     }
 
     private fun enterRow(index: Int, keepRail: Boolean = false) {
+        railControl = RailControl.ICON
         row = index
         onRail = keepRail
         col = (colMemory[rows[index].key] ?: 0).coerceIn(0, (rows[index].size - 1).coerceAtLeast(0))
@@ -443,6 +499,15 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     private fun activateRail(current: TvRow) {
         val owner = current.owner
         when {
+            reordering -> {
+                reordering = false
+                railControl = RailControl.ICON
+            }
+            railControl == RailControl.REORDER -> reordering = true
+            railControl == RailControl.REMOVE -> {
+                railControl = RailControl.ICON
+                hideRow(current)
+            }
             current.section == TvStore.Section.FAVOURITES -> open(TvScreen.APPS)
             owner != null -> host.openApp(owner.packageName, current.channel?.appLink())
             else -> onRail = false
@@ -453,6 +518,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         when {
             menuOpen -> closeMenu()
             moving -> moving = false
+            reordering -> reordering = false
+            railControl != RailControl.ICON -> railControl = RailControl.ICON
             screen == TvScreen.SETUP -> screen = TvScreen.SETTINGS
             screen != TvScreen.HOME -> {
                 screen = TvScreen.HOME
@@ -545,6 +612,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     // The favourites row has no menu: it only opens the apps list.
     private fun openRailMenu() {
         val current = rows.getOrNull(row)?.takeIf { it.section != TvStore.Section.FAVOURITES } ?: return
+        if (railControl != RailControl.ICON) return
         menuRail = current
         menuIndex = 0
     }
@@ -623,18 +691,20 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             MenuAction.OPEN -> program?.let(host::play)
             MenuAction.OPEN_APP -> (program?.packageName ?: programRow?.owner?.packageName)
                 ?.let { host.openApp(it, programRow?.channel?.appLink()) }
-            MenuAction.HIDE_ROW -> {
-                val channel = programRow?.channel
-                if (channel != null) {
-                    store.showChannel(channel.key, false)
-                } else {
-                    setSection(TvStore.Section.CONTINUE, false)
-                }
-                clampFocus()
-                host.message(TvMessage.ROW_HIDDEN)
-            }
+            MenuAction.HIDE_ROW -> programRow?.let(::hideRow)
             else -> Unit
         }
+    }
+
+    private fun hideRow(row: TvRow) {
+        val channel = row.channel
+        if (channel != null) {
+            store.showChannel(channel.key, false)
+        } else {
+            setSection(TvStore.Section.CONTINUE, false)
+        }
+        clampFocus()
+        host.message(TvMessage.ROW_HIDDEN)
     }
 
     private fun hide(app: TvApp) {

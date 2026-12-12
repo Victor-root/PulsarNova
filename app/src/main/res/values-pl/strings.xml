@@ -1224,7 +1224,7 @@
     <string name="tv_settings_sub">Tu ustawisz wszystko, nic nie jest na stałe</string>
     <string name="tv_pref_display">Wygląd</string>
     <string name="tv_pref_tile_size">Rozmiar kafelków</string>
-    <string name="tv_pref_tile_size_note">Bardzo mały 144 × 81 dp, mały 160 × 90, średni 176 × 99, duży 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Bardzo mały 124 × 70 dp, mały 144 × 81, średni 176 × 99, duży 208 × 117</string>
     <string name="tv_size_xsmall">Bardzo mały</string>
     <string name="tv_size_small">Mały</string>
     <string name="tv_size_medium">Średni</string>
@@ -1299,6 +1299,9 @@
     <string name="tv_pick_title">Dodaj do ulubionych</string>
     <string name="tv_pick_hint">OK dodaje aplikację do ulubionych</string>
     <string name="tv_pick_empty">Wszystkie twoje aplikacje są już w ulubionych</string>
+    <string name="tv_hint_reorder">OK, aby przenieść rząd, w lewo, aby go ukryć</string>
+    <string name="tv_hint_remove">OK ukrywa rząd, w prawo, aby wrócić</string>
+    <string name="tv_hint_moving">W górę i w dół, aby przenieść rząd, OK na koniec</string>
     <string name="tv_program_episode">S%1$s O%2$s</string>
     <string name="tv_program_episode_only">Odcinek %1$s</string>
     <string name="tv_program_left">zostało %1$s</string>

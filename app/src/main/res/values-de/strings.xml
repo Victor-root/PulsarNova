@@ -1172,7 +1172,7 @@
     <string name="tv_settings_sub">Alles lässt sich hier einstellen, nichts ist fest</string>
     <string name="tv_pref_display">Anzeige</string>
     <string name="tv_pref_tile_size">Kachelgröße</string>
-    <string name="tv_pref_tile_size_note">Sehr klein 144 × 81 dp, klein 160 × 90, mittel 176 × 99, groß 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Sehr klein 124 × 70 dp, klein 144 × 81, mittel 176 × 99, groß 208 × 117</string>
     <string name="tv_size_xsmall">Sehr klein</string>
     <string name="tv_size_small">Klein</string>
     <string name="tv_size_medium">Mittel</string>
@@ -1247,6 +1247,9 @@
     <string name="tv_pick_title">Zu den Favoriten hinzufügen</string>
     <string name="tv_pick_hint">OK fügt die App den Favoriten hinzu</string>
     <string name="tv_pick_empty">Alle deine Apps sind schon in den Favoriten</string>
+    <string name="tv_hint_reorder">OK zum Verschieben der Reihe, links zum Ausblenden</string>
+    <string name="tv_hint_remove">OK blendet die Reihe aus, rechts zurück</string>
+    <string name="tv_hint_moving">Hoch und runter verschiebt die Reihe, OK wenn fertig</string>
     <string name="tv_program_episode">S%1$s F%2$s</string>
     <string name="tv_program_episode_only">Folge %1$s</string>
     <string name="tv_program_left">noch %1$s</string>

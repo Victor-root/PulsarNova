@@ -1256,7 +1256,7 @@
     <string name="tv_settings_sub">Tout se règle ici, rien n\'est figé</string>
     <string name="tv_pref_display">Affichage</string>
     <string name="tv_pref_tile_size">Taille des tuiles</string>
-    <string name="tv_pref_tile_size_note">Très petite 144 × 81 dp, petite 160 × 90, moyenne 176 × 99, grande 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Très petite 124 × 70 dp, petite 144 × 81, moyenne 176 × 99, grande 208 × 117</string>
     <string name="tv_size_xsmall">Très petite</string>
     <string name="tv_size_small">Petite</string>
     <string name="tv_size_medium">Moyenne</string>
@@ -1331,6 +1331,9 @@
     <string name="tv_pick_title">Ajouter aux favoris</string>
     <string name="tv_pick_hint">OK ajoute l\'appli aux favoris</string>
     <string name="tv_pick_empty">Toutes tes applis sont déjà dans les favoris</string>
+    <string name="tv_hint_reorder">OK pour déplacer la rangée, gauche pour la masquer</string>
+    <string name="tv_hint_remove">OK masque la rangée, droite pour revenir</string>
+    <string name="tv_hint_moving">Haut et bas pour déplacer la rangée, OK quand c\'est fait</string>
     <string name="tv_program_episode">S%1$s É%2$s</string>
     <string name="tv_program_episode_only">Épisode %1$s</string>
     <string name="tv_program_left">il reste %1$s</string>

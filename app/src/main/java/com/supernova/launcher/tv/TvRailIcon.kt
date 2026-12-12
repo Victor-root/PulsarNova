@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -36,7 +37,7 @@ private const val TILE_RADIUS = 16
 // the logo's red; on the icon itself the focus is the light pill of the
 // buttons.
 @Composable
-internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, modifier: Modifier) {
+internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, hint: Boolean, modifier: Modifier) {
     val owner = row.owner
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(FOCUS_MS), label = "railLift")
     val lit by animateFloatAsState(if (current && !focused) 1f else 0f, TvTheme.move(FADE_MS), label = "railLit")
@@ -49,8 +50,16 @@ internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, modifier: 
         label = "railName"
     )
     val shape = RoundedCornerShape(TILE_RADIUS.dp)
+    Box(modifier.width(TvLayout.RAIL_W.dp)) {
+    // The controls of an app's row lie to the left of its icon.
+    if (hint) {
+        TvIcon(
+            R.drawable.ic_tv_chevron_left, HINT.dp, TvTheme.muted,
+            Modifier.align(Alignment.TopStart).padding(top = ((TvLayout.RAIL_ICON - HINT) / 2).dp)
+        )
+    }
     Column(
-        modifier.width(TvLayout.RAIL_W.dp),
+        Modifier.width(TvLayout.RAIL_W.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(TILE_TO_NAME.dp)
     ) {
@@ -86,9 +95,11 @@ internal fun RailIcon(row: TvRow, focused: Boolean, current: Boolean, modifier: 
             }
         }
     }
+    }
 }
 
 private const val TILE_TO_NAME = 6
+private const val HINT = 18
 
 // Glass for the rows no app owns; the logo's red for the one the focus is in.
 @Composable

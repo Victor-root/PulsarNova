@@ -1198,7 +1198,7 @@
     <string name="tv_settings_sub">Qui si regola tutto, niente è fisso</string>
     <string name="tv_pref_display">Visualizzazione</string>
     <string name="tv_pref_tile_size">Dimensione dei riquadri</string>
-    <string name="tv_pref_tile_size_note">Molto piccola 144 × 81 dp, piccola 160 × 90, media 176 × 99, grande 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Molto piccola 124 × 70 dp, piccola 144 × 81, media 176 × 99, grande 208 × 117</string>
     <string name="tv_size_xsmall">Molto piccola</string>
     <string name="tv_size_small">Piccola</string>
     <string name="tv_size_medium">Media</string>
@@ -1273,6 +1273,9 @@
     <string name="tv_pick_title">Aggiungi ai preferiti</string>
     <string name="tv_pick_hint">OK aggiunge l\'app ai preferiti</string>
     <string name="tv_pick_empty">Tutte le tue app sono già nei preferiti</string>
+    <string name="tv_hint_reorder">OK per spostare la riga, sinistra per nasconderla</string>
+    <string name="tv_hint_remove">OK nasconde la riga, destra per tornare</string>
+    <string name="tv_hint_moving">Su e giù per spostare la riga, OK a fine</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episodio %1$s</string>
     <string name="tv_program_left">mancano %1$s</string>

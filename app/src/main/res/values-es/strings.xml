@@ -1198,7 +1198,7 @@
     <string name="tv_settings_sub">Todo se ajusta aquí, nada es fijo</string>
     <string name="tv_pref_display">Pantalla</string>
     <string name="tv_pref_tile_size">Tamaño de los mosaicos</string>
-    <string name="tv_pref_tile_size_note">Muy pequeño 144 × 81 dp, pequeño 160 × 90, mediano 176 × 99, grande 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Muy pequeño 124 × 70 dp, pequeño 144 × 81, mediano 176 × 99, grande 208 × 117</string>
     <string name="tv_size_xsmall">Muy pequeño</string>
     <string name="tv_size_small">Pequeño</string>
     <string name="tv_size_medium">Mediano</string>
@@ -1273,6 +1273,9 @@
     <string name="tv_pick_title">Añadir a favoritos</string>
     <string name="tv_pick_hint">OK añade la app a favoritos</string>
     <string name="tv_pick_empty">Todas tus apps ya están en favoritos</string>
+    <string name="tv_hint_reorder">OK para mover la fila, izquierda para ocultarla</string>
+    <string name="tv_hint_remove">OK oculta la fila, derecha para volver</string>
+    <string name="tv_hint_moving">Arriba y abajo para mover la fila, OK al terminar</string>
     <string name="tv_program_episode">T%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episodio %1$s</string>
     <string name="tv_program_left">quedan %1$s</string>

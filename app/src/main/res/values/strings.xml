@@ -1376,7 +1376,7 @@
     <string name="tv_settings_sub">Everything is set here, nothing is fixed</string>
     <string name="tv_pref_display">Display</string>
     <string name="tv_pref_tile_size">Tile size</string>
-    <string name="tv_pref_tile_size_note">Extra small 144 × 81 dp, small 160 × 90, medium 176 × 99, large 208 × 117</string>
+    <string name="tv_pref_tile_size_note">Extra small 124 × 70 dp, small 144 × 81, medium 176 × 99, large 208 × 117</string>
     <string name="tv_size_xsmall">Extra small</string>
     <string name="tv_size_small">Small</string>
     <string name="tv_size_medium">Medium</string>
@@ -1451,6 +1451,9 @@
     <string name="tv_pick_title">Add to favourites</string>
     <string name="tv_pick_hint">OK adds the app to the favourites</string>
     <string name="tv_pick_empty">All your apps are already in the favourites</string>
+    <string name="tv_hint_reorder">OK to move the row, left to hide it</string>
+    <string name="tv_hint_remove">OK hides the row, right to go back</string>
+    <string name="tv_hint_moving">Up and down to move the row, OK when done</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episode %1$s</string>
     <string name="tv_program_left">%1$s left</string>

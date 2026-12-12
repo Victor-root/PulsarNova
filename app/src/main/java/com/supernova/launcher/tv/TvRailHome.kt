@@ -58,6 +58,12 @@ internal fun TvRailHome(
     val focused = state.row.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
     val shift = (tops.getOrElse(focused) { TvLayout.RAIL_FIRST_Y } - TvLayout.RAIL_FIRST_Y)
     val scroll by animateFloatAsState(-shift.toFloat(), TvTheme.move(SLIDE_MS), label = "scroll")
+    // The rows slide right to make room for the controls of an app's row.
+    val controls = state.onRail && state.rows.getOrNull(state.row)?.channel != null &&
+        (state.railControl != RailControl.ICON || state.reordering)
+    val aside by animateFloatAsState(
+        if (controls) TvLayout.RAIL_CONTROLS_SHIFT.toFloat() else 0f, TvTheme.move(SLIDE_MS), label = "aside"
+    )
     val now by rememberNow()
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         RailTopBar(state, now)
@@ -68,7 +74,7 @@ internal fun TvRailHome(
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
                 .fadeEdges(top = if (state.row >= 1) FADE_TOP else 0, bottom = FADE_BOTTOM)
         ) {
-            Box(Modifier.graphicsLayer { translationY = scroll * density }) {
+            Box(Modifier.graphicsLayer { translationY = scroll * density; translationX = aside * density }) {
                 rows.forEachIndexed { index, row ->
                     val y = tops[index] - TvLayout.RAIL_VIEW_TOP
                     // Rows far off the stage are left out.
@@ -105,10 +111,7 @@ private fun RailRow(
     val xs = remember(widths) { widths.runningFold(TvLayout.RAIL_CARDS_X) { x, w -> x + w + TvLayout.GAP } }
     val shift = rowShift(xs, TvLayout.RAIL_CARDS_X, state.rowCol(index))
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
-        RailIcon(
-            row, focused = state.onRail && state.row == index, current = state.row == index,
-            Modifier.at(TvLayout.RAIL_X, y + height / 2 - TvLayout.RAIL_ITEM_H / 2)
-        )
+        RailItem(state, row, index, y, height)
         // Nothing cuts the halo and the ring of the cards: the clip reaches
         // past the row on every side, and the cards only slide under the rail
         // (with a fade) once the row has slid.
@@ -141,10 +144,13 @@ private fun Modifier.fadeLeft(width: Int): Modifier = this
 @Composable
 private fun RailTopBar(state: TvHomeState, now: Long) {
     Row(
-        Modifier.at(TvLayout.SIDE, TvLayout.TOP).width((TvLayout.STAGE_W - 2 * TvLayout.SIDE).dp).height(40.dp),
+        Modifier.at(TvLayout.RAIL_TEXT_X, TvLayout.TOP)
+            .width((TvLayout.STAGE_W - TvLayout.RAIL_TEXT_X - TvLayout.SIDE).dp).height(40.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(R.drawable.ic_onboarding_logo), null, Modifier.size(34.dp))
+        Spacer(Modifier.width(12.dp))
+        TvText(stringResource(R.string.tv_home_title), style = TvTheme.brand)
         Spacer(Modifier.weight(1f))
         TvRoundButton(
             R.drawable.ic_tv_search, state.row < 0 && state.topButton == 0, stringResource(R.string.tv_search_hint)
@@ -165,7 +171,7 @@ private fun RailTopBar(state: TvHomeState, now: Long) {
 @Composable
 private fun RailInfo(state: TvHomeState, now: Long) {
     val (title, meta) = railInfo(state, now)
-    Column(Modifier.at(TvLayout.SIDE, TvLayout.RAIL_INFO_Y).width(RAIL_INFO_W.dp)) {
+    Column(Modifier.at(TvLayout.RAIL_TEXT_X, TvLayout.RAIL_INFO_Y).width(RAIL_INFO_W.dp)) {
         TvText(
             title, style = TvTheme.railTitle, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.heroLive()
@@ -191,18 +197,21 @@ private fun railInfo(state: TvHomeState, now: Long): Pair<String, String> {
         } else {
             stringResource(R.string.tv_settings_title) to stringResource(R.string.tv_settings_note)
         }
-        railRow != null -> rowTitle(railRow, state) to stringResource(
-            if (railRow.section == TvStore.Section.FAVOURITES) {
-                R.string.tv_hint_open_apps
-            } else {
-                R.string.tv_hint_browse_row
-            }
-        )
+        railRow != null -> rowTitle(railRow, state) to stringResource(railHint(railRow, state))
         program != null -> program.title to programDetails(program, state.appOf(program.packageName), ownerFirst = true)
         app != null -> app.label to details(state, app, now)
         current != null -> stringResource(R.string.tv_add_app) to stringResource(R.string.tv_hint_open_apps)
         else -> "" to ""
     }
+}
+
+// What the keys do on a row's icon or controls.
+private fun railHint(row: TvRow, state: TvHomeState): Int = when {
+    state.reordering -> R.string.tv_hint_moving
+    state.railControl == RailControl.REORDER -> R.string.tv_hint_reorder
+    state.railControl == RailControl.REMOVE -> R.string.tv_hint_remove
+    row.section == TvStore.Section.FAVOURITES -> R.string.tv_hint_open_apps
+    else -> R.string.tv_hint_browse_row
 }
 
 @Composable
