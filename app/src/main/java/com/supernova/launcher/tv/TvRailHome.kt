@@ -163,7 +163,7 @@ private fun RailTopBar(state: TvHomeState, now: Long) {
             .width((TvLayout.STAGE_W - TvLayout.RAIL_TEXT_X - TvLayout.SIDE).dp).height(40.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(painterResource(R.drawable.ic_onboarding_logo), null, Modifier.size(34.dp))
+        Image(painterResource(state.store.logo.drawable), null, Modifier.size(34.dp))
         Spacer(Modifier.width(12.dp))
         TvText(stringResource(R.string.tv_home_title), style = TvTheme.brand)
         Spacer(Modifier.weight(1f))
@@ -215,7 +215,7 @@ private fun railInfo(state: TvHomeState, now: Long): Pair<String, String> {
         }
         railRow != null -> rowTitle(railRow, state) to stringResource(railHint(railRow, state))
         program != null -> program.title to programDetails(program, state.appOf(program.packageName), ownerFirst = true)
-        app != null -> app.label to details(state, app, now)
+        app != null -> app.label to appMeta(state, app, now)
         current != null -> stringResource(R.string.tv_add_app) to stringResource(R.string.tv_hint_open_apps)
         else -> "" to ""
     }

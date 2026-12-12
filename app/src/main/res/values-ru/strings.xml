@@ -1312,6 +1312,13 @@
     <string name="tv_pref_custom">Ряды приложений</string>
     <string name="tv_pref_custom_note">Добавление, удаление и скрытие рядов, публикуемых приложениями</string>
     <string name="tv_custom_shown">%1$d из %2$d показано</string>
+    <string name="tv_pref_logo">Логотип в заголовке</string>
+    <string name="tv_pref_logo_note">Логотип в левом верхнем углу главного экрана</string>
+    <string name="tv_logo_pulsar">PulsarNova</string>
+    <string name="tv_logo_android">Android</string>
+    <string name="tv_logo_home">Нейтральная главная</string>
+    <string name="tv_pref_app_details">Сведения о приложениях</string>
+    <string name="tv_pref_app_details_note">Версия и последнее открытие под названием приложения</string>
     <string name="tv_program_episode">С%1$s Э%2$s</string>
     <string name="tv_program_episode_only">Эпизод %1$s</string>
     <string name="tv_program_left">осталось %1$s</string>

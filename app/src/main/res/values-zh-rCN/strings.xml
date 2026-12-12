@@ -1234,6 +1234,13 @@
     <string name="tv_pref_custom">应用的行</string>
     <string name="tv_pref_custom_note">添加、移除或隐藏应用发布的行</string>
     <string name="tv_custom_shown">已显示 %1$d / %2$d</string>
+    <string name="tv_pref_logo">标题栏徽标</string>
+    <string name="tv_pref_logo_note">显示在主屏幕左上角的徽标</string>
+    <string name="tv_logo_pulsar">PulsarNova</string>
+    <string name="tv_logo_android">Android</string>
+    <string name="tv_logo_home">中性主页</string>
+    <string name="tv_pref_app_details">应用详情</string>
+    <string name="tv_pref_app_details_note">在应用名称下显示版本和上次打开时间</string>
     <string name="tv_program_episode">第 %1$s 季第 %2$s 集</string>
     <string name="tv_program_episode_only">第 %1$s 集</string>
     <string name="tv_program_left">剩余 %1$s</string>

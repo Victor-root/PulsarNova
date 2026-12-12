@@ -593,7 +593,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         val program = focusedProgram
         val app = focusedApp
         when {
-            onRail -> openRailMenu()
+            onRail && screen == TvScreen.HOME -> openRailMenu()
             program != null -> openProgramMenu(program)
             app == null -> Unit
             store.okHold == TvStore.OkHold.MENU -> openMenu(app)
@@ -612,7 +612,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         val program = focusedProgram
         val app = focusedApp ?: program?.let { appOf(it.packageName) }
         when {
-            store.optionsKey in PROGRAM_KEYS && onRail -> openRailMenu()
+            store.optionsKey in PROGRAM_KEYS && onRail && screen == TvScreen.HOME -> openRailMenu()
             store.optionsKey in PROGRAM_KEYS && program != null -> openProgramMenu(program)
             else -> runOptionsKey(app)
         }

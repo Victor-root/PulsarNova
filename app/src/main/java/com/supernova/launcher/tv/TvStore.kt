@@ -2,6 +2,7 @@ package com.supernova.launcher.tv
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import androidx.compose.runtime.getValue
@@ -20,6 +21,9 @@ internal class TvStore(context: Context) {
     enum class TileSize(val widthDp: Int) { EXTRA_SMALL(124), SMALL(144), MEDIUM(176), LARGE(208) }
     enum class Background { APP, PLAIN }
     enum class Style { RAIL, CLASSIC }
+    enum class Logo(@param:DrawableRes val drawable: Int) {
+        PULSAR(R.drawable.ic_onboarding_logo), ANDROID(R.drawable.ic_tv_logo_android), HOME(R.drawable.ic_tv_logo_home)
+    }
     enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS, ANDROID_SETTINGS }
     enum class OkHold { MENU, MOVE, INFO }
     enum class Section(@param:StringRes val title: Int) {
@@ -37,6 +41,9 @@ internal class TvStore(context: Context) {
     var clock by stored(prefs.getBoolean(CLOCK, true)) { putBoolean(CLOCK, it) }
     // Posters that are web addresses are fetched only when the user allows it.
     var webImages by stored(prefs.getBoolean(WEB_IMAGES, false)) { putBoolean(WEB_IMAGES, it) }
+    // Whether the version and the last opening show under an app's name.
+    var appDetails by stored(prefs.getBoolean(APP_DETAILS, true)) { putBoolean(APP_DETAILS, it) }
+    var logo by stored(enumAt(LOGO, Logo.PULSAR)) { putInt(LOGO, it.ordinal) }
     var dateFull by stored(prefs.getBoolean(DATE_FULL, false)) { putBoolean(DATE_FULL, it) }
     var style by stored(enumAt(STYLE, Style.RAIL)) { putInt(STYLE, it.ordinal) }
     var optionsKey by stored(enumAt(OPTIONS, OptionsKey.MENU)) { putInt(OPTIONS, it.ordinal) }
@@ -139,6 +146,8 @@ internal class TvStore(context: Context) {
         const val BACKGROUND = "background"
         const val CLOCK = "clock"
         const val WEB_IMAGES = "web_images"
+        const val APP_DETAILS = "app_details"
+        const val LOGO = "logo"
         const val DATE_FULL = "date_full"
         const val STYLE = "style"
         const val OPTIONS = "options_key"

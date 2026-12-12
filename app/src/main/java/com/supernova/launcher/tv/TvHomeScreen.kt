@@ -1,6 +1,5 @@
 package com.supernova.launcher.tv
 
-import android.text.format.DateUtils
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,20 +26,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
-import kotlinx.coroutines.delay
 
 private const val RISE_MS = 380
 private const val FADE_MS = 300
@@ -125,7 +118,7 @@ private fun TopBar(state: TvHomeState, now: Long, modifier: Modifier) {
         modifier.at(TvLayout.SIDE, TvLayout.TOP).width((TvLayout.STAGE_W - 2 * TvLayout.SIDE).dp).height(40.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(painterResource(R.drawable.ic_onboarding_logo), null, Modifier.size(30.dp))
+        Image(painterResource(state.store.logo.drawable), null, Modifier.size(30.dp))
         Spacer(Modifier.width(12.dp))
         TvText(stringResource(R.string.tv_home_title), style = TvTheme.brand)
         Spacer(Modifier.weight(1f))
@@ -140,32 +133,6 @@ private fun TopBar(state: TvHomeState, now: Long, modifier: Modifier) {
             Spacer(Modifier.width(24.dp))
             Clock(now, state.store.dateFull)
         }
-    }
-}
-
-private const val MINUTE_MS = 60_000L
-// "Sat 12 Dec", in the order and words of the language shown.
-private const val DATE_SHORT = "EEEdMMM"
-private const val DATE_FULL = "EEEEdMMMM"
-
-// The time, moving on at each new minute: the clock and "opened 5 min ago".
-@Composable
-internal fun rememberNow() = produceState(System.currentTimeMillis()) {
-    while (true) {
-        value = System.currentTimeMillis()
-        delay(MINUTE_MS - value % MINUTE_MS)
-    }
-}
-
-@Composable
-internal fun Clock(now: Long, full: Boolean) {
-    val context = LocalContext.current
-    Column(horizontalAlignment = Alignment.End) {
-        TvText(AppFormat.time(context, now), style = TvTheme.clock)
-        TvText(
-            AppFormat.date(context, now, if (full) DATE_FULL else DATE_SHORT),
-            style = TvTheme.date.copy(textAlign = TextAlign.End), maxLines = 1
-        )
     }
 }
 
@@ -185,7 +152,7 @@ private fun Hero(state: TvHomeState, now: Long, modifier: Modifier) {
                     modifier = Modifier.padding(bottom = 2.dp).heroLive()
                 )
                 TvText(
-                    if (app != null) details(state, app, now)
+                    if (app != null) appMeta(state, app, now)
                     else pluralStringResource(R.plurals.tv_installed_count, state.visibleCount, state.visibleCount),
                     style = TvTheme.heroMeta, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
@@ -239,25 +206,6 @@ private fun KeyHint(icon: Int, label: String) {
         Spacer(Modifier.width(8.dp))
         TvText(label, style = TvTheme.keyHint)
     }
-}
-
-// "Video · v0.20.1 · opened yesterday": what Android says about the app, and
-// when it was last opened from this home.
-@Composable
-internal fun details(state: TvHomeState, app: TvApp, now: Long): String {
-    val opened = state.store.opened[app.packageName]
-    val last = when {
-        opened == null -> stringResource(R.string.tv_never_opened)
-        now - opened < MINUTE_MS -> stringResource(R.string.tv_opened_now)
-        else -> stringResource(
-            R.string.tv_opened,
-            DateUtils.getRelativeTimeSpanString(
-                opened, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE
-            ).toString().replaceFirstChar { it.lowercase(LocalConfiguration.current.locales[0]) }
-        )
-    }
-    return listOfNotNull(app.category, app.version?.let { stringResource(R.string.tv_version, it) }, last)
-        .joinToString(" · ")
 }
 
 @Composable

@@ -154,6 +154,13 @@ internal object TvSettings {
                 listOf(R.string.tv_background_app, R.string.tv_background_plain),
                 store.background.ordinal
             ) { store.background = TvStore.Background.entries[it] },
+            TvPref.Choice(
+                R.string.tv_pref_logo, R.string.tv_pref_logo_note,
+                listOf(R.string.tv_logo_pulsar, R.string.tv_logo_android, R.string.tv_logo_home), store.logo.ordinal
+            ) { store.logo = TvStore.Logo.entries[it] },
+            TvPref.Toggle(R.string.tv_pref_app_details, R.string.tv_pref_app_details_note, store.appDetails) {
+                store.appDetails = it
+            },
             TvPref.Toggle(R.string.tv_pref_clock, null, store.clock) { store.clock = it }
         ) + date + web(state)
     }

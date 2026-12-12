@@ -33,10 +33,7 @@ internal fun RailItem(state: TvHomeState, row: TvRow, index: Int, y: Int, height
     val onIcon = state.onRail && here && state.railControl == RailControl.ICON && !state.reordering
     if (here && state.reordering) MoveBand(y, height)
     val controls = state.onRail && here && !onIcon && row.channel != null
-    Box(
-        Modifier.at(TvLayout.RAIL_X, y).size(TvLayout.RAIL_W.dp, height.dp),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(Modifier.at(TvLayout.RAIL_X, y + height / 2 - TvLayout.RAIL_ITEM_H / 2).width(TvLayout.RAIL_W.dp)) {
         RailIcon(
             row, focused = onIcon, current = here, hint = onIcon && row.channel != null,
             controls = if (controls) ({ RailControls(state) }) else null

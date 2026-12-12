@@ -7,7 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -63,7 +63,7 @@ internal fun RailIcon(
     if (hint) {
         TvIcon(
             R.drawable.ic_tv_chevron_left, HINT.dp, TvTheme.muted,
-            Modifier.align(Alignment.TopStart).padding(top = ((TvLayout.RAIL_ICON - HINT) / 2).dp)
+            Modifier.align(Alignment.TopStart).offset(HINT_X.dp, ((TvLayout.RAIL_ICON - HINT) / 2).dp)
         )
     }
     Column(
@@ -112,6 +112,9 @@ private fun RailLabel(label: Pair<String, String?>, name: Color) {
 
 private const val TILE_TO_NAME = 6
 private const val HINT = 18
+// Halfway between the screen's edge and the focused icon's ring, from the
+// rail's own left edge.
+private const val HINT_X = 8 - TvLayout.RAIL_X
 
 // Glass for the rows no app owns; the logo's red for the one the focus is in.
 @Composable

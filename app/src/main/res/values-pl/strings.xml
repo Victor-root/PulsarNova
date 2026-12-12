@@ -1312,6 +1312,13 @@
     <string name="tv_pref_custom">Rzędy aplikacji</string>
     <string name="tv_pref_custom_note">Dodawanie, usuwanie lub ukrywanie rzędów publikowanych przez aplikacje</string>
     <string name="tv_custom_shown">%1$d z %2$d widocznych</string>
+    <string name="tv_pref_logo">Logo w nagłówku</string>
+    <string name="tv_pref_logo_note">Logo w lewym górnym rogu ekranu głównego</string>
+    <string name="tv_logo_pulsar">PulsarNova</string>
+    <string name="tv_logo_android">Android</string>
+    <string name="tv_logo_home">Neutralny ekran główny</string>
+    <string name="tv_pref_app_details">Szczegóły aplikacji</string>
+    <string name="tv_pref_app_details_note">Wersja i ostatnie otwarcie pod nazwą aplikacji</string>
     <string name="tv_program_episode">S%1$s O%2$s</string>
     <string name="tv_program_episode_only">Odcinek %1$s</string>
     <string name="tv_program_left">zostało %1$s</string>

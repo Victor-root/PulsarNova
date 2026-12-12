@@ -1344,6 +1344,13 @@
     <string name="tv_pref_custom">Rangées des applis</string>
     <string name="tv_pref_custom_note">Ajouter, retirer ou masquer les rangées publiées par les applis</string>
     <string name="tv_custom_shown">%1$d sur %2$d affichées</string>
+    <string name="tv_pref_logo">Logo de l\'en-tête</string>
+    <string name="tv_pref_logo_note">Logo affiché en haut à gauche de l\'accueil</string>
+    <string name="tv_logo_pulsar">PulsarNova</string>
+    <string name="tv_logo_android">Android</string>
+    <string name="tv_logo_home">Accueil neutre</string>
+    <string name="tv_pref_app_details">Détails des applis</string>
+    <string name="tv_pref_app_details_note">Version et dernière ouverture sous le nom d\'une appli</string>
     <string name="tv_program_episode">S%1$s É%2$s</string>
     <string name="tv_program_episode_only">Épisode %1$s</string>
     <string name="tv_program_left">il reste %1$s</string>

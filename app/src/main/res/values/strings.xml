@@ -1464,6 +1464,13 @@
     <string name="tv_pref_custom">Rows of the apps</string>
     <string name="tv_pref_custom_note">Add, remove or hide the rows apps publish</string>
     <string name="tv_custom_shown">%1$d of %2$d shown</string>
+    <string name="tv_pref_logo">Header logo</string>
+    <string name="tv_pref_logo_note">The logo at the top left of the home</string>
+    <string name="tv_logo_pulsar">PulsarNova</string>
+    <string name="tv_logo_android">Android</string>
+    <string name="tv_logo_home">Neutral home</string>
+    <string name="tv_pref_app_details">App details</string>
+    <string name="tv_pref_app_details_note">Version and last opening under an app\'s name</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episode %1$s</string>
     <string name="tv_program_left">%1$s left</string>

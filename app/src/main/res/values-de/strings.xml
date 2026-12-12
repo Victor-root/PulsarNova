@@ -1260,6 +1260,13 @@
     <string name="tv_pref_custom">Reihen der Apps</string>
     <string name="tv_pref_custom_note">Von Apps veröffentlichte Reihen hinzufügen, entfernen oder ausblenden</string>
     <string name="tv_custom_shown">%1$d von %2$d angezeigt</string>
+    <string name="tv_pref_logo">Logo der Kopfzeile</string>
+    <string name="tv_pref_logo_note">Logo oben links auf der Startseite</string>
+    <string name="tv_logo_pulsar">PulsarNova</string>
+    <string name="tv_logo_android">Android</string>
+    <string name="tv_logo_home">Neutrale Startseite</string>
+    <string name="tv_pref_app_details">App-Details</string>
+    <string name="tv_pref_app_details_note">Version und letzte Öffnung unter dem App-Namen</string>
     <string name="tv_program_episode">S%1$s F%2$s</string>
     <string name="tv_program_episode_only">Folge %1$s</string>
     <string name="tv_program_left">noch %1$s</string>
