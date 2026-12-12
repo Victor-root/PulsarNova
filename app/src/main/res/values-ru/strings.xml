@@ -1302,6 +1302,8 @@
     <string name="tv_hint_reorder">OK, чтобы переместить ряд, влево, чтобы скрыть его</string>
     <string name="tv_hint_remove">OK скрывает ряд, вправо, чтобы вернуться</string>
     <string name="tv_hint_moving">Вверх и вниз, чтобы переместить ряд, OK по окончании</string>
+    <string name="tv_pref_web_images">Изображения из интернета</string>
+    <string name="tv_pref_web_images_note">Приложения вроде YouTube передают веб-адреса. Выключено: PulsarNova ни к чему не подключается.</string>
     <string name="tv_program_episode">С%1$s Э%2$s</string>
     <string name="tv_program_episode_only">Эпизод %1$s</string>
     <string name="tv_program_left">осталось %1$s</string>

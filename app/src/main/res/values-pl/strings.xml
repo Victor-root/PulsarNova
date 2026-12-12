@@ -1302,6 +1302,8 @@
     <string name="tv_hint_reorder">OK, aby przenieść rząd, w lewo, aby go ukryć</string>
     <string name="tv_hint_remove">OK ukrywa rząd, w prawo, aby wrócić</string>
     <string name="tv_hint_moving">W górę i w dół, aby przenieść rząd, OK na koniec</string>
+    <string name="tv_pref_web_images">Obrazy z Internetu</string>
+    <string name="tv_pref_web_images_note">Aplikacje takie jak YouTube podają adresy internetowe. Wyłączone: PulsarNova nie łączy się z niczym.</string>
     <string name="tv_program_episode">S%1$s O%2$s</string>
     <string name="tv_program_episode_only">Odcinek %1$s</string>
     <string name="tv_program_left">zostało %1$s</string>

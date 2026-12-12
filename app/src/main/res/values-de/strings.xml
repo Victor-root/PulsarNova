@@ -1250,6 +1250,8 @@
     <string name="tv_hint_reorder">OK zum Verschieben der Reihe, links zum Ausblenden</string>
     <string name="tv_hint_remove">OK blendet die Reihe aus, rechts zurück</string>
     <string name="tv_hint_moving">Hoch und runter verschiebt die Reihe, OK wenn fertig</string>
+    <string name="tv_pref_web_images">Bilder aus dem Internet</string>
+    <string name="tv_pref_web_images_note">Apps wie YouTube liefern Webadressen. Aus: PulsarNova stellt keine Verbindung her.</string>
     <string name="tv_program_episode">S%1$s F%2$s</string>
     <string name="tv_program_episode_only">Folge %1$s</string>
     <string name="tv_program_left">noch %1$s</string>

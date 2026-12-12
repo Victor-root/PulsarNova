@@ -1334,6 +1334,8 @@
     <string name="tv_hint_reorder">OK pour déplacer la rangée, gauche pour la masquer</string>
     <string name="tv_hint_remove">OK masque la rangée, droite pour revenir</string>
     <string name="tv_hint_moving">Haut et bas pour déplacer la rangée, OK quand c\'est fait</string>
+    <string name="tv_pref_web_images">Images depuis Internet</string>
+    <string name="tv_pref_web_images_note">Les applis comme YouTube donnent des adresses web. Désactivé, PulsarNova ne se connecte à rien.</string>
     <string name="tv_program_episode">S%1$s É%2$s</string>
     <string name="tv_program_episode_only">Épisode %1$s</string>
     <string name="tv_program_left">il reste %1$s</string>

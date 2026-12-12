@@ -53,7 +53,7 @@ internal fun TvProgramCard(
     glow: Color,
     modifier: Modifier = Modifier
 ) {
-    LaunchedEffect(program.poster) { posters.request(program.poster) }
+    LaunchedEffect(program.poster, posters.web) { posters.request(program.poster) }
     val poster = posters[program.poster]
     TvCardFrame(width, height, focused, glow, modifier) {
         if (poster != null) {

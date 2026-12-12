@@ -184,6 +184,9 @@ internal object TvSettings {
     }
 
     private fun published(state: TvHomeState): List<TvPref> {
+        val webImages = TvPref.Toggle(
+            R.string.tv_pref_web_images, R.string.tv_pref_web_images_note, state.store.webImages
+        ) { state.store.webImages = it }
         val published = state.listings.channels.mapNotNull { channel ->
             val app = state.appOf(channel.packageName) ?: return@mapNotNull null
             TvPref.Toggle(TvLabel.Text(channel.name), TvLabel.Text(app.label), state.channelShown(channel)) {
@@ -192,7 +195,7 @@ internal object TvSettings {
             }
         }
         val continueRow = section(state, TvStore.Section.CONTINUE, R.string.tv_pref_continue_note)
-        return (if (state.rail) emptyList() else listOf(continueRow)) + published
+        return (if (state.rail) emptyList() else listOf(continueRow)) + webImages + published
     }
 
     private fun section(state: TvHomeState, section: TvStore.Section, note: Int?) =

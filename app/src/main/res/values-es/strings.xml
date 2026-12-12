@@ -1276,6 +1276,8 @@
     <string name="tv_hint_reorder">OK para mover la fila, izquierda para ocultarla</string>
     <string name="tv_hint_remove">OK oculta la fila, derecha para volver</string>
     <string name="tv_hint_moving">Arriba y abajo para mover la fila, OK al terminar</string>
+    <string name="tv_pref_web_images">Imágenes de Internet</string>
+    <string name="tv_pref_web_images_note">Apps como YouTube dan direcciones web. Desactivado, PulsarNova no se conecta a nada.</string>
     <string name="tv_program_episode">T%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episodio %1$s</string>
     <string name="tv_program_left">quedan %1$s</string>

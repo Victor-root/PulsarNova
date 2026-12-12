@@ -35,6 +35,8 @@ internal class TvStore(context: Context) {
     var tileSize by stored(enumAt(TILE, TileSize.MEDIUM)) { putInt(TILE, it.ordinal) }
     var background by stored(enumAt(BACKGROUND, Background.APP)) { putInt(BACKGROUND, it.ordinal) }
     var clock by stored(prefs.getBoolean(CLOCK, true)) { putBoolean(CLOCK, it) }
+    // Posters that are web addresses are fetched only when the user allows it.
+    var webImages by stored(prefs.getBoolean(WEB_IMAGES, false)) { putBoolean(WEB_IMAGES, it) }
     var dateFull by stored(prefs.getBoolean(DATE_FULL, false)) { putBoolean(DATE_FULL, it) }
     var style by stored(enumAt(STYLE, Style.RAIL)) { putInt(STYLE, it.ordinal) }
     var optionsKey by stored(enumAt(OPTIONS, OptionsKey.MENU)) { putInt(OPTIONS, it.ordinal) }
@@ -136,6 +138,7 @@ internal class TvStore(context: Context) {
         const val TILE = "tile_size"
         const val BACKGROUND = "background"
         const val CLOCK = "clock"
+        const val WEB_IMAGES = "web_images"
         const val DATE_FULL = "date_full"
         const val STYLE = "style"
         const val OPTIONS = "options_key"

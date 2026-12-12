@@ -1224,6 +1224,8 @@
     <string name="tv_hint_reorder">按 OK 移动此行，向左可隐藏</string>
     <string name="tv_hint_remove">按 OK 隐藏此行，向右返回</string>
     <string name="tv_hint_moving">上下移动此行，完成后按 OK</string>
+    <string name="tv_pref_web_images">来自互联网的图片</string>
+    <string name="tv_pref_web_images_note">YouTube 等应用提供的是网址。关闭时，PulsarNova 不会进行任何连接。</string>
     <string name="tv_program_episode">第 %1$s 季第 %2$s 集</string>
     <string name="tv_program_episode_only">第 %1$s 集</string>
     <string name="tv_program_left">剩余 %1$s</string>

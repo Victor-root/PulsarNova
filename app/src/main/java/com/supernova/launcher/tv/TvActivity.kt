@@ -74,7 +74,7 @@ class TvActivity : ComponentActivity() {
         setup = TvSetup(this)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
-        posters = TvPosters(this, lifecycleScope)
+        posters = TvPosters(this, lifecycleScope) { store.webImages }
         arts = TvArts(lifecycleScope, posters)
         getSystemService(LauncherApps::class.java).registerCallback(packageCallback)
         state.channelsAvailable = TvChannels.available(this)

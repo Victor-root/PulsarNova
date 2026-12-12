@@ -1454,6 +1454,8 @@
     <string name="tv_hint_reorder">OK to move the row, left to hide it</string>
     <string name="tv_hint_remove">OK hides the row, right to go back</string>
     <string name="tv_hint_moving">Up and down to move the row, OK when done</string>
+    <string name="tv_pref_web_images">Pictures from the Internet</string>
+    <string name="tv_pref_web_images_note">Apps like YouTube give web addresses. Off, PulsarNova makes no connection.</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episode %1$s</string>
     <string name="tv_program_left">%1$s left</string>
