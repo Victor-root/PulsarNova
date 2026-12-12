@@ -96,7 +96,7 @@ private fun androidx.compose.foundation.layout.BoxScope.Progress(done: Float) {
 // The details under a program's name: "S1 E4 · The pilot · 25 min left ·
 // Jellyfin".
 @Composable
-internal fun programDetails(program: TvProgram, owner: TvApp?): String {
+internal fun programDetails(program: TvProgram, owner: TvApp?, ownerFirst: Boolean = false): String {
     val locale = LocalConfiguration.current.locales[0]
     val code = when {
         program.season != null && program.number != null ->
@@ -111,7 +111,9 @@ internal fun programDetails(program: TvProgram, owner: TvApp?): String {
         program.durationMs > 0 -> duration(program.durationMs, locale)
         else -> null
     }
-    return listOfNotNull(code, program.episode, time, owner?.label).joinToString(" · ")
+    val details = listOfNotNull(code, program.episode, time)
+    return (if (ownerFirst) listOfNotNull(owner?.label) + details else details + listOfNotNull(owner?.label))
+        .joinToString(" · ")
 }
 
 // "1 h 25 min", "40 min", in the language shown.

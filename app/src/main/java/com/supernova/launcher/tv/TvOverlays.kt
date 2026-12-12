@@ -56,7 +56,7 @@ internal fun TvMenu(state: TvHomeState, posters: TvPosters) {
     val open = state.menuOpen
     // Keeps the panel's content while it fades out.
     val shown = remember { arrayOfNulls<Any>(1) }
-    if (open) shown[0] = state.menuProgram ?: state.menuApp
+    if (open) shown[0] = state.menuRail ?: state.menuProgram ?: state.menuApp
     AnimatedVisibility(
         open,
         enter = fadeIn(tween(MENU_FADE_MS)),
@@ -79,10 +79,15 @@ internal fun TvMenu(state: TvHomeState, posters: TvPosters) {
                     .background(TvTheme.surface, RoundedCornerShape(16.dp))
                     .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 14.dp)
             ) {
-                val owner = (item as? TvProgram)?.let { state.appOf(it.packageName) }
+                val owner = when (item) {
+                    is TvProgram -> state.appOf(item.packageName)
+                    is TvRow -> item.owner
+                    else -> null
+                }
                 when (item) {
                     is TvApp -> MenuHead(item)
                     is TvProgram -> ProgramHead(item, owner, posters)
+                    is TvRow -> RailHead(item, owner)
                 }
                 val items = if (open) state.menuItems() else emptyList()
                 val favourite = item is TvApp && item.packageName in state.store.favourites
@@ -112,6 +117,26 @@ private fun MenuHead(app: TvApp) {
                     .joinToString(" · "),
                 style = TvTheme.panelSub, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+// The head of a rail icon's menu: the app that publishes the row, or the
+// row's own name.
+@Composable
+private fun RailHead(row: TvRow, owner: TvApp?) {
+    Row(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        owner?.let {
+            AppBadge(it, 44, Modifier.padding(end = 14.dp))
+        }
+        Column {
+            TvText(
+                owner?.label ?: stringResource(row.section?.title ?: R.string.tv_rail_apps), style = TvTheme.panelName,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            row.channel?.let {
+                TvText(it.name, style = TvTheme.panelSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

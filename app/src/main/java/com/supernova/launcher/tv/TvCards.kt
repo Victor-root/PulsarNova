@@ -1,25 +1,36 @@
 package com.supernova.launcher.tv
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -45,11 +56,12 @@ internal fun TvCard(
     focused: Boolean,
     glow: Color,
     modifier: Modifier = Modifier,
-    ringColor: Color = Color.White
+    ringColor: Color = Color.White,
+    add: Boolean = false
 ) {
     TvCardFrame(width, height, focused, glow, modifier, ringColor) {
         when {
-            app == null -> SeeAllFace()
+            app == null -> if (add) AddFace() else SeeAllFace()
             app.banner != null -> Image(app.banner, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else -> SquareFace(app)
         }
@@ -117,6 +129,34 @@ private fun SquareFace(app: TvApp) {
     }
 }
 
+// The favourites' last card, drawn as an empty spot: it opens the apps list.
+@Composable
+private fun AddFace() {
+    val dash = 2.dp
+    Box(
+        Modifier.fillMaxSize().background(TvTheme.ground).background(Color.White.copy(alpha = ADD_FILL)).drawBehind {
+            drawRoundRect(
+                Color.White.copy(alpha = ADD_DASH),
+                topLeft = Offset(dash.toPx() / 2, dash.toPx() / 2),
+                size = Size(size.width - dash.toPx(), size.height - dash.toPx()),
+                cornerRadius = CornerRadius(TvLayout.CORNER.dp.toPx()),
+                style = Stroke(dash.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_ON, DASH_OFF)))
+            )
+        }
+    ) {
+        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            TvIcon(R.drawable.ic_tv_add, 30.dp, TvTheme.muted)
+            Spacer(Modifier.height(4.dp))
+            TvText(stringResource(R.string.tv_add_app), style = TvTheme.keyHint)
+        }
+    }
+}
+
+private const val ADD_FILL = 0.07f
+private const val ADD_DASH = 0.25f
+private const val DASH_ON = 14f
+private const val DASH_OFF = 10f
+
 @Composable
 private fun SeeAllFace() {
     Box(Modifier.fillMaxSize().background(TvTheme.cardTop)) {
@@ -141,3 +181,30 @@ internal val textShadow = androidx.compose.ui.graphics.Shadow(
     Color.Black.copy(alpha = TEXT_SHADOW_ALPHA), Offset(0f, TEXT_SHADOW_Y), TEXT_SHADOW_BLUR
 )
 
+
+// The search field of the rail style's top bar: a pill that opens the apps
+// list with the keyboard.
+@Composable
+internal fun TvSearchPill(focused: Boolean, modifier: Modifier = Modifier) {
+    val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(PILL_MS), label = "pill")
+    val fill by animateColorAsState(if (focused) Color.White else TvTheme.faint8, label = "pillFill")
+    val ink by animateColorAsState(if (focused) Color(0xFF111111) else TvTheme.muted, label = "pillInk")
+    Row(
+        modifier.height(40.dp)
+            .graphicsLayer {
+                val s = 1f + PILL_GROW * lift
+                scaleX = s
+                scaleY = s
+            }
+            .background(fill, RoundedCornerShape(20.dp))
+            .padding(start = 14.dp, end = 18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TvIcon(R.drawable.ic_tv_search, 20.dp, ink)
+        Spacer(Modifier.width(10.dp))
+        TvText(stringResource(R.string.tv_search_hint), style = TvTheme.search.copy(color = ink))
+    }
+}
+
+private const val PILL_MS = 200
+private const val PILL_GROW = 0.08f

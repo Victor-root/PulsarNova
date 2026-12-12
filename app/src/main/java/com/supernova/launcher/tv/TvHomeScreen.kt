@@ -2,7 +2,6 @@ package com.supernova.launcher.tv
 
 import android.text.format.DateUtils
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,13 +38,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
 import kotlinx.coroutines.delay
 
-private const val ROW_SLIDE_MS = 340
 private const val RISE_MS = 380
 private const val FADE_MS = 300
 private const val HERO_MS = 350
@@ -141,18 +138,19 @@ private fun TopBar(state: TvHomeState, now: Long, modifier: Modifier) {
         )
         if (state.store.clock) {
             Spacer(Modifier.width(24.dp))
-            Clock(now)
+            Clock(now, state.store.dateFull)
         }
     }
 }
 
 private const val MINUTE_MS = 60_000L
 // "Sat 12 Dec", in the order and words of the language shown.
-private const val DATE_SKELETON = "EEEdMMM"
+private const val DATE_SHORT = "EEEdMMM"
+private const val DATE_FULL = "EEEEdMMMM"
 
 // The time, moving on at each new minute: the clock and "opened 5 min ago".
 @Composable
-private fun rememberNow() = produceState(System.currentTimeMillis()) {
+internal fun rememberNow() = produceState(System.currentTimeMillis()) {
     while (true) {
         value = System.currentTimeMillis()
         delay(MINUTE_MS - value % MINUTE_MS)
@@ -160,11 +158,14 @@ private fun rememberNow() = produceState(System.currentTimeMillis()) {
 }
 
 @Composable
-private fun Clock(now: Long) {
+internal fun Clock(now: Long, full: Boolean) {
     val context = LocalContext.current
     Column(horizontalAlignment = Alignment.End) {
         TvText(AppFormat.time(context, now), style = TvTheme.clock)
-        TvText(AppFormat.date(context, now, DATE_SKELETON), style = TvTheme.date.copy(textAlign = TextAlign.End))
+        TvText(
+            AppFormat.date(context, now, if (full) DATE_FULL else DATE_SHORT),
+            style = TvTheme.date.copy(textAlign = TextAlign.End), maxLines = 1
+        )
     }
 }
 
@@ -243,7 +244,7 @@ private fun KeyHint(icon: Int, label: String) {
 // "Video · v0.20.1 · opened yesterday": what Android says about the app, and
 // when it was last opened from this home.
 @Composable
-private fun details(state: TvHomeState, app: TvApp, now: Long): String {
+internal fun details(state: TvHomeState, app: TvApp, now: Long): String {
     val opened = state.store.opened[app.packageName]
     val last = when {
         opened == null -> stringResource(R.string.tv_never_opened)
@@ -273,18 +274,9 @@ private fun HomeRow(
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
     val dim by animateFloatAsState(alpha, TvTheme.move(FADE_MS), label = "dim")
-    val widths = remember(row, tileW, height) {
-        if (row.hasPrograms) {
-            row.programs.map { TvLayout.programWidth(it, height) }
-        } else {
-            row.apps.map { if (it.banner != null) tileW else height } + if (row.seeAll) listOf(tileW) else emptyList()
-        }
-    }
+    val widths = remember(row, tileW, height) { rowWidths(row, tileW, height, add = false) }
     val xs = remember(widths) { widths.runningFold(TvLayout.SIDE) { x, w -> x + w + TvLayout.GAP } }
-    val focusedCol = if (state.row == index) state.col else 0
-    // One card stays visible before the focused one.
-    val target = if (focusedCol >= 1) xs[focusedCol - 1] - TvLayout.SIDE else 0
-    val slide by animateFloatAsState(-target.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
+    val shift = rowShift(xs, TvLayout.SIDE, if (state.row == index) state.col else 0)
     // Alpha drawn straight onto each card: an offscreen layer would be the
     // size of this box and cut the cards placed outside it.
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
@@ -294,32 +286,8 @@ private fun HomeRow(
         } else {
             TvText(stringResource(row.section?.title ?: R.string.tv_row_all), titleAt, style = TvTheme.rowTitle)
         }
-        Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS).graphicsLayer { translationX = slide * density }) {
-            // Only the cards near the screen are composed; the margin covers
-            // a slide still under way.
-            widths.indices.filter { xs[it] - target in -TvLayout.STAGE_W..2 * TvLayout.STAGE_W }.forEach { i ->
-                val focused = state.row == index && state.col == i
-                if (row.hasPrograms) {
-                    val program = row.programs[i]
-                    key(program.key) {
-                        TvProgramCard(
-                            program, state.appOf(program.packageName), posters, widths[i], height, focused, glow,
-                            Modifier.offset { IntOffset(xs[i].dp.roundToPx(), 0) }.reportBounds(focused, onFocusBounds)
-                        )
-                    }
-                    return@forEach
-                }
-                val app = row.apps.getOrNull(i)
-                key(app?.packageName ?: "all") {
-                    // A favourite being moved slides to its new place.
-                    val x by animateIntAsState(xs[i], TvTheme.move(ROW_SLIDE_MS), label = "x")
-                    TvCard(
-                        app, widths[i], height, focused, glow,
-                        Modifier.offset { IntOffset(x.dp.roundToPx(), 0) }.reportBounds(focused, onFocusBounds),
-                        ringColor = if (focused && state.moving) TvTheme.accent else Color.White
-                    )
-                }
-            }
+        Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS)) {
+            RowCards(state, posters, index, row, height, glow, widths, xs, shift, add = false, onFocusBounds)
         }
     }
 }

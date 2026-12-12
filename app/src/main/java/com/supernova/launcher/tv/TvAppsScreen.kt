@@ -98,7 +98,7 @@ internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
 }
 
 @Composable
-private fun subtitle(state: TvHomeState): String {
+internal fun subtitle(state: TvHomeState): String {
     if (state.query.isNotBlank()) {
         val found = state.grid.cells.size
         return pluralStringResource(R.plurals.tv_results, found, found)
@@ -128,7 +128,7 @@ internal fun Modifier.fadeEdges(top: Int, bottom: Int): Modifier = drawWithConte
 }
 
 @Composable
-private fun SearchField(state: TvHomeState, modifier: Modifier) {
+internal fun SearchField(state: TvHomeState, modifier: Modifier) {
     val focused = state.gridIndex < 0 || state.typing
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(SEARCH_MS), label = "search")
     val fill by animateColorAsState(if (focused) Color.White else TvTheme.faint8, label = "searchFill")

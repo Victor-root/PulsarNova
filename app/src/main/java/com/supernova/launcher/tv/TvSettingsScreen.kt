@@ -132,7 +132,7 @@ private fun PrefRow(row: TvPref.Row, focused: Boolean) {
             is TvPref.Choice -> Row(verticalAlignment = Alignment.CenterVertically) {
                 TvIcon(R.drawable.ic_tv_chevron_left, 20.dp, ink.copy(alpha = CHEVRON_ALPHA * lift))
                 Spacer(Modifier.width(12.dp))
-                TvText(stringResource(row.values[row.index]), style = TvTheme.prefValue.copy(color = ink))
+                TvText(row.values[row.index].text(), style = TvTheme.prefValue.copy(color = ink))
                 Spacer(Modifier.width(12.dp))
                 TvIcon(R.drawable.ic_tv_chevron_right, 20.dp, ink.copy(alpha = CHEVRON_ALPHA * lift))
             }

@@ -58,6 +58,73 @@ internal object TvLayout {
     const val GRID_SECTION_GAP = 8
     const val GRID_FOCUS_Y = 150
 
+    // The rail style: icons in the rail at 58 dp, the cards from 160 dp, a row
+    // under the other with 38 dp between, the focused one at 150 dp. Cards
+    // slide under a clip that starts at 126 dp, so a focused first card keeps
+    // its ring and halo.
+    const val RAIL_X = 58
+    const val RAIL_W = 84
+    const val RAIL_ICON = 52
+    // The icon and the first line of its name, centred on the row.
+    const val RAIL_ITEM_H = 86
+    const val RAIL_CLIP_X = 126
+    const val RAIL_CARDS_X = 160
+    const val RAIL_FIRST_Y = 150
+    const val RAIL_ROW_GAP = 38
+    const val RAIL_VIEW_TOP = 100
+    const val RAIL_INFO_Y = 82
+    const val RAIL_SEARCH_W = 270
+
+    fun railTops(heights: List<Int>): List<Int> = heights.runningFold(RAIL_FIRST_Y) { y, h -> y + h + RAIL_ROW_GAP }
+
+    // The apps list that slides over the rail style: banners three to a row,
+    // square tiles five. Positions start at the list's own corner.
+    const val PANEL_W = 600
+    const val PANEL_PAD = 34
+    const val PANEL_TOP = 112
+    const val PANEL_FOCUS_Y = 100
+    private const val PANEL_BANNER_W = 160
+    private const val PANEL_BANNER_H = 90
+    private const val PANEL_BANNER_COLUMNS = 3
+    private const val PANEL_SQUARE = 96
+    private const val PANEL_SQUARE_COLUMNS = 5
+    private const val PANEL_GAP = 14
+    private const val PANEL_SECTION = 26
+    private const val PANEL_SECTION_GAP = 10
+
+    // How a block of the list is laid out: the size of a cell, the cells per row.
+    private class Block(val w: Int, val h: Int, val columns: Int)
+
+    private val bannerBlock = Block(PANEL_BANNER_W, PANEL_BANNER_H, PANEL_BANNER_COLUMNS)
+    private val squareBlock = Block(PANEL_SQUARE, PANEL_SQUARE, PANEL_SQUARE_COLUMNS)
+
+    fun panelGrid(apps: List<TvApp>): Grid {
+        val banners = apps.filter { it.banner != null }
+        val squares = apps.filter { it.banner == null }
+        val cells = ArrayList<Cell>(apps.size)
+        var y = 0
+        var bannerTitle: Int? = null
+        var squareTitle: Int? = null
+        if (banners.isNotEmpty()) {
+            bannerTitle = y
+            y = panelCells(cells, banners, y + PANEL_SECTION, bannerBlock) + PANEL_SECTION_GAP
+        }
+        if (squares.isNotEmpty()) {
+            squareTitle = y
+            panelCells(cells, squares, y + PANEL_SECTION, squareBlock)
+        }
+        return Grid(cells, bannerTitle, squareTitle, banners.size, squares.size)
+    }
+
+    // Adds [apps] as cells under [top]; returns where the block ends.
+    private fun panelCells(cells: MutableList<Cell>, apps: List<TvApp>, top: Int, block: Block): Int {
+        apps.forEachIndexed { i, app ->
+            val x = i % block.columns * (block.w + PANEL_GAP)
+            cells += Cell(app, x, top + i / block.columns * (block.h + PANEL_GAP), block.w, block.h)
+        }
+        return top + (apps.size + block.columns - 1) / block.columns * (block.h + PANEL_GAP)
+    }
+
     @Immutable
     data class Cell(val app: TvApp, val x: Int, val y: Int, val w: Int, val h: Int)
 

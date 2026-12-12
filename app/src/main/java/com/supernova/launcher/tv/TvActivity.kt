@@ -21,6 +21,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
 import kotlinx.coroutines.Dispatchers
@@ -97,14 +98,7 @@ class TvActivity : ComponentActivity() {
         }
         TvStage {
             TvBackdrop(art, store.background == TvStore.Background.PLAIN && !branded)
-            Crossfade(state.screen, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
-                when (screen) {
-                    TvScreen.HOME -> TvHomeScreen(state, posters, glow) { focusBounds = it }
-                    TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
-                    TvScreen.SETTINGS -> TvSettingsScreen(state)
-                    TvScreen.SETUP -> TvSetupScreen(state, setup)
-                }
-            }
+            Screens(glow)
             TvMenu(state, posters)
             TvToastLine(state)
         }
@@ -117,6 +111,24 @@ class TvActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // The screen shown. The rail style keeps its home under the apps list,
+    // which slides over it.
+    @Composable
+    private fun Screens(glow: Color) {
+        val shown = if (state.rail && state.screen == TvScreen.APPS) TvScreen.HOME else state.screen
+        Crossfade(shown, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
+            when (screen) {
+                TvScreen.HOME ->
+                    if (state.rail) TvRailHome(state, posters, glow) { focusBounds = it }
+                    else TvHomeScreen(state, posters, glow) { focusBounds = it }
+                TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
+                TvScreen.SETTINGS -> TvSettingsScreen(state)
+                TvScreen.SETUP -> TvSetupScreen(state, setup)
+            }
+        }
+        if (state.rail) TvAppsPanel(state, glow) { focusBounds = it }
     }
 
     private fun reload() {

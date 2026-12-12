@@ -6,6 +6,7 @@ package com.supernova.launcher.tv
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -23,6 +24,8 @@ internal object TvTheme {
 
     val ground = Color(0xFF0D0A0B)
     val surface = Color(0xFF1C1416)
+    // The rail style's apps list: the surface, a little see-through.
+    val panel = Color(0xF0140E10)
     val text = Color(0xFFF7EFF1)
     val muted = Color(0xFFB9A9AE)
     val accent = Color(0xFFFF5A5F)
@@ -35,6 +38,10 @@ internal object TvTheme {
     // A card's face when it has no picture of its own.
     val cardTop = Color(0xFF2A2124)
     val cardBottom = Color(0xFF191214)
+
+    // The rail's icons: glass, and the logo's red for the row in use.
+    val glassBrush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.05f)))
+    val logoBrush = Brush.linearGradient(listOf(Color(0xFFFF3B3B), Color(0xFF8B0A1A)))
 
     val faint = Color.White.copy(alpha = 0.05f)
     val faint6 = Color.White.copy(alpha = 0.06f)
@@ -84,6 +91,11 @@ internal object TvTheme {
     val date = style(body, MEDIUM, 12, 16).copy(color = muted)
     val heroName = style(display, BOLD, 40, 44).copy(letterSpacing = (-0.01).em)
     val heroMeta = style(body, REGULAR, 15, 22).copy(color = muted)
+    val railTitle = style(display, BOLD, 26, 30).copy(letterSpacing = (-0.01).em)
+    val railMeta = style(body, REGULAR, 13, 18).copy(color = muted)
+    val railName = style(body, SEMIBOLD, 12, 14).copy(color = muted)
+    val railSub = style(body, REGULAR, 11, 13).copy(color = muted.copy(alpha = 0.8f))
+    val panelTitle = style(display, BOLD, 24, 28)
     val heroDescription = style(body, REGULAR, 13, 19).copy(color = muted.copy(alpha = 0.85f))
     val keyHint = style(body, MEDIUM, 13, 18).copy(color = muted)
     val rowTitle = style(display, SEMIBOLD, 16, 20).copy(color = text.copy(alpha = 0.9f))

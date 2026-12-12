@@ -27,10 +27,11 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     // The focused app, or the focused program's poster (its app, until the
     // poster is read).
     fun source(state: TvHomeState): Source? {
-        val program = state.focusedProgram
+        val railRow = state.railRow
+        val program = state.focusedProgram ?: railRow?.programs?.firstOrNull()
         val poster = program?.let { posters[it.poster] }
         if (poster != null) return Source(POSTER + program.poster) { TvArtMaker.of(poster) }
-        val app = state.focusedApp ?: program?.let { state.appOf(it.packageName) }
+        val app = state.focusedApp ?: program?.let { state.appOf(it.packageName) } ?: railRow?.apps?.firstOrNull()
         return app?.let { Source(it.packageName) { TvArtMaker.of(it) } }
     }
 
