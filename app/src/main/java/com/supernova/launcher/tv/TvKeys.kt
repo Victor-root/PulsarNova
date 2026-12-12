@@ -1,14 +1,17 @@
 package com.supernova.launcher.tv
 
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.ViewConfiguration
 
 // The remote's keys, turned into moves of the TV home. OK acts when let go,
-// unless it was held long enough for its hold action.
+// unless it was held long enough for its hold action (timed here: keys
+// injected by adb or scrcpy carry no usable down time).
 internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvSetup.Method) -> Unit) {
 
     private var okDown = false
     private var okHeld = false
+    private var okSince = 0L
 
     // True when the key was the home's; false leaves it to the window (the
     // search field while typing, volume keys).
@@ -55,7 +58,8 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
             if (event.repeatCount == 0) {
                 okDown = true
                 okHeld = false
-            } else if (okDown && !okHeld && event.eventTime - event.downTime >= HOLD_MS) {
+                okSince = SystemClock.uptimeMillis()
+            } else if (okDown && !okHeld && (event.isLongPress || SystemClock.uptimeMillis() - okSince >= HOLD_MS)) {
                 okHeld = true
                 state.hold()
             }
