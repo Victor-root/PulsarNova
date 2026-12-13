@@ -171,7 +171,12 @@ private fun RailTopBar(state: TvHomeState, now: Long) {
         )
         Spacer(Modifier.width(10.dp))
         TvRoundButton(
-            R.drawable.ic_tv_settings, state.row < 0 && state.topButton == 1, stringResource(R.string.tv_settings_title)
+            R.drawable.ic_tv_tune, state.row < 0 && state.topButton == 1, stringResource(R.string.tv_settings_title)
+        )
+        Spacer(Modifier.width(10.dp))
+        TvRoundButton(
+            R.drawable.ic_tv_settings, state.row < 0 && state.topButton == 2,
+            stringResource(R.string.tv_action_android_settings)
         )
         if (state.store.clock) {
             Spacer(Modifier.width(12.dp))
@@ -207,10 +212,11 @@ private fun railInfo(state: TvHomeState, now: Long): Pair<String, String> {
     val current = state.rows.getOrNull(state.row)
     return when {
         state.onCustomize -> stringResource(R.string.tv_custom_button) to stringResource(R.string.tv_custom_button_hint)
-        state.row < 0 -> if (state.topButton == 0) {
-            stringResource(R.string.tv_search_title) to stringResource(R.string.tv_search_note)
-        } else {
-            stringResource(R.string.tv_settings_title) to stringResource(R.string.tv_settings_note)
+        state.row < 0 -> when (state.topButton) {
+            0 -> stringResource(R.string.tv_search_title) to stringResource(R.string.tv_search_note)
+            1 -> stringResource(R.string.tv_settings_title) to stringResource(R.string.tv_settings_note)
+            else ->
+                stringResource(R.string.tv_action_android_settings) to stringResource(R.string.tv_android_settings_note)
         }
         railRow != null -> rowTitle(railRow, state) to stringResource(railHint(railRow, state))
         program != null -> program.title to programDetails(program, state.appOf(program.packageName), ownerFirst = true)

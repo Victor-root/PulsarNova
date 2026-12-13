@@ -1168,6 +1168,7 @@
     <string name="tv_action_search">搜索应用</string>
     <string name="tv_action_settings">主屏幕设置</string>
     <string name="tv_action_android_settings">Android 设置</string>
+    <string name="tv_android_settings_note">网络、声音、显示、账户</string>
     <string name="tv_action_move">移动应用</string>
     <string name="tv_pref_apps">应用</string>
     <string name="tv_pref_hidden">已隐藏的应用</string>

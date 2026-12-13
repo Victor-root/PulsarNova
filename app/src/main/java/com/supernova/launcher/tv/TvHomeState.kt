@@ -324,7 +324,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     private fun moveRail(dx: Int, dy: Int) {
         val current = rows.getOrNull(row)
         when {
-            row < 0 -> if (dy > 0) enterRow(0) else topButton = (topButton + dx).coerceIn(0, 1)
+            row < 0 -> if (dy > 0) enterRow(0) else topButton = (topButton + dx).coerceIn(0, TOP_BUTTONS - 1)
             current == null -> Unit
             onCustomize || reordering || onRail -> moveOnRail(current, dx, dy)
             dx < 0 && col == 0 -> onRail = true
@@ -423,7 +423,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
                 row = 0
                 col = col.coerceIn(0, rows[0].size - 1)
             } else if (dx != 0) {
-                topButton = (topButton + dx).coerceIn(0, 1)
+                topButton = (topButton + dx).coerceIn(0, TOP_BUTTONS - 1)
             }
             return
         }
@@ -476,10 +476,14 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         val current = rows.getOrNull(row)
         when {
             row < 0 -> {
-                open(if (topButton == 0) TvScreen.APPS else TvScreen.SETTINGS)
-                if (topButton == 0) {
-                    gridIndex = -1
-                    startTyping()
+                when (topButton) {
+                    0 -> {
+                        open(TvScreen.APPS)
+                        gridIndex = -1
+                        startTyping()
+                    }
+                    1 -> open(TvScreen.SETTINGS)
+                    else -> host.openAndroidSettings()
                 }
             }
             current == null -> Unit
@@ -779,6 +783,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
 
     companion object {
         const val RECENT_COUNT = 10
+        // Search, the home's settings, Android's settings.
+        const val TOP_BUTTONS = 3
         private val PROGRAM_KEYS = setOf(TvStore.OptionsKey.MENU, TvStore.OptionsKey.HIDE)
         private val PROGRAM_MENU = listOf(MenuAction.OPEN, MenuAction.OPEN_APP, MenuAction.HIDE_ROW)
         private val RAIL_MENU = listOf(MenuAction.OPEN_APP, MenuAction.HIDE_ROW)
