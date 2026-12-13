@@ -53,7 +53,8 @@ internal class TvCustomizer(private val state: TvHomeState) {
                 val on = state.channelShown(channel)
                 TvCustomEntry(TvLabel.Text(channel.name), null, null, on) { show(channel, !on) }
             }
-            else -> listOf(continueEntry()) + apps()
+            else -> listOf(sectionEntry(TvStore.Section.RESUME, R.string.tv_pref_resume_note),
+                sectionEntry(TvStore.Section.CONTINUE, R.string.tv_pref_continue_note)) + apps()
         }
     }
 
@@ -67,11 +68,9 @@ internal class TvCustomizer(private val state: TvHomeState) {
             }
         }
 
-    private fun continueEntry(): TvCustomEntry {
-        val on = TvStore.Section.CONTINUE in state.store.sections
-        return TvCustomEntry(
-            TvLabel.Res(TvStore.Section.CONTINUE.title), TvLabel.Res(R.string.tv_pref_continue_note), null, on
-        ) { state.setSection(TvStore.Section.CONTINUE, !on) }
+    private fun sectionEntry(section: TvStore.Section, note: Int): TvCustomEntry {
+        val on = section in state.store.sections
+        return TvCustomEntry(TvLabel.Res(section.title), TvLabel.Res(note), null, on) { state.setSection(section, !on) }
     }
 
     private fun show(channel: TvChannel, shown: Boolean) {

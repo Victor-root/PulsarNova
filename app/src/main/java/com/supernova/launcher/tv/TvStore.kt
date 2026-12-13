@@ -30,6 +30,8 @@ internal class TvStore(context: Context) {
         FAVOURITES(R.string.tv_row_favourites),
         RECENT(R.string.tv_row_recent),
         ALL(R.string.tv_row_all),
+        // What the apps' "watch next" lists hold: what was started, then what comes next.
+        RESUME(R.string.tv_row_resume),
         CONTINUE(R.string.tv_row_continue)
     }
 
@@ -88,7 +90,7 @@ internal class TvStore(context: Context) {
     // False when it would leave the home with no row of apps at all.
     fun setSection(section: Section, shown: Boolean): Boolean {
         val next = if (shown) sections + section else sections - section
-        if ((next - Section.CONTINUE).isEmpty()) return false
+        if ((next - Section.RESUME - Section.CONTINUE).isEmpty()) return false
         sections = next
         prefs.edit { putBoolean(SECTION + section.name, shown) }
         return true

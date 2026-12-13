@@ -1313,7 +1313,9 @@
     <string name="tv_toast_restore_with_computer">Ni Shizuku ni root ne sont disponibles. Depuis un ordinateur : %1$s</string>
     <string name="tv_row_continue">À suivre</string>
     <string name="tv_pref_channels_allow_note">Nouveautés et prochains épisodes, depuis Jellyfin et d\'autres applis vidéo</string>
-    <string name="tv_pref_continue_note">Ce que vous avez commencé dans vos applis</string>
+    <string name="tv_pref_continue_note">Ce que vos applis proposent ensuite</string>
+    <string name="tv_row_resume">Continuer la lecture</string>
+    <string name="tv_pref_resume_note">Ce que vous avez commencé dans vos applis</string>
     <string name="tv_menu_open_app">Ouvrir %1$s</string>
     <string name="tv_menu_hide_row">Masquer cette rangée</string>
     <string name="tv_toast_row_hidden">Rangée masquée, à réafficher depuis les rangées des applis</string>

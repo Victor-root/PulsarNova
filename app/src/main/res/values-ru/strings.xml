@@ -1281,7 +1281,9 @@
     <string name="tv_toast_restore_with_computer">Shizuku и root недоступны. С компьютера: %1$s</string>
     <string name="tv_row_continue">Далее</string>
     <string name="tv_pref_channels_allow_note">Новинки и следующие серии из Jellyfin и других видеоприложений</string>
-    <string name="tv_pref_continue_note">То, что вы начали в своих приложениях</string>
+    <string name="tv_pref_continue_note">То, что приложения предлагают далее</string>
+    <string name="tv_row_resume">Продолжить просмотр</string>
+    <string name="tv_pref_resume_note">То, что вы начали в своих приложениях</string>
     <string name="tv_menu_open_app">Открыть %1$s</string>
     <string name="tv_menu_hide_row">Скрыть этот ряд</string>
     <string name="tv_toast_row_hidden">Ряд скрыт, его можно вернуть в рядах приложений</string>

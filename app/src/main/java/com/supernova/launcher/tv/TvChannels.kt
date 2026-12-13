@@ -29,7 +29,9 @@ internal class TvProgram(
     val ratio: Float,
     private val intentUri: String?,
     val durationMs: Long,
-    val positionMs: Long
+    val positionMs: Long,
+    // Started and left, as opposed to what an app suggests next.
+    val resuming: Boolean = false
 ) {
     val progress: Float?
         get() = if (positionMs > 0 && durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else null
@@ -139,6 +141,7 @@ internal object TvChannels {
         val title = c.text(PreviewPrograms.COLUMN_TITLE)
         if (pkg == null || title == null) return null
         val posterArt = c.string(PreviewPrograms.COLUMN_POSTER_ART_URI)
+        val positionMs = c.long(PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS)
         val ratioColumn = if (posterArt != null) {
             PreviewPrograms.COLUMN_POSTER_ART_ASPECT_RATIO
         } else {
@@ -156,7 +159,9 @@ internal object TvChannels {
             ratio = c.intOrNull(ratioColumn)?.let(RATIOS::get) ?: DEFAULT_RATIO,
             intentUri = c.string(PreviewPrograms.COLUMN_INTENT_URI),
             durationMs = c.long(PreviewPrograms.COLUMN_DURATION_MILLIS),
-            positionMs = c.long(PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS)
+            positionMs = positionMs,
+            resuming = c.intOrNull(WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE)
+                ?.let { it == WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE } ?: (positionMs > 0)
         )
     }
 
@@ -181,7 +186,9 @@ internal object TvChannels {
         PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS, PreviewPrograms.COLUMN_BROWSABLE
     )
     private val PREVIEW_COLUMNS = arrayOf(PreviewPrograms.COLUMN_CHANNEL_ID, PreviewPrograms.COLUMN_WEIGHT)
-    private val WATCH_NEXT_COLUMNS = arrayOf(WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS)
+    private val WATCH_NEXT_COLUMNS = arrayOf(
+        WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE
+    )
 }
 
 // Reading the provider's columns.

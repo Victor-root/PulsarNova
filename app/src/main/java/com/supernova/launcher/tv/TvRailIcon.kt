@@ -98,7 +98,8 @@ private fun RailLabel(label: Pair<String, String?>, name: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         TvText(
             label.first, Modifier.widthIn(max = TvLayout.RAIL_W.dp),
-            style = TvTheme.railName.copy(color = name), overflow = TextOverflow.Ellipsis
+            style = TvTheme.railName.copy(color = name, textAlign = TextAlign.Center), maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
         label.second?.let {
             TvText(

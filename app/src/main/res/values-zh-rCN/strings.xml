@@ -1203,7 +1203,9 @@
     <string name="tv_toast_restore_with_computer">Shizuku 和 root 均不可用。请在电脑上运行：%1$s</string>
     <string name="tv_row_continue">接下来</string>
     <string name="tv_pref_channels_allow_note">来自 Jellyfin 和其他视频应用的新内容和下一集</string>
-    <string name="tv_pref_continue_note">你在应用中开始观看的内容</string>
+    <string name="tv_pref_continue_note">您的应用接下来推荐的内容</string>
+    <string name="tv_row_resume">继续观看</string>
+    <string name="tv_pref_resume_note">您在应用中开始观看的内容</string>
     <string name="tv_menu_open_app">打开%1$s</string>
     <string name="tv_menu_hide_row">隐藏此行</string>
     <string name="tv_toast_row_hidden">此行已隐藏，可在应用的行中重新显示</string>

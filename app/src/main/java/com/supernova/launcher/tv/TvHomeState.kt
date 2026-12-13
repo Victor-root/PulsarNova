@@ -163,7 +163,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     private fun railRows(): List<TvRow> {
         val result = ArrayList<TvRow>()
         if (TvStore.Section.FAVOURITES in store.sections) result += favouritesRow()
-        result += programRows()
+        result += programRows(store, listings, ::appOf, ::channelShown)
         return result.ifEmpty { listOf(favouritesRow()) }
     }
 
@@ -181,30 +181,9 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
                 .mapNotNull { byPackage[it.key] }.take(RECENT_COUNT)
             if (recent.isNotEmpty()) result += TvRow(TvStore.Section.RECENT, recent, false)
         }
-        result += programRows()
+        result += programRows(store, listings, ::appOf, ::channelShown)
         if (TvStore.Section.ALL in store.sections && visible.isNotEmpty()) {
             result += TvRow(TvStore.Section.ALL, visible, true)
-        }
-        return result
-    }
-
-    // Hidden apps keep their programs to themselves.
-    private fun programRows(): List<TvRow> {
-        val result = ArrayList<TvRow>()
-        if (TvStore.Section.CONTINUE in store.sections) {
-            val next = listings.watchNext.filter { it.packageName in byPackage }
-            if (next.isNotEmpty()) {
-                result += TvRow(TvStore.Section.CONTINUE.name, TvStore.Section.CONTINUE, programs = next)
-            }
-        }
-        // In the order the user gave; the rows with none keep theirs.
-        val order = store.channelOrder
-        val ordered = listings.channels.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
-        ordered.forEach { channel ->
-            val owner = byPackage[channel.packageName] ?: return@forEach
-            if (channelShown(channel)) {
-                result += TvRow(channel.key, null, programs = channel.programs, channel = channel, owner = owner)
-            }
         }
         return result
     }
@@ -744,7 +723,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         if (channel != null) {
             store.showChannel(channel.key, false)
         } else {
-            setSection(TvStore.Section.CONTINUE, false)
+            row.section?.let { setSection(it, false) }
         }
         clampFocus()
         host.message(TvMessage.ROW_HIDDEN)
