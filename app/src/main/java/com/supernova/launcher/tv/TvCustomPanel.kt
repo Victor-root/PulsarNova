@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -81,7 +82,8 @@ private fun Entries(state: TvHomeState) {
             .fadeEdges(top = 0, bottom = FADE_BOTTOM)
     ) {
         Column(
-            Modifier.graphicsLayer { translationY = scroll * density }
+            Modifier.wrapContentHeight(align = Alignment.Top, unbounded = true)
+                .graphicsLayer { translationY = scroll * density }
                 .padding(horizontal = (TvLayout.PANEL_PAD - LIST_PAD).dp).padding(top = LIST_PAD.dp)
         ) {
             entries.forEachIndexed { i, entry -> EntryRow(entry, i == index) }

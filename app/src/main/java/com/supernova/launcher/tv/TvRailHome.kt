@@ -32,7 +32,6 @@ import com.supernova.launcher.R
 
 private const val SLIDE_MS = 380
 private const val FADE_MS = 300
-private const val PAST_ROW = 0.3f
 private const val FADE_TOP = 40
 private const val FADE_BOTTOM = 20
 private const val CLIP_FADE = 12
@@ -102,12 +101,8 @@ internal fun TvRailHome(
     }
 }
 
-// The row above the focused one is dimmed, those before it are gone.
-private fun rowAlpha(index: Int, focused: Int): Float = when {
-    focused < 1 || index >= focused -> 1f
-    index == focused - 1 -> PAST_ROW
-    else -> 0f
-}
+// The rows before the focused one are gone.
+private fun rowAlpha(index: Int, focused: Int): Float = if (index < focused) 0f else 1f
 
 @Composable
 private fun RailRow(
