@@ -83,7 +83,7 @@ private fun androidx.compose.foundation.layout.BoxScope.Progress(done: Float) {
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PROGRESS_H.dp)
             .background(Color.White.copy(alpha = TRACK_ALPHA))
     ) {
-        Box(Modifier.fillMaxWidth(done).height(PROGRESS_H.dp).background(TvTheme.accent))
+        Box(Modifier.fillMaxWidth(done).height(PROGRESS_H.dp).background(TvTheme.logoStart))
     }
 }
 
