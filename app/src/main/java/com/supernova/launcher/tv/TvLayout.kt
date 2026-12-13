@@ -74,6 +74,8 @@ internal object TvLayout {
     // Text lines up with the icons of the rail; the rows slide right by
     // [RAIL_CONTROLS_SHIFT] to make room for a row's controls.
     const val RAIL_TEXT_X = 40
+    // The top bar's right end (search, settings, clock) from the screen's edge.
+    const val RAIL_RIGHT = 32
     const val RAIL_CONTROLS_SHIFT = 120
     const val RAIL_CONTROL = 40
     const val RAIL_CONTROL_GAP = 28

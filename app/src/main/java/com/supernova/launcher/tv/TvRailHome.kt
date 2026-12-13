@@ -159,7 +159,7 @@ private fun Modifier.fadeLeft(width: Int): Modifier = this
 private fun RailTopBar(state: TvHomeState, now: Long) {
     Row(
         Modifier.at(TvLayout.RAIL_TEXT_X, TvLayout.TOP)
-            .width((TvLayout.STAGE_W - TvLayout.RAIL_TEXT_X - TvLayout.SIDE).dp).height(40.dp),
+            .width((TvLayout.STAGE_W - TvLayout.RAIL_TEXT_X - TvLayout.RAIL_RIGHT).dp).height(40.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(state.store.logo.drawable), null, Modifier.size(34.dp))

@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -25,11 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.supernova.launcher.R
 
-private const val PROGRESS_H = 4
-private const val PROGRESS_INSET = 8
-private const val TRACK_ALPHA = 0.25f
-private const val SHADE_TOP = 0.45f
-private const val SHADE_ALPHA = 0.75f
+private const val PROGRESS_H = 3
+private const val TRACK_ALPHA = 0.2f
 private const val TITLE_LINES = 3
 private const val TITLE_LINE = 17
 private const val BADGE = 24
@@ -80,23 +75,15 @@ private fun BlankProgram(program: TvProgram, owner: TvApp?, height: Int) {
     }
 }
 
+// The part watched, a thin bar along the card's bottom edge that leaves the
+// picture alone.
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.Progress(done: Float) {
-    // A shade under the bar keeps it readable on a light poster.
     Box(
-        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).background(
-            Brush.verticalGradient(SHADE_TOP to Color.Transparent, 1f to Color.Black.copy(alpha = SHADE_ALPHA))
-        )
-    )
-    Box(
-        Modifier.align(Alignment.BottomCenter).padding(horizontal = PROGRESS_INSET.dp, vertical = PROGRESS_INSET.dp)
-            .fillMaxWidth().height(PROGRESS_H.dp)
-            .background(Color.White.copy(alpha = TRACK_ALPHA), RoundedCornerShape(2.dp))
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PROGRESS_H.dp)
+            .background(Color.White.copy(alpha = TRACK_ALPHA))
     ) {
-        Box(
-            Modifier.fillMaxWidth(done).height(PROGRESS_H.dp)
-                .background(TvTheme.accent, RoundedCornerShape(2.dp))
-        )
+        Box(Modifier.fillMaxWidth(done).height(PROGRESS_H.dp).background(TvTheme.accent))
     }
 }
 
