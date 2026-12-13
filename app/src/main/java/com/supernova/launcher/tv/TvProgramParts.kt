@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -23,7 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.supernova.launcher.R
 
-private const val PROGRESS_H = 3
+private const val PROGRESS_H = 4
 private const val TRACK_ALPHA = 0.2f
 private const val TITLE_LINES = 3
 private const val TITLE_LINE = 17
@@ -83,7 +84,10 @@ private fun androidx.compose.foundation.layout.BoxScope.Progress(done: Float) {
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PROGRESS_H.dp)
             .background(Color.White.copy(alpha = TRACK_ALPHA))
     ) {
-        Box(Modifier.fillMaxWidth(done).height(PROGRESS_H.dp).background(TvTheme.logoStart))
+        Box(
+            Modifier.fillMaxWidth(done).height(PROGRESS_H.dp)
+                .background(TvTheme.logoStart, RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50))
+        )
     }
 }
 
