@@ -29,6 +29,7 @@ internal fun TvBackdrop(art: TvArt?, plain: Boolean) {
         }
     }
     Canvas(Modifier.fillMaxSize()) { drawScrim() }
+    TvGrain()
 }
 
 private const val FADE_MS = 450
