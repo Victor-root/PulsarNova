@@ -106,7 +106,7 @@ private fun DrawScope.drawArt(art: TvArt) {
             dstSize = IntSize(u(w + 2 * mx).roundToInt(), u(h + 2 * my).roundToInt()),
             alpha = ART_ALPHA,
             colorFilter = saturate,
-            filterQuality = FilterQuality.Low
+            filterQuality = FilterQuality.High
         )
     }
 }

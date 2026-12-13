@@ -158,6 +158,7 @@ internal object TvSettings {
                 R.string.tv_pref_logo, R.string.tv_pref_logo_note,
                 listOf(R.string.tv_logo_pulsar, R.string.tv_logo_android, R.string.tv_logo_home), store.logo.ordinal
             ) { store.logo = TvStore.Logo.entries[it] },
+            TvPref.Toggle(R.string.tv_pref_halos, R.string.tv_pref_halos_note, store.halos) { store.halos = it },
             TvPref.Toggle(R.string.tv_pref_app_details, R.string.tv_pref_app_details_note, store.appDetails) {
                 store.appDetails = it
             },

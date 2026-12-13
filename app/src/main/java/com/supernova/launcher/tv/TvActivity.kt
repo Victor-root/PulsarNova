@@ -95,7 +95,7 @@ class TvActivity : ComponentActivity() {
         val branded = state.screen == TvScreen.SETTINGS || state.screen == TvScreen.SETUP
         val source = arts.source(state)
         val art = arts.rememberArt(source, branded)
-        val glow = (arts[source] ?: art)?.light ?: TvTheme.accent
+        val glow = if (store.halos) (arts[source] ?: art)?.light ?: TvTheme.accent else Color.Transparent
         LaunchedEffect(Unit) {
             // The rows change under the focus (an app opened, hidden,
             // installed): the focus stays with its app.

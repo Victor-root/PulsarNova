@@ -42,6 +42,7 @@ internal class TvStore(context: Context) {
     // Posters that are web addresses are fetched only when the user allows it.
     var webImages by stored(prefs.getBoolean(WEB_IMAGES, false)) { putBoolean(WEB_IMAGES, it) }
     // Whether the version and the last opening show under an app's name.
+    var halos by stored(prefs.getBoolean(HALOS, true)) { putBoolean(HALOS, it) }
     var appDetails by stored(prefs.getBoolean(APP_DETAILS, true)) { putBoolean(APP_DETAILS, it) }
     var logo by stored(enumAt(LOGO, Logo.PULSAR)) { putInt(LOGO, it.ordinal) }
     var dateFull by stored(prefs.getBoolean(DATE_FULL, false)) { putBoolean(DATE_FULL, it) }
@@ -147,6 +148,7 @@ internal class TvStore(context: Context) {
         const val CLOCK = "clock"
         const val WEB_IMAGES = "web_images"
         const val APP_DETAILS = "app_details"
+        const val HALOS = "halos"
         const val LOGO = "logo"
         const val DATE_FULL = "date_full"
         const val STYLE = "style"

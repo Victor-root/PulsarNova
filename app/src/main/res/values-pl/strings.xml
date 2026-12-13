@@ -1321,6 +1321,8 @@
     <string name="tv_logo_pulsar">PulsarNova</string>
     <string name="tv_logo_android">Android</string>
     <string name="tv_logo_home">Neutralny ekran główny</string>
+    <string name="tv_pref_halos">Poświata zaznaczenia</string>
+    <string name="tv_pref_halos_note">Poświata wokół wybranej karty</string>
     <string name="tv_pref_app_details">Szczegóły aplikacji</string>
     <string name="tv_pref_app_details_note">Wersja i ostatnie otwarcie pod nazwą aplikacji</string>
     <string name="tv_program_episode">S%1$s O%2$s</string>

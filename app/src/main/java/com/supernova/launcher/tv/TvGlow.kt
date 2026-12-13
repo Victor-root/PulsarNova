@@ -23,7 +23,7 @@ private val EDGE_SHADOW = 90.dp
 // there as a faint edge), so it fades out wherever it reaches.
 internal fun Modifier.glow(corner: Dp, color: Color, strength: () -> Float): Modifier = drawBehind {
     val s = strength()
-    if (s <= 0f) return@drawBehind
+    if (s <= 0f || color.alpha == 0f) return@drawBehind
     val layer = 1f - Math.pow(1.0 - GLOW_PEAK * s.toDouble(), 1.0 / GLOW_LAYERS).toFloat()
     val spread = GLOW_SPREAD.toPx()
     val drop = GLOW_DROP.toPx()

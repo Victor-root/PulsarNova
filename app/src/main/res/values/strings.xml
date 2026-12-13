@@ -1473,6 +1473,8 @@
     <string name="tv_logo_pulsar">PulsarNova</string>
     <string name="tv_logo_android">Android</string>
     <string name="tv_logo_home">Neutral home</string>
+    <string name="tv_pref_halos">Focus halos</string>
+    <string name="tv_pref_halos_note">A glow around the selected card</string>
     <string name="tv_pref_app_details">App details</string>
     <string name="tv_pref_app_details_note">Version and last opening under an app\'s name</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>
