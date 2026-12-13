@@ -1195,6 +1195,8 @@
     <string name="tv_action_settings">Einstellungen der Startseite</string>
     <string name="tv_action_android_settings">Android-Einstellungen</string>
     <string name="tv_android_settings_note">Netzwerk, Ton, Anzeige, Konten</string>
+    <string name="tv_assistant_title">Sprachassistent</string>
+    <string name="tv_assistant_note">Sprachsuche und Sprachbefehle</string>
     <string name="tv_action_move">App verschieben</string>
     <string name="tv_pref_apps">Apps</string>
     <string name="tv_pref_hidden">Ausgeblendete Apps</string>

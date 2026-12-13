@@ -1221,6 +1221,8 @@
     <string name="tv_action_settings">Configurações do início</string>
     <string name="tv_action_android_settings">Configurações do Android</string>
     <string name="tv_android_settings_note">Rede, som, tela, contas</string>
+    <string name="tv_assistant_title">Assistente de voz</string>
+    <string name="tv_assistant_note">Pesquisa e comandos por voz</string>
     <string name="tv_action_move">Mover o app</string>
     <string name="tv_pref_apps">Apps</string>
     <string name="tv_pref_hidden">Apps ocultos</string>

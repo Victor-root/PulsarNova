@@ -83,6 +83,7 @@ class TvActivity : ComponentActivity() {
         arts = TvArts(lifecycleScope, posters)
         getSystemService(LauncherApps::class.java).registerCallback(packageCallback)
         state.channelsAvailable = TvChannels.available(this)
+        state.assistantAvailable = hasAssistant()
         if (state.channelsAvailable) {
             runCatching { contentResolver.registerContentObserver(TvChannels.ROOT, true, channelsObserver) }
         }
@@ -168,6 +169,7 @@ class TvActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        state.assistantAvailable = hasAssistant()
         setup.refresh()
         // Back on the home (after a video, from the system's settings): read
         // the apps' rows again, as an app can have changed them while this
@@ -265,6 +267,10 @@ class TvActivity : ComponentActivity() {
             }
 
         // Android's own settings, not the home's.
+        override fun openAssistant() {
+            start(assistIntent(), getString(R.string.tv_assistant_title))
+        }
+
         override fun openAndroidSettings() {
             start(Intent(Settings.ACTION_SETTINGS), getString(R.string.tv_action_android_settings))
         }

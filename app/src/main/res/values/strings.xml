@@ -1399,6 +1399,8 @@
     <string name="tv_action_settings">Home settings</string>
     <string name="tv_action_android_settings">Android settings</string>
     <string name="tv_android_settings_note">Network, sound, display, accounts</string>
+    <string name="tv_assistant_title">Voice assistant</string>
+    <string name="tv_assistant_note">Voice search and commands</string>
     <string name="tv_action_move">Move the app</string>
     <string name="tv_pref_apps">Apps</string>
     <string name="tv_pref_hidden">Hidden apps</string>

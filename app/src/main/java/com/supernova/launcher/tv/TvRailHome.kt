@@ -166,18 +166,7 @@ private fun RailTopBar(state: TvHomeState, now: Long) {
         Spacer(Modifier.width(12.dp))
         TvText(stringResource(R.string.tv_home_title), style = TvTheme.brand)
         Spacer(Modifier.weight(1f))
-        TvRoundButton(
-            R.drawable.ic_tv_search, state.row < 0 && state.topButton == 0, stringResource(R.string.tv_search_hint)
-        )
-        Spacer(Modifier.width(10.dp))
-        TvRoundButton(
-            R.drawable.ic_tv_tune, state.row < 0 && state.topButton == 1, stringResource(R.string.tv_settings_title)
-        )
-        Spacer(Modifier.width(10.dp))
-        TvRoundButton(
-            R.drawable.ic_tv_settings, state.row < 0 && state.topButton == 2,
-            stringResource(R.string.tv_action_android_settings)
-        )
+        TvTopButtons(state)
         if (state.store.clock) {
             Spacer(Modifier.width(12.dp))
             Clock(now, state.store.dateFull)
@@ -210,14 +199,10 @@ private fun railInfo(state: TvHomeState, now: Long): Pair<String, String> {
     val app = state.focusedApp
     val railRow = state.railRow
     val current = state.rows.getOrNull(state.row)
+    val top = state.focusedTopButton
     return when {
         state.onCustomize -> stringResource(R.string.tv_custom_button) to stringResource(R.string.tv_custom_button_hint)
-        state.row < 0 -> when (state.topButton) {
-            0 -> stringResource(R.string.tv_search_title) to stringResource(R.string.tv_search_note)
-            1 -> stringResource(R.string.tv_settings_title) to stringResource(R.string.tv_settings_note)
-            else ->
-                stringResource(R.string.tv_action_android_settings) to stringResource(R.string.tv_android_settings_note)
-        }
+        top != null -> stringResource(top.title) to stringResource(top.note)
         railRow != null -> rowTitle(railRow, state) to stringResource(railHint(railRow, state))
         program != null -> program.title to programDetails(program, state.appOf(program.packageName), ownerFirst = true)
         app != null -> app.label to appMeta(state, app, now)

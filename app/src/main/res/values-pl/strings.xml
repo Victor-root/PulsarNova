@@ -1247,6 +1247,8 @@
     <string name="tv_action_settings">Ustawienia ekranu głównego</string>
     <string name="tv_action_android_settings">Ustawienia Androida</string>
     <string name="tv_android_settings_note">Sieć, dźwięk, ekran, konta</string>
+    <string name="tv_assistant_title">Asystent głosowy</string>
+    <string name="tv_assistant_note">Wyszukiwanie i polecenia głosowe</string>
     <string name="tv_action_move">Przenieś aplikację</string>
     <string name="tv_pref_apps">Aplikacje</string>
     <string name="tv_pref_hidden">Ukryte aplikacje</string>
