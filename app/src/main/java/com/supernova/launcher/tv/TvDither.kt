@@ -20,6 +20,7 @@ private const val LEVELS = 3
 private const val OPAQUE = 0xFF
 private const val SHIFT_RED = 16
 private const val SHIFT_GREEN = 8
+private const val SHIFT_ALPHA = 24
 private const val SEED = 7
 
 // A slow gradient in 8 bits shows a line at each step, and the halos and
@@ -41,7 +42,7 @@ private fun noise(seed: Int): ImageBitmap {
     val random = Random(seed)
     val pixels = IntArray(TILE * TILE) {
         val level = random.nextInt(LEVELS)
-        (OPAQUE shl 24) or (level shl SHIFT_RED) or (level shl SHIFT_GREEN) or level
+        (OPAQUE shl SHIFT_ALPHA) or (level shl SHIFT_RED) or (level shl SHIFT_GREEN) or level
     }
     return createBitmap(TILE, TILE).apply { setPixels(pixels, 0, TILE, 0, 0, TILE, TILE) }.asImageBitmap()
 }
