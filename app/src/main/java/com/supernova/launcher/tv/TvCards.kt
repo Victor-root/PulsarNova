@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -91,12 +90,7 @@ internal fun TvCardFrame(
                 scaleX = s
                 scaleY = s
             }
-            .dropShadow(shape) {
-                radius = 32.dp.toPx()
-                offset = Offset(0f, 14.dp.toPx())
-                color = glow
-                alpha = GLOW_ALPHA * lift
-            }
+            .glow(TvLayout.CORNER.dp, glow) { GLOW_ALPHA * lift }
             .focusRing({ lift }, TvLayout.CORNER.dp, ringColor)
     ) {
         Box(Modifier.fillMaxSize().clip(shape), content = face)

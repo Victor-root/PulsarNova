@@ -37,8 +37,8 @@ private const val FADE_TOP = 40
 private const val FADE_BOTTOM = 20
 private const val CLIP_FADE = 12
 private const val SLID = 0.5f
-private const val CLIP_ABOVE = 44
-private const val CLIP_BELOW = 68
+private const val CLIP_ABOVE = 100
+private const val CLIP_BELOW = 140
 
 // The rail style of the TV home, an Android 8 style rail with PulsarNova's
 // look: a row of cards for each source, an icon in the rail on its left
@@ -133,14 +133,13 @@ private fun RailRow(
     val left = if (slid) TvLayout.RAIL_CLIP_X else 0
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
         RailItem(state, row, index, y, height)
-        // Nothing cuts the halo and the ring of the cards: the clip reaches
-        // past the row on every side, and the cards only slide under the rail
-        // (with a fade) once the row has slid.
+        // Nothing cuts the halo and the ring of the cards: before the row has
+        // slid there is no clip, after it the clip reaches far past the row
+        // above and below, and its left edge fades under the rail.
         Box(
             Modifier.at(left, y - CLIP_ABOVE)
                 .size((TvLayout.STAGE_W - left).dp, (height + CLIP_ABOVE + CLIP_BELOW).dp)
-                .then(if (slid) Modifier.fadeLeft(CLIP_FADE) else Modifier)
-                .clipToBounds()
+                .then(if (slid) Modifier.fadeLeft(CLIP_FADE).clipToBounds() else Modifier)
         ) {
             Box(Modifier.at(-left, CLIP_ABOVE)) {
                 RowCards(state, posters, index, row, height, glow, widths, xs, shift, slide, add = true, onFocusBounds)

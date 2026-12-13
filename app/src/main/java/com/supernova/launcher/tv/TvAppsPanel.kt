@@ -11,8 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -44,12 +42,7 @@ internal fun TvAppsPanel(state: TvHomeState, glow: Color, onFocusBounds: (androi
     Box(
         Modifier.size(TvLayout.PANEL_W.dp, TvLayout.STAGE_H.dp)
             .graphicsLayer { translationX = (TvLayout.STAGE_W - TvLayout.PANEL_W + slide) * density }
-            .dropShadow(androidx.compose.ui.graphics.RectangleShape) {
-                radius = 60.dp.toPx()
-                offset = Offset(-30.dp.toPx(), 0f)
-                color = Color.Black
-                alpha = SHADOW_ALPHA
-            }
+            .edgeShadow(SHADOW_ALPHA)
             .background(TvTheme.panel)
     ) {
         val title = stringResource(if (state.picking) R.string.tv_pick_title else R.string.tv_row_all)

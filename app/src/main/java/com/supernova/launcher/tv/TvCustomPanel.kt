@@ -21,11 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -59,12 +56,7 @@ internal fun TvCustomPanel(state: TvHomeState) {
     Box(
         Modifier.size(TvLayout.PANEL_W.dp, TvLayout.STAGE_H.dp)
             .graphicsLayer { translationX = (TvLayout.STAGE_W - TvLayout.PANEL_W + slide) * density }
-            .dropShadow(RectangleShape) {
-                radius = 60.dp.toPx()
-                offset = Offset(-30.dp.toPx(), 0f)
-                color = Color.Black
-                alpha = 0.45f
-            }
+            .edgeShadow(0.45f)
             .background(TvTheme.panel)
     ) {
         val app = state.custom.app?.let(state::appOf)
