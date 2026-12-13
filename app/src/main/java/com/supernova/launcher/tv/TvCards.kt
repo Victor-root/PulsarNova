@@ -60,7 +60,7 @@ internal fun TvCard(
 ) {
     TvCardFrame(width, height, focused, glow, modifier, ringColor) {
         when {
-            app == null -> if (add) AddFace() else SeeAllFace()
+            app == null -> if (add) AddFace(focused) else SeeAllFace()
             app.banner != null -> Image(app.banner, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else -> SquareFace(app)
         }
@@ -126,12 +126,14 @@ private fun SquareFace(app: TvApp) {
 
 // The favourites' last card, drawn as an empty spot: it opens the apps list.
 @Composable
-private fun AddFace() {
+private fun AddFace(focused: Boolean) {
     val dash = 2.dp
+    // The dashes go once the ring is round the card.
+    val dashes by animateFloatAsState(if (focused) 0f else ADD_DASH, TvTheme.move(FOCUS_MS), label = "dashes")
     Box(
         Modifier.fillMaxSize().background(TvTheme.ground).background(Color.White.copy(alpha = ADD_FILL)).drawBehind {
             drawRoundRect(
-                Color.White.copy(alpha = ADD_DASH),
+                Color.White.copy(alpha = dashes),
                 topLeft = Offset(dash.toPx() / 2, dash.toPx() / 2),
                 size = Size(size.width - dash.toPx(), size.height - dash.toPx()),
                 cornerRadius = CornerRadius(TvLayout.CORNER.dp.toPx()),
