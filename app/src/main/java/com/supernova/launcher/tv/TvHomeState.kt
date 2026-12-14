@@ -8,13 +8,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.text.Normalizer
 
-internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM }
+internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME }
 
 // What the focus is on in the rail, for an app's row: its icon, or, to the
 // left of it, the controls that move the row and hide it.
 internal enum class RailControl { ICON, REORDER, REMOVE }
 
 // What a menu or a key asks the activity to do outside the home itself.
+@Suppress("TooManyFunctions")
 internal interface TvHost {
     fun launch(app: TvApp)
     fun play(program: TvProgram)
@@ -23,6 +24,7 @@ internal interface TvHost {
     fun showInfo(app: TvApp)
     fun openAndroidSettings()
     fun openAssistant()
+    fun requestHome()
     fun uninstall(app: TvApp)
     fun message(kind: TvMessage, app: TvApp? = null)
     fun restoreHome()
@@ -63,7 +65,7 @@ internal data class TvRow(
 internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val host: TvHost) {
 
     var apps by mutableStateOf<List<TvApp>>(emptyList())
-    var screen by mutableStateOf(TvScreen.HOME)
+    var screen by mutableStateOf(if (store.welcomeDone) TvScreen.HOME else TvScreen.WELCOME)
         private set
 
     // Home: the focused row (-1 for the buttons at the top) and card.
@@ -130,6 +132,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
 
     // The apps' rows to customize.
     val custom = TvCustomizer(this)
+    val welcome = TvWelcome(this, host)
 
     var settingsIndex by mutableIntStateOf(0)
     var setupIndex by mutableIntStateOf(0)
@@ -280,6 +283,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
 
     // The Home key while the home is shown: back to its start.
     fun reset() {
+        if (screen == TvScreen.WELCOME) return
         closeMenu()
         picking = false
         reordering = false
@@ -307,7 +311,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             TvScreen.SETTINGS -> settingsIndex = 0
             TvScreen.SETUP -> setupIndex = 0
             TvScreen.CUSTOM -> custom.reset()
-            TvScreen.HOME -> Unit
+            TvScreen.HOME, TvScreen.WELCOME -> Unit
         }
     }
 
@@ -318,6 +322,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             screen == TvScreen.HOME -> moveHome(dx, dy)
             screen == TvScreen.APPS -> moveGrid(dx, dy)
             screen == TvScreen.CUSTOM -> custom.move(dx, dy)
+            screen == TvScreen.WELCOME -> welcome.move(dy)
             else -> Unit
         }
     }
@@ -474,6 +479,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             moving -> moving = false
             screen == TvScreen.HOME -> activateHome()
             screen == TvScreen.CUSTOM -> custom.activate()
+            screen == TvScreen.WELCOME -> welcome.activate()
             screen == TvScreen.APPS ->
                 if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { chosen(it.app) }
             else -> Unit
@@ -555,6 +561,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             onCustomize -> onCustomize = false
             railControl != RailControl.ICON -> railControl = RailControl.ICON
             screen == TvScreen.SETUP -> screen = TvScreen.SETTINGS
+            screen == TvScreen.WELCOME -> welcome.back()
             screen == TvScreen.CUSTOM && custom.app != null -> custom.up()
             screen != TvScreen.HOME -> {
                 screen = TvScreen.HOME

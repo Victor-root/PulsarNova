@@ -54,6 +54,11 @@ class TvActivity : ComponentActivity() {
         loadChannels()
     }
 
+    // Android's own window for choosing the home, where the TV has one.
+    private val askHome = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        setup.refresh()
+    }
+
     private lateinit var keys: TvKeys
 
     private val packageCallback = object : LauncherApps.Callback() {
@@ -93,7 +98,7 @@ class TvActivity : ComponentActivity() {
 
     @Composable
     private fun Home() {
-        val branded = state.screen == TvScreen.SETTINGS || state.screen == TvScreen.SETUP
+        val branded = state.screen in BRANDED
         val source = arts.source(state)
         val art = arts.rememberArt(source, branded)
         val glow = if (store.halos) (arts[source] ?: art)?.light ?: TvTheme.accent else Color.Transparent
@@ -134,6 +139,7 @@ class TvActivity : ComponentActivity() {
                 TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
                 TvScreen.SETTINGS -> TvSettingsScreen(state)
                 TvScreen.SETUP -> TvSetupScreen(state, setup)
+                TvScreen.WELCOME -> TvWelcomeScreen(state)
                 TvScreen.CUSTOM -> Unit
             }
         }
@@ -197,6 +203,10 @@ class TvActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = keys.handle(event) || super.dispatchKeyEvent(event)
 
     private fun runSetup(method: TvSetup.Method) {
+        if (method == TvSetup.Method.SYSTEM) {
+            setup.systemAsk()?.let(askHome::launch)
+            return
+        }
         if (method == TvSetup.Method.COMPUTER || setup.held || !setup.begin()) return
         lifecycleScope.launch {
             try {
@@ -267,6 +277,8 @@ class TvActivity : ComponentActivity() {
             }
 
         // Android's own settings, not the home's.
+        override fun requestHome() = runSetup(TvSetup.Method.SYSTEM)
+
         override fun openAssistant() {
             start(assistIntent(), getString(R.string.tv_assistant_title))
         }
@@ -317,6 +329,8 @@ class TvActivity : ComponentActivity() {
 
     private companion object {
         const val SCREEN_FADE_MS = 300
+        // The screens drawn in the logo's colours rather than an app's.
+        val BRANDED = setOf(TvScreen.SETTINGS, TvScreen.SETUP, TvScreen.WELCOME)
         const val SETUP_POLL_MS = 2000L
         const val CHANNELS_SETTLE_MS = 600L
     }

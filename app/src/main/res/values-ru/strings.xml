@@ -1333,4 +1333,21 @@
     <string name="tv_program_episode">С%1$s Э%2$s</string>
     <string name="tv_program_episode_only">Эпизод %1$s</string>
     <string name="tv_program_left">осталось %1$s</string>
+    <string name="tv_method_system">Окно Android</string>
+    <string name="tv_method_system_note">Android сам предлагает выбрать главный экран по умолчанию. Это самый простой способ, если он доступен.</string>
+    <string name="tv_step_system">Выберите PulsarNova в окне, показанном Android</string>
+    <string name="tv_welcome_title">Добро пожаловать в PulsarNova</string>
+    <string name="tv_welcome_intro">Главный экран для пульта. Достаточно нескольких решений, а всё остальное можно позже изменить в настройках.</string>
+    <string name="tv_welcome_start">Начать</string>
+    <string name="tv_welcome_skip">Пропустить знакомство</string>
+    <string name="tv_welcome_continue">Продолжить</string>
+    <string name="tv_welcome_style_title">Стиль главного экрана</string>
+    <string name="tv_welcome_style_text">Выберите, как показывать приложения и ряды.</string>
+    <string name="tv_welcome_rows_title">Ряды видеоприложений</string>
+    <string name="tv_welcome_rows_text">Видеоприложения могут публиковать новинки и начатые просмотры. PulsarNova покажет их на главном экране, если вы это разрешите.</string>
+    <string name="tv_welcome_home_title">Главный экран по умолчанию</string>
+    <string name="tv_welcome_home_text">Чтобы кнопка «Домой» открывала PulsarNova, он должен стать главным экраном по умолчанию на этом телевизоре.</string>
+    <string name="tv_welcome_home_set">Сделать главным экраном по умолчанию</string>
+    <string name="tv_welcome_later">Позже</string>
+    <string name="tv_welcome_later_note">Доступно в любой момент в настройках</string>
 </resources>

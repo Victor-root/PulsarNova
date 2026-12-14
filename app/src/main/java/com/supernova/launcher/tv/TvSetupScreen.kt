@@ -37,11 +37,11 @@ internal fun TvSetupScreen(state: TvHomeState, setup: TvSetup) {
         TvText(stringResource(R.string.tv_setup_title), Modifier.at(TvLayout.SIDE, 34), style = TvTheme.screenTitle)
         Status(setup.held, Modifier.at(TvLayout.SIDE, 78))
         Column(Modifier.at(TvLayout.SIDE, METHODS_Y).width(420.dp)) {
-            TvSetup.Method.entries.forEachIndexed { i, method ->
+            setup.methods.forEachIndexed { i, method ->
                 MethodCard(method, i == state.setupIndex)
             }
         }
-        val method = TvSetup.Method.entries[state.setupIndex]
+        val method = setup.methods[state.setupIndex.coerceIn(0, setup.methods.lastIndex)]
         Column(
             Modifier.at(STEPS_X, METHODS_Y).width((TvLayout.STAGE_W - STEPS_X - TvLayout.SIDE).dp)
                 .background(TvTheme.faint, RoundedCornerShape(14.dp))

@@ -637,6 +637,13 @@ class LauncherActivity :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // On a TV, the TV home is the one to show, whichever entry opened this
+        // (the phone one is turned off once the app has started, not before).
+        if (com.supernova.launcher.tv.TvMode.isTv(this)) {
+            startActivity(Intent(this, com.supernova.launcher.tv.TvActivity::class.java))
+            finish()
+            return
+        }
         liveLaunchers.removeAll { it.get() == null }
         liveLaunchers += java.lang.ref.WeakReference(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)

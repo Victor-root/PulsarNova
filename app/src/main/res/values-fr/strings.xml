@@ -1365,4 +1365,21 @@
     <string name="tv_program_episode">S%1$s É%2$s</string>
     <string name="tv_program_episode_only">Épisode %1$s</string>
     <string name="tv_program_left">il reste %1$s</string>
+    <string name="tv_method_system">Fenêtre d\'Android</string>
+    <string name="tv_method_system_note">Android propose lui-même de choisir l\'accueil par défaut. C\'est la voie la plus simple quand elle existe.</string>
+    <string name="tv_step_system">Choisir PulsarNova dans la fenêtre qu\'Android affiche</string>
+    <string name="tv_welcome_title">Bienvenue dans PulsarNova</string>
+    <string name="tv_welcome_intro">Un accueil pensé pour la télécommande. Quelques choix suffisent, et tout reste modifiable ensuite dans les réglages.</string>
+    <string name="tv_welcome_start">Commencer</string>
+    <string name="tv_welcome_skip">Passer la présentation</string>
+    <string name="tv_welcome_continue">Continuer</string>
+    <string name="tv_welcome_style_title">Style de l\'accueil</string>
+    <string name="tv_welcome_style_text">Choisissez la présentation des applis et des rangées.</string>
+    <string name="tv_welcome_rows_title">Rangées des applis vidéo</string>
+    <string name="tv_welcome_rows_text">Les applis vidéo peuvent publier leurs nouveautés et vos lectures en cours. PulsarNova les affiche sur l\'accueil, si vous l\'autorisez.</string>
+    <string name="tv_welcome_home_title">Accueil par défaut</string>
+    <string name="tv_welcome_home_text">Pour que la touche Accueil ouvre PulsarNova, il doit devenir l\'accueil par défaut de cette TV.</string>
+    <string name="tv_welcome_home_set">Définir comme accueil par défaut</string>
+    <string name="tv_welcome_later">Plus tard</string>
+    <string name="tv_welcome_later_note">Possible à tout moment dans les réglages</string>
 </resources>

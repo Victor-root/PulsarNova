@@ -1255,4 +1255,21 @@
     <string name="tv_program_episode">第 %1$s 季第 %2$s 集</string>
     <string name="tv_program_episode_only">第 %1$s 集</string>
     <string name="tv_program_left">剩余 %1$s</string>
+    <string name="tv_method_system">Android 窗口</string>
+    <string name="tv_method_system_note">Android 会自行提示选择默认主屏幕。若可用，这是最简单的方式。</string>
+    <string name="tv_step_system">在 Android 显示的窗口中选择 PulsarNova</string>
+    <string name="tv_welcome_title">欢迎使用 PulsarNova</string>
+    <string name="tv_welcome_intro">为遥控器打造的主屏幕。只需几个选择，之后都可以在设置中更改。</string>
+    <string name="tv_welcome_start">开始</string>
+    <string name="tv_welcome_skip">跳过介绍</string>
+    <string name="tv_welcome_continue">继续</string>
+    <string name="tv_welcome_style_title">主屏幕样式</string>
+    <string name="tv_welcome_style_text">请选择应用和行的显示方式。</string>
+    <string name="tv_welcome_rows_title">视频应用的行</string>
+    <string name="tv_welcome_rows_text">视频应用可以发布新内容和您正在观看的内容。若您允许，PulsarNova 会将它们显示在主屏幕上。</string>
+    <string name="tv_welcome_home_title">默认主屏幕</string>
+    <string name="tv_welcome_home_text">要让主页键打开 PulsarNova，它必须成为这台电视的默认主屏幕。</string>
+    <string name="tv_welcome_home_set">设为默认主屏幕</string>
+    <string name="tv_welcome_later">稍后</string>
+    <string name="tv_welcome_later_note">可随时在设置中进行</string>
 </resources>

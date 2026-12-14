@@ -22,6 +22,12 @@ internal class TvSetup(private val context: Context) {
         @param:StringRes val note: Int,
         val steps: List<Int>
     ) {
+        // The window Android shows by itself on the TVs that have one (a
+        // home picker as on a phone): nothing else is needed there.
+        SYSTEM(
+            R.string.tv_method_system, R.string.tv_method_system_note,
+            listOf(R.string.tv_step_system)
+        ),
         SHIZUKU(
             R.string.tv_method_shizuku, R.string.tv_method_shizuku_note,
             listOf(R.string.tv_step_shizuku_start, R.string.tv_step_shizuku_allow, R.string.tv_step_role)
@@ -42,6 +48,8 @@ internal class TvSetup(private val context: Context) {
 
     var held by mutableStateOf(false)
         private set
+    // The ways this TV offers: the system's own window only where it has one.
+    val methods: List<Method> = Method.entries.filter { it != Method.SYSTEM || systemAsk() != null }
     // The system homes that would keep the Home key from us, and the ones
     // already paused for us.
     var overriding by mutableStateOf(emptyList<Home>())
@@ -78,6 +86,11 @@ internal class TvSetup(private val context: Context) {
             .map { Home(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
             .distinctBy { it.packageName }
     }
+
+    // The system's request to become the home, null on a TV with no screen
+    // for it.
+    fun systemAsk(): Intent? =
+        HomeRole.requestIntent(context)?.takeIf { it.resolveActivity(context.packageManager) != null }
 
     // Every step is done once the Home key is ours, whichever way gave it.
     fun stepsDone(method: Method): Int = if (held) method.steps.size else progress[method] ?: 0

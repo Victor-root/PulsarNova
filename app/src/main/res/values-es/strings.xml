@@ -1307,4 +1307,21 @@
     <string name="tv_program_episode">T%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episodio %1$s</string>
     <string name="tv_program_left">quedan %1$s</string>
+    <string name="tv_method_system">Ventana de Android</string>
+    <string name="tv_method_system_note">Android propone él mismo elegir el inicio predeterminado. Es la vía más sencilla cuando existe.</string>
+    <string name="tv_step_system">Elegir PulsarNova en la ventana que muestra Android</string>
+    <string name="tv_welcome_title">Bienvenido a PulsarNova</string>
+    <string name="tv_welcome_intro">Un inicio pensado para el mando a distancia. Bastan unas pocas opciones, y todo se puede cambiar después en los ajustes.</string>
+    <string name="tv_welcome_start">Empezar</string>
+    <string name="tv_welcome_skip">Omitir la presentación</string>
+    <string name="tv_welcome_continue">Continuar</string>
+    <string name="tv_welcome_style_title">Estilo del inicio</string>
+    <string name="tv_welcome_style_text">Elija cómo se muestran las apps y las filas.</string>
+    <string name="tv_welcome_rows_title">Filas de las apps de vídeo</string>
+    <string name="tv_welcome_rows_text">Las apps de vídeo pueden publicar novedades y lo que está viendo. PulsarNova las muestra en el inicio si usted lo permite.</string>
+    <string name="tv_welcome_home_title">Inicio predeterminado</string>
+    <string name="tv_welcome_home_text">Para que la tecla Inicio abra PulsarNova, debe convertirse en el inicio predeterminado de este televisor.</string>
+    <string name="tv_welcome_home_set">Establecer como inicio predeterminado</string>
+    <string name="tv_welcome_later">Más tarde</string>
+    <string name="tv_welcome_later_note">Disponible en cualquier momento en los ajustes</string>
 </resources>

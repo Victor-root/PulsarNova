@@ -1307,4 +1307,21 @@
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episodio %1$s</string>
     <string name="tv_program_left">mancano %1$s</string>
+    <string name="tv_method_system">Finestra di Android</string>
+    <string name="tv_method_system_note">Android propone da sé di scegliere la Home predefinita. È la via più semplice quando esiste.</string>
+    <string name="tv_step_system">Scegliere PulsarNova nella finestra mostrata da Android</string>
+    <string name="tv_welcome_title">Benvenuto in PulsarNova</string>
+    <string name="tv_welcome_intro">Una Home pensata per il telecomando. Bastano poche scelte e tutto resta modificabile in seguito nelle impostazioni.</string>
+    <string name="tv_welcome_start">Inizia</string>
+    <string name="tv_welcome_skip">Salta la presentazione</string>
+    <string name="tv_welcome_continue">Continua</string>
+    <string name="tv_welcome_style_title">Stile della Home</string>
+    <string name="tv_welcome_style_text">Scelga come mostrare le app e le righe.</string>
+    <string name="tv_welcome_rows_title">Righe delle app video</string>
+    <string name="tv_welcome_rows_text">Le app video possono pubblicare le novità e ciò che sta guardando. PulsarNova le mostra nella Home, se lo consente.</string>
+    <string name="tv_welcome_home_title">Home predefinita</string>
+    <string name="tv_welcome_home_text">Perché il tasto Home apra PulsarNova, questo deve diventare la Home predefinita del televisore.</string>
+    <string name="tv_welcome_home_set">Imposta come Home predefinita</string>
+    <string name="tv_welcome_later">Più tardi</string>
+    <string name="tv_welcome_later_note">Disponibile in qualsiasi momento nelle impostazioni</string>
 </resources>

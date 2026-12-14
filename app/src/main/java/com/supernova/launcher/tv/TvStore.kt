@@ -38,6 +38,13 @@ internal class TvStore(context: Context) {
     private val prefs = context.getSharedPreferences("tv_home", Context.MODE_PRIVATE)
     private val openedPrefs = context.getSharedPreferences("tv_home_opened", Context.MODE_PRIVATE)
 
+    // The welcome shows once, on a fresh install. An install that already
+    // had settings has been through what it needs.
+    init {
+        if (!prefs.contains(WELCOME_DONE)) prefs.edit { putBoolean(WELCOME_DONE, prefs.all.isNotEmpty()) }
+    }
+    var welcomeDone by stored(prefs.getBoolean(WELCOME_DONE, true)) { putBoolean(WELCOME_DONE, it) }
+
     var tileSize by stored(enumAt(TILE, TileSize.MEDIUM)) { putInt(TILE, it.ordinal) }
     var background by stored(enumAt(BACKGROUND, Background.APP)) { putInt(BACKGROUND, it.ordinal) }
     var clock by stored(prefs.getBoolean(CLOCK, true)) { putBoolean(CLOCK, it) }
@@ -151,6 +158,7 @@ internal class TvStore(context: Context) {
         const val WEB_IMAGES = "web_images"
         const val APP_DETAILS = "app_details"
         const val HALOS = "halos"
+        const val WELCOME_DONE = "welcome_done"
         const val LOGO = "logo"
         const val DATE_FULL = "date_full"
         const val STYLE = "style"

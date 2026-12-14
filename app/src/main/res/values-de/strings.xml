@@ -1281,4 +1281,21 @@
     <string name="tv_program_episode">S%1$s F%2$s</string>
     <string name="tv_program_episode_only">Folge %1$s</string>
     <string name="tv_program_left">noch %1$s</string>
+    <string name="tv_method_system">Fenster von Android</string>
+    <string name="tv_method_system_note">Android bietet selbst an, die Standard-Startseite zu wählen. Das ist der einfachste Weg, wenn er verfügbar ist.</string>
+    <string name="tv_step_system">PulsarNova im Fenster von Android auswählen</string>
+    <string name="tv_welcome_title">Willkommen bei PulsarNova</string>
+    <string name="tv_welcome_intro">Eine Startseite für die Fernbedienung. Wenige Entscheidungen genügen, und alles lässt sich später in den Einstellungen ändern.</string>
+    <string name="tv_welcome_start">Starten</string>
+    <string name="tv_welcome_skip">Einführung überspringen</string>
+    <string name="tv_welcome_continue">Weiter</string>
+    <string name="tv_welcome_style_title">Stil der Startseite</string>
+    <string name="tv_welcome_style_text">Wählen Sie die Darstellung der Apps und Reihen.</string>
+    <string name="tv_welcome_rows_title">Reihen der Video-Apps</string>
+    <string name="tv_welcome_rows_text">Video-Apps können Neuheiten und begonnene Wiedergaben veröffentlichen. PulsarNova zeigt sie auf der Startseite an, sofern Sie es erlauben.</string>
+    <string name="tv_welcome_home_title">Standard-Startseite</string>
+    <string name="tv_welcome_home_text">Damit die Home-Taste PulsarNova öffnet, muss es die Standard-Startseite dieses Fernsehers werden.</string>
+    <string name="tv_welcome_home_set">Als Standard-Startseite festlegen</string>
+    <string name="tv_welcome_later">Später</string>
+    <string name="tv_welcome_later_note">Jederzeit in den Einstellungen möglich</string>
 </resources>

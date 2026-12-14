@@ -1485,4 +1485,21 @@
     <string name="tv_program_episode">S%1$s E%2$s</string>
     <string name="tv_program_episode_only">Episode %1$s</string>
     <string name="tv_program_left">%1$s left</string>
+    <string name="tv_method_system">Android\'s own window</string>
+    <string name="tv_method_system_note">Android offers to choose the default home itself. This is the simplest way when it exists.</string>
+    <string name="tv_step_system">Choose PulsarNova in the window Android shows</string>
+    <string name="tv_welcome_title">Welcome to PulsarNova</string>
+    <string name="tv_welcome_intro">A home made for the remote. A few choices are enough, and everything can be changed later in the settings.</string>
+    <string name="tv_welcome_start">Start</string>
+    <string name="tv_welcome_skip">Skip the introduction</string>
+    <string name="tv_welcome_continue">Continue</string>
+    <string name="tv_welcome_style_title">Home style</string>
+    <string name="tv_welcome_style_text">Choose how apps and rows are shown.</string>
+    <string name="tv_welcome_rows_title">Rows from video apps</string>
+    <string name="tv_welcome_rows_text">Video apps can publish what is new and what you were watching. PulsarNova shows them on the home, if you allow it.</string>
+    <string name="tv_welcome_home_title">Default home</string>
+    <string name="tv_welcome_home_text">For the Home key to open PulsarNova, it has to become this TV\'s default home.</string>
+    <string name="tv_welcome_home_set">Set as default home</string>
+    <string name="tv_welcome_later">Later</string>
+    <string name="tv_welcome_later_note">Available at any time in the settings</string>
 </resources>
