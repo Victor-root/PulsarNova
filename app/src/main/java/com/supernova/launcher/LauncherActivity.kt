@@ -1101,6 +1101,7 @@ class LauncherActivity :
         // isVisible, not isExpanded: the sheet leaves EXPANDED the moment a
         // closing swipe starts, and the still-observing gesture detector
         // would read that swipe as the home swipe-down binding.
+        if (::drawer.isInitialized && drawer.consumeOutsideTouch(ev)) return true
         if ((::drawer.isInitialized && drawer.isVisible && !drawer.isClosing) ||
             (::search.isInitialized && search.isOpen) ||
             // Edit mode: sheet drags and chip taps must not read as gestures.

@@ -671,6 +671,11 @@ class DrawerController(
     // because which edge the search row and tab bar sit on decides who carries
     // the bottom inset.
     private var barInsets: androidx.core.graphics.Insets = androidx.core.graphics.Insets.NONE
+    // What the system reports; barInsets is this, or in the tablet's panel
+    // the room above its content instead (see updateBarInsets).
+    private var systemInsets: androidx.core.graphics.Insets = androidx.core.graphics.Insets.NONE
+    private val sheetBackground = DrawerSheetBackground()
+    private var panel = false
 
     // The activity pushes the window insets it resolves here directly. The
     // sheet's own listener below is left in place, but a listener installed
@@ -730,6 +735,62 @@ class DrawerController(
     private fun positionSearchRow() {
         val row = binding.drawerSearchRow
         row.translationY = if (searchRowLifted) (barInsets.top - row.top).toFloat() else 0f
+    }
+
+    // On a tablet the drawer is a panel: a bottom sheet narrower than the
+    // screen, starting under the status bar with rounded top corners and a
+    // handle, the home dimmed behind it. The sheet view still spans the
+    // screen's height (the behavior's drag and settle stay exact); the
+    // background leaves the top clear, and the content starts under the
+    // handle. Phones, and the setting off, keep the full screen.
+    private fun wantsPanel(prefs: LauncherPrefs): Boolean =
+        prefs.drawerPanel && com.supernova.launcher.data.DeviceProfile.isWide(context)
+
+    private fun updateBarInsets() {
+        val sys = systemInsets
+        val sheet = binding.drawerSheet
+        if (panel) {
+            val top = sys.top + context.dp(PANEL_GAP_DP)
+            barInsets = androidx.core.graphics.Insets.of(0, top + context.dp(PANEL_HANDLE_AREA_DP), 0, sys.bottom)
+            val screen = context.resources.displayMetrics.widthPixels
+            behavior.maxWidth = minOf(context.dp(PANEL_MAX_WIDTH_DP), (screen * PANEL_MAX_SHARE).toInt())
+            sheetBackground.setPanel(
+                top, context.dp(PANEL_RADIUS_DP).toFloat(), context.dp(PANEL_GRIP_WIDTH_DP).toFloat(),
+                context.dp(PANEL_GRIP_HEIGHT_DP).toFloat(), context.dp(PANEL_GRIP_TOP_DP).toFloat()
+            )
+        } else {
+            barInsets = sys
+            behavior.maxWidth = -1
+            sheetBackground.setPanel(0, 0f, 0f, 0f, 0f)
+        }
+        (sheet.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)?.let {
+            if (it.gravity != android.view.Gravity.CENTER_HORIZONTAL) {
+                it.gravity = android.view.Gravity.CENTER_HORIZONTAL
+                sheet.layoutParams = it
+            }
+        }
+        sheet.invalidateOutline()
+        applyInsetPadding()
+    }
+
+    // The panel leaves its top clear (see DrawerSheetBackground), and a tap
+    // there or beside the panel closes the drawer, as a tap outside a sheet
+    // does. The strip is the sheet's own, so the activity offers it the
+    // touches first: a press that starts there is taken whole.
+    private var downOutside = false
+
+    fun consumeOutsideTouch(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            downOutside = panel && isVisible && ev.y < binding.drawerSheet.top + sheetBackgroundTop()
+        }
+        if (downOutside && ev.actionMasked == android.view.MotionEvent.ACTION_UP) hide()
+        return downOutside
+    }
+
+    private fun sheetBackgroundTop(): Int = systemInsets.top + context.dp(PANEL_GAP_DP)
+
+    private fun closeOnTapOutside() {
+        binding.drawerScrim.setOnClickListener { if (isVisible) hide() }
     }
 
     private fun applyInsetPadding() {
@@ -822,7 +883,7 @@ class DrawerController(
         val sheet = binding.drawerSheet
         val tabsAbove = binding.drawerTabs.visibility == View.VISIBLE &&
             sheet.indexOfChild(binding.drawerTabs) < sheet.indexOfChild(binding.drawerListContainer)
-        return !(searchFieldVisible && !searchAtBottom) && !tabsAbove
+        return !panel && !(searchFieldVisible && !searchAtBottom) && !tabsAbove
     }
 
     // Rows scrolled under the status bar are dimmed there.
@@ -915,6 +976,8 @@ class DrawerController(
     private var revealPrivateSection = false
 
     init {
+        binding.drawerSheet.background = sheetBackground
+        closeOnTapOutside()
         binding.drawerSearchField.background = searchPill
         binding.drawerRecycler.clipToPadding = false
         // Park once laid out: the first layout measures the sheet (column
@@ -928,9 +991,9 @@ class DrawerController(
                 androidx.core.view.WindowInsetsCompat.Type.systemBars() or
                     androidx.core.view.WindowInsetsCompat.Type.displayCutout()
             )
-            if (bars != barInsets) {
-                barInsets = bars
-                applyInsetPadding()
+            if (bars != systemInsets) {
+                systemInsets = bars
+                updateBarInsets()
             }
             insets
         }
@@ -2643,12 +2706,15 @@ class DrawerController(
             // The automatic column count and the page rows follow the icon
             // size (columnCount, syncPages).
             iconScale(prefs),
-            prefs.drawerPaddingH, prefs.drawerPaddingV
+            prefs.drawerPaddingH, prefs.drawerPaddingV,
+            wantsPanel(prefs)
         )
         if (key == appliedStyle) return
         appliedStyle = key
 
         applyTransition(prefs)
+        panel = wantsPanel(prefs)
+        updateBarInsets()
 
         val sheet = binding.drawerSheet
         val tabs = binding.drawerTabs
@@ -2890,7 +2956,9 @@ class DrawerController(
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
             bubbleText = context.getColor(R.color.onAccent)
         )
-        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        sheetBackground.setColors(
+            resolvedDrawer.surface, (PANEL_GRIP_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF)
+        )
         sheetTranslucency = 1f - (resolvedDrawer.surface ushr 24) / OPAQUE_ALPHA
         // Black over a dark sheet, white over a light one.
         statusScrim.color = if (ColorUtils.calculateLuminance(resolvedDrawer.surface) > LIGHT_SURFACE) {
@@ -3403,6 +3471,17 @@ class DrawerController(
         // How far down the screen the grid's first row starts with nothing
         // over it, whatever the status bar's height.
         const val GRID_TOP_DP = 38
+        // The tablet's panel: its gap under the status bar, the handle's
+        // area, the widest it gets and the share of the screen it stays in.
+        const val PANEL_GAP_DP = 24
+        const val PANEL_HANDLE_AREA_DP = 36
+        const val PANEL_MAX_WIDTH_DP = 720
+        const val PANEL_MAX_SHARE = 0.92f
+        const val PANEL_RADIUS_DP = 28
+        const val PANEL_GRIP_WIDTH_DP = 32
+        const val PANEL_GRIP_HEIGHT_DP = 4
+        const val PANEL_GRIP_TOP_DP = 16
+        const val PANEL_GRIP_ALPHA = 0x66
         const val GRID_ROWS_TOP_DP = 53
         // The grid's first row under a search field, and how far above the
         // status bar's bottom the fast scroller's track starts beside a field.

@@ -247,7 +247,7 @@ data class LauncherPrefs(
     val drawerRowsLand: Int = 0,
     // Opening the drawer focuses search and shows the IME; the keyboard goes
     // back down with the sheet on close.
-    val drawerAutoKeyboard: Boolean = true,
+    val drawerAutoKeyboard: Boolean = false,
     // Paged drawer style only, the Horizontal Scroll group:
     // wrap past the last page, and the effect used between pages.
     val drawerInfiniteScroll: Boolean = false,
@@ -299,6 +299,8 @@ data class LauncherPrefs(
     val drawerBgOpacity: Float = 1f,
     // On by default.
     val drawerFastScroller: Boolean = true,
+    // On a tablet the drawer is a bottom sheet over the home, not full screen.
+    val drawerPanel: Boolean = true,
     // Overscrolling past the bottom of the drawer list opens global search.
     val drawerPullToSearch: Boolean = false,
     // Open App Drawer options, for a swipe up bound to the drawer: a

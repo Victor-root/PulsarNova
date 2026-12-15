@@ -218,6 +218,8 @@
     <string name="drawer_icon_scale">Icon size</string>
     <string name="drawer_bg_opacity">Background opacity</string>
     <string name="drawer_fast_scroller">Fast scroller</string>
+    <string name="drawer_panel">Drawer as a panel</string>
+    <string name="drawer_panel_note">On a tablet, the drawer opens as a sheet over the home screen instead of full screen.</string>
     <string name="drawer_labels">Icon labels</string>
     <string name="drawer_sort">Sort order</string>
     <!-- The app drawer's sort orders. -->

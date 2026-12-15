@@ -207,6 +207,8 @@
     <string name="drawer_icon_scale">Tamanho dos ícones</string>
     <string name="drawer_bg_opacity">Opacidade do fundo</string>
     <string name="drawer_fast_scroller">Barra de rolagem rápida</string>
+    <string name="drawer_panel">Gaveta como painel</string>
+    <string name="drawer_panel_note">Em um tablet, a gaveta abre como um painel sobre a tela inicial, em vez de tela cheia.</string>
     <string name="drawer_labels">Rótulos dos ícones</string>
     <string name="drawer_sort">Ordem dos apps</string>
     <string name="sort_alpha">Alfabética</string>

@@ -198,6 +198,8 @@
     <string name="drawer_icon_scale">Icon-Größe</string>
     <string name="drawer_bg_opacity">Deckkraft des Hintergrunds</string>
     <string name="drawer_fast_scroller">Schnellbildlauf</string>
+    <string name="drawer_panel">Drawer als Panel</string>
+    <string name="drawer_panel_note">Auf einem Tablet öffnet sich der Drawer als Fenster über dem Startbildschirm statt im Vollbild.</string>
     <string name="drawer_labels">Icon-Beschriftungen</string>
     <string name="drawer_sort">Sortierung</string>
     <string name="sort_alpha">Alphabetisch</string>

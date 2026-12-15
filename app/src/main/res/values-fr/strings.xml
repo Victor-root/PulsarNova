@@ -210,6 +210,8 @@
     <string name="drawer_icon_scale">Taille des icônes</string>
     <string name="drawer_bg_opacity">Opacité de l’arrière-plan</string>
     <string name="drawer_fast_scroller">Défilement rapide</string>
+    <string name="drawer_panel">Tiroir en panneau</string>
+    <string name="drawer_panel_note">Sur une tablette, le tiroir s’ouvre en panneau par-dessus l’écran d’accueil au lieu du plein écran.</string>
     <string name="drawer_labels">Libellés des icônes</string>
     <string name="drawer_sort">Ordre de tri</string>
     <string name="sort_alpha">Alphabétique</string>

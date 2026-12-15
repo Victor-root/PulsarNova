@@ -945,6 +945,13 @@ object SettingsCatalogue {
                         ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
                 },
                 SettingItem.Toggle(
+                    R.string.drawer_panel,
+                    get = { it.drawerPanel },
+                    set = { viewModel.set(Pref.drawerPanel, it) },
+                    visibleIf = { com.supernova.launcher.data.DeviceProfile.isWide(context) },
+                    subtitle = R.string.drawer_panel_note
+                ),
+                SettingItem.Toggle(
                     R.string.drawer_fast_scroller,
                     get = { it.drawerFastScroller },
                     set = { viewModel.set(Pref.drawerFastScroller, it) }

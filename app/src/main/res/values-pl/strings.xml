@@ -216,6 +216,8 @@
     <string name="drawer_icon_scale">Rozmiar ikon</string>
     <string name="drawer_bg_opacity">Krycie tła</string>
     <string name="drawer_fast_scroller">Szybki przewijacz</string>
+    <string name="drawer_panel">Szuflada jako panel</string>
+    <string name="drawer_panel_note">Na tablecie szuflada otwiera się jako panel nad ekranem głównym zamiast na pełnym ekranie.</string>
     <string name="drawer_labels">Etykiety ikon</string>
     <string name="drawer_sort">Kolejność sortowania</string>
     <string name="sort_alpha">Alfabetycznie</string>

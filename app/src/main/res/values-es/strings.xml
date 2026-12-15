@@ -207,6 +207,8 @@
     <string name="drawer_icon_scale">Tamaño de los iconos</string>
     <string name="drawer_bg_opacity">Opacidad del fondo</string>
     <string name="drawer_fast_scroller">Desplazamiento rápido</string>
+    <string name="drawer_panel">Cajón como panel</string>
+    <string name="drawer_panel_note">En una tableta, el cajón se abre como un panel sobre la pantalla de inicio en lugar de a pantalla completa.</string>
     <string name="drawer_labels">Etiquetas de los iconos</string>
     <string name="drawer_sort">Orden</string>
     <string name="sort_alpha">Alfabético</string>

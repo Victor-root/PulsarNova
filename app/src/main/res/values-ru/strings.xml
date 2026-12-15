@@ -216,6 +216,8 @@
     <string name="drawer_icon_scale">Размер иконок</string>
     <string name="drawer_bg_opacity">Непрозрачность фона</string>
     <string name="drawer_fast_scroller">Быстрая прокрутка</string>
+    <string name="drawer_panel">Меню приложений в виде панели</string>
+    <string name="drawer_panel_note">На планшете меню приложений открывается панелью поверх главного экрана, а не на весь экран.</string>
     <string name="drawer_labels">Подписи иконок</string>
     <string name="drawer_sort">Порядок сортировки</string>
     <string name="sort_alpha">По алфавиту</string>

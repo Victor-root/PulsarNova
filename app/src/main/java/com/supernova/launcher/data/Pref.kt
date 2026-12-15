@@ -224,6 +224,7 @@ object Pref {
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerFastScroller = bool("drawer_fast_scroller")
+    val drawerPanel = bool("drawer_panel")
     val drawerPullToSearch = bool("drawer_pull_to_search")
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")
     val drawerSwipeHaptic = bool("drawer_swipe_haptic")

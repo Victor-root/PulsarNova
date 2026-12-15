@@ -29,7 +29,7 @@ android {
         applicationId = "fr.vroot.pulsarnova"
         minSdk = 28
         targetSdk = 36
-        versionCode = 96
+        versionCode = 97
         versionName = "v0.3.3"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.

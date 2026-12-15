@@ -207,6 +207,8 @@
     <string name="drawer_icon_scale">Dimensione delle icone</string>
     <string name="drawer_bg_opacity">Opacità dello sfondo</string>
     <string name="drawer_fast_scroller">Barra di scorrimento veloce</string>
+    <string name="drawer_panel">Cassetto a pannello</string>
+    <string name="drawer_panel_note">Su un tablet, il cassetto si apre come pannello sopra la schermata iniziale invece che a schermo intero.</string>
     <string name="drawer_labels">Etichette delle icone</string>
     <string name="drawer_sort">Ordinamento</string>
     <string name="sort_alpha">Alfabetico</string>
