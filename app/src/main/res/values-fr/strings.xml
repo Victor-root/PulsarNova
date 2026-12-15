@@ -1360,6 +1360,8 @@
     <string name="tv_logo_home">Accueil neutre</string>
     <string name="tv_pref_halos">Halos de focus</string>
     <string name="tv_pref_halos_note">Lueur autour de la carte sélectionnée</string>
+    <string name="tv_pref_grain">Dégradés lissés</string>
+    <string name="tv_pref_grain_note">Masque les bandes du fond. À désactiver si l\'accueil manque de fluidité.</string>
     <string name="tv_pref_app_details">Détails des applis</string>
     <string name="tv_pref_app_details_note">Version et dernière ouverture sous le nom d\'une appli</string>
     <string name="tv_program_episode">S%1$s É%2$s</string>

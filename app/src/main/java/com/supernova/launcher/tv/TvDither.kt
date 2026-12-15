@@ -28,11 +28,11 @@ private const val SEED = 7
 // one or two levels, up and down, over the background hides them.
 @Composable
 internal fun TvGrain() {
-    val up = remember { noise(SEED) }
-    val down = remember { noise(SEED + 1) }
+    val up = remember { tiled(noise(SEED)) }
+    val down = remember { tiled(noise(SEED + 1)) }
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(tiled(up), blendMode = BlendMode.Plus)
-        drawRect(tiled(down), blendMode = BlendMode.Difference)
+        drawRect(up, blendMode = BlendMode.Plus)
+        drawRect(down, blendMode = BlendMode.Difference)
     }
 }
 

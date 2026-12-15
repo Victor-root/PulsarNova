@@ -112,7 +112,7 @@ class TvActivity : ComponentActivity() {
             Screens(glow)
             TvMenu(state, posters)
             TvToastLine(state)
-            TvGrain()
+            if (store.grain) TvGrain()
         }
         LaunchedEffect(state.screen) {
             if (state.screen == TvScreen.SETUP) {

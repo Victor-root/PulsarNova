@@ -1302,6 +1302,8 @@
     <string name="tv_logo_home">Início neutro</string>
     <string name="tv_pref_halos">Halos de foco</string>
     <string name="tv_pref_halos_note">Um brilho ao redor do cartão selecionado</string>
+    <string name="tv_pref_grain">Degradês suavizados</string>
+    <string name="tv_pref_grain_note">Oculta as faixas do fundo. Desative se o início não estiver fluido.</string>
     <string name="tv_pref_app_details">Detalhes dos apps</string>
     <string name="tv_pref_app_details_note">Versão e última abertura abaixo do nome do app</string>
     <string name="tv_program_episode">T%1$s E%2$s</string>
