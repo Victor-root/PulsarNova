@@ -56,7 +56,8 @@ internal fun RowCards(
                 key(program.key) {
                     TvProgramCard(
                         program, state.appOf(program.packageName), posters, widths[i], height, focused, glow,
-                        Modifier.offset { IntOffset(xs[i].dp.roundToPx(), 0) }.reportBounds(focused, onFocusBounds)
+                        onFocusBounds,
+                        Modifier.offset { IntOffset(xs[i].dp.roundToPx(), 0) }
                     )
                 }
             } else {
@@ -65,8 +66,8 @@ internal fun RowCards(
                     // A favourite being moved slides to its new place.
                     val x by animateIntAsState(xs[i], TvTheme.move(ROW_SLIDE_MS), label = "x")
                     TvCard(
-                        app, widths[i], height, focused, glow,
-                        Modifier.offset { IntOffset(x.dp.roundToPx(), 0) }.reportBounds(focused, onFocusBounds),
+                        app, widths[i], height, focused, glow, onFocusBounds,
+                        Modifier.offset { IntOffset(x.dp.roundToPx(), 0) },
                         ringColor = if (focused && state.moving) TvTheme.accent else Color.White,
                         add = add
                     )

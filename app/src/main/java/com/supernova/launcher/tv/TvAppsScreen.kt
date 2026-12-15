@@ -81,8 +81,8 @@ internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
                     val focused = i == state.gridIndex
                     key(cell.app.packageName) {
                         TvCard(
-                            cell.app, cell.w, cell.h, focused, glow,
-                            Modifier.at(cell.x, cell.y).reportBounds(focused, onFocusBounds)
+                            cell.app, cell.w, cell.h, focused, glow, onFocusBounds,
+                            Modifier.at(cell.x, cell.y)
                         )
                     }
                 }

@@ -20,15 +20,18 @@ import kotlin.math.roundToInt
 
 // Behind the home: the selected app's colours and a blurred copy of its
 // banner, on the right, fading into the dark ground under a scrim that keeps
-// the text readable. Plain, it is the dark ground alone.
+// the text readable. Plain, it is the dark ground alone. Each backdrop is
+// drawn once with its grain, and the fade from one to the next only blends
+// the two.
 @Composable
-internal fun TvBackdrop(art: TvArt?, plain: Boolean) {
+internal fun TvBackdrop(art: TvArt?, plain: Boolean, grain: Boolean) {
     Crossfade(if (plain) null else art, animationSpec = tween(FADE_MS), label = "art") { shown ->
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().grained(grain)) {
+            drawRect(TvTheme.ground)
             if (shown == null) drawPlain() else drawArt(shown)
+            drawScrim()
         }
     }
-    Canvas(Modifier.fillMaxSize()) { drawScrim() }
 }
 
 private const val FADE_MS = 450

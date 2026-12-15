@@ -108,11 +108,10 @@ class TvActivity : ComponentActivity() {
             snapshotFlow { state.rows }.collect { state.follow() }
         }
         TvStage {
-            TvBackdrop(art, store.background == TvStore.Background.PLAIN && !branded)
+            TvBackdrop(art, store.background == TvStore.Background.PLAIN && !branded, store.grain)
             Screens(glow)
             TvMenu(state, posters)
             TvToastLine(state)
-            if (store.grain) TvGrain()
         }
         LaunchedEffect(state.screen) {
             if (state.screen == TvScreen.SETUP) {

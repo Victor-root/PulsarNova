@@ -3,6 +3,10 @@ package com.supernova.launcher.tv
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.RectF
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
@@ -42,6 +46,13 @@ internal fun Modifier.glow(corner: Dp, color: Color, strength: () -> Float): Mod
 }
 
 private const val OPAQUE = 255
+
+// The flat surface of a panel, with the grain that keeps the halos over it
+// smooth.
+@Composable
+internal fun PanelSurface(grain: Boolean) {
+    Box(Modifier.fillMaxSize().grained(grain).background(TvTheme.panel))
+}
 
 // The shadow a panel casts on what it slides over: a gradient from nothing to
 // [alpha] over 90 dp, on its left.

@@ -58,8 +58,8 @@ internal fun TvCustomPanel(state: TvHomeState) {
         Modifier.size(TvLayout.PANEL_W.dp, TvLayout.STAGE_H.dp)
             .graphicsLayer { translationX = (TvLayout.STAGE_W - TvLayout.PANEL_W + slide) * density }
             .edgeShadow(0.45f)
-            .background(TvTheme.panel)
     ) {
+        PanelSurface(state.store.grain)
         val app = state.custom.app?.let(state::appOf)
         val title = app?.label ?: stringResource(R.string.tv_pref_rows)
         val sub = stringResource(if (app != null) R.string.tv_custom_app_sub else R.string.tv_custom_sub)

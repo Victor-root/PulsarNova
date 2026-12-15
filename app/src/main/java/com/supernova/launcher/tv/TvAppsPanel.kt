@@ -43,8 +43,8 @@ internal fun TvAppsPanel(state: TvHomeState, glow: Color, onFocusBounds: (androi
         Modifier.size(TvLayout.PANEL_W.dp, TvLayout.STAGE_H.dp)
             .graphicsLayer { translationX = (TvLayout.STAGE_W - TvLayout.PANEL_W + slide) * density }
             .edgeShadow(SHADOW_ALPHA)
-            .background(TvTheme.panel)
     ) {
+        PanelSurface(state.store.grain)
         val title = stringResource(if (state.picking) R.string.tv_pick_title else R.string.tv_row_all)
         val sub = if (state.picking) stringResource(R.string.tv_pick_hint) else subtitle(state)
         TvText(title, Modifier.at(TvLayout.PANEL_PAD, TITLE_Y), style = TvTheme.panelTitle)
@@ -92,8 +92,8 @@ private fun PanelGrid(state: TvHomeState, glow: Color, onFocusBounds: (android.g
                 val focused = i == state.gridIndex
                 key(cell.app.packageName) {
                     TvCard(
-                        cell.app, cell.w, cell.h, focused, glow,
-                        Modifier.at(TvLayout.PANEL_PAD + cell.x, cell.y).reportBounds(focused, onFocusBounds)
+                        cell.app, cell.w, cell.h, focused, glow, onFocusBounds,
+                        Modifier.at(TvLayout.PANEL_PAD + cell.x, cell.y)
                     )
                 }
             }

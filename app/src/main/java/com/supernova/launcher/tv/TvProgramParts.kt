@@ -47,11 +47,12 @@ internal fun TvProgramCard(
     height: Int,
     focused: Boolean,
     glow: Color,
+    onFocusBounds: (android.graphics.Rect) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LaunchedEffect(program.poster, posters.web) { posters.request(program.poster) }
     val poster = posters[program.poster]
-    TvCardFrame(width, height, focused, glow, modifier) {
+    TvCardFrame(width, height, focused, glow, onFocusBounds, modifier) {
         if (poster != null) {
             Image(poster, program.title, Modifier.fillMaxSize().background(blankFace), contentScale = ContentScale.Crop)
         } else {

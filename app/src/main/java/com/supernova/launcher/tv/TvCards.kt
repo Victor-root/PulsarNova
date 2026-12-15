@@ -54,11 +54,12 @@ internal fun TvCard(
     height: Int,
     focused: Boolean,
     glow: Color,
+    onFocusBounds: (android.graphics.Rect) -> Unit,
     modifier: Modifier = Modifier,
     ringColor: Color = Color.White,
     add: Boolean = false
 ) {
-    TvCardFrame(width, height, focused, glow, modifier, ringColor) {
+    TvCardFrame(width, height, focused, glow, onFocusBounds, modifier, ringColor) {
         when {
             app == null -> if (add) AddFace(focused) else SeeAllFace()
             app.banner != null -> Image(app.banner, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -75,22 +76,26 @@ internal fun TvCardFrame(
     height: Int,
     focused: Boolean,
     glow: Color,
+    onFocusBounds: (android.graphics.Rect) -> Unit,
     modifier: Modifier = Modifier,
     ringColor: Color = Color.White,
     face: @Composable BoxScope.() -> Unit
 ) {
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(FOCUS_MS), label = "lift")
     val shape = RoundedCornerShape(TvLayout.CORNER.dp)
+    val grown = modifier.size(width.dp, height.dp).graphicsLayer {
+        val s = 1f + (FOCUS_SCALE - 1f) * lift
+        scaleX = s
+        scaleY = s
+    }
+    // The halo goes under every card of its row or grid: it only shows over
+    // the background or a panel, whose grain keeps it smooth, never over a
+    // flat card where it would show rings.
+    Box(grown.zIndex(-1f).glow(TvLayout.CORNER.dp, glow) { GLOW_ALPHA * lift })
     Box(
-        modifier
+        grown
             .zIndex(if (focused) 1f else 0f)
-            .size(width.dp, height.dp)
-            .graphicsLayer {
-                val s = 1f + (FOCUS_SCALE - 1f) * lift
-                scaleX = s
-                scaleY = s
-            }
-            .glow(TvLayout.CORNER.dp, glow) { GLOW_ALPHA * lift }
+            .reportBounds(focused, onFocusBounds)
             .focusRing({ lift }, TvLayout.CORNER.dp, ringColor)
     ) {
         Box(Modifier.fillMaxSize().clip(shape), content = face)
