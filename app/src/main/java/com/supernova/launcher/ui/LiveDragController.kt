@@ -196,6 +196,7 @@ class LiveDragController(
             pendingDrag = null
             pendingDragWindow = null
             pendingWindowDrag = null
+            menuOnLift = null
         }
         windowDrag?.takeIf { it.window === window }?.let(::callOffWindowDrag)
         if (dragWindow === window) {
@@ -253,6 +254,9 @@ class LiveDragController(
     // must still run inside the touch stream), dismissing the menu. A finger
     // lift instead upgrades the menu to a normal modal popup (makeModal).
     var activeItemPopup: SupernovaPopupMenu? = null
+    // The bottom sheet's menu covers half the screen, so it waits for the
+    // lift: a press that turns into a drag never shows it.
+    private var menuOnLift: (() -> SupernovaPopupMenu)? = null
     private var pendingDrag: Pair<View, DragPayload>? = null
     // A long-press on a locked layout that would have picked the item up: the
     // first move off it says why nothing follows the finger. NaN when none.
@@ -366,7 +370,7 @@ class LiveDragController(
             if (pendingDrag != null) {
                 pendingDrag = null
                 pendingDragWindow = null
-                activeItemPopup?.makeModal()
+                openHeldMenu()
             }
         }
         // A drag still inside its own window owns the stream the same way.
@@ -468,8 +472,9 @@ class LiveDragController(
                             // with the drop (releaseDragWindow).
                             activeItemPopup?.takeIf { it.window !== window }?.dismiss()
                             activeItemPopup = null
+                            menuOnLift = null
                         } else {
-                            activeItemPopup?.makeModal()
+                            openHeldMenu()
                         }
                         return true
                     }
@@ -480,14 +485,14 @@ class LiveDragController(
                     if (ev.getPointerId(ev.actionIndex) == pendingDragPointerId) {
                         pendingDrag = null
                         pendingDragWindow = null
-                        activeItemPopup?.makeModal()
+                        openHeldMenu()
                     }
                     Unit
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     pendingDrag = null
                     pendingDragWindow = null
-                    activeItemPopup?.makeModal()
+                    openHeldMenu()
                 }
                 else -> Unit
             }
@@ -615,6 +620,13 @@ class LiveDragController(
         window.dismiss()
     }
 
+    // The press ended without a drag: its menu, shown now if it waited.
+    private fun openHeldMenu() {
+        menuOnLift?.let { activeItemPopup = it() }
+        menuOnLift = null
+        activeItemPopup?.makeModal()
+    }
+
     // Whether a gesture in this window is the engine's: an item armed in it,
     // or a drag lifted out of it. A menu's own window hands its touches over
     // only then, so taps on its rows stay its own.
@@ -638,7 +650,10 @@ class LiveDragController(
         menu: (() -> SupernovaPopupMenu)?
     ) {
         pendingWindowDrag = null
-        activeItemPopup = menu?.invoke()
+        val waits = draggable && !desktopLocked &&
+            viewModel.state.value.prefs.popupStyle == PopupMenuStyle.SHEET
+        menuOnLift = menu.takeIf { waits }
+        activeItemPopup = if (waits) null else menu?.invoke()
         // Ancestors (workspace pager, drawer list, the drawer sheet's own
         // drag-to-close) must not steal the held gesture for a scroll: before
         // the drag threshold is crossed, or at all under a locked desktop's
