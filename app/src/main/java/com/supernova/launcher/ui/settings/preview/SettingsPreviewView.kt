@@ -19,6 +19,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.allTabName
+import com.supernova.launcher.ui.autoDrawerColumns
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
@@ -1430,8 +1431,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // cells as the width holds (DrawerController.columnCount).
     private fun drawerColumns(prefs: LauncherPrefs, iconScale: Float): Int {
         if (prefs.drawerColumns > 0) return prefs.drawerColumns
-        val cell = (dp(DRAWER_MIN_CELL_DP) * iconScale.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
-        return (resources.displayMetrics.widthPixels / cell).coerceAtLeast(DRAWER_MIN_COLUMNS)
+        return autoDrawerColumns(context, resources.displayMetrics.widthPixels, iconScale)
     }
 
     private fun dominantColor(viewModel: LauncherViewModel, app: LaunchableApp): Int? =
@@ -1659,8 +1659,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // automatic cell and fewest columns (DrawerController).
         const val DRAWER_ROW_SIDE_DP = 16
         const val DRAWER_ROW_GAP_DP = 12
-        const val DRAWER_MIN_CELL_DP = 72
-        const val DRAWER_MIN_COLUMNS = 3
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).

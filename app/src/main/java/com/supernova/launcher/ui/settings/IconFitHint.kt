@@ -2,7 +2,7 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.R
-import com.supernova.launcher.data.DeviceProfile
+import com.supernova.launcher.ui.autoDrawerColumns
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IconFitRoom
@@ -40,10 +40,7 @@ class IconFitHint(private val context: Context) {
         val metrics = context.resources.displayMetrics
         val window = minOf(metrics.widthPixels, metrics.heightPixels)
         val width = (window - 2 * dp(prefs.drawerSideDp())).coerceAtLeast(1)
-        val columns = prefs.drawerColumns.takeIf { it > 0 } ?: run {
-            val cellDp = if (DeviceProfile.isWide(context)) WIDE_CELL_DP else MIN_CELL_DP
-            (window / (density * cellDp * scale.coerceAtLeast(1f)).toInt().coerceAtLeast(1)).coerceAtLeast(MIN_COLUMNS)
-        }
+        val columns = prefs.drawerColumns.takeIf { it > 0 } ?: autoDrawerColumns(context, window, scale)
         val rows = prefs.drawerRows
         val height = IconFitRoom.drawerHeightPx
         val rowPx = if (prefs.drawerStyle == DrawerStyle.VERTICAL_GRID && rows > 0 && height > 0) height / rows else 0
@@ -54,12 +51,9 @@ class IconFitHint(private val context: Context) {
 
     private companion object {
         // LauncherActivity's icon box and item padding, and the drawer's
-        // tile side padding and automatic cell (DrawerController).
+        // tile side padding (DrawerController).
         const val ICON_BASE_DP = IconFitRoom.BASE_DP
         const val ICON_PADDING_DP = IconFitRoom.PADDING_DP
         const val TILE_PADDING_H_DP = IconFitRoom.PADDING_DP
-        const val MIN_CELL_DP = 72f
-        const val WIDE_CELL_DP = 96f
-        const val MIN_COLUMNS = 3
     }
 }

@@ -1103,12 +1103,7 @@
     <string name="variant_default_hint">Как настроено в лаунчере: форма иконок, стекло и тематические иконки.</string>
     <string name="variant_themed_hint">Одноцветная иконка на тонированной подложке, даже если тематические иконки отключены.</string>
     <string name="variant_original_hint">Иконка в том виде, в каком её сделали в приложении. Меняется только форма, выбранная здесь.</string>
-    <string name="edit_preview">Предпросмотр</string>
     <string name="edit_name">Название</string>
-    <string name="edit_no_changes">Нет изменений</string>
-    <string name="edit_change_renamed">Переименовано</string>
-    <string name="edit_change_hidden">Название скрыто</string>
-    <string name="edit_change_icon">Иконка: %1$s</string>
     <string name="edit_shape_default">По умолчанию (форма лаунчера)</string>
     <plurals name="save_changes">
         <item quantity="one">Сохранить %d изменение</item>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
+import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GalleryIconCodec
@@ -46,18 +47,38 @@ object FolderEditSheet {
             folder.customIconPack, folder.customIconName, folder.iconBase64, folder.iconRaw, folder.previewIcon
         )
 
-        binding.editTitle.text = context.shownFolderName(originalName)
         binding.editLabel.setText(originalName)
         hideAppRows(binding)
+        AppEditSheet.dressForPreview(context, viewModel, dialog, binding)
+        binding.previewRow.bind(viewModel, folder)
         // Read live, so a re-open shows what a just-committed pick left.
         fun live(): LauncherItem? = viewModel.state.value.model.items.firstOrNull { it.id == folder.id }
         var swipeToOpen = live()?.swipeToOpen ?: folder.swipeToOpen
         icon.preview = live()?.previewIcon ?: folder.previewIcon
-        val renderIcon = bindIconRows(
-            scope, viewModel, binding, icon, pickPhoto, folderApps(viewModel, folder)
-        ) { swipeToOpen && folder.itemType == ItemType.FOLDER }
         val isFolder = folder.itemType == ItemType.FOLDER
+        val icons = ItemIcons(context, viewModel)
+        fun showPreviewIcon() {
+            val draft = folder.copy(
+                customIconPack = icon.pack, customIconName = icon.name, iconBase64 = icon.photo,
+                iconRaw = icon.savedRaw, previewIcon = icon.preview, swipeToOpen = swipeToOpen
+            )
+            fun draw(onLate: () -> Unit) {
+                binding.previewRow.showIcon(icons.withPlacedBadge(icons.placedIcon(draft, onLate), draft))
+            }
+            draw { draw {} }
+        }
+        val renderIcon = bindIconRows(
+            scope, viewModel, binding, icon, pickPhoto, folderApps(viewModel, folder), ::showPreviewIcon
+        ) { swipeToOpen && isFolder }
         if (isFolder) bindHideLabel(binding, folder.hideLabel)
+        fun showPreviewName() {
+            binding.previewRow.show(
+                binding.editLabel.text?.toString().orEmpty().trim(), binding.hideLabelSwitch.isChecked
+            )
+        }
+        binding.editLabel.doAfterTextChanged { showPreviewName() }
+        binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> showPreviewName() }
+        showPreviewName()
         var upLabel = live()?.swipeLabel
         var downLabel = live()?.swipeLabelDown
         fun renderSwipes() {
@@ -93,7 +114,6 @@ object FolderEditSheet {
             onEditSwipe(true) { picked -> downLabel = picked; renderSwipes() }
         }
 
-        binding.cancelButton.setOnClickListener { dialog.dismiss() }
         binding.saveButton.setOnClickListener {
             val typed = binding.editLabel.text?.toString().orEmpty().trim()
             if (typed != originalName) {
@@ -130,6 +150,7 @@ object FolderEditSheet {
         binding.editTitle.text = group.name
         binding.editLabel.setText(group.name)
         hideAppRows(binding)
+        binding.previewCard.visibility = View.GONE
         binding.swipeToOpenRow.visibility = View.GONE
         binding.swipeUpRow.visibility = View.GONE
         binding.swipeDownRow.visibility = View.GONE
@@ -196,10 +217,9 @@ object FolderEditSheet {
     }
 
     // A folder's sheet keeps its name, icon and swipe rows, and a placed one
-    // gets Hide label back (bindHideLabel); the preview, style and shape are
-    // an app's.
+    // gets Hide label back (bindHideLabel); the style and shape are an
+    // app's.
     private fun hideAppRows(binding: SheetAppEditBinding) {
-        binding.previewCard.visibility = View.GONE
         binding.hideLabelRow.visibility = View.GONE
         binding.shapeRow.visibility = View.GONE
         binding.variantRow.visibility = View.GONE
@@ -218,6 +238,8 @@ object FolderEditSheet {
         pickPhoto: PhotoPicker,
         // The folder's apps, whose icons lead the picker's grids (#255).
         apps: List<LaunchableApp>,
+        // Told of every change to the icon.
+        onIcon: () -> Unit = {},
         swipeToOpen: () -> Boolean = { false }
     ): () -> Unit {
         val context = binding.root.context
@@ -228,11 +250,15 @@ object FolderEditSheet {
                 ?: context.getString(R.string.option_default)
             // The default icon is the folder's own preview: nothing to fit.
             binding.reshapeRow.visibility = if (icon.isCustom) View.VISIBLE else View.GONE
+            onIcon()
         }
         renderIcon()
         binding.reshapeSwitch.isChecked = !icon.raw
         binding.reshapeRow.setOnClickListener { binding.reshapeSwitch.toggle() }
-        binding.reshapeSwitch.setOnCheckedChangeListener { _, checked -> icon.raw = !checked }
+        binding.reshapeSwitch.setOnCheckedChangeListener { _, checked ->
+            icon.raw = !checked
+            onIcon()
+        }
 
         // One row for the icon: Default, an app's icon, a photo or an icon pack.
         val onPhoto = { fromFiles: Boolean ->

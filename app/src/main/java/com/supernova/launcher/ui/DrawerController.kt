@@ -3041,13 +3041,8 @@ class DrawerController(
     private fun columnCount(prefs: LauncherPrefs): Int {
         if (isLandscape() && prefs.drawerColumnsLand > 0) return prefs.drawerColumnsLand
         val metrics = context.resources.displayMetrics
-        // The automatic cell grows with the icon it has to hold, and starts
-        // wider on a tablet: ten 48dp icons across a 10" screen is a contact
-        // sheet, not a drawer.
-        val baseCellDp = if (com.supernova.launcher.data.DeviceProfile.isWide(context)) WIDE_CELL_DP else MIN_CELL_DP
-        val minCellPx = (metrics.density * baseCellDp * iconScale(prefs).coerceAtLeast(1f)).toInt().coerceAtLeast(1)
         val width = gridWidthPx(padded = false)
-        if (prefs.drawerColumns <= 0) return (width / minCellPx).coerceAtLeast(3)
+        if (prefs.drawerColumns <= 0) return autoDrawerColumns(context, width, iconScale(prefs))
         if (!isLandscape()) return prefs.drawerColumns
         // The portrait window is the short edge of this display, minus the
         // side insets the sheet is already clear of.
@@ -3475,8 +3470,6 @@ class DrawerController(
         // Narrowest a drawer cell is allowed to get when the column count is
         // derived from the width rather than set, and the ceiling on the
         // count landscape scaling may reach.
-        const val MIN_CELL_DP = 72f
-        const val WIDE_CELL_DP = 96f
         // The icon box and the minimum height item_drawer_app declares.
         const val TILE_ICON_DP = 48
         // How far down the screen the grid's first row starts with nothing

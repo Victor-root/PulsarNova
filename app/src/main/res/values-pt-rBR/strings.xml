@@ -1084,12 +1084,7 @@
     <string name="variant_default_hint">Segue o launcher: forma dos ícones, vidro e ícones temáticos.</string>
     <string name="variant_themed_hint">Um ícone de uma só cor sobre um fundo tonalizado, mesmo com os ícones temáticos desativados.</string>
     <string name="variant_original_hint">O ícone como o app o criou. Só a forma escolhida aqui é aplicada.</string>
-    <string name="edit_preview">Prévia</string>
     <string name="edit_name">Nome</string>
-    <string name="edit_no_changes">Nenhuma alteração</string>
-    <string name="edit_change_renamed">Nome alterado</string>
-    <string name="edit_change_hidden">Nome oculto</string>
-    <string name="edit_change_icon">Ícone: %1$s</string>
     <string name="edit_shape_default">Padrão (forma do launcher)</string>
     <plurals name="save_changes">
         <item quantity="one">Salvar %d alteração</item>

@@ -225,7 +225,6 @@
     <string name="edit">Modifier</string>
     <string name="hide_label">Masquer le libellé</string>
     <string name="edit_badge">Badge</string>
-    <string name="edit_change_badge_hidden">Badge masqué</string>
     <string name="change_icon">Changer l’icône</string>
     <string name="select_apps">Sélectionner des applis</string>
     <string name="checklist_hide_placed">Masquer les applis des autres groupes</string>
@@ -1124,12 +1123,7 @@
     <string name="variant_default_hint">Suit le lanceur : sa forme d’icône, le verre et les icônes thématiques.</string>
     <string name="variant_themed_hint">Une icône monochrome sur une plaque teintée, même si les icônes thématiques sont désactivées.</string>
     <string name="variant_original_hint">L’icône telle que l’appli l’a créée. Seule une forme choisie ici s’applique.</string>
-    <string name="edit_preview">Aperçu</string>
     <string name="edit_name">Nom</string>
-    <string name="edit_no_changes">Aucune modification</string>
-    <string name="edit_change_renamed">Renommée</string>
-    <string name="edit_change_hidden">Nom masqué</string>
-    <string name="edit_change_icon">Icône : %1$s</string>
     <string name="edit_shape_default">Par défaut (forme du lanceur)</string>
     <plurals name="save_changes">
         <item quantity="one">Enregistrer %d modification</item>

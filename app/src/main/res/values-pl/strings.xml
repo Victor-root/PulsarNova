@@ -1103,12 +1103,7 @@
     <string name="variant_default_hint">Zgodnie z ustawieniami launchera: kształt ikon, szkło i ikony tematyczne.</string>
     <string name="variant_themed_hint">Jednokolorowa ikona na barwionym tle, nawet gdy ikony tematyczne są wyłączone.</string>
     <string name="variant_original_hint">Ikona w wersji twórców aplikacji. Zmienia ją tylko wybrany tutaj kształt.</string>
-    <string name="edit_preview">Podgląd</string>
     <string name="edit_name">Nazwa</string>
-    <string name="edit_no_changes">Bez zmian</string>
-    <string name="edit_change_renamed">Zmieniona nazwa</string>
-    <string name="edit_change_hidden">Ukryta nazwa</string>
-    <string name="edit_change_icon">Ikona: %1$s</string>
     <string name="edit_shape_default">Domyślny (kształt launchera)</string>
     <plurals name="save_changes">
         <item quantity="one">Zapisz %d zmianę</item>

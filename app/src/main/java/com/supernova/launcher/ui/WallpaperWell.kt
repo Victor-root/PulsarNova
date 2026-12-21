@@ -36,7 +36,7 @@ class WallpaperWell @JvmOverloads constructor(
         super.dispatchDraw(canvas)
     }
 
-    private companion object {
+    companion object {
         const val RADIUS_DP = 20f
     }
 }

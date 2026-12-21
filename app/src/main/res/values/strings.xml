@@ -234,7 +234,6 @@
     <string name="edit">Edit</string>
     <string name="hide_label">Hide label</string>
     <string name="edit_badge">Badge</string>
-    <string name="edit_change_badge_hidden">Badge hidden</string>
     <string name="change_icon">Change icon</string>
     <string name="select_apps">Select apps</string>
     <string name="checklist_hide_placed">Hide apps in other groups</string>
@@ -1240,13 +1239,7 @@
     <string name="variant_default_hint">Follows the launcher: its icon shape, glass and themed icons.</string>
     <string name="variant_themed_hint">A one-color icon on a tinted plate, even with themed icons off.</string>
     <string name="variant_original_hint">The icon as the app made it. Only a shape picked here applies.</string>
-    <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
-    <string name="edit_preview">Preview</string>
     <string name="edit_name">Name</string>
-    <string name="edit_no_changes">No changes</string>
-    <string name="edit_change_renamed">Renamed</string>
-    <string name="edit_change_hidden">Name hidden</string>
-    <string name="edit_change_icon">Icon: %1$s</string>
     <string name="edit_shape_default">Default (launcher\'s shape)</string>
     <plurals name="save_changes">
         <item quantity="one">Save %d change</item>

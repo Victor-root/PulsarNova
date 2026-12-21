@@ -3907,13 +3907,12 @@ open class LauncherActivity :
             null
         } else {
             AppEditSheet.ShortcutEdit(
-                item.label, item.shortcutEdit ?: AppOverride(), pinnedShortcutLabel(item),
+                item, pinnedShortcutLabel(item),
                 // Drawn as the item is on home, with the edit in the sheet.
                 preview = { edit ->
                     itemIcons.intentItemIcon(item.copy(shortcutEdit = edit))
                         ?: app?.let { viewModel.appCatalog().iconFor(it) }
-                },
-                hasBadge = item.shortcutId != null
+                }
             ) { label, edit -> viewModel.editShortcut(item.id, label, edit) }
         }
         if (app == null && shortcut == null) return

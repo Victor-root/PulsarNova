@@ -12,6 +12,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.IconSearch
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.databinding.SheetIconPickerBinding
 import kotlinx.coroutines.CoroutineScope
@@ -31,15 +32,18 @@ object AppEditSheet {
     // renaming it renamed the app everywhere. `originalLabel` is the name
     // Reset puts back, when it is known.
     class ShortcutEdit(
-        val label: String,
-        val edit: AppOverride,
+        val item: LauncherItem,
         val originalLabel: String?,
         // The shortcut's icon drawn with an edit, for the preview.
         val preview: ((AppOverride) -> android.graphics.drawable.Drawable?)? = null,
-        // An app shortcut: its picture carries its app's badge, to show or not.
-        val hasBadge: Boolean = false,
         val onSave: (label: String, edit: AppOverride) -> Unit
-    )
+    ) {
+        val label: String get() = item.label
+        val edit: AppOverride get() = item.shortcutEdit ?: AppOverride()
+
+        // An app shortcut: its picture carries its app's badge, to show or not.
+        val hasBadge: Boolean get() = item.shortcutId != null
+    }
 
     fun show(
         context: Context,
@@ -62,7 +66,7 @@ object AppEditSheet {
         // folders to put the app in.
         fromDrawer: Boolean = false,
         // A placed copy of `app`: the edit is that copy's own.
-        placed: com.supernova.launcher.data.LauncherItem? = null
+        placed: LauncherItem? = null
     ) {
         if (app == null && shortcut == null) return
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(context))
@@ -73,6 +77,7 @@ object AppEditSheet {
         val current = shortcut?.edit ?: openingEdit(viewModel, app, placed, rawLabel)
 
         dressForPreview(context, viewModel, dialog, binding)
+        bindPreview(viewModel, binding.previewRow, placed ?: shortcut?.item, app)
         if (viewModel.state.value.prefs.labsShowComponent && app != null && shortcut == null) {
             binding.editComponent.text = "${app.packageName}/${app.className}"
             binding.editComponent.visibility = android.view.View.VISIBLE
@@ -157,7 +162,7 @@ object AppEditSheet {
     // while the sheet is up, leaving that window showing only the wallpaper,
     // and the sheet doesn't dim it. The sheet covers nearly the whole
     // screen, so nothing is lost; the content comes back as it closes.
-    private fun dressForPreview(
+    internal fun dressForPreview(
         context: Context,
         viewModel: LauncherViewModel,
         dialog: android.app.Dialog,
@@ -178,6 +183,15 @@ object AppEditSheet {
         dialog.setOnDismissListener { fade(1f) }
     }
 
+    private fun bindPreview(
+        viewModel: LauncherViewModel,
+        row: EditPreviewRow,
+        item: LauncherItem?,
+        app: LaunchableApp?
+    ) {
+        if (item != null) row.bind(viewModel, item) else if (app != null) row.bind(viewModel, app)
+    }
+
     private fun Context.findActivity(): android.app.Activity? {
         var current: Context? = this
         while (current is android.content.ContextWrapper) {
@@ -193,7 +207,7 @@ object AppEditSheet {
     private fun save(
         viewModel: LauncherViewModel,
         app: LaunchableApp,
-        placed: com.supernova.launcher.data.LauncherItem?,
+        placed: LauncherItem?,
         edit: AppOverride?
     ) {
         if (placed != null) {
@@ -209,7 +223,7 @@ object AppEditSheet {
     private fun openingEdit(
         viewModel: LauncherViewModel,
         app: LaunchableApp?,
-        item: com.supernova.launcher.data.LauncherItem?,
+        item: LauncherItem?,
         rawLabel: String
     ): AppOverride {
         if (item == null) return app?.let(viewModel::overrideFor) ?: AppOverride()

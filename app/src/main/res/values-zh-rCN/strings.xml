@@ -1046,12 +1046,7 @@
     <string name="variant_default_hint">跟随启动器的图标形状、玻璃背景和主题图标设置。</string>
     <string name="variant_themed_hint">着色底板上的单色图标，即使主题图标已关闭也会显示。</string>
     <string name="variant_original_hint">应用自带的原始图标。只有在此处选择的形状会生效。</string>
-    <string name="edit_preview">预览</string>
     <string name="edit_name">名称</string>
-    <string name="edit_no_changes">没有更改</string>
-    <string name="edit_change_renamed">已重命名</string>
-    <string name="edit_change_hidden">已隐藏名称</string>
-    <string name="edit_change_icon">图标：%1$s</string>
     <string name="edit_shape_default">默认（启动器的形状）</string>
     <plurals name="save_changes">
         <item quantity="other">保存 %d 项更改</item>

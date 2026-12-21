@@ -1065,12 +1065,7 @@
     <string name="variant_default_hint">Richtet sich nach dem Launcher: Icon-Form, Glas und Themen-Icons.</string>
     <string name="variant_themed_hint">Ein einfarbiges Icon auf getöntem Hintergrund, auch wenn Themen-Icons aus sind.</string>
     <string name="variant_original_hint">Das Icon so, wie es die App mitbringt. Nur eine hier gewählte Form wird angewendet.</string>
-    <string name="edit_preview">Vorschau</string>
     <string name="edit_name">Name</string>
-    <string name="edit_no_changes">Keine Änderungen</string>
-    <string name="edit_change_renamed">Umbenannt</string>
-    <string name="edit_change_hidden">Name ausgeblendet</string>
-    <string name="edit_change_icon">Icon: %1$s</string>
     <string name="edit_shape_default">Standard (Form des Launchers)</string>
     <plurals name="save_changes">
         <item quantity="one">%d Änderung speichern</item>

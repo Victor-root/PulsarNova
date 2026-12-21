@@ -2,10 +2,8 @@ package com.supernova.launcher.ui
 
 import androidx.core.view.isVisible
 import android.graphics.drawable.Drawable
-import android.view.View
 import android.widget.LinearLayout
 import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.chip.Chip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.CustomShapeSpec
@@ -21,14 +19,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // What the Edit sheet holds until Save, and the parts of it that answer at
-// once: the preview of the icon as it will look, the chips naming what
-// differs from the default, the style switch, the row of shapes, and Save's
-// count of what changed since the sheet opened.
+// once: the preview of the item as it will look, the style switch, the row of
+// shapes, and Save's count of what changed since the sheet opened.
 internal class AppEditDraft(
     val binding: SheetAppEditBinding,
     private val scope: CoroutineScope,
     private val viewModel: LauncherViewModel,
-    // The name with no edit, which "Renamed" is judged against.
+    // The name with no edit.
     private val defaultLabel: String,
     saved: AppOverride
 ) {
@@ -111,10 +108,7 @@ internal class AppEditDraft(
             view.fillColor = if (view.isSelected) accent else context.getColor(R.color.textSecondary)
             view.invalidate()
         }
-        val hidden = binding.hideLabelSwitch.isChecked
-        binding.previewLabel.text = typedLabel.ifEmpty { defaultLabel }
-        binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
-        renderChips()
+        binding.previewRow.show(typedLabel.ifEmpty { defaultLabel }, binding.hideLabelSwitch.isChecked)
         renderSave()
         renderPreview()
     }
@@ -125,39 +119,7 @@ internal class AppEditDraft(
         previewJob?.cancel()
         previewJob = scope.launch {
             val drawn = withContext(Dispatchers.Default) { draw(draft) }
-            binding.previewIcon.setImageDrawable(drawn)
-        }
-    }
-
-    // What differs from the default, one chip each; one muted chip when
-    // nothing does.
-    private fun renderChips() {
-        val changes = buildList {
-            val typed = typedLabel
-            if (typed.isNotEmpty() && typed != defaultLabel) add(context.getString(R.string.edit_change_renamed))
-            if (binding.hideLabelSwitch.isChecked) add(context.getString(R.string.edit_change_hidden))
-            if (edit().hideBadge) add(context.getString(R.string.edit_change_badge_hidden))
-            binding.iconValue.text.takeIf { photo != null || icon != null }
-                ?.let { add(context.getString(R.string.edit_change_icon, it)) }
-            VARIANT_NAMES[variant]?.let { add(context.getString(it)) }
-            shape?.let { add(shapeLabel(IconShape.fromName(it))) }
-        }
-        val group = binding.previewChanges
-        group.removeAllViews()
-        val texts = changes.ifEmpty { listOf(context.getString(R.string.edit_no_changes)) }
-        texts.forEach { text ->
-            group.addView(
-                Chip(context).apply {
-                    this.text = text
-                    isClickable = false
-                    isCheckable = false
-                    isFocusable = false
-                    setEnsureMinTouchTargetSize(false)
-                    chipMinHeight = CHIP_HEIGHT_DP * resources.displayMetrics.density
-                    textSize = CHIP_TEXT_SP
-                    if (changes.isEmpty()) setTextColor(context.getColor(R.color.textSecondary))
-                }
-            )
+            binding.previewRow.showIcon(drawn)
         }
     }
 
@@ -237,12 +199,9 @@ internal class AppEditDraft(
             THEMED to R.id.variantThemed,
             ORIGINAL to R.id.variantOriginal
         )
-        val VARIANT_NAMES = mapOf(THEMED to R.string.variant_themed, ORIGINAL to R.string.variant_original)
         const val SWATCH_DP = 52
         const val SWATCH_GAP_DP = 4
         // ShapeSwatchView's ring.
         const val SWATCH_CORNER_DP = 14
-        const val CHIP_HEIGHT_DP = 28f
-        const val CHIP_TEXT_SP = 12f
     }
 }
