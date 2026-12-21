@@ -1308,4 +1308,9 @@
     <plurals name="tv_notices_count">
         <item quantity="other">%d 条通知</item>
     </plurals>
+    <string name="tv_access_overlay">显示在其他应用上层</string>
+    <string name="tv_access_sub">此电视没有对应的设置页面</string>
+    <string name="tv_access_retry">重试</string>
+    <string name="tv_access_retry_note">需要已启动 Shizuku 或拥有 root 权限</string>
+    <string name="tv_access_computer">或在电脑上使用 ADB：</string>
 </resources>

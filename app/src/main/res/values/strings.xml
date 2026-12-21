@@ -1541,4 +1541,9 @@
         <item quantity="one">%d notification</item>
         <item quantity="other">%d notifications</item>
     </plurals>
+    <string name="tv_access_overlay">Display over other apps</string>
+    <string name="tv_access_sub">This TV has no settings page for it</string>
+    <string name="tv_access_retry">Try again</string>
+    <string name="tv_access_retry_note">With Shizuku running, or root access</string>
+    <string name="tv_access_computer">Or from a computer, with ADB:</string>
 </resources>

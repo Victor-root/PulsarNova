@@ -1362,4 +1362,9 @@
         <item quantity="many">%d notificaciones</item>
         <item quantity="other">%d notificaciones</item>
     </plurals>
+    <string name="tv_access_overlay">Mostrar sobre otras apps</string>
+    <string name="tv_access_sub">Este televisor no tiene una página de ajustes para ello</string>
+    <string name="tv_access_retry">Reintentar</string>
+    <string name="tv_access_retry_note">Con Shizuku iniciado o acceso root</string>
+    <string name="tv_access_computer">O desde un ordenador, con ADB:</string>
 </resources>

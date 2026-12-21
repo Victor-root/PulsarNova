@@ -1,0 +1,130 @@
+package com.supernova.launcher.tv
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.supernova.launcher.R
+import com.supernova.launcher.notification.SupernovaNotificationListener
+import kotlinx.coroutines.delay
+
+// A special access the notifications need. Android gives it from a page of
+// its settings; a TV without that page takes a shell command instead, run
+// through Shizuku or root, or typed on a computer.
+internal enum class TvAccess(@param:StringRes val title: Int) {
+
+    NOTICES(R.string.tv_notices_access) {
+        override fun page(context: Context) = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+
+        override fun command(context: Context): List<String> {
+            val listener = ComponentName(context, SupernovaNotificationListener::class.java)
+            return listOf("cmd", "notification", "allow_listener", listener.flattenToString())
+        }
+
+        override fun given(context: Context) = SupernovaNotificationListener.isEnabled(context)
+    },
+    OVERLAY(R.string.tv_access_overlay) {
+        override fun page(context: Context) =
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
+
+        override fun command(context: Context) =
+            listOf("appops", "set", context.packageName, "SYSTEM_ALERT_WINDOW", "allow")
+
+        override fun given(context: Context) = Settings.canDrawOverlays(context)
+    };
+
+    abstract fun page(context: Context): Intent
+    abstract fun command(context: Context): List<String>
+    abstract fun given(context: Context): Boolean
+}
+
+// The access asked for by hand: which one, what went wrong getting it, and
+// the screen it was asked from.
+internal class TvAccessHelp(private val state: TvHomeState) {
+
+    var access by mutableStateOf(TvAccess.NOTICES)
+        private set
+    var error by mutableStateOf("")
+        private set
+    var from by mutableStateOf(TvScreen.HOME)
+        private set
+
+    fun show(access: TvAccess, error: String) {
+        if (state.screen != TvScreen.ACCESS) from = state.screen
+        this.access = access
+        this.error = error
+        state.open(TvScreen.ACCESS)
+    }
+
+    // Waits for a command typed on a computer, which can come at any time.
+    suspend fun watch(context: Context) {
+        while (state.screen == TvScreen.ACCESS) {
+            state.center.refresh(context)
+            if (access.given(context)) state.back()
+            delay(POLL_MS)
+        }
+    }
+}
+
+private const val POLL_MS = 1500L
+private const val PAD = 14
+
+// What is left when neither the settings nor a shell gave the access: try
+// again, or the command for a computer. It closes by itself once given.
+@Composable
+internal fun TvAccessPanel(state: TvHomeState) {
+    val help = state.accessHelp
+    val access = help.access
+    val head = @Composable { stringResource(access.title) to stringResource(R.string.tv_access_sub) }
+    TvSidePanel(state.screen == TvScreen.ACCESS, state.store.grain, head) {
+        TvPanelList {
+            Column(Modifier.padding(horizontal = (TvLayout.PANEL_PAD - PAD).dp).padding(top = PAD.dp)) {
+                EntryRow(retryEntry, focused = true)
+                TvText(
+                    help.error, Modifier.padding(start = PAD.dp, end = PAD.dp, top = 8.dp),
+                    style = TvTheme.step.copy(color = TvTheme.accent), maxLines = Int.MAX_VALUE
+                )
+                TvText(
+                    stringResource(R.string.tv_access_computer),
+                    Modifier.padding(start = PAD.dp, end = PAD.dp, top = 22.dp, bottom = 10.dp),
+                    style = TvTheme.screenSub, maxLines = Int.MAX_VALUE
+                )
+                CommandBox(
+                    state.setup.typed(listOf(access.command(LocalContext.current))),
+                    Modifier.padding(horizontal = PAD.dp)
+                )
+            }
+        }
+    }
+}
+
+private val retryEntry = TvCustomEntry(
+    TvLabel.Res(R.string.tv_access_retry), TvLabel.Res(R.string.tv_access_retry_note), null, null
+) {}
+
+// A command to type on a computer.
+@Composable
+internal fun CommandBox(command: String, modifier: Modifier) {
+    TvText(
+        command,
+        modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        style = TvTheme.command, maxLines = Int.MAX_VALUE
+    )
+}

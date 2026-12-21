@@ -1389,4 +1389,9 @@
         <item quantity="many">%d уведомлений</item>
         <item quantity="other">%d уведомления</item>
     </plurals>
+    <string name="tv_access_overlay">Показ поверх других приложений</string>
+    <string name="tv_access_sub">На этом телевизоре нет такой страницы настроек</string>
+    <string name="tv_access_retry">Повторить</string>
+    <string name="tv_access_retry_note">При запущенном Shizuku или с root-доступом</string>
+    <string name="tv_access_computer">Или с компьютера, через ADB:</string>
 </resources>

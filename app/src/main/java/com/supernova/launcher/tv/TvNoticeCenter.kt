@@ -1,5 +1,6 @@
 package com.supernova.launcher.tv
 
+import android.content.Context
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,7 +21,14 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
 
     // Android lets PulsarNova read the notifications, and draw over apps.
     var allowed by mutableStateOf(false)
+        private set
     var overlayAllowed by mutableStateOf(false)
+        private set
+
+    fun refresh(context: Context) {
+        allowed = TvAccess.NOTICES.given(context)
+        overlayAllowed = TvAccess.OVERLAY.given(context)
+    }
 
     // The ones that can be dismissed, then the lasting ones.
     var notices by mutableStateOf<List<TvNotice>>(emptyList())
@@ -78,7 +86,7 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
     fun activate() {
         val notice = notices.getOrNull(index)
         when {
-            !allowed -> host.openNoticeAccess()
+            !allowed -> host.ask(TvAccess.NOTICES)
             index < 0 -> TvNotices.dismiss(notices.filter { !it.lasting })
             notice != null -> press(notice, buttons(notice).getOrNull(button))
         }
@@ -105,8 +113,8 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
         state.store.popups = on
         when {
             !on -> Unit
-            !allowed -> host.openNoticeAccess()
-            !overlayAllowed -> host.openOverlayAccess()
+            !allowed -> host.ask(TvAccess.NOTICES)
+            !overlayAllowed -> host.ask(TvAccess.OVERLAY)
         }
     }
 }

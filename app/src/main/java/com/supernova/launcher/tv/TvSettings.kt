@@ -187,9 +187,9 @@ internal object TvSettings {
         val store = state.store
         val center = state.center
         val access = if (center.allowed) {
-            TvPref.Link(R.string.tv_notices_access, R.string.tv_notices_access_on, state.host::openNoticeAccess)
+            TvPref.Link(R.string.tv_notices_access, R.string.tv_notices_access_on) { state.host.ask(TvAccess.NOTICES) }
         } else {
-            TvPref.Link(R.string.tv_notices_allow, R.string.tv_notices_allow_note, state.host::openNoticeAccess)
+            TvPref.Link(R.string.tv_notices_allow, R.string.tv_notices_allow_note) { state.host.ask(TvAccess.NOTICES) }
         }
         val popupsNote = when {
             !center.allowed -> R.string.tv_pref_popups_needs_access

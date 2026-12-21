@@ -133,6 +133,7 @@ class TvActivity : ComponentActivity() {
             TvToastLine(state)
         }
         LaunchedEffect(state.screen) {
+            state.accessHelp.watch(this@TvActivity)
             if (state.screen == TvScreen.SETUP) {
                 // The role can be given from a computer at any time.
                 while (true) {
@@ -147,13 +148,7 @@ class TvActivity : ComponentActivity() {
     // which slides over it.
     @Composable
     private fun Screens(glow: Color) {
-        val overHome = state.screen in OVER_HOME || (state.rail && state.screen == TvScreen.APPS)
-        val shown = when {
-            overHome -> TvScreen.HOME
-            state.screen == TvScreen.NOTICE_APPS -> TvScreen.SETTINGS
-            else -> state.screen
-        }
-        Crossfade(shown, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
+        Crossfade(screenUnder(state, state.screen), animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
             when (screen) {
                 TvScreen.HOME ->
                     if (state.rail) TvRailHome(state, posters, glow) { focusBounds = it }
@@ -162,13 +157,14 @@ class TvActivity : ComponentActivity() {
                 TvScreen.SETTINGS -> TvSettingsScreen(state)
                 TvScreen.SETUP -> TvSetupScreen(state, setup)
                 TvScreen.WELCOME -> TvWelcomeScreen(state)
-                TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS -> Unit
+                TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS, TvScreen.ACCESS -> Unit
             }
         }
         if (state.rail) TvAppsPanel(state, glow) { focusBounds = it }
         TvCustomPanel(state)
         TvNoticePanel(state)
         TvNoticeAppsPanel(state)
+        TvAccessPanel(state)
     }
 
     private fun reload() {
@@ -201,8 +197,7 @@ class TvActivity : ComponentActivity() {
         super.onResume()
         state.assistantAvailable = hasAssistant()
         setup.refresh()
-        state.center.allowed = SupernovaNotificationListener.isEnabled(this)
-        state.center.overlayAllowed = Settings.canDrawOverlays(this)
+        state.center.refresh(this)
         SupernovaNotificationListener.rebindIfDropped(applicationContext)
         // Back on the home (after a video, from the system's settings): read
         // the apps' rows again, as an app can have changed them while this
@@ -316,11 +311,21 @@ class TvActivity : ComponentActivity() {
             start(intent, getString(R.string.tv_action_android_settings))
         }
 
-        override fun openNoticeAccess() = openSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-
-        override fun openOverlayAccess() {
-            val own = Uri.fromParts("package", packageName, null)
-            openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, own))
+        // Android's page for it, then Shizuku, then root; with none of them,
+        // the command for a computer.
+        override fun ask(access: TvAccess) {
+            if (opens(access.page(this@TvActivity)) || access.given(this@TvActivity) || !setup.begin()) return
+            lifecycleScope.launch {
+                try {
+                    val commands = listOf(access.command(this@TvActivity))
+                    val error = TvShizuku.run(this@TvActivity, commands) {}
+                    if (error != null) TvRoot.run(this@TvActivity, commands) {}
+                    state.center.refresh(this@TvActivity)
+                    if (!access.given(this@TvActivity)) state.accessHelp.show(access, error.orEmpty())
+                } finally {
+                    setup.end()
+                }
+            }
         }
 
         override fun send(intent: PendingIntent, from: String): Boolean = try {
@@ -357,16 +362,18 @@ class TvActivity : ComponentActivity() {
 
         // False, and a line saying so, when the app or screen can't open.
         private fun start(intent: Intent, label: String, options: Bundle? = null): Boolean {
-            val opened = try {
-                startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
-                true
-            } catch (ignored: ActivityNotFoundException) {
-                false
-            } catch (ignored: SecurityException) {
-                false
-            }
+            val opened = opens(intent, options)
             if (!opened) state.say(getString(R.string.tv_toast_cant_open, label))
             return opened
+        }
+
+        private fun opens(intent: Intent, options: Bundle? = null): Boolean = try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
+            true
+        } catch (ignored: ActivityNotFoundException) {
+            false
+        } catch (ignored: SecurityException) {
+            false
         }
 
         override fun message(kind: TvMessage, app: TvApp?) {
@@ -389,7 +396,6 @@ class TvActivity : ComponentActivity() {
         const val SCREEN_FADE_MS = 300
         // The screens drawn in the logo's colours rather than an app's.
         val BRANDED = setOf(TvScreen.SETTINGS, TvScreen.SETUP, TvScreen.WELCOME)
-        val OVER_HOME = setOf(TvScreen.CUSTOM, TvScreen.NOTICES)
         const val SAMPLE_ICON_PX = 192
         const val SETUP_POLL_MS = 2000L
         const val CHANNELS_SETTLE_MS = 600L

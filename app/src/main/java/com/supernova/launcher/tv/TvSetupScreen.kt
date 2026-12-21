@@ -53,13 +53,7 @@ internal fun TvSetupScreen(state: TvHomeState, setup: TvSetup) {
                 Step(stringResource(step), i < done)
             }
             if (method == TvSetup.Method.COMPUTER) {
-                TvText(
-                    setup.typed(setup.takeOver()),
-                    Modifier.padding(top = 10.dp).fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    style = TvTheme.command, maxLines = Int.MAX_VALUE
-                )
+                CommandBox(setup.typed(setup.takeOver()), Modifier.padding(top = 10.dp))
             }
             if (!setup.held && setup.overriding.isNotEmpty()) {
                 TvText(

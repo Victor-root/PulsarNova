@@ -8,7 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.text.Normalizer
 
-internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME, NOTICES, NOTICE_APPS }
+internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME, NOTICES, NOTICE_APPS, ACCESS }
 
 // What the focus is on in the rail, for an app's row: its icon, or, to the
 // left of it, the controls that move the row and hide it.
@@ -24,8 +24,7 @@ internal interface TvHost {
     fun showInfo(app: TvApp)
     fun openAndroidSettings()
     fun openAssistant()
-    fun openNoticeAccess()
-    fun openOverlayAccess()
+    fun ask(access: TvAccess)
     // False when what [from] had left to do can't be done any more.
     fun send(intent: android.app.PendingIntent, from: String): Boolean
     fun showSamplePopup()
@@ -147,6 +146,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     val welcome = TvWelcome(this, host)
     val center = TvNoticeCenter(this, host)
     val noticeApps = TvNoticeApps(this)
+    val accessHelp = TvAccessHelp(this)
 
     var settingsIndex by mutableIntStateOf(0)
     var setupIndex by mutableIntStateOf(0)
@@ -327,7 +327,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             TvScreen.CUSTOM -> custom.reset()
             TvScreen.NOTICES -> center.reset()
             TvScreen.NOTICE_APPS -> noticeApps.reset()
-            TvScreen.HOME, TvScreen.WELCOME -> Unit
+            TvScreen.HOME, TvScreen.WELCOME, TvScreen.ACCESS -> Unit
         }
     }
 
@@ -499,6 +499,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             screen == TvScreen.CUSTOM -> custom.activate()
             screen == TvScreen.NOTICES -> center.activate()
             screen == TvScreen.NOTICE_APPS -> noticeApps.activate()
+            screen == TvScreen.ACCESS -> host.ask(accessHelp.access)
             screen == TvScreen.WELCOME -> welcome.activate()
             screen == TvScreen.APPS ->
                 if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { chosen(it.app) }
@@ -585,11 +586,11 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             reordering -> reordering = false
             onCustomize -> onCustomize = false
             railControl != RailControl.ICON -> railControl = RailControl.ICON
-            screen == TvScreen.SETUP || screen == TvScreen.NOTICE_APPS -> screen = TvScreen.SETTINGS
+            screen in FROM_SETTINGS -> screen = TvScreen.SETTINGS
             screen == TvScreen.WELCOME -> welcome.back()
             screen == TvScreen.CUSTOM && custom.app != null -> custom.up()
             screen != TvScreen.HOME -> {
-                screen = TvScreen.HOME
+                screen = if (screen == TvScreen.ACCESS) accessHelp.from else TvScreen.HOME
                 picking = false
             }
             rail -> backOnRail()
@@ -796,6 +797,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
 
     companion object {
         const val RECENT_COUNT = 10
+        private val FROM_SETTINGS = setOf(TvScreen.SETUP, TvScreen.NOTICE_APPS)
         private val PROGRAM_KEYS = setOf(TvStore.OptionsKey.MENU, TvStore.OptionsKey.HIDE)
 
         // Case and accents left out, so "eco" finds "Écoute".

@@ -1389,4 +1389,9 @@
         <item quantity="many">%d powiadomień</item>
         <item quantity="other">%d powiadomienia</item>
     </plurals>
+    <string name="tv_access_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="tv_access_sub">Ten telewizor nie ma do tego strony ustawień</string>
+    <string name="tv_access_retry">Spróbuj ponownie</string>
+    <string name="tv_access_retry_note">Z uruchomionym Shizuku lub dostępem root</string>
+    <string name="tv_access_computer">Albo z komputera, przez ADB:</string>
 </resources>

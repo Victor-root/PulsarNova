@@ -22,6 +22,15 @@ private const val FADE_BOTTOM = 28
 private const val TITLE_Y = 34
 private const val SUB_GAP = 34
 
+// The full screen a panel slides over; any other screen is its own.
+internal fun screenUnder(state: TvHomeState, screen: TvScreen): TvScreen = when (screen) {
+    TvScreen.APPS -> if (state.rail) TvScreen.HOME else TvScreen.APPS
+    TvScreen.CUSTOM, TvScreen.NOTICES -> TvScreen.HOME
+    TvScreen.NOTICE_APPS -> TvScreen.SETTINGS
+    TvScreen.ACCESS -> screenUnder(state, state.accessHelp.from)
+    else -> screen
+}
+
 // A panel that slides in from the right over the dimmed screen, with its
 // title and the line under it.
 @Composable
