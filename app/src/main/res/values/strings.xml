@@ -1294,6 +1294,9 @@
     <string name="a11y_decrease">Decrease %1$s</string>
     <string name="a11y_increase">Increase %1$s</string>
     <string name="a11y_preview">Preview of these settings</string>
+    <string name="preview_full">Full preview</string>
+    <string name="preview_badge">Preview</string>
+    <string name="preview_close">Close the preview</string>
     <string name="a11y_resized">Resized</string>
     <string name="a11y_wider">Make wider</string>
     <string name="a11y_narrower">Make narrower</string>

@@ -109,6 +109,18 @@
                     android:textSize="@dimen/text_body"
                     android:visibility="gone" />
 
+                <!-- The launcher whole, as this page has it (LauncherPreviewActivity). -->
+                <ImageButton
+                    android:id="@+id/settingsPreviewButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/preview_full"
+                    android:src="@drawable/ic_preview_full"
+                    android:tooltipText="@string/preview_full"
+                    android:visibility="gone"
+                    app:tint="@color/settingsText" />
+
                 <ImageButton
                     android:id="@+id/settingsSearchButton"
                     android:layout_width="48dp"

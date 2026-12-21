@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A phone and the icons of its home screen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8,2.5h8a2,2 0,0 1,2 2v15a2,2 0,0 1,-2 2h-8a2,2 0,0 1,-2 -2v-15a2,2 0,0 1,2 -2z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.9,6h2.2v2.2h-2.2zM12.9,6h2.2v2.2h-2.2zM8.9,10h2.2v2.2h-2.2zM12.9,10h2.2v2.2h-2.2zM9.4,16.6h5.2v1.6h-5.2z" />
+</vector>

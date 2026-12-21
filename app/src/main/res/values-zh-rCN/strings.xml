@@ -1091,6 +1091,9 @@
     <string name="a11y_decrease">减小“%1$s”</string>
     <string name="a11y_increase">增大“%1$s”</string>
     <string name="a11y_preview">这些设置的预览</string>
+    <string name="preview_full">完整预览</string>
+    <string name="preview_badge">预览</string>
+    <string name="preview_close">关闭预览</string>
     <string name="a11y_resized">已调整大小</string>
     <string name="a11y_wider">变宽</string>
     <string name="a11y_narrower">变窄</string>

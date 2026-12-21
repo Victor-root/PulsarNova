@@ -1157,6 +1157,9 @@
     <string name="a11y_decrease">Zmniejsz: %1$s</string>
     <string name="a11y_increase">Zwiększ: %1$s</string>
     <string name="a11y_preview">Podgląd tych ustawień</string>
+    <string name="preview_full">Pełny podgląd</string>
+    <string name="preview_badge">Podgląd</string>
+    <string name="preview_close">Zamknij podgląd</string>
     <string name="a11y_resized">Zmieniono rozmiar</string>
     <string name="a11y_wider">Zwiększ szerokość</string>
     <string name="a11y_narrower">Zmniejsz szerokość</string>

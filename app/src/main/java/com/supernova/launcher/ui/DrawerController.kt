@@ -1293,9 +1293,20 @@ class DrawerController(
         get() = binding.drawerSheet.visibility == View.VISIBLE &&
             behavior.state != BottomSheetBehavior.STATE_HIDDEN
 
+    // The list or the pages a finger scrolls.
+    val scroller: RecyclerView?
+        get() = if (currentStyle == DrawerStyle.PAGED_GRID) {
+            binding.drawerPager.getChildAt(0) as? RecyclerView
+        } else {
+            binding.drawerRecycler
+        }
+
     // forSearch: opened to type in (the home bar), keyboard setting or not.
-    fun open(forSearch: Boolean = false) {
-        val prefs = viewModel.state.value.prefs
+    // instant: there at once, and to look at only: no keyboard either.
+    fun open(forSearch: Boolean = false, instant: Boolean = false) {
+        val prefs = viewModel.state.value.prefs.let {
+            if (instant) it.copy(disableAnimations = true, drawerAutoKeyboard = false) else it
+        }
         prepareContent(prefs)
         if (isPulling) return
         // A slide closing is turned round where it is (slideIn starts from

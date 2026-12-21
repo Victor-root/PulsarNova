@@ -78,7 +78,11 @@ class WidgetController(
     private val appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(activity)
     private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID)
 
+    // One host listens for the app's widgets at a time, the last to start.
+    // The settings' preview stops as the launcher it covered starts again, and
+    // its stop would deafen that one: only the host listening has a say.
     fun startListening() {
+        listening = java.lang.ref.WeakReference(this)
         // The system hands back every widget's pending update in one reply,
         // which a big collection widget can push past the binder's limit;
         // the host rethrows that as a RuntimeException, a crash on every
@@ -88,7 +92,11 @@ class WidgetController(
         runLogged("start widget host") { appWidgetHost.startListening() }
     }
 
-    fun stopListening() = appWidgetHost.stopListening()
+    fun stopListening() {
+        if (listening?.get() !== this) return
+        listening = null
+        appWidgetHost.stopListening()
+    }
 
     // A configuration change relays every widget its size again.
     fun clearReportedSizes() = lastReportedSizes.clear()
@@ -1059,6 +1067,7 @@ class WidgetController(
     }
 
     companion object {
+        private var listening: java.lang.ref.WeakReference<WidgetController>? = null
         private const val REQUEST_CONFIGURE_WIDGET = 4001
         private const val REQUEST_RECONFIGURE_WIDGET = 4002
         private const val PENDING_WIDGET_STATE = "supernova:pending_widget"

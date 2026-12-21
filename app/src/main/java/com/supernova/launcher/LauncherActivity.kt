@@ -154,7 +154,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-class LauncherActivity :
+open class LauncherActivity :
     AppCompatActivity(),
     WorkspacePagerAdapter.Host,
     LiveDragController.Host,
@@ -693,8 +693,7 @@ class LauncherActivity :
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
         setupEditMode()
         observeState()
-        maybeShowOnboarding()
-        widgets.adoptRestoredIdsAndSweep()
+        startUpWork()
         observeBadges()
         restoreDockPage()
 
@@ -1995,7 +1994,7 @@ class LauncherActivity :
                     // The stateIn placeholder would paint an empty workspace
                     // for one frame before the real layout decodes.
                     if (!state.loaded) return@collect
-                    widgets.rebindRestoredWidgets(state.model)
+                    if (!previewOnly) widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
                     if (state.prefs.accentColor != appliedAccent) {
                         appliedAccent = state.prefs.accentColor
@@ -2062,7 +2061,7 @@ class LauncherActivity :
                     if (::editMode.isInitialized) editMode.onPageChanged()
                     // Snapshot once the real layout has arrived, so a bad edit
                     // later in the session is recoverable.
-                    if (state.model.items.isNotEmpty()) {
+                    if (state.model.items.isNotEmpty() && !previewOnly) {
                         viewModel.writeAutoBackupOnce()
                         viewModel.repinShortcutsOnce()
                     }
@@ -2092,9 +2091,63 @@ class LauncherActivity :
                         }
                     }
                     renderDock(state)
+                    onHomeDrawn()
                 }
             }
         }
+    }
+
+    // The settings' full preview (LauncherPreviewActivity) is this screen to
+    // look at: it changes nothing of the layout and runs no start-up work.
+    protected open val previewOnly: Boolean get() = false
+
+    private fun startUpWork() {
+        if (previewOnly) return
+        maybeShowOnboarding()
+        widgets.adoptRestoredIdsAndSweep()
+    }
+
+    // The home screen has its icons and its dock, first drawn or drawn again.
+    protected open fun onHomeDrawn() = Unit
+
+    // What a finger scrolls in the preview: the pages, or the open drawer's list.
+    protected fun previewScroller(): androidx.recyclerview.widget.RecyclerView? = when {
+        search.isOpen || activeFolderPopup != null -> null
+        drawer.isVisible -> drawer.scroller
+        else -> binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
+    }
+
+    protected fun openDrawerAtOnce() = drawer.open(instant = true)
+
+    protected fun openSearchWindow() = search.open()
+
+    // The first folder of the page in view, else of the dock, opened as a tap
+    // opens it, in a window that takes neither touches nor Back.
+    protected fun openFirstFolder() {
+        val folder = viewModel.state.value.model.items.firstOrNull {
+            it.itemType == ItemType.FOLDER && previewFolderView(it) != null
+        } ?: return
+        showFolderPopup(previewFolderView(folder) ?: return, folder)
+        activeFolderPopup?.apply {
+            isTouchable = false
+            isOutsideTouchable = false
+            isFocusable = false
+            update()
+        }
+    }
+
+    private fun previewFolderView(folder: LauncherItem): View? = when (folder.container) {
+        ContainerType.WORKSPACE ->
+            attachedPageView(folder.page)
+                ?.takeIf { folder.page == workspaceAdapter.realPage(binding.workspacePager.currentItem) }
+        ContainerType.DOCK -> binding.dockBar
+        else -> null
+    }?.let { root -> taggedItemView(root, folder.id) }
+
+    private fun taggedItemView(root: View, itemId: String): View? = when {
+        root.getTag(R.id.tag_item_id) == itemId -> root
+        root is ViewGroup -> root.children.firstNotNullOfOrNull { taggedItemView(it, itemId) }
+        else -> null
     }
 
     private fun applyScrollEffect(effect: ScrollEffect) {
@@ -4149,7 +4202,7 @@ class LauncherActivity :
     }
 
     private fun emptyPagesRemovable(): Boolean =
-        viewModel.state.value.prefs.removeEmptyPages &&
+        !previewOnly && viewModel.state.value.prefs.removeEmptyPages &&
             !drag.isArmed && !drag.isActive && drag.settlingItemId == null &&
             !(::editMode.isInitialized && editMode.isOpen) &&
             pendingEditAddPage == null && undoSnackbar == null &&

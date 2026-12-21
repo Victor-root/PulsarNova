@@ -1135,6 +1135,9 @@
     <string name="a11y_decrease">Diminuir: %1$s</string>
     <string name="a11y_increase">Aumentar: %1$s</string>
     <string name="a11y_preview">Prévia destas configurações</string>
+    <string name="preview_full">Prévia completa</string>
+    <string name="preview_badge">Prévia</string>
+    <string name="preview_close">Fechar a prévia</string>
     <string name="a11y_resized">Tamanho alterado</string>
     <string name="a11y_wider">Aumentar a largura</string>
     <string name="a11y_narrower">Diminuir a largura</string>

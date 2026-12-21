@@ -1175,6 +1175,9 @@
     <string name="a11y_decrease">Diminuer %1$s</string>
     <string name="a11y_increase">Augmenter %1$s</string>
     <string name="a11y_preview">Aperçu de ces paramètres</string>
+    <string name="preview_full">Aperçu complet</string>
+    <string name="preview_badge">Aperçu</string>
+    <string name="preview_close">Fermer l’aperçu</string>
     <string name="a11y_resized">Redimensionné</string>
     <string name="a11y_wider">Élargir</string>
     <string name="a11y_narrower">Rétrécir</string>

@@ -253,6 +253,14 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.settings" />
 
+        <!-- The launcher as the settings have just made it, to look at from
+             the settings (LauncherPreviewActivity). -->
+        <activity
+            android:name=".LauncherPreviewActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
+            android:exported="false"
+            android:windowSoftInputMode="adjustNothing" />
+
         <!-- The joke page behind Settings' Prime entry. -->
         <activity
             android:name=".PrimeActivity"

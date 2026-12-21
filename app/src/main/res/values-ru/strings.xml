@@ -1157,6 +1157,9 @@
     <string name="a11y_decrease">Уменьшить: %1$s</string>
     <string name="a11y_increase">Увеличить: %1$s</string>
     <string name="a11y_preview">Предпросмотр этих настроек</string>
+    <string name="preview_full">Полный предпросмотр</string>
+    <string name="preview_badge">Предпросмотр</string>
+    <string name="preview_close">Закрыть предпросмотр</string>
     <string name="a11y_resized">Размер изменён</string>
     <string name="a11y_wider">Увеличить ширину</string>
     <string name="a11y_narrower">Уменьшить ширину</string>

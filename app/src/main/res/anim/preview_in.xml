@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings' full preview comes in from the right, side by side with the page it leaves. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="340"
+    android:fromXDelta="100%"
+    android:interpolator="@android:interpolator/fast_out_slow_in"
+    android:toXDelta="0" />

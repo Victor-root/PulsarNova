@@ -1135,6 +1135,9 @@
     <string name="a11y_decrease">Reducir: %1$s</string>
     <string name="a11y_increase">Aumentar: %1$s</string>
     <string name="a11y_preview">Vista previa de estos ajustes</string>
+    <string name="preview_full">Vista previa completa</string>
+    <string name="preview_badge">Vista previa</string>
+    <string name="preview_close">Cerrar la vista previa</string>
     <string name="a11y_resized">Tamaño cambiado</string>
     <string name="a11y_wider">Aumentar el ancho</string>
     <string name="a11y_narrower">Reducir el ancho</string>

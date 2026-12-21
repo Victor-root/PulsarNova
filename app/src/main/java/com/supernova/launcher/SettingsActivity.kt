@@ -699,6 +699,9 @@ class SettingsActivity : AppCompatActivity() {
             if (searchActive || currentSection != null) navigateBack() else finish()
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
+        binding.settingsPreviewButton.setOnClickListener {
+            currentSection?.let(::previewScene)?.let { LauncherPreviewActivity.open(this, it) }
+        }
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
         binding.settingsSearchInput.doAfterTextChanged {
             if (searchActive) render()
@@ -1200,12 +1203,27 @@ class SettingsActivity : AppCompatActivity() {
             binding.rootSearchInput.clearFocus()
             hideKeyboardIfShown()
         }
+        binding.settingsPreviewButton.isVisible = !searchActive && section?.let(::previewScene) != null
         val page = currentTab to section?.title
         if (page != shownPage) {
             shownPage = page
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
+        }
+    }
+
+    // The part of the launcher a page is about, for its full preview; null for
+    // the pages that change nothing of its look.
+    private fun previewScene(section: SettingsSection): LauncherPreviewActivity.Scene? {
+        val kind = section.items.firstNotNullOfOrNull { (it as? SettingItem.Preview)?.kind }
+        return when (kind) {
+            PreviewKind.HOME, PreviewKind.DOCK, PreviewKind.SEARCH_BAR, PreviewKind.ICON_ROW ->
+                LauncherPreviewActivity.Scene.HOME
+            PreviewKind.DRAWER, PreviewKind.DRAWER_SEARCH_BAR -> LauncherPreviewActivity.Scene.DRAWER
+            PreviewKind.FOLDER -> LauncherPreviewActivity.Scene.FOLDER
+            PreviewKind.SEARCH -> LauncherPreviewActivity.Scene.SEARCH
+            null -> LauncherPreviewActivity.Scene.DRAWER.takeIf { section.title == R.string.drawer_groups }
         }
     }
 
@@ -1374,6 +1392,7 @@ class SettingsActivity : AppCompatActivity() {
     // instance, so a deep link arrives here and not through onCreate.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.action == LauncherPreviewActivity.ACTION_BACK_FROM_PREVIEW) return
         setIntent(intent)
         handleDeepLink(intent)
     }
