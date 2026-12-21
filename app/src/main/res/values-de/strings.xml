@@ -1302,4 +1302,37 @@
     <string name="tv_welcome_home_set">Als Standard-Startseite festlegen</string>
     <string name="tv_welcome_later">Später</string>
     <string name="tv_welcome_later_note">Jederzeit in den Einstellungen möglich</string>
+    <string name="tv_notices_title">Benachrichtigungen</string>
+    <string name="tv_notices_note">Mitteilungen der Apps</string>
+    <string name="tv_notices_clear">Alle löschen</string>
+    <string name="tv_notices_dismiss">Löschen</string>
+    <string name="tv_notices_none">Keine Benachrichtigungen</string>
+    <string name="tv_notices_lasting">Aktiv</string>
+    <string name="tv_notices_now">jetzt</string>
+    <string name="tv_notices_locked">Zum Anzeigen ist ein Zugriff nötig</string>
+    <string name="tv_notices_allow">Benachrichtigungszugriff erlauben</string>
+    <string name="tv_notices_allow_note">Einmalig in den Android-Einstellungen zu aktivieren</string>
+    <string name="tv_notices_access">Benachrichtigungszugriff</string>
+    <string name="tv_notices_access_on">Erlaubt</string>
+    <string name="tv_pref_bell">Benachrichtigungstaste</string>
+    <string name="tv_pref_bell_note">Die Glocke oben auf dem Startbildschirm</string>
+    <string name="tv_pref_popups">Benachrichtigungen auf dem Bildschirm</string>
+    <string name="tv_pref_popups_note">Einige Sekunden in einer Ecke, auch während eines Videos</string>
+    <string name="tv_pref_popups_needs_access">Benötigt den Benachrichtigungszugriff</string>
+    <string name="tv_pref_popups_needs_overlay">Benötigt die Berechtigung, über anderen Apps eingeblendet zu werden</string>
+    <string name="tv_pref_popup_corner">Position</string>
+    <string name="tv_pref_popup_apps">Auf dem Bildschirm erlaubte Apps</string>
+    <string name="tv_pref_popup_sample">Beispiel anzeigen</string>
+    <string name="tv_corner_top_right">Oben rechts</string>
+    <string name="tv_corner_top_left">Oben links</string>
+    <string name="tv_corner_bottom_right">Unten rechts</string>
+    <string name="tv_corner_bottom_left">Unten links</string>
+    <string name="tv_popup_apps_sub">Auswählen, welche Apps Benachrichtigungen einblenden dürfen</string>
+    <string name="tv_popup_app_posted">Hat bereits Benachrichtigungen gesendet</string>
+    <string name="tv_popup_sample_title">Beispielbenachrichtigung</string>
+    <string name="tv_popup_sample_text">So erscheinen Benachrichtigungen auf dem Bildschirm</string>
+    <plurals name="tv_notices_count">
+        <item quantity="one">%d Benachrichtigung</item>
+        <item quantity="other">%d Benachrichtigungen</item>
+    </plurals>
 </resources>

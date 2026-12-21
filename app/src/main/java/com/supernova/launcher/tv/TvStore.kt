@@ -16,7 +16,7 @@ import kotlin.reflect.KProperty
 // The TV home's settings, favourites, hidden apps and when each app was last
 // opened from it. Each value is Compose state, written through on change.
 @Suppress("TooManyFunctions")
-internal class TvStore(context: Context) {
+internal class TvStore private constructor(context: Context) {
 
     enum class TileSize(val widthDp: Int) { EXTRA_SMALL(124), SMALL(144), MEDIUM(176), LARGE(208) }
     enum class Background { APP, PLAIN }
@@ -26,6 +26,7 @@ internal class TvStore(context: Context) {
     }
     enum class OptionsKey { MENU, INFO, HIDE, SEARCH, SETTINGS, ANDROID_SETTINGS }
     enum class OkHold { MENU, MOVE, INFO }
+    enum class Corner { TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT, BOTTOM_LEFT }
     enum class Section(@param:StringRes val title: Int) {
         FAVOURITES(R.string.tv_row_favourites),
         RECENT(R.string.tv_row_recent),
@@ -60,6 +61,15 @@ internal class TvStore(context: Context) {
     var style by stored(enumAt(STYLE, Style.RAIL)) { putInt(STYLE, it.ordinal) }
     var optionsKey by stored(enumAt(OPTIONS, OptionsKey.MENU)) { putInt(OPTIONS, it.ordinal) }
     var okHold by stored(enumAt(OK_HOLD, OkHold.MENU)) { putInt(OK_HOLD, it.ordinal) }
+    // The bell at the top of the home, and the notifications that pop up over
+    // whatever is on screen.
+    var bell by stored(prefs.getBoolean(BELL, true)) { putBoolean(BELL, it) }
+    var popups by stored(prefs.getBoolean(POPUPS, false)) { putBoolean(POPUPS, it) }
+    var popupCorner by stored(enumAt(POPUP_CORNER, Corner.TOP_RIGHT)) { putInt(POPUP_CORNER, it.ordinal) }
+    // The apps kept from popping up, and every app seen posting something.
+    var popupsMuted by stored(prefs.getStringSet(POPUPS_MUTED, emptySet())!!.toSet()) { putStringSet(POPUPS_MUTED, it) }
+    var noticeApps by stored(prefs.getStringSet(NOTICE_APPS, emptySet())!!.toSet()) { putStringSet(NOTICE_APPS, it) }
+        private set
     var sections by mutableStateOf(
         Section.entries.filter { prefs.getBoolean(SECTION + it.name, true) }.toSet()
     )
@@ -138,6 +148,10 @@ internal class TvStore(context: Context) {
         prefs.edit { putString(FAVOURITES, list.joinToString(",")) }
     }
 
+    fun rememberNoticeApps(packages: List<String>) {
+        if (!noticeApps.containsAll(packages)) noticeApps = noticeApps + packages
+    }
+
     fun markOpened(pkg: String, time: Long) {
         opened[pkg] = time
         openedPrefs.edit { putLong(pkg, time) }
@@ -150,28 +164,44 @@ internal class TvStore(context: Context) {
             hidden = hidden - pkg
             prefs.edit { putStringSet(HIDDEN, hidden) }
         }
+        if (pkg in popupsMuted) popupsMuted = popupsMuted - pkg
+        if (pkg in noticeApps) noticeApps = noticeApps - pkg
         if (opened.remove(pkg) != null) openedPrefs.edit { remove(pkg) }
     }
 
-    private companion object {
-        const val TILE = "tile_size"
-        const val BACKGROUND = "background"
-        const val CLOCK = "clock"
-        const val WEB_IMAGES = "web_images"
-        const val APP_DETAILS = "app_details"
-        const val HALOS = "halos"
-        const val GRAIN = "grain"
-        const val WELCOME_DONE = "welcome_done"
-        const val LOGO = "logo"
-        const val DATE_FULL = "date_full"
-        const val STYLE = "style"
-        const val OPTIONS = "options_key"
-        const val OK_HOLD = "ok_hold"
-        const val SECTION = "section_"
-        const val HIDDEN = "hidden"
-        const val FAVOURITES = "favourites"
-        const val CHANNEL_ORDER = "channel_order"
-        const val CHANNELS_SHOWN = "channels_shown"
-        const val CHANNELS_HIDDEN = "channels_hidden"
+    companion object {
+        @Volatile
+        private var shared: TvStore? = null
+
+        // One for the process: the home and the notification listener both
+        // read it.
+        fun of(context: Context): TvStore = shared ?: synchronized(this) {
+            shared ?: TvStore(context.applicationContext).also { shared = it }
+        }
+
+        private const val TILE = "tile_size"
+        private const val BACKGROUND = "background"
+        private const val CLOCK = "clock"
+        private const val WEB_IMAGES = "web_images"
+        private const val APP_DETAILS = "app_details"
+        private const val HALOS = "halos"
+        private const val GRAIN = "grain"
+        private const val WELCOME_DONE = "welcome_done"
+        private const val LOGO = "logo"
+        private const val DATE_FULL = "date_full"
+        private const val STYLE = "style"
+        private const val OPTIONS = "options_key"
+        private const val OK_HOLD = "ok_hold"
+        private const val SECTION = "section_"
+        private const val HIDDEN = "hidden"
+        private const val FAVOURITES = "favourites"
+        private const val CHANNEL_ORDER = "channel_order"
+        private const val CHANNELS_SHOWN = "channels_shown"
+        private const val CHANNELS_HIDDEN = "channels_hidden"
+        private const val BELL = "bell"
+        private const val POPUPS = "popups"
+        private const val POPUP_CORNER = "popup_corner"
+        private const val POPUPS_MUTED = "popups_muted"
+        private const val NOTICE_APPS = "notice_apps"
     }
 }

@@ -101,13 +101,17 @@ internal object TvSettings {
     private val tileSizeLabels = listOf(
         R.string.tv_size_xsmall, R.string.tv_size_small, R.string.tv_size_medium, R.string.tv_size_large
     )
+    private val cornerLabels = listOf(
+        R.string.tv_corner_top_right, R.string.tv_corner_top_left,
+        R.string.tv_corner_bottom_right, R.string.tv_corner_bottom_left
+    )
     private const val DATE_SHORT = "EEEdMMM"
     private const val DATE_FULL = "EEEEdMMMM"
     private val okHoldLabels = listOf(R.string.tv_action_menu, R.string.tv_action_move, R.string.tv_action_info)
 
     fun rows(state: TvHomeState): List<TvPref> {
         val store = state.store
-        return display(state) + sections(state) + listOf(
+        return display(state) + sections(state) + notices(state) + listOf(
             TvPref.Head(R.string.tv_pref_remote),
             TvPref.Choice(
                 R.string.tv_pref_options_key, R.string.tv_pref_options_key_note,
@@ -122,7 +126,7 @@ internal object TvSettings {
             TvPref.Head(R.string.tv_pref_default),
             TvPref.Link(R.string.tv_pref_set_default, R.string.tv_pref_set_default_note) { state.open(TvScreen.SETUP) }
         ) + if (state.setup.paused.isEmpty()) emptyList() else listOf(
-            TvPref.Link(R.string.tv_pref_restore_home, R.string.tv_pref_restore_home_note, state::restoreHome)
+            TvPref.Link(R.string.tv_pref_restore_home, R.string.tv_pref_restore_home_note, state.host::restoreHome)
         )
     }
 
@@ -176,6 +180,35 @@ internal object TvSettings {
         )
     } else {
         emptyList()
+    }
+
+    // The bell, then the popups: what they need is said until they have it.
+    private fun notices(state: TvHomeState): List<TvPref> {
+        val store = state.store
+        val center = state.center
+        val access = if (center.allowed) {
+            TvPref.Link(R.string.tv_notices_access, R.string.tv_notices_access_on, state.host::openNoticeAccess)
+        } else {
+            TvPref.Link(R.string.tv_notices_allow, R.string.tv_notices_allow_note, state.host::openNoticeAccess)
+        }
+        val popupsNote = when {
+            !center.allowed -> R.string.tv_pref_popups_needs_access
+            !center.overlayAllowed -> R.string.tv_pref_popups_needs_overlay
+            else -> R.string.tv_pref_popups_note
+        }
+        val popups = if (!center.popupsOn) emptyList() else listOf(
+            TvPref.Choice(
+                R.string.tv_pref_popup_corner, null, cornerLabels, store.popupCorner.ordinal
+            ) { store.popupCorner = TvStore.Corner.entries[it] },
+            TvPref.Link(R.string.tv_pref_popup_apps, R.string.tv_popup_apps_sub) { state.open(TvScreen.NOTICE_APPS) },
+            TvPref.Link(R.string.tv_pref_popup_sample, null, state.host::showSamplePopup)
+        )
+        return listOf(
+            TvPref.Head(R.string.tv_notices_title),
+            TvPref.Toggle(R.string.tv_pref_bell, R.string.tv_pref_bell_note, store.bell) { store.bell = it },
+            access,
+            TvPref.Toggle(R.string.tv_pref_popups, popupsNote, center.popupsOn, center::setPopups)
+        ) + popups
     }
 
     // The home's own rows (the rail style has its favourites, the classic one

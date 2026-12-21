@@ -119,5 +119,9 @@ internal object TvTheme {
     val command = TextStyle(
         fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp, color = Color(0xFFE6D9DC)
     )
+    val noticeApp = style(body, MEDIUM, 12, 16).copy(color = muted)
+    val noticeTitle = style(body, SEMIBOLD, 15, 20)
+    val noticeText = style(body, REGULAR, 13, 18).copy(color = muted)
+    val badge = style(body, SEMIBOLD, 10, 12).copy(color = Color.White)
     val toast = style(body, SEMIBOLD, 14, 20).copy(color = focusInk)
 }

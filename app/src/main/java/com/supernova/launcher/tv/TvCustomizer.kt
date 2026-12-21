@@ -5,15 +5,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import com.supernova.launcher.R
 
-// One line of the customize panel: a switch (the row, or the "up next" row),
-// or a way in (an app's rows, the permission to read them).
+@Immutable
+internal class TvEntryIcon(val image: ImageBitmap, val adaptive: Boolean)
+
+// One line of a panel's list: a switch (a row of the home, an app), or a way
+// in (an app's rows, a permission to give).
 @Immutable
 internal class TvCustomEntry(
     val label: TvLabel,
     val note: TvLabel?,
-    val icon: TvApp?,
+    val icon: TvEntryIcon?,
     val on: Boolean?,
     val action: () -> Unit
 )
@@ -46,7 +50,7 @@ internal class TvCustomizer(private val state: TvHomeState) {
             !state.channelsAllowed -> listOf(
                 TvCustomEntry(
                     TvLabel.Res(R.string.tv_custom_allow), TvLabel.Res(R.string.tv_pref_channels_allow_note),
-                    null, null, state::allowChannels
+                    null, null, state.host::allowChannels
                 )
             )
             shown != null -> state.listings.channels.filter { it.packageName == shown }.map { channel ->
@@ -62,7 +66,8 @@ internal class TvCustomizer(private val state: TvHomeState) {
         state.listings.channels.groupBy { it.packageName }.mapNotNull { (pkg, channels) ->
             val owner = state.appOf(pkg) ?: return@mapNotNull null
             val shown = channels.count(state::channelShown)
-            TvCustomEntry(TvLabel.Text(owner.label), TvLabel.Shown(shown, channels.size), owner, null) {
+            val icon = TvEntryIcon(owner.icon, owner.adaptiveIcon)
+            TvCustomEntry(TvLabel.Text(owner.label), TvLabel.Shown(shown, channels.size), icon, null) {
                 app = pkg
                 index = 0
             }

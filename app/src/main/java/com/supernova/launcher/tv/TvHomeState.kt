@@ -8,7 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.text.Normalizer
 
-internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME }
+internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME, NOTICES, NOTICE_APPS }
 
 // What the focus is on in the rail, for an app's row: its icon, or, to the
 // left of it, the controls that move the row and hide it.
@@ -24,6 +24,11 @@ internal interface TvHost {
     fun showInfo(app: TvApp)
     fun openAndroidSettings()
     fun openAssistant()
+    fun openNoticeAccess()
+    fun openOverlayAccess()
+    // False when what [from] had left to do can't be done any more.
+    fun send(intent: android.app.PendingIntent, from: String): Boolean
+    fun showSamplePopup()
     fun requestHome()
     fun uninstall(app: TvApp)
     fun message(kind: TvMessage, app: TvApp? = null)
@@ -62,7 +67,7 @@ internal data class TvRow(
 // the mockup the owner approved: a focus that is ours, not Compose's, so its
 // moves are exact and instant.
 @Suppress("TooManyFunctions")
-internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val host: TvHost) {
+internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvHost) {
 
     var apps by mutableStateOf<List<TvApp>>(emptyList())
     var screen by mutableStateOf(if (store.welcomeDone) TvScreen.HOME else TvScreen.WELCOME)
@@ -77,9 +82,16 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         private set
     var assistantAvailable by mutableStateOf(false)
 
-    // The assistant's button shows only when the device has one.
+    // The assistant's button shows only when the device has one, the bell
+    // unless the user removed it.
     val topButtons: List<TvTopButton>
-        get() = TvTopButton.entries.filter { it != TvTopButton.ASSISTANT || assistantAvailable }
+        get() = TvTopButton.entries.filter {
+            when (it) {
+                TvTopButton.ASSISTANT -> assistantAvailable
+                TvTopButton.NOTICES -> store.bell
+                else -> true
+            }
+        }
     val focusedTopButton: TvTopButton? get() = if (row < 0) topButtons.getOrNull(topButton) else null
     private val searchButton get() = topButtons.indexOf(TvTopButton.SEARCH)
     // The rail style: the focus can sit on a row's icon in the rail, left of
@@ -133,6 +145,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     // The apps' rows to customize.
     val custom = TvCustomizer(this)
     val welcome = TvWelcome(this, host)
+    val center = TvNoticeCenter(this, host)
+    val noticeApps = TvNoticeApps(this)
 
     var settingsIndex by mutableIntStateOf(0)
     var setupIndex by mutableIntStateOf(0)
@@ -311,6 +325,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             TvScreen.SETTINGS -> settingsIndex = 0
             TvScreen.SETUP -> setupIndex = 0
             TvScreen.CUSTOM -> custom.reset()
+            TvScreen.NOTICES -> center.reset()
+            TvScreen.NOTICE_APPS -> noticeApps.reset()
             TvScreen.HOME, TvScreen.WELCOME -> Unit
         }
     }
@@ -322,6 +338,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             screen == TvScreen.HOME -> moveHome(dx, dy)
             screen == TvScreen.APPS -> moveGrid(dx, dy)
             screen == TvScreen.CUSTOM -> custom.move(dx, dy)
+            screen == TvScreen.NOTICES -> center.move(dx, dy)
+            screen == TvScreen.NOTICE_APPS -> noticeApps.move(dx, dy)
             screen == TvScreen.WELCOME -> welcome.move(dy)
             else -> Unit
         }
@@ -479,6 +497,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             moving -> moving = false
             screen == TvScreen.HOME -> activateHome()
             screen == TvScreen.CUSTOM -> custom.activate()
+            screen == TvScreen.NOTICES -> center.activate()
+            screen == TvScreen.NOTICE_APPS -> noticeApps.activate()
             screen == TvScreen.WELCOME -> welcome.activate()
             screen == TvScreen.APPS ->
                 if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { chosen(it.app) }
@@ -489,25 +509,30 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     private fun activateHome() {
         val current = rows.getOrNull(row)
         when {
-            row < 0 -> {
-                when (focusedTopButton) {
-                    TvTopButton.SEARCH -> {
-                        open(TvScreen.APPS)
-                        gridIndex = -1
-                        startTyping()
-                    }
-                    TvTopButton.SETTINGS -> open(TvScreen.SETTINGS)
-                    TvTopButton.ANDROID -> host.openAndroidSettings()
-                    TvTopButton.ASSISTANT -> host.openAssistant()
-                    null -> Unit
-                }
-            }
+            row < 0 -> activateTop()
             current == null -> Unit
             onCustomize -> open(TvScreen.CUSTOM)
             onRail -> activateRail(current)
             current.hasPrograms -> current.programs.getOrNull(col)?.let(host::play)
             else -> current.apps.getOrNull(col)?.let(host::launch) ?: if (rail) startPicking() else open(TvScreen.APPS)
         }
+    }
+
+    private fun activateTop() {
+        when (focusedTopButton) {
+            TvTopButton.SEARCH -> openSearch()
+            TvTopButton.NOTICES -> open(TvScreen.NOTICES)
+            TvTopButton.SETTINGS -> open(TvScreen.SETTINGS)
+            TvTopButton.ANDROID -> host.openAndroidSettings()
+            TvTopButton.ASSISTANT -> host.openAssistant()
+            null -> Unit
+        }
+    }
+
+    private fun openSearch() {
+        open(TvScreen.APPS)
+        gridIndex = -1
+        startTyping()
     }
 
     // The apps list, to choose an app for the favourites.
@@ -560,7 +585,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             reordering -> reordering = false
             onCustomize -> onCustomize = false
             railControl != RailControl.ICON -> railControl = RailControl.ICON
-            screen == TvScreen.SETUP -> screen = TvScreen.SETTINGS
+            screen == TvScreen.SETUP || screen == TvScreen.NOTICE_APPS -> screen = TvScreen.SETTINGS
             screen == TvScreen.WELCOME -> welcome.back()
             screen == TvScreen.CUSTOM && custom.app != null -> custom.up()
             screen != TvScreen.HOME -> {
@@ -631,11 +656,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
             TvStore.OptionsKey.MENU -> app?.let(::openMenu)
             TvStore.OptionsKey.INFO -> app?.let(host::showInfo)
             TvStore.OptionsKey.HIDE -> app?.let(::hide)
-            TvStore.OptionsKey.SEARCH -> {
-                open(TvScreen.APPS)
-                gridIndex = -1
-                startTyping()
-            }
+            TvStore.OptionsKey.SEARCH -> openSearch()
             TvStore.OptionsKey.SETTINGS -> open(TvScreen.SETTINGS)
             TvStore.OptionsKey.ANDROID_SETTINGS -> host.openAndroidSettings()
         }
@@ -667,39 +688,18 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         menuRail = null
     }
 
-    enum class MenuAction { OPEN, FAVOURITE, MOVE, HIDE, INFO, UNINSTALL, OPEN_APP, HIDE_ROW }
-
-    @Immutable
-    data class MenuItem(val action: MenuAction, val enabled: Boolean)
-
-    fun menuItems(): List<MenuItem> {
+    fun menuItems(): List<TvMenuItem> {
         val app = menuApp
         val railRow = menuRail
         return when {
-            railRow != null -> railMenu(railRow)
-            menuProgram != null -> PROGRAM_MENU.map { MenuItem(it, true) }
+            railRow != null -> TvMenus.rail(railRow)
+            menuProgram != null -> TvMenus.program
             app == null -> emptyList()
-            else -> appMenu(app)
+            else -> TvMenus.app(app, store.favourites)
         }
     }
 
-    // An app's row has its app to open; the "up next" row can only be hidden.
-    private fun railMenu(row: TvRow): List<MenuItem> =
-        (if (row.owner != null) RAIL_MENU else listOf(MenuAction.HIDE_ROW)).map { MenuItem(it, true) }
-
-    private fun appMenu(app: TvApp): List<MenuItem> {
-        val inFavourites = app.packageName in store.favourites
-        return buildList {
-            add(MenuItem(MenuAction.OPEN, true))
-            add(MenuItem(MenuAction.FAVOURITE, true))
-            if (inFavourites && store.favourites.size > 1) add(MenuItem(MenuAction.MOVE, true))
-            add(MenuItem(MenuAction.HIDE, true))
-            add(MenuItem(MenuAction.INFO, true))
-            add(MenuItem(MenuAction.UNINSTALL, !app.system))
-        }
-    }
-
-    private fun runMenu(action: MenuAction) {
+    private fun runMenu(action: TvMenuAction) {
         val program = menuProgram
         val programRow = menuRow
         val railRow = menuRail
@@ -712,29 +712,29 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         }
     }
 
-    private fun runAppMenu(action: MenuAction, app: TvApp) {
+    private fun runAppMenu(action: TvMenuAction, app: TvApp) {
         when (action) {
-            MenuAction.OPEN -> host.launch(app)
-            MenuAction.FAVOURITE -> {
+            TvMenuAction.OPEN -> host.launch(app)
+            TvMenuAction.FAVOURITE -> {
                 val adding = app.packageName !in store.favourites
                 store.toggleFavourite(app.packageName)
                 host.message(if (adding) TvMessage.FAVOURITE_ADDED else TvMessage.FAVOURITE_REMOVED, app)
             }
-            MenuAction.MOVE -> startMoving(app)
-            MenuAction.HIDE -> hide(app)
-            MenuAction.INFO -> host.showInfo(app)
-            MenuAction.UNINSTALL -> host.uninstall(app)
-            MenuAction.OPEN_APP, MenuAction.HIDE_ROW -> Unit
+            TvMenuAction.MOVE -> startMoving(app)
+            TvMenuAction.HIDE -> hide(app)
+            TvMenuAction.INFO -> host.showInfo(app)
+            TvMenuAction.UNINSTALL -> host.uninstall(app)
+            TvMenuAction.OPEN_APP, TvMenuAction.HIDE_ROW -> Unit
         }
     }
 
     // A program's menu, or (with no [program]) a row icon's.
-    private fun runProgramMenu(action: MenuAction, program: TvProgram?, programRow: TvRow?) {
+    private fun runProgramMenu(action: TvMenuAction, program: TvProgram?, programRow: TvRow?) {
         when (action) {
-            MenuAction.OPEN -> program?.let(host::play)
-            MenuAction.OPEN_APP -> (program?.packageName ?: programRow?.owner?.packageName)
+            TvMenuAction.OPEN -> program?.let(host::play)
+            TvMenuAction.OPEN_APP -> (program?.packageName ?: programRow?.owner?.packageName)
                 ?.let { host.openApp(it, programRow?.channel?.appLink()) }
-            MenuAction.HIDE_ROW -> programRow?.let(::hideRow)
+            TvMenuAction.HIDE_ROW -> programRow?.let(::hideRow)
             else -> Unit
         }
     }
@@ -788,10 +788,6 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
         if (!store.setSection(section, shown)) host.message(TvMessage.ONE_SECTION) else clampFocus()
     }
 
-    fun restoreHome() = host.restoreHome()
-
-    fun allowChannels() = host.allowChannels()
-
     fun showAllApps() {
         if (store.hidden.isEmpty()) return
         store.showAll()
@@ -801,8 +797,6 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, private val h
     companion object {
         const val RECENT_COUNT = 10
         private val PROGRAM_KEYS = setOf(TvStore.OptionsKey.MENU, TvStore.OptionsKey.HIDE)
-        private val PROGRAM_MENU = listOf(MenuAction.OPEN, MenuAction.OPEN_APP, MenuAction.HIDE_ROW)
-        private val RAIL_MENU = listOf(MenuAction.OPEN_APP, MenuAction.HIDE_ROW)
 
         // Case and accents left out, so "eco" finds "Écoute".
         fun fold(text: String): String =

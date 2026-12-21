@@ -1276,4 +1276,36 @@
     <string name="tv_welcome_home_set">设为默认主屏幕</string>
     <string name="tv_welcome_later">稍后</string>
     <string name="tv_welcome_later_note">可随时在设置中进行</string>
+    <string name="tv_notices_title">通知</string>
+    <string name="tv_notices_note">来自应用的消息</string>
+    <string name="tv_notices_clear">全部清除</string>
+    <string name="tv_notices_dismiss">清除</string>
+    <string name="tv_notices_none">没有通知</string>
+    <string name="tv_notices_lasting">进行中</string>
+    <string name="tv_notices_now">刚刚</string>
+    <string name="tv_notices_locked">需要授权才能显示通知</string>
+    <string name="tv_notices_allow">允许访问通知</string>
+    <string name="tv_notices_allow_note">只需在 Android 设置中开启一次</string>
+    <string name="tv_notices_access">通知使用权</string>
+    <string name="tv_notices_access_on">已允许</string>
+    <string name="tv_pref_bell">通知按钮</string>
+    <string name="tv_pref_bell_note">主屏幕顶部的铃铛</string>
+    <string name="tv_pref_popups">屏幕通知</string>
+    <string name="tv_pref_popups_note">在角落显示几秒钟，观看视频时也会显示</string>
+    <string name="tv_pref_popups_needs_access">需要通知使用权</string>
+    <string name="tv_pref_popups_needs_overlay">需要“显示在其他应用上层”权限</string>
+    <string name="tv_pref_popup_corner">位置</string>
+    <string name="tv_pref_popup_apps">允许在屏幕上显示的应用</string>
+    <string name="tv_pref_popup_sample">显示示例</string>
+    <string name="tv_corner_top_right">右上角</string>
+    <string name="tv_corner_top_left">左上角</string>
+    <string name="tv_corner_bottom_right">右下角</string>
+    <string name="tv_corner_bottom_left">左下角</string>
+    <string name="tv_popup_apps_sub">选择哪些应用的通知可以显示</string>
+    <string name="tv_popup_app_posted">已发送过通知</string>
+    <string name="tv_popup_sample_title">通知示例</string>
+    <string name="tv_popup_sample_text">通知在屏幕上的显示效果</string>
+    <plurals name="tv_notices_count">
+        <item quantity="other">%d 条通知</item>
+    </plurals>
 </resources>

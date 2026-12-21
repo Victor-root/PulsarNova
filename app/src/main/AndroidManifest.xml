@@ -49,6 +49,11 @@
          continue watching). Runtime-gated, asked for from the TV settings. -->
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
+    <!-- Android TV: notifications shown in a corner of the screen over other
+         apps, off until the user turns them on and allows it
+         (tv/TvNoticePopup). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />

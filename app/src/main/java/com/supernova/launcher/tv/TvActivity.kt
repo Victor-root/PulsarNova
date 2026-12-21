@@ -2,6 +2,7 @@ package com.supernova.launcher.tv
 
 import android.annotation.SuppressLint
 import android.app.ActivityOptions
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.LauncherApps
@@ -23,8 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.supernova.launcher.R
+import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.ui.PendingStarts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,6 +46,7 @@ class TvActivity : ComponentActivity() {
     private lateinit var setup: TvSetup
     private lateinit var posters: TvPosters
     private lateinit var arts: TvArts
+    private val popup by lazy { TvNoticePopup(applicationContext) }
     private var focusBounds: android.graphics.Rect? = null
     private var loadJob: Job? = null
     private var channelsJob: Job? = null
@@ -76,7 +83,7 @@ class TvActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        store = TvStore(this)
+        store = TvStore.of(this)
         setup = TvSetup(this)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
@@ -93,6 +100,18 @@ class TvActivity : ComponentActivity() {
             runCatching { contentResolver.registerContentObserver(TvChannels.ROOT, true, channelsObserver) }
         }
         reload()
+        lifecycleScope.launch { TvNotices.apps.collect { state.noticeApps.posting = it } }
+        lifecycleScope.launch { TvNotices.list.collect(state.center::update) }
+        lifecycleScope.launch {
+            // While the panel is on screen, a popup would only repeat it.
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                try {
+                    snapshotFlow { state.screen == TvScreen.NOTICES }.collect { TvNotices.watched = it }
+                } finally {
+                    TvNotices.watched = false
+                }
+            }
+        }
         setContent { Home() }
     }
 
@@ -128,8 +147,12 @@ class TvActivity : ComponentActivity() {
     // which slides over it.
     @Composable
     private fun Screens(glow: Color) {
-        val overHome = state.screen == TvScreen.CUSTOM || (state.rail && state.screen == TvScreen.APPS)
-        val shown = if (overHome) TvScreen.HOME else state.screen
+        val overHome = state.screen in OVER_HOME || (state.rail && state.screen == TvScreen.APPS)
+        val shown = when {
+            overHome -> TvScreen.HOME
+            state.screen == TvScreen.NOTICE_APPS -> TvScreen.SETTINGS
+            else -> state.screen
+        }
         Crossfade(shown, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
             when (screen) {
                 TvScreen.HOME ->
@@ -139,11 +162,13 @@ class TvActivity : ComponentActivity() {
                 TvScreen.SETTINGS -> TvSettingsScreen(state)
                 TvScreen.SETUP -> TvSetupScreen(state, setup)
                 TvScreen.WELCOME -> TvWelcomeScreen(state)
-                TvScreen.CUSTOM -> Unit
+                TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS -> Unit
             }
         }
         if (state.rail) TvAppsPanel(state, glow) { focusBounds = it }
         TvCustomPanel(state)
+        TvNoticePanel(state)
+        TvNoticeAppsPanel(state)
     }
 
     private fun reload() {
@@ -176,6 +201,9 @@ class TvActivity : ComponentActivity() {
         super.onResume()
         state.assistantAvailable = hasAssistant()
         setup.refresh()
+        state.center.allowed = SupernovaNotificationListener.isEnabled(this)
+        state.center.overlayAllowed = Settings.canDrawOverlays(this)
+        SupernovaNotificationListener.rebindIfDropped(applicationContext)
         // Back on the home (after a video, from the system's settings): read
         // the apps' rows again, as an app can have changed them while this
         // process was cached, when no change notice reaches it.
@@ -282,9 +310,40 @@ class TvActivity : ComponentActivity() {
             start(assistIntent(), getString(R.string.tv_assistant_title))
         }
 
-        override fun openAndroidSettings() {
-            start(Intent(Settings.ACTION_SETTINGS), getString(R.string.tv_action_android_settings))
+        override fun openAndroidSettings() = openSettings(Intent(Settings.ACTION_SETTINGS))
+
+        private fun openSettings(intent: Intent) {
+            start(intent, getString(R.string.tv_action_android_settings))
         }
+
+        override fun openNoticeAccess() = openSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+
+        override fun openOverlayAccess() {
+            val own = Uri.fromParts("package", packageName, null)
+            openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, own))
+        }
+
+        override fun send(intent: PendingIntent, from: String): Boolean = try {
+            PendingStarts.send(intent)
+            true
+        } catch (ignored: PendingIntent.CanceledException) {
+            state.say(getString(R.string.tv_toast_cant_open, from))
+            false
+        }
+
+        override fun showSamplePopup() = popup.show(
+            TvNotice(
+                key = packageName,
+                groupKey = packageName,
+                app = TvNoticeApp(
+                    packageName, getString(R.string.app_label),
+                    TvApps.square(applicationInfo.loadIcon(packageManager), SAMPLE_ICON_PX).asImageBitmap(), true
+                ),
+                title = getString(R.string.tv_popup_sample_title),
+                text = getString(R.string.tv_popup_sample_text),
+                body = "", time = System.currentTimeMillis(), lasting = false
+            )
+        )
 
         override fun showInfo(app: TvApp) {
             start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri(app)), app.label)
@@ -330,6 +389,8 @@ class TvActivity : ComponentActivity() {
         const val SCREEN_FADE_MS = 300
         // The screens drawn in the logo's colours rather than an app's.
         val BRANDED = setOf(TvScreen.SETTINGS, TvScreen.SETUP, TvScreen.WELCOME)
+        val OVER_HOME = setOf(TvScreen.CUSTOM, TvScreen.NOTICES)
+        const val SAMPLE_ICON_PX = 192
         const val SETUP_POLL_MS = 2000L
         const val CHANNELS_SETTLE_MS = 600L
     }

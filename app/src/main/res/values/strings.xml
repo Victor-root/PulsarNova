@@ -1506,4 +1506,39 @@
     <string name="tv_welcome_home_set">Set as default home</string>
     <string name="tv_welcome_later">Later</string>
     <string name="tv_welcome_later_note">Available at any time in the settings</string>
+    <!-- The TV home's notifications: the bell, its panel, and the popups in a corner of the screen. -->
+    <string name="tv_notices_title">Notifications</string>
+    <string name="tv_notices_note">Messages from the apps</string>
+    <string name="tv_notices_clear">Clear all</string>
+    <string name="tv_notices_dismiss">Dismiss</string>
+    <string name="tv_notices_none">No notifications</string>
+    <!-- Heading of the notifications that can't be dismissed: a VPN, a cast. -->
+    <string name="tv_notices_lasting">Ongoing</string>
+    <string name="tv_notices_now">now</string>
+    <string name="tv_notices_locked">Access is needed to show them</string>
+    <string name="tv_notices_allow">Allow access to notifications</string>
+    <string name="tv_notices_allow_note">To be turned on once, in Android\'s settings</string>
+    <string name="tv_notices_access">Access to notifications</string>
+    <string name="tv_notices_access_on">Allowed</string>
+    <string name="tv_pref_bell">Notification button</string>
+    <string name="tv_pref_bell_note">The bell at the top of the home</string>
+    <string name="tv_pref_popups">Notifications on screen</string>
+    <string name="tv_pref_popups_note">Shown for a few seconds in a corner, even during a video</string>
+    <string name="tv_pref_popups_needs_access">Needs access to notifications</string>
+    <string name="tv_pref_popups_needs_overlay">Needs permission to display over other apps</string>
+    <string name="tv_pref_popup_corner">Position</string>
+    <string name="tv_pref_popup_apps">Apps allowed on screen</string>
+    <string name="tv_pref_popup_sample">Show an example</string>
+    <string name="tv_corner_top_right">Top right</string>
+    <string name="tv_corner_top_left">Top left</string>
+    <string name="tv_corner_bottom_right">Bottom right</string>
+    <string name="tv_corner_bottom_left">Bottom left</string>
+    <string name="tv_popup_apps_sub">Choose whose notifications can appear</string>
+    <string name="tv_popup_app_posted">Has already sent notifications</string>
+    <string name="tv_popup_sample_title">Example notification</string>
+    <string name="tv_popup_sample_text">This is how notifications appear on screen</string>
+    <plurals name="tv_notices_count">
+        <item quantity="one">%d notification</item>
+        <item quantity="other">%d notifications</item>
+    </plurals>
 </resources>

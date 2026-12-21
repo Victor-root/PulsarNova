@@ -12,6 +12,9 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import com.supernova.launcher.tv.TvMode
+import com.supernova.launcher.tv.TvNoticeFeed
+import com.supernova.launcher.tv.TvNotices
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -74,9 +77,13 @@ data class BadgeState(
 // exposes nothing unless we host a listener ourselves.
 class SupernovaNotificationListener : NotificationListenerService() {
 
+    // On a TV, the home's own list and popups.
+    private val tv by lazy { if (TvMode.isTv(this)) TvNoticeFeed(this) else null }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = true
+        tv?.let { TvNotices.connect(::cancelNotification) }
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
     }
@@ -87,12 +94,21 @@ class SupernovaNotificationListener : NotificationListenerService() {
         state.value = BadgeState()
         seen = emptyList()
         previews = emptyMap()
+        tv?.disconnected()
         super.onListenerDisconnected()
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification?) = scheduleRefresh()
+    override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
+        val tv = tv
+        if (tv != null && sbn != null) handler.post { tv.posted(sbn, rankingMap) }
+        scheduleRefresh()
+    }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) = scheduleRefresh()
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        val tv = tv
+        if (tv != null && sbn != null) tv.removed(sbn)
+        scheduleRefresh()
+    }
 
     // Whether a notification may badge lives in its ranking, and the system
     // "App icon badges" switch or a channel's badge toggle changes only that:
@@ -115,6 +131,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
     private fun refresh() {
         val active = runCatching { activeNotifications }.getOrNull() ?: return
+        tv?.refresh(active.toList())
         val ranking = runCatching { currentRanking }.getOrNull()
         val scratch = NotificationListenerService.Ranking()
         val candidates = active.map { candidateOf(it, ranking, scratch) }

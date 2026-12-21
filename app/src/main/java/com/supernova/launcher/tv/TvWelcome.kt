@@ -50,7 +50,7 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
             } + entry(R.string.tv_welcome_continue, null, ::next)
             Step.ROWS -> listOf(
                 TvWelcomeEntry(R.string.tv_custom_allow, null, state.channelsAllowed, false) {
-                    if (!state.channelsAllowed) state.allowChannels()
+                    if (!state.channelsAllowed) state.host.allowChannels()
                 },
                 TvWelcomeEntry(
                     R.string.tv_pref_web_images, R.string.tv_pref_web_images_note, store.webImages, false

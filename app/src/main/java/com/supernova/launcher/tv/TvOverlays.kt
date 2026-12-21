@@ -163,21 +163,21 @@ private fun ProgramHead(program: TvProgram, owner: TvApp?, posters: TvPosters) {
 }
 
 @Composable
-private fun MenuRow(item: TvHomeState.MenuItem, favourite: Boolean, appName: String, focused: Boolean) {
+private fun MenuRow(item: TvMenuItem, favourite: Boolean, appName: String, focused: Boolean) {
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(ITEM_MS), label = "item")
     val fill by animateColorAsState(if (focused) TvTheme.focusFill else Color.Transparent, label = "itemFill")
     val ink by animateColorAsState(if (focused) TvTheme.focusInk else TvTheme.text, label = "itemInk")
     val (icon, label) = when (item.action) {
-        TvHomeState.MenuAction.OPEN -> R.drawable.ic_tv_open to R.string.tv_menu_open
-        TvHomeState.MenuAction.FAVOURITE ->
+        TvMenuAction.OPEN -> R.drawable.ic_tv_open to R.string.tv_menu_open
+        TvMenuAction.FAVOURITE ->
             if (favourite) R.drawable.ic_tv_close to R.string.tv_menu_remove_favourite
             else R.drawable.ic_tv_star to R.string.tv_menu_add_favourite
-        TvHomeState.MenuAction.MOVE -> R.drawable.ic_tv_move to R.string.tv_menu_move
-        TvHomeState.MenuAction.HIDE -> R.drawable.ic_tv_hide to R.string.tv_menu_hide
-        TvHomeState.MenuAction.INFO -> R.drawable.ic_tv_info to R.string.tv_menu_info
-        TvHomeState.MenuAction.UNINSTALL -> R.drawable.ic_tv_uninstall to R.string.tv_menu_uninstall
-        TvHomeState.MenuAction.OPEN_APP -> R.drawable.ic_tv_apps to R.string.tv_menu_open_app
-        TvHomeState.MenuAction.HIDE_ROW -> R.drawable.ic_tv_hide to R.string.tv_menu_hide_row
+        TvMenuAction.MOVE -> R.drawable.ic_tv_move to R.string.tv_menu_move
+        TvMenuAction.HIDE -> R.drawable.ic_tv_hide to R.string.tv_menu_hide
+        TvMenuAction.INFO -> R.drawable.ic_tv_info to R.string.tv_menu_info
+        TvMenuAction.UNINSTALL -> R.drawable.ic_tv_uninstall to R.string.tv_menu_uninstall
+        TvMenuAction.OPEN_APP -> R.drawable.ic_tv_apps to R.string.tv_menu_open_app
+        TvMenuAction.HIDE_ROW -> R.drawable.ic_tv_hide to R.string.tv_menu_hide_row
     }
     Row(
         Modifier.padding(bottom = 2.dp).fillMaxWidth().height(52.dp)

@@ -82,8 +82,7 @@ internal object TvApps {
         val iconDrawable = activity.loadIcon(pm)
         val iconPx = (ICON_DP * density).toInt()
         val adaptive = iconDrawable is AdaptiveIconDrawable
-        val icon = if (iconDrawable is AdaptiveIconDrawable) fullBleed(iconDrawable, iconPx)
-        else render(iconDrawable, iconPx, iconPx)
+        val icon = square(iconDrawable, iconPx)
         val packageInfo = runCatching { pm.getPackageInfo(activity.packageName, 0) }.getOrNull()
         return TvApp(
             packageName = activity.packageName,
@@ -103,7 +102,11 @@ internal object TvApps {
         if (app.category == ApplicationInfo.CATEGORY_UNDEFINED) null
         else ApplicationInfo.getCategoryTitle(context, app.category)?.toString()
 
-    private fun render(drawable: Drawable, width: Int, height: Int): Bitmap {
+    // An app's icon as TvApp and the notifications hold it.
+    fun square(icon: Drawable, size: Int): Bitmap =
+        if (icon is AdaptiveIconDrawable) fullBleed(icon, size) else render(icon, size, size)
+
+    fun render(drawable: Drawable, width: Int, height: Int): Bitmap {
         val bitmap = createBitmap(width, height)
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, width, height)
