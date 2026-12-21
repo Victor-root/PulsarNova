@@ -33,7 +33,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
-import androidx.core.view.isGone
 import androidx.core.view.updateLayoutParams
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -433,6 +432,7 @@ open class LauncherActivity :
     private var renderedBadges: com.supernova.launcher.notification.BadgeState? = null
     // Every icon the home screen and the drawer draw beyond an app's own:
     // folder previews, shortcut pictures, and the badges on all of them.
+    private val homeIconLook by lazy { com.supernova.launcher.ui.HomeIconLook(this, viewModel.appCatalog()) }
     private val itemIcons by lazy { com.supernova.launcher.ui.ItemIcons(this, viewModel) }
     private var reportedFullyDrawn = false
     private var lastWallpaperPages = -1
@@ -2521,14 +2521,7 @@ open class LauncherActivity :
         prefs.gridCols, prefs.gridRows, desktopIconBoxPx(prefs), dp(ICON_ITEM_PADDING_DP)
     )
 
-    // The icon box a desktop item draws in, sized for the same reason. It has
-    // no slot to stay inside: the canvas places an item by its centre, and a
-    // big icon's item may be larger than its cell.
-    override fun desktopIconBoxPx(prefs: LauncherPrefs): Int = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
-
-    // How many cells a side a desktop icon takes, and how many times the
-    // desktop size its icon is drawn: 2 for a large icon.
-    private fun iconSpan(item: LauncherItem): Int = if (item.isLargeIcon) LARGE_ICON_SPAN else 1
+    override fun desktopIconBoxPx(prefs: LauncherPrefs): Int = homeIconLook.desktopBoxPx(prefs)
 
     // Dock visibility, background, scrims, the desktop search bar, and the
     // workspace/indicator insets that depend on them; guarded so repeat
@@ -5089,33 +5082,13 @@ open class LauncherActivity :
     // nothing yet), rendered on the icon thread, and `onLate` runs on the
     // main thread once it is in. A bind used to render it right there.
     private fun itemIcon(item: LauncherItem, onLate: () -> Unit): android.graphics.drawable.Drawable? {
-        val app = item.toLaunchableApp()
         val shown = lastItemIcons[item.id]
-        val fresh = when (item.itemType) {
-            ItemType.FOLDER -> itemIcons.folderPreviewDrawable(item, onLate, pendingAsNull = shown != null)
-            ItemType.WIDGET -> getDrawable(R.drawable.ic_widget)
-            ItemType.APP -> if (app == null) getDrawable(R.drawable.ic_supernova) else appItemIcon(item, app, onLate)
-            ItemType.SHORTCUT -> when (val look = itemIcons.shortcutLook(item, onLate)) {
-                null -> null
-                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) } ?: getDrawable(R.drawable.ic_supernova)
-            }
-        }
+        val fresh = itemIcons.placedIcon(item, onLate, pendingAsNull = shown != null)
         // While a late icon renders, the item keeps the picture it last
         // showed: a page built again blanked its icons until they came
         // back, which read as the home screen reloading (#292).
-        return badgedItemIcon(item, fresh?.also { lastItemIcons[item.id] = it } ?: shown)
+        return itemIcons.withPlacedBadge(fresh?.also { lastItemIcons[item.id] = it } ?: shown, item)
     }
-
-    private fun badgedItemIcon(
-        item: LauncherItem,
-        icon: android.graphics.drawable.Drawable?
-    ): android.graphics.drawable.Drawable? =
-        if (item.itemType == ItemType.FOLDER) {
-            val count = itemIcons.folderBadgeCount(item)
-            if (count > 0 && icon != null) itemIcons.badgeDrawable(icon, count) else icon
-        } else {
-            itemIcons.withBadge(icon, item)
-        }
 
     // Each home and dock item's last icon (before its badge), by item id.
     private val lastItemIcons = HashMap<String, android.graphics.drawable.Drawable>()
@@ -5143,23 +5116,6 @@ open class LauncherActivity :
         return found.size == wanted.size
     }
 
-    // A placed app's icon from the cache (its Large copy for a Large icon),
-    // or null with the render queued.
-    private fun appItemIcon(
-        item: LauncherItem,
-        app: LaunchableApp,
-        onLate: () -> Unit
-    ): android.graphics.drawable.Drawable? {
-        val catalog = viewModel.appCatalog()
-        val large = item.isLargeIcon
-        return catalog.cachedIcon(app, item.appEdit, large) ?: run {
-            com.supernova.launcher.data.IconThread.renderAll(
-                listOf { catalog.iconFor(app, item.appEdit, large) }, onLate
-            )
-            null
-        }
-    }
-
     // A late icon is in: drawn on the view, if it still shows this item.
     private fun redrawItemIcon(binding: ItemIconBinding, item: LauncherItem) {
         if (binding.root.getTag(R.id.tag_item_id) != item.id) return
@@ -5179,44 +5135,8 @@ open class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         val override = viewModel.overrideFor(item)
         val inDock = item.container == ContainerType.DOCK
-        val labelVisible = (if (inDock) prefs.dockLabels else prefs.showLabels) &&
-            !(override?.hideLabel ?: false)
-        if (inDock) {
-            // The dock splits a fixed width dockCount ways, so scaleX/scaleY
-            // here drew outside the slot and was clipped by it. Sizing the box
-            // instead means the column measures what it draws, and the dock
-            // grows to fit rather than shaving the icon's top and bottom off.
-            val box = dockIconBoxPx(prefs)
-            iconBinding.icon.updateLayoutParams { width = box; height = box }
-            // Icons align across the row while labels grow downward, so a
-            // wrapped label doesn't push its own icon out of line.
-            iconBinding.root.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            iconBinding.root.setPadding(
-                dp(DOCK_ITEM_PADDING_H_DP), dp(DOCK_ITEM_PADDING_V_DP),
-                dp(DOCK_ITEM_PADDING_H_DP), dp(DOCK_ITEM_PADDING_V_DP)
-            )
-        } else {
-            // Sized, not scaled, for the dock's reason: scaleX/scaleY drew a
-            // big icon out past its box, where the item's padding cut it
-            // square and the label, drawn after it, covered its bottom. The
-            // item now measures what it draws, so the label sits below the
-            // icon at any size. The label fills the item, which the page's
-            // canvas widens to its cell (WorkspaceCanvas), so it runs the
-            // cell's width, whatever the icon's size. A large icon's box is
-            // twice the size, over its 2x2 cells.
-            val box = desktopIconBoxPx(prefs) * iconSpan(item)
-            iconBinding.icon.updateLayoutParams { width = box; height = box }
-        }
-        CellGeometry.insetIcon(iconBinding.icon, prefs, viewModel.appCatalog())
+        homeIconLook.apply(iconBinding, item, override, prefs, if (inDock) dockIconBoxPx(prefs) else 0)
         val displayLabel = override?.customLabel ?: item.label
-        iconBinding.label.text = override?.customLabel ?: item.shownLabel
-        LabelStyler.apply(
-            iconBinding.label, prefs, onWallpaper = true,
-            context = if (inDock) com.supernova.launcher.ui.LabelContext.DOCK
-            else com.supernova.launcher.ui.LabelContext.DESKTOP
-        )
-        iconBinding.label.visibility = if (labelVisible) View.VISIBLE else View.GONE
-        if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
         // Announce what the icon actually is; the label may be hidden.
         iconBinding.root.contentDescription = when (item.itemType) {
             ItemType.FOLDER -> folderDescription(displayLabel)
@@ -5226,19 +5146,6 @@ open class LauncherActivity :
         // The workspace adapter tags its children the same way; the dock has
         // no adapter, and the settle reveal looks items up by this tag.
         iconBinding.root.setTag(R.id.tag_item_id, item.id)
-        // A bound icon swipe is invisible otherwise; the mark rides as the
-        // icon's foreground so it costs no layout and can't move the label.
-        // A swipe-to-open folder has a swipe too.
-        iconBinding.icon.foreground =
-            if (prefs.iconSwipeIndicator && (item.swipeAction != null || item.swipeActionDown != null || item.swipeToOpen)) {
-                com.supernova.launcher.ui.SwipeIndicatorDrawable(
-                    resources.displayMetrics.density,
-                    LabelStyler.parseColor(prefs.labelColor, getColor(R.color.onWallpaper))
-                )
-            } else {
-                null
-            }
-
         val swipeToOpen = item.itemType == ItemType.FOLDER && item.swipeToOpen
         iconBinding.root.setOnClickListener {
             if (swipeToOpen) launchFolderFirstItem(item, it) else launchItem(item, it)
@@ -5265,39 +5172,6 @@ open class LauncherActivity :
         }
 
         return iconBinding.root
-    }
-
-    // How a desktop icon shrinks into a cell smaller than it needs, which the
-    // page's canvas decides: icon, label and padding by the same scale, and
-    // the label on one line, so icons in a dense grid stay clear of their
-    // neighbours. Scale 1 puts it back as bound.
-    private fun desktopIconFit(iconBinding: ItemIconBinding, prefs: LauncherPrefs): WorkspaceCanvas.IconFit {
-        val textPx = iconBinding.label.textSize
-        val linePx = iconBinding.label.lineHeight
-        val lines = iconBinding.label.maxLines
-        val pad = iconBinding.root.paddingTop
-        val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
-        val box = desktopIconBoxPx(prefs)
-        return WorkspaceCanvas.IconFit(box, pad) { size, cellIcon, room ->
-            iconBinding.icon.updateLayoutParams { width = size; height = size }
-            CellGeometry.insetIcon(iconBinding.icon, prefs, viewModel.appCatalog())
-            val scale = (cellIcon / box.toFloat()).coerceAtMost(1f)
-            val labelRoom = CellGeometry.labelRoom((room - gap).coerceAtLeast(0), linePx * lines)
-            fitDesktopLabel(iconBinding.label, textPx * scale, linePx, lines, labelRoom)
-        }
-    }
-
-    // The label under a fitted desktop icon. The icon has taken its size
-    // from the Icon size bar alone (#383), and the label keeps its own size
-    // beside it (`sizePx`), shrunk only by the scale a cell too small for the
-    // icon shrank the grid's icons by, as the Settings preview draws it.
-    // Squeezed into what the icon left of a short cell, it went down to 60%
-    // under big icons (#494). It wraps only where two lines fit.
-    private fun fitDesktopLabel(label: android.widget.TextView, sizePx: Float, linePx: Int, lines: Int, roomPx: Int) {
-        if (label.isGone || linePx <= 0) return
-        if (label.textSize != sizePx) label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx)
-        val wanted = if (roomPx >= linePx * 2) lines else 1
-        if (label.maxLines != wanted) label.maxLines = wanted
     }
 
     // Whether the home search bar opens the search window rather than the

@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable
 import android.os.Process
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
+import com.supernova.launcher.R
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.IconThread
@@ -17,6 +18,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PinnedShortcutPicture
+import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.notification.BadgeTarget
 import com.supernova.launcher.notification.SupernovaNotificationListener
@@ -33,6 +35,40 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // Dynamic badges' pictures, rendered once per notification.
     private val badgeFaces by lazy { BadgeFaces(context.applicationContext) }
+
+    // What a home or dock item draws, before its badge: from the caches, or
+    // null while it renders on the icon thread, when onLate runs.
+    // pendingAsNull: folderPreviewDrawable's.
+    fun placedIcon(item: LauncherItem, onLate: () -> Unit, pendingAsNull: Boolean = false): Drawable? {
+        val app = item.toLaunchableApp()
+        val stand = { AppCompatResources.getDrawable(context, R.drawable.ic_supernova) }
+        return when (item.itemType) {
+            ItemType.FOLDER -> folderPreviewDrawable(item, onLate, pendingAsNull)
+            ItemType.WIDGET -> AppCompatResources.getDrawable(context, R.drawable.ic_widget)
+            ItemType.APP -> if (app == null) stand() else placedAppIcon(item, app, onLate)
+            ItemType.SHORTCUT -> shortcutLook(item, onLate)?.let { look ->
+                look.icon ?: if (app == null) stand() else placedAppIcon(item, app, onLate) ?: stand()
+            }
+        }
+    }
+
+    // A placed app's icon from the cache (its Large copy for a Large icon),
+    // or null with the render queued.
+    private fun placedAppIcon(item: LauncherItem, app: LaunchableApp, onLate: () -> Unit): Drawable? {
+        val catalog = viewModel.appCatalog()
+        val large = item.isLargeIcon
+        return catalog.cachedIcon(app, item.appEdit, large) ?: run {
+            IconThread.renderAll(listOf { catalog.iconFor(app, item.appEdit, large) }, onLate)
+            null
+        }
+    }
+
+    // The badge over a home or dock item's icon: a folder's sums its members.
+    fun withPlacedBadge(icon: Drawable?, item: LauncherItem): Drawable? {
+        if (item.itemType != ItemType.FOLDER) return withBadge(icon, item)
+        val count = folderBadgeCount(item)
+        return if (count > 0 && icon != null) badgeDrawable(icon, count) else icon
+    }
 
     // A home, dock or folder item's: an app shortcut's counts only the
     // notifications about it (#388).

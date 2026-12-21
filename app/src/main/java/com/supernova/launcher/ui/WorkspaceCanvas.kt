@@ -128,6 +128,10 @@ class WorkspaceCanvas @JvmOverloads constructor(
     // binds, so a recycled canvas keeps one listener, not one per bind.
     var onRoomChanged: () -> Unit = {}
 
+    // False for a page drawn only to be looked at (the Home screen page's
+    // preview): the room it has says nothing about the home screen's.
+    var recordsRoom = true
+
     private var roomWidth = 0
     private var roomHeight = 0
 
@@ -212,18 +216,16 @@ class WorkspaceCanvas @JvmOverloads constructor(
         }
     }
 
-    // The page padding the canvas sits in, for the Home screen preview's
-    // padding bars (IconFitRoom).
-    private fun recordMargins() {
-        val margins = layoutParams as? MarginLayoutParams ?: return
-        IconFitRoom.desktopMarginHPx = margins.leftMargin
-        IconFitRoom.desktopMarginVPx = margins.topMargin
-    }
-
     // A size this canvas has not had before, told to whoever draws at the
     // size the icons end up at (onRoomChanged). Posted, since this runs in
     // the middle of the measure that found it.
     private fun recordRoom(width: Int, height: Int) {
+        IconFitRoom.desktopWidthPx = width
+        IconFitRoom.desktopHeightPx = height
+        (layoutParams as? MarginLayoutParams)?.let { margins ->
+            IconFitRoom.pageWidthPx = width + margins.leftMargin + margins.rightMargin
+            IconFitRoom.pageHeightPx = height + margins.topMargin + margins.bottomMargin
+        }
         if (width == roomWidth && height == roomHeight) return
         roomWidth = width
         roomHeight = height
@@ -234,10 +236,7 @@ class WorkspaceCanvas @JvmOverloads constructor(
     // draw. Nothing while the canvas has no size yet.
     private fun fitIcons(width: Int, height: Int) {
         if (width <= 0 || height <= 0) return
-        IconFitRoom.desktopWidthPx = width
-        IconFitRoom.desktopHeightPx = height
-        recordMargins()
-        recordRoom(width, height)
+        if (recordsRoom) recordRoom(width, height)
         for (i in 0 until childCount) {
             val params = getChildAt(i).layoutParams as? IconParams ?: continue
             if (params.cols <= 0 || params.rows <= 0) continue

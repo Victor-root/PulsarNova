@@ -588,14 +588,16 @@ object SettingsCatalogue {
                     min = 0, max = 48,
                     get = { it.desktopPaddingH },
                     set = { viewModel.setDesktopPadding(it, viewModel.state.value.prefs.desktopPaddingV) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(desktopPaddingH = v) }
                 ),
                 SettingItem.Slider(
                     R.string.desktop_padding_v,
                     min = 0, max = 48,
                     get = { it.desktopPaddingV },
                     set = { viewModel.setDesktopPadding(viewModel.state.value.prefs.desktopPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(desktopPaddingV = v) }
                 ),
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),
@@ -632,7 +634,8 @@ object SettingsCatalogue {
                     min = 0, max = 24,
                     get = { it.widgetPadding },
                     set = { viewModel.set(Pref.widgetPadding, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(widgetPadding = v) }
                 ),
                 SettingItem.Slider(
                     R.string.widget_corner_radius,
@@ -640,7 +643,8 @@ object SettingsCatalogue {
                     step = 1,
                     get = { it.widgetCornerRadius },
                     set = { viewModel.set(Pref.widgetCornerRadius, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(widgetCornerRadius = v) }
                 )
             )
         ),
@@ -737,7 +741,8 @@ object SettingsCatalogue {
                     step = 2,
                     get = { it.dockPaddingH },
                     set = { viewModel.set(Pref.dockPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(dockPaddingH = v) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_padding_v,
@@ -745,7 +750,8 @@ object SettingsCatalogue {
                     step = 2,
                     get = { it.dockPaddingV },
                     set = { viewModel.set(Pref.dockPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(dockPaddingV = v) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Accordion(R.string.advanced),
                 SettingItem.Toggle(
@@ -918,7 +924,8 @@ object SettingsCatalogue {
                     step = 2,
                     get = { it.drawerPaddingV },
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(drawerPaddingV = v) }
                 ),
                 SettingItem.Slider(
                     R.string.drawer_bg_opacity,
