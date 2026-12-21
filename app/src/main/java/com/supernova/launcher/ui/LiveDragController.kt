@@ -345,9 +345,10 @@ class LiveDragController(
     // the window their finger went down in, and only its events move them
     // on. True when the event was taken.
     fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean {
-        val longPressDelay = viewModel.state.value.prefs.longPressDelayMs
-        LongPressDelay.ms = longPressDelay
-        longPress.onTouch(ev, window?.contentView ?: binding.root.rootView, longPressDelay)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            LongPressDelay.onPress(ev, viewModel.state.value.prefs.longPressDelayMs)
+        }
+        longPress.onTouch(ev, window?.contentView ?: binding.root.rootView, LongPressDelay.ms)
         // A second finger in another window (split touch) while one window's
         // item is held or dragged: that window's gesture keeps its press point.
         val otherWindowsGesture = (pendingDrag != null && pendingDragWindow !== window) ||

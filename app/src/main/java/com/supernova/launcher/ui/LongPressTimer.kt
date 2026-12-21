@@ -11,13 +11,28 @@ import android.graphics.Rect
 import com.supernova.launcher.widget.SupernovaWidgetHostView
 import kotlin.math.hypot
 
-// How long a press is held before it is a long press: the delay chosen in
-// Settings, or the system's touch and hold delay while none is.
+// How long the press under way is held before it is a long press: the delay
+// chosen in Settings, or the system's touch and hold delay (0).
 object LongPressDelay {
-    @Volatile
     var ms: Int = 0
+        private set
 
-    fun timeoutMs(): Long = if (ms > 0) ms.toLong() else ViewConfiguration.getLongPressTimeout().toLong()
+    fun timeoutMs(): Long = if (ms > 0) ms.toLong() else systemMs()
+
+    // For the press that has just landed. A chosen delay shorter than the
+    // system's is tuned to a finger on the glass. A click sent by another
+    // machine (screen mirroring) or by a mouse holds its press longer than a
+    // tap does, and would be a long press every time: the system's delay runs
+    // for those.
+    fun onPress(press: MotionEvent, chosenMs: Int) {
+        ms = if (chosenMs < systemMs() && !onGlass(press)) 0 else chosenMs
+    }
+
+    private fun systemMs(): Long = ViewConfiguration.getLongPressTimeout().toLong()
+
+    // Injected events carry no device, or the virtual one.
+    private fun onGlass(press: MotionEvent): Boolean =
+        press.getToolType(0) != MotionEvent.TOOL_TYPE_MOUSE && press.device?.isVirtual == false
 }
 
 // Long presses at the delay chosen in Settings. A view only knows the
