@@ -1867,9 +1867,8 @@ object SettingsCatalogue {
                     get = { it.popupCardBg },
                     set = { viewModel.set(Pref.popupCardBg, it) },
                     // Grouping draws the shortcuts on tiles of their own.
-                ).hiddenWhen {
-                    needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
-                }
+                ).hiddenWhen { dependsOn(R.string.popup_style, !it.popupStyle.canGroup) }
+                    .hiddenWhen { needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts) }
             )
         ),
         SettingsSection(

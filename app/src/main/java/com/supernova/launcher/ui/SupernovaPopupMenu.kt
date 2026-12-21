@@ -94,9 +94,9 @@ object PopupRows {
 // dismiss listener fires exactly once on any dismissal path.
 // Long-press menu layout (popupStyle pref, C4). BLOCK is the classic single
 // slab; PILLS floats every row as a bubble of its own, the actions as a bar of
-// icons in one more; ANDROID12 is the large-radius spaced look of the
-// platform's 12-era menus; SHEET comes up from the bottom of the screen,
-// the actions as labelled tiles over the shortcuts.
+// icons in one more; ANDROID12 stacks tiles edge to edge a hair apart, large
+// corners outside and small ones between, as the platform's 12-era menus;
+// SHEET comes up from the bottom of the screen, the actions as labelled tiles over the shortcuts.
 @kotlinx.serialization.Serializable(with = PopupMenuStyle.Names::class)
 enum class PopupMenuStyle {
     BLOCK,
@@ -104,10 +104,9 @@ enum class PopupMenuStyle {
     ANDROID12,
     SHEET;
 
-    // "Visually group shortcuts" splits a group into tiles; bubbles are
-    // one row each already, and the sheet keeps its shortcuts in a card of
-    // its own, so there it has nothing to do.
-    val canGroup: Boolean get() = this != PILLS && this != SHEET
+    // "Visually group shortcuts" and the shortcuts' card set a group apart
+    // on the slab; the other layouts have a look of their own for it.
+    val canGroup: Boolean get() = this == BLOCK
 
     // The corners are the layout's own, not the slider's.
     val fixedCorners: Boolean get() = this == ANDROID12 || this == SHEET
@@ -142,8 +141,12 @@ class SupernovaPopupMenu(
 
     private val style = prefs.popupStyle
     private val sheet = style == PopupMenuStyle.SHEET
+    private val tiled = style == PopupMenuStyle.ANDROID12
+    // No slab: every row carries the surface, its corners and its own lift.
+    private val bubbles = style == PopupMenuStyle.PILLS || tiled
+    private val rowGap = context.dp(if (tiled) TILE_GAP_DP else BUBBLE_GAP_DP)
     // The sheet's shortcuts always sit in a card.
-    private val cardBackground = prefs.popupCardBg || sheet
+    private val cardBackground = sheet || (prefs.popupCardBg && style.canGroup)
     private val cornerRadiusDp = prefs.popupCornerRadius
 
     // popupActionIcons, or a menu that always has them: addRow's rows go
@@ -157,8 +160,9 @@ class SupernovaPopupMenu(
     // other way round when it is below. Set before show.
     var anchored: Boolean = false
 
-    private val surfaceColor = surface.surface
     private val grouped = prefs.popupGroupShortcuts && style.canGroup
+
+    private val surfaceColor = surface.surface
 
     private enum class Group { NOTIFICATION, MAIN, SHORTCUT }
 
@@ -167,14 +171,15 @@ class SupernovaPopupMenu(
     private val subTextColor = (0xB3 shl 24) or (surface.text and 0xFFFFFF)
     private val dividerColor = (DIVIDER_ALPHA shl 24) or (surface.text and 0xFFFFFF)
     // The icon bar stands out from the surface by a faint wash of the text,
-    // fainter on a card than between bubbles.
-    private val barColor = ColorUtils.compositeColors(
-        ColorUtils.setAlphaComponent(
-            surface.text, if (style == PopupMenuStyle.PILLS) BAR_WASH_ALPHA else CARD_BAR_WASH_ALPHA
-        ),
-        surface.surface
+    // fainter on a slab than between bubbles, and none beside a card, which is
+    // what stands out there.
+    private val barColor = washed(
+        when {
+            bubbles -> BAR_WASH_ALPHA
+            cardBackground -> 0
+            else -> SLAB_WASH_ALPHA
+        }
     )
-    private val bubbles = style == PopupMenuStyle.PILLS
     // The sheet stands on a dimmed screen, not on a shadow.
     private val elevation = (if (sheet) 0 else if (bubbles) BUBBLE_ELEVATION_DP else ELEVATION_DP) * density
 
@@ -194,12 +199,10 @@ class SupernovaPopupMenu(
         // Bubbles carry the surface per row; the container stays bare. The
         // classic slab runs its rows edge to edge, top to bottom.
         if (!bubbles) {
-            val android12 = style == PopupMenuStyle.ANDROID12
-            if (android12) setPadding(0, context.dp(ANDROID12_PAD_DP), 0, context.dp(ANDROID12_PAD_DP))
             background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 surface.surface,
                 if (sheet) SheetParts.cornerRadii(context) else null,
-                context.dp(if (android12) ANDROID12_CORNER_DP else cornerRadiusDp).toFloat()
+                context.dp(cornerRadiusDp).toFloat()
             )
             clipToOutline = true
         }
@@ -207,8 +210,8 @@ class SupernovaPopupMenu(
 
     // Menus stay short (<= ~12 rows) but notifications + shortcuts can push a
     // small screen past its height; the scroll container caps it.
-    // BLOCK and ANDROID12 are one slab, so the lift belongs on the scroller
-    // and the shadow follows the slab's rounded outline. Bubbles have no slab -
+    // BLOCK is one slab, so the lift belongs on the scroller and the shadow
+    // follows the slab's rounded outline. Bubbles have no slab -
     // each is its own floating bubble - so those carry their own lift
     // instead, and a shadow here would draw a rectangle behind the gaps; the
     // scroller leaves them room to cast theirs.
@@ -473,81 +476,55 @@ class SupernovaPopupMenu(
     // notification group is open; null otherwise.
     private var tileGroup: LinearLayout? = null
 
-    // The cards and tile groups, which sit in from the slab's edges.
-    private val insetGroups = mutableListOf<LinearLayout>()
-
-    // The grouped look: each row a filled tile two dp from the next, and
-    // the group's rounded outline clipping the outer corners of the first
-    // and last. Inset like the shortcut card, and rounded to sit concentric
-    // with the menu's corners.
+    // The grouped look: each row a filled tile two dp from the next, across
+    // the whole slab.
     private fun newTileGroup(group: Group): LinearLayout = LinearLayout(context).apply {
-        val section = sections.getValue(group)
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply {
-            setColor(0)
-            cornerRadius = context.dp(if (style == PopupMenuStyle.ANDROID12) 20 else 12).toFloat()
-        }
-        clipToOutline = true
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            leftMargin = context.dp(GROUP_INSET_DP)
-            rightMargin = context.dp(GROUP_INSET_DP)
-            bottomMargin = context.dp(GROUP_GAP_DP)
-        }
-        section.addView(this)
-        insetGroups += this
+        )
+        sections.getValue(group).addView(this)
     }
 
-    // A row inside the shortcut card or a tile group gives back the group's
-    // inset, so its icon and label line up with the slab's own rows.
     private fun addGroupRow(row: View, parent: LinearLayout) {
         val tiles = tileGroup
         if (sheet) {
             row.setPaddingRelative(context.dp(SHEET_ROW_START_DP), row.paddingTop, row.paddingEnd, row.paddingBottom)
-        } else if (tiles != null || parent === shortcutCard) {
-            row.setPaddingRelative(
-                row.paddingStart - context.dp(GROUP_INSET_DP), row.paddingTop, row.paddingEnd, row.paddingBottom
-            )
         }
         if (bubbles) setBubbleGap(row, parent)
         if (tiles == null) {
             parent.addView(row)
             return
         }
-        row.background = GradientDrawable().apply { setColor((0x1F shl 24) or (textColor and 0xFFFFFF)) }
+        row.background = ColorDrawable(ColorUtils.setAlphaComponent(textColor, TILE_WASH_ALPHA))
         (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.childCount > 0) context.dp(2) else 0
         tiles.addView(row)
     }
 
-    // Bubbles stand BUBBLE_GAP_DP apart.
+    // Bubbles and tiles stand rowGap apart.
     private fun setBubbleGap(view: View, parent: ViewGroup) {
-        val gap = if (parent.childCount > 0) context.dp(BUBBLE_GAP_DP) else 0
+        val gap = if (parent.childCount > 0) rowGap else 0
         (view.layoutParams as LinearLayout.LayoutParams).topMargin = gap
     }
 
     // The shortcut group's card (cardBackground mode), created on the first
-    // shortcut row: a slightly text-tinted rounded slab inset from the edges.
+    // shortcut row: a slight tint of the text across the whole slab, or a
+    // rounded card in line with the sheet's tiles.
     private var shortcutCard: LinearLayout? = null
 
     private fun ensureShortcutCard(): LinearLayout = shortcutCard ?: LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = GradientDrawable().apply {
-            setColor((0x14 shl 24) or (textColor and 0xFFFFFF))
-            cornerRadius = context.dp(12).toFloat()
+            setColor(ColorUtils.setAlphaComponent(textColor, SLAB_WASH_ALPHA))
+            if (sheet) cornerRadius = context.dp(SHEET_CARD_CORNER_DP).toFloat()
         }
         clipToOutline = true
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            leftMargin = context.dp(GROUP_INSET_DP)
-            rightMargin = context.dp(GROUP_INSET_DP)
-            bottomMargin = context.dp(GROUP_GAP_DP)
-        }
+        )
         sections.getValue(Group.SHORTCUT).addView(this)
-        insetGroups += this
         shortcutCard = this
     }
 
@@ -568,14 +545,39 @@ class SupernovaPopupMenu(
             previous?.let { separator(it, group) }?.let(content::addView)
             section.layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { if (bubbles && content.childCount > 0) topMargin = context.dp(BUBBLE_GAP_DP) }
+            ).apply { if (bubbles && content.childCount > 0) topMargin = rowGap }
             content.addView(section)
             previous = group
         }
-        // A card or tiles stand off what is above them, unless nothing is.
-        val first = (content.getChildAt(0) as? ViewGroup)?.getChildAt(0)
-        insetGroups.forEach {
-            (it.layoutParams as LinearLayout.LayoutParams).topMargin = if (it === first) 0 else context.dp(GROUP_GAP_DP)
+        if (tiled) shapeTiles()
+    }
+
+    // The menu's own corners on the outside of the first and last tiles, small
+    // ones where two of them meet.
+    private fun shapeTiles() {
+        val tiles = content.children.flatMap { (it as ViewGroup).children }.toList()
+        val outer = context.dp(ANDROID12_CORNER_DP).toFloat()
+        val inner = context.dp(TILE_CORNER_DP).toFloat()
+        tiles.forEachIndexed { index, tile ->
+            val top = if (index == 0) outer else inner
+            val bottom = if (index == tiles.lastIndex) outer else inner
+            (tile.background as GradientDrawable).cornerRadii =
+                floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+        }
+    }
+
+    private fun washed(alpha: Int): Int =
+        ColorUtils.compositeColors(ColorUtils.setAlphaComponent(textColor, alpha), surfaceColor)
+
+    // The tone of the menu's edge facing its icon.
+    private fun edgeColor(above: Boolean): Int {
+        val shown = content.children.filter { it in sections.values }
+        val group = sections.entries.first { it.value === if (above) shown.last() else shown.first() }.key
+        return when {
+            group == Group.MAIN -> if (actionIcons) barColor else surfaceColor
+            grouped -> washed(TILE_WASH_ALPHA)
+            cardBackground && group == Group.SHORTCUT -> washed(SLAB_WASH_ALPHA)
+            else -> surfaceColor
         }
     }
 
@@ -594,17 +596,13 @@ class SupernovaPopupMenu(
         }
     }
 
-    // What sets two groups apart: a divider in the slab, a space in the
-    // Android 12 look, nothing between bubbles or around a card or tiles,
-    // which carry margins of their own.
+    // What sets two groups apart: a divider in the slab, nothing between
+    // bubbles or around a card or tiles, which have a tone of their own.
     private fun separator(before: Group, after: Group): View? {
         fun inSlab(group: Group) = !bubbles && !(grouped && group != Group.MAIN) &&
             !(cardBackground && group == Group.SHORTCUT)
         return when {
             againstBar(before, after) || !inSlab(before) || !inSlab(after) -> null
-            style == PopupMenuStyle.ANDROID12 -> Rule(context).apply {
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
-            }
             else -> divider()
         }
     }
@@ -737,7 +735,7 @@ class SupernovaPopupMenu(
         blocks.forEach {
             it.layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { if (!first) topMargin = context.dp(GROUP_GAP_DP + 2) }
+            ).apply { if (!first) topMargin = context.dp(GROUP_GAP_DP) }
             content.addView(it)
             first = false
         }
@@ -799,14 +797,14 @@ class SupernovaPopupMenu(
         return left.toInt().coerceIn(margin, maxOf(margin, windowWidth - cardWidth - margin))
     }
 
-    // The arrow on the menu's edge facing its icon, in the surface's colour
+    // The arrow on the menu's edge facing its icon, in that edge's colour
     // and at the lift the menu has, so that it draws over the menu's shadow.
     private fun showArrow(centerX: Float, above: Boolean) {
         val width = context.dp(ARROW_WIDTH_DP)
         val height = context.dp(ARROW_HEIGHT_DP)
         val arrow = object : View(context) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = surfaceColor
+                color = edgeColor(above)
                 pathEffect = CornerPathEffect(context.dp(ARROW_ROUNDING_DP).toFloat())
             }
             private val shape = Path()
@@ -873,7 +871,7 @@ class SupernovaPopupMenu(
             gravity = Gravity.CENTER_VERTICAL
             // A notification line is as tall as its text; the other rows
             // are a full-size touch target.
-            val vPad = if (!sub) 0 else if (style == PopupMenuStyle.ANDROID12) 13 else 11
+            val vPad = if (!sub) 0 else if (tiled) 13 else 11
             minimumHeight = if (sub) 0 else context.dp(ROW_HEIGHT_DP)
             setPaddingRelative(
                 MenuIcon.rowStart(icon, iconView), context.dp(vPad),
@@ -914,7 +912,7 @@ class SupernovaPopupMenu(
         return row
     }
 
-    private fun onFlatCard() = style == PopupMenuStyle.BLOCK && tileGroup == null && shortcutCard == null
+    private fun onFlatCard() = style == PopupMenuStyle.BLOCK && tileGroup == null
 
     // Between two shortcuts of a flat card: a thin line from the labels' start to the edge.
     private fun rowDivider(): View = Rule(context).apply {
@@ -1021,9 +1019,11 @@ class SupernovaPopupMenu(
         private const val BUBBLE_ELEVATION_DP = 3
         private const val BUBBLE_SHADOW_ROOM_DP = 6
         private const val BUBBLE_GAP_DP = 4
+        // An Android 12 tile's distance from the next, and its corners there.
+        private const val TILE_GAP_DP = 2
+        private const val TILE_CORNER_DP = 4
         // A row, and the bar of action icons: 56dp tall with one row of them.
         private const val ROW_HEIGHT_DP = 56
-        private const val ANDROID12_PAD_DP = 10
         // The sheet's padding round its content, and the widest it opens.
         private const val SHEET_SIDE_DP = 14
         private const val SHEET_ROW_START_DP = 14
@@ -1041,17 +1041,18 @@ class SupernovaPopupMenu(
         private const val ACTION_ICON_CENTER_DP = 28
         private const val ACTION_ROW_MIN_WIDTH_DP = 216
         private const val BAR_WASH_ALPHA = 0x22
-        private const val CARD_BAR_WASH_ALPHA = 0x14
+        private const val SLAB_WASH_ALPHA = 0x14
+        private const val TILE_WASH_ALPHA = 0x1F
         private const val DIVIDER_ALPHA = 0x1C
         // The line between two shortcuts on a card, starting under the label.
         private const val ROW_DIVIDER_DP = 0.67f
         private const val ROW_DIVIDER_START_DP = 42
         private const val NOTIFICATION_ICON_DP = 18
         private const val DIMMED_ALPHA = 0.38f
-        // How far the shortcut card and tile groups sit in from the edge.
-        private const val GROUP_INSET_DP = 8
-        // The room above and below a card or tile group of the slab.
-        private const val GROUP_GAP_DP = 6
+        // The corners of the sheet's shortcut card, and the room between two
+        // blocks of the sheet.
+        private const val SHEET_CARD_CORNER_DP = 12
+        private const val GROUP_GAP_DP = 8
         // An anchored menu: its distance from the icon, the arrow that bridges
         // it, how far the arrow sits from the menu's edge when the icon is not in
         // the screen's middle (MIDDLE_DP either side), and the margin the menu
