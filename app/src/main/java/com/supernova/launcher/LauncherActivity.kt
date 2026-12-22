@@ -5524,6 +5524,7 @@ open class LauncherActivity :
                 override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
                 override fun setDefaultPage(page: Int) = viewModel.setDefaultPage(page)
                 override fun openWallpapers() = showWallpaperSources()
+                override fun openThemes() = com.supernova.launcher.themes.ThemesActivity.open(this@LauncherActivity)
                 override fun openSettings() {
                     startActivity(Intent(this@LauncherActivity, SettingsActivity::class.java))
                 }

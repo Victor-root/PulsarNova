@@ -1365,4 +1365,25 @@
     <string name="tv_access_retry">Tentar novamente</string>
     <string name="tv_access_retry_note">Com o Shizuku iniciado ou acesso root</string>
     <string name="tv_access_computer">Ou de um computador, com ADB:</string>
+    <!-- The theme gallery -->
+    <string name="themes">Temas</string>
+    <string name="themes_summary">Visuais prontos em um toque</string>
+    <string name="theme_pulsar">Pulsar</string>
+    <string name="theme_abyss">Abismo</string>
+    <string name="theme_dune">Duna</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_ink">Tinta</string>
+    <string name="theme_petal">Pétala</string>
+    <string name="theme_canopy">Floresta</string>
+    <string name="theme_mist">Névoa</string>
+    <string name="theme_on">Tema em uso</string>
+    <string name="theme_wallpaper">Papel de parede</string>
+    <string name="theme_wallpaper_current">Atual</string>
+    <string name="theme_wallpaper_theme">Do tema</string>
+    <string name="theme_wallpaper_keeps">A tela inicial mantém o papel de parede atual.</string>
+    <string name="theme_wallpaper_replaces">Substitui o papel de parede da tela inicial. O atual não é guardado.</string>
+    <string name="theme_apply">Aplicar</string>
+    <string name="theme_before">Visual anterior</string>
+    <string name="theme_before_summary">Traz de volta as formas e as cores de antes do tema.</string>
+    <string name="theme_restore">Restaurar</string>
 </resources>

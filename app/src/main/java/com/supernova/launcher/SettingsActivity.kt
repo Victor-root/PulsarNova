@@ -54,6 +54,7 @@ import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.themes.ThemesActivity
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
 import com.supernova.launcher.ui.DockBackgroundDrawable
@@ -1082,6 +1083,7 @@ class SettingsActivity : AppCompatActivity() {
                 // The Style tab is reachable from the list too: it was looked
                 // for here, among the other sections, and taken for gone.
                 if (label == R.string.settings_group_customize) {
+                    add(themesLink())
                     add(
                         SettingItem.SectionLink(
                             R.string.style_tab,
@@ -1112,6 +1114,14 @@ class SettingsActivity : AppCompatActivity() {
             subtitle = { getString(R.string.prime_subtitle) },
             onClick = { startActivity(Intent(this, PrimeActivity::class.java)) },
             prime = true
+        )
+
+    private fun themesLink(): SettingItem.SectionLink =
+        SettingItem.SectionLink(
+            R.string.themes,
+            icon = R.drawable.ic_themes,
+            subtitle = { getString(R.string.themes_summary) },
+            onClick = { ThemesActivity.open(this) }
         )
 
     // Last in the App card, under Labs (#293): a launcher is hard to
@@ -1147,19 +1157,23 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // Language is on the root list, outside the catalogue the search index
-    // reads, so it is matched here. The English word finds it too, in
-    // whatever language the app is showing.
-    private fun languageHit(query: String): SettingItem.Row? {
+    // Themes and Language are on the root list, outside the catalogue the
+    // search index reads, so they are matched here. The English word finds
+    // them too, in whatever language the app is showing.
+    private fun rootHits(query: String): List<SettingItem.Row> = listOfNotNull(
+        rootHit(query, R.string.themes, "themes") { ThemesActivity.open(this) },
+        rootHit(query, R.string.app_language, "language") { navigateTo(0, R.string.app_language) }
+            .takeIf { AppLanguage.offered }
+    )
+
+    private fun rootHit(query: String, @androidx.annotation.StringRes titleRes: Int, english: String, open: () -> Unit):
+        SettingItem.Row? {
         val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
-        val title = getString(R.string.app_language)
-        val haystack = "${title.lowercase()} language"
-        if (!AppLanguage.offered || words.isEmpty() || !words.all { haystack.contains(it) }) return null
+        val title = getString(titleRes)
+        val haystack = "${title.lowercase()} $english"
+        if (words.isEmpty() || !words.all { haystack.contains(it) }) return null
         return SettingItem.Row(
-            R.string.app_language,
-            subtitle = { getString(R.string.settings) },
-            onClick = { navigateTo(0, R.string.app_language) },
-            titleText = title
+            titleRes, subtitle = { getString(R.string.settings) }, onClick = open, titleText = title
         )
     }
 
@@ -1309,9 +1323,9 @@ class SettingsActivity : AppCompatActivity() {
         val input = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
         val query = input.text?.toString().orEmpty()
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
-        val language = languageHit(query)
+        val root = rootHits(query)
         // A query that finds nothing says so, rather than leave a blank list.
-        if (found.isEmpty() && language == null && query.isNotBlank()) {
+        if (found.isEmpty() && root.isEmpty() && query.isNotBlank()) {
             return listOf(
                 SettingItem.Row(
                     0,
@@ -1321,7 +1335,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             )
         }
-        return listOfNotNull(language) + found.map { hit ->
+        return root + found.map { hit ->
             val entry = hit.entry
             // The entry's own name: a control found inside a row (the Label
             // card's size) is listed as itself and leads to that row. A row

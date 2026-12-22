@@ -1392,4 +1392,25 @@
     <string name="tv_access_retry">Повторить</string>
     <string name="tv_access_retry_note">При запущенном Shizuku или с root-доступом</string>
     <string name="tv_access_computer">Или с компьютера, через ADB:</string>
+    <!-- The theme gallery -->
+    <string name="themes">Темы</string>
+    <string name="themes_summary">Готовое оформление в одно касание</string>
+    <string name="theme_pulsar">Пульсар</string>
+    <string name="theme_abyss">Бездна</string>
+    <string name="theme_dune">Дюна</string>
+    <string name="theme_aurora">Сияние</string>
+    <string name="theme_ink">Чернила</string>
+    <string name="theme_petal">Лепесток</string>
+    <string name="theme_canopy">Лес</string>
+    <string name="theme_mist">Туман</string>
+    <string name="theme_on">Используемая тема</string>
+    <string name="theme_wallpaper">Обои</string>
+    <string name="theme_wallpaper_current">Текущие</string>
+    <string name="theme_wallpaper_theme">Из темы</string>
+    <string name="theme_wallpaper_keeps">На главном экране остаются текущие обои.</string>
+    <string name="theme_wallpaper_replaces">Заменяет обои главного экрана. Текущие не сохраняются.</string>
+    <string name="theme_apply">Применить</string>
+    <string name="theme_before">Прежний вид</string>
+    <string name="theme_before_summary">Возвращает формы и цвета, которые были до темы.</string>
+    <string name="theme_restore">Вернуть</string>
 </resources>

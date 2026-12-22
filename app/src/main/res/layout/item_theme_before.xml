@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The way back to the look a theme took the place of. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/space_sm"
+    android:layout_marginBottom="@dimen/space_md"
+    android:background="@drawable/bg_settings_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/space_sm"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="@dimen/space_sm">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/theme_before"
+            android:textColor="@color/settingsText"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:text="@string/theme_before_summary"
+            android:textColor="@color/settingsTextSecondary"
+            android:textSize="@dimen/text_secondary" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/themeRestore"
+        style="@style/Widget.Supernova.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/theme_restore" />
+</LinearLayout>

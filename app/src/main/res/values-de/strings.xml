@@ -1338,4 +1338,25 @@
     <string name="tv_access_retry">Erneut versuchen</string>
     <string name="tv_access_retry_note">Mit gestartetem Shizuku oder Root-Zugriff</string>
     <string name="tv_access_computer">Oder von einem Computer aus, mit ADB:</string>
+    <!-- The theme gallery -->
+    <string name="themes">Designs</string>
+    <string name="themes_summary">Fertige Looks mit einem Fingertipp</string>
+    <string name="theme_pulsar">Pulsar</string>
+    <string name="theme_abyss">Tiefsee</string>
+    <string name="theme_dune">Düne</string>
+    <string name="theme_aurora">Polarlicht</string>
+    <string name="theme_ink">Tinte</string>
+    <string name="theme_petal">Blütenblatt</string>
+    <string name="theme_canopy">Blätterdach</string>
+    <string name="theme_mist">Nebel</string>
+    <string name="theme_on">Aktives Design</string>
+    <string name="theme_wallpaper">Hintergrundbild</string>
+    <string name="theme_wallpaper_current">Aktuelles</string>
+    <string name="theme_wallpaper_theme">Aus dem Design</string>
+    <string name="theme_wallpaper_keeps">Der Startbildschirm behält sein aktuelles Hintergrundbild.</string>
+    <string name="theme_wallpaper_replaces">Ersetzt das Hintergrundbild des Startbildschirms. Das aktuelle wird nicht aufbewahrt.</string>
+    <string name="theme_apply">Anwenden</string>
+    <string name="theme_before">Vorheriger Look</string>
+    <string name="theme_before_summary">Stellt die Formen und Farben von vor dem Design wieder her.</string>
+    <string name="theme_restore">Zurück</string>
 </resources>

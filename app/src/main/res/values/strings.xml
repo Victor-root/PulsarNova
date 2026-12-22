@@ -1542,4 +1542,25 @@
     <string name="tv_access_retry">Try again</string>
     <string name="tv_access_retry_note">With Shizuku running, or root access</string>
     <string name="tv_access_computer">Or from a computer, with ADB:</string>
+    <!-- The theme gallery -->
+    <string name="themes">Themes</string>
+    <string name="themes_summary">Ready-made looks, in one tap</string>
+    <string name="theme_pulsar">Pulsar</string>
+    <string name="theme_abyss">Abyss</string>
+    <string name="theme_dune">Dune</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_ink">Ink</string>
+    <string name="theme_petal">Petal</string>
+    <string name="theme_canopy">Canopy</string>
+    <string name="theme_mist">Mist</string>
+    <string name="theme_on">Theme in use</string>
+    <string name="theme_wallpaper">Wallpaper</string>
+    <string name="theme_wallpaper_current">Current</string>
+    <string name="theme_wallpaper_theme">From the theme</string>
+    <string name="theme_wallpaper_keeps">The home screen keeps its current wallpaper.</string>
+    <string name="theme_wallpaper_replaces">Replaces the home screen wallpaper. The current one is not kept.</string>
+    <string name="theme_apply">Apply</string>
+    <string name="theme_before">Previous look</string>
+    <string name="theme_before_summary">Brings back the shapes and colors from before the theme.</string>
+    <string name="theme_restore">Restore</string>
 </resources>

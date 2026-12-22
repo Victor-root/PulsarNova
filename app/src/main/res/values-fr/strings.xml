@@ -1422,4 +1422,25 @@
     <string name="tv_access_retry">Réessayer</string>
     <string name="tv_access_retry_note">Avec Shizuku démarré ou un accès root</string>
     <string name="tv_access_computer">Ou depuis un ordinateur, avec ADB :</string>
+    <!-- The theme gallery -->
+    <string name="themes">Thèmes</string>
+    <string name="themes_summary">Des looks tout prêts, en un appui</string>
+    <string name="theme_pulsar">Pulsar</string>
+    <string name="theme_abyss">Abysses</string>
+    <string name="theme_dune">Dune</string>
+    <string name="theme_aurora">Aurore</string>
+    <string name="theme_ink">Encre</string>
+    <string name="theme_petal">Pétale</string>
+    <string name="theme_canopy">Canopée</string>
+    <string name="theme_mist">Brume</string>
+    <string name="theme_on">Thème utilisé</string>
+    <string name="theme_wallpaper">Fond d’écran</string>
+    <string name="theme_wallpaper_current">Actuel</string>
+    <string name="theme_wallpaper_theme">Celui du thème</string>
+    <string name="theme_wallpaper_keeps">L’écran d’accueil garde son fond d’écran actuel.</string>
+    <string name="theme_wallpaper_replaces">Remplace le fond d’écran de l’accueil. L’actuel n’est pas conservé.</string>
+    <string name="theme_apply">Appliquer</string>
+    <string name="theme_before">Look précédent</string>
+    <string name="theme_before_summary">Remet les formes et les couleurs d’avant le thème.</string>
+    <string name="theme_restore">Rétablir</string>
 </resources>

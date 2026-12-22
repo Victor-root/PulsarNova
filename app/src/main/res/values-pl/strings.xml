@@ -1392,4 +1392,25 @@
     <string name="tv_access_retry">Spróbuj ponownie</string>
     <string name="tv_access_retry_note">Z uruchomionym Shizuku lub dostępem root</string>
     <string name="tv_access_computer">Albo z komputera, przez ADB:</string>
+    <!-- The theme gallery -->
+    <string name="themes">Motywy</string>
+    <string name="themes_summary">Gotowe style jednym dotknięciem</string>
+    <string name="theme_pulsar">Pulsar</string>
+    <string name="theme_abyss">Głębia</string>
+    <string name="theme_dune">Wydma</string>
+    <string name="theme_aurora">Zorza</string>
+    <string name="theme_ink">Atrament</string>
+    <string name="theme_petal">Płatek</string>
+    <string name="theme_canopy">Las</string>
+    <string name="theme_mist">Mgła</string>
+    <string name="theme_on">Używany motyw</string>
+    <string name="theme_wallpaper">Tapeta</string>
+    <string name="theme_wallpaper_current">Obecna</string>
+    <string name="theme_wallpaper_theme">Z motywu</string>
+    <string name="theme_wallpaper_keeps">Ekran główny zachowuje obecną tapetę.</string>
+    <string name="theme_wallpaper_replaces">Zastępuje tapetę ekranu głównego. Obecna nie zostanie zachowana.</string>
+    <string name="theme_apply">Zastosuj</string>
+    <string name="theme_before">Poprzedni wygląd</string>
+    <string name="theme_before_summary">Przywraca kształty i kolory sprzed motywu.</string>
+    <string name="theme_restore">Przywróć</string>
 </resources>

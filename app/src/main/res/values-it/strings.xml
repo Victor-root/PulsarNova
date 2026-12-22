@@ -1365,4 +1365,25 @@
     <string name="tv_access_retry">Riprova</string>
     <string name="tv_access_retry_note">Con Shizuku avviato o accesso root</string>
     <string name="tv_access_computer">Oppure da un computer, con ADB:</string>
+    <!-- The theme gallery -->
+    <string name="themes">Temi</string>
+    <string name="themes_summary">Stili pronti con un tocco</string>
+    <string name="theme_pulsar">Pulsar</string>
+    <string name="theme_abyss">Abisso</string>
+    <string name="theme_dune">Duna</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_ink">Inchiostro</string>
+    <string name="theme_petal">Petalo</string>
+    <string name="theme_canopy">Foresta</string>
+    <string name="theme_mist">Nebbia</string>
+    <string name="theme_on">Tema in uso</string>
+    <string name="theme_wallpaper">Sfondo</string>
+    <string name="theme_wallpaper_current">Attuale</string>
+    <string name="theme_wallpaper_theme">Del tema</string>
+    <string name="theme_wallpaper_keeps">La schermata Home mantiene lo sfondo attuale.</string>
+    <string name="theme_wallpaper_replaces">Sostituisce lo sfondo della schermata Home. Quello attuale non viene conservato.</string>
+    <string name="theme_apply">Applica</string>
+    <string name="theme_before">Aspetto precedente</string>
+    <string name="theme_before_summary">Ripristina le forme e i colori precedenti al tema.</string>
+    <string name="theme_restore">Ripristina</string>
 </resources>

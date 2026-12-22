@@ -439,6 +439,9 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
+    // The look a gallery theme took the place of (themes/LookHistory), as
+    // JSON; "" = none to go back to.
+    val lookBeforeTheme: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
     val showScrims: Boolean = false,

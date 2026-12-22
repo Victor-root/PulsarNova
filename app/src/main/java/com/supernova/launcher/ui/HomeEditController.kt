@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // Long-press edit mode: the page zooms out under a home-page marker,
-// Wallpapers/Settings float as chips, and an add sheet peeks from the bottom
+// Wallpapers/Themes/Settings float as chips, and an add sheet peeks from the bottom
 // (widgets and shortcuts per app; swipe up to browse, swipe down to leave).
 // The workspace stays live so pages can still be swiped while editing, and
 // past the last page an add-page slot rides along: an empty page with a "+"
@@ -38,6 +38,7 @@ class HomeEditController(
         fun defaultPage(): Int
         fun setDefaultPage(page: Int)
         fun openWallpapers()
+        fun openThemes()
         fun openSettings()
         fun pickWidget(info: AppWidgetProviderInfo)
         // A widget long-pressed in the sheet; true picks it up for a drag.
@@ -209,6 +210,10 @@ class HomeEditController(
             inflated.editChipWallpapers.onTapWhen(::isOpen) {
                 exit()
                 host.openWallpapers()
+            }
+            inflated.editChipThemes.onTapWhen(::isOpen) {
+                exit()
+                host.openThemes()
             }
             inflated.editChipSettings.onTapWhen(::isOpen) {
                 exit()

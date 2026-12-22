@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The theme gallery, and one theme's page, which slides over it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:id="@+id/themesPage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_xs">
+
+            <ImageButton
+                android:id="@+id/themesBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_back"
+                app:tint="@color/settingsText" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:text="@string/themes"
+                android:textColor="@color/settingsText"
+                android:textSize="@dimen/text_headline"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/themesList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/space_sm"
+            android:paddingTop="@dimen/space_sm" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/themePage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_xs">
+
+            <ImageButton
+                android:id="@+id/themeBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_back"
+                app:tint="@color/settingsText" />
+
+            <TextView
+                android:id="@+id/themeName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:textColor="@color/settingsText"
+                android:textSize="@dimen/text_headline"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- The phones over the choices, or beside them on a screen too low
+             for both (ThemePage). -->
+        <LinearLayout
+            android:id="@+id/themeBody"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- The home screen, the drawer and a folder, side by side. -->
+            <FrameLayout
+                android:id="@+id/themeScenesFrame"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/themeScenes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingHorizontal="@dimen/space_ms" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/themeChoices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_ml"
+                    android:layout_marginTop="@dimen/space_ml"
+                    android:text="@string/theme_wallpaper"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="@dimen/text_body" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/themeWallpaper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_ml"
+                    android:layout_marginTop="@dimen/space_sm"
+                    app:checkedButton="@+id/themeWallpaperOwn"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/themeWallpaperOwn"
+                        style="@style/Widget.Supernova.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_wallpaper_current" />
+
+                    <Button
+                        android:id="@+id/themeWallpaperTheme"
+                        style="@style/Widget.Supernova.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_wallpaper_theme" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <!-- Two lines are kept for either choice, so nothing moves. -->
+                <TextView
+                    android:id="@+id/themeWallpaperHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_ml"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:minLines="2"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <Button
+                    android:id="@+id/themeApply"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_ml"
+                    android:layout_marginTop="@dimen/space_ms"
+                    android:layout_marginBottom="@dimen/space_md"
+                    android:text="@string/theme_apply" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

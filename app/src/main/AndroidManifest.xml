@@ -253,6 +253,12 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.settings" />
 
+        <activity
+            android:name=".themes.ThemesActivity"
+            android:exported="false"
+            android:label="@string/themes"
+            android:launchMode="singleTop" />
+
         <!-- The launcher as the settings have just made it, to look at from
              the settings (LauncherPreviewActivity). -->
         <activity

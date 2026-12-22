@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One theme of the gallery: a phone wearing it, and its name with a tick
+     when it is the one on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_sm"
+    android:paddingBottom="@dimen/space_ml">
+
+    <com.supernova.launcher.themes.ThemePhoneView
+        android:id="@+id/themePhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/themeLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/settingsText"
+            android:textSize="@dimen/text_body" />
+
+        <ImageView
+            android:id="@+id/themeOn"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="@dimen/space_xs"
+            android:contentDescription="@string/theme_on"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:tint="?attr/colorAccent" />
+    </LinearLayout>
+</LinearLayout>
