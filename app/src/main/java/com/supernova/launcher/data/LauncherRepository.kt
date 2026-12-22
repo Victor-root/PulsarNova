@@ -568,7 +568,7 @@ class LauncherRepository(private val context: Context) {
             )
             if (!WorkspaceGeometry.isAreaFree(
                     current, widget.page, area, cols, rows, underneath + widget.id,
-                    ignoreItems = WorkspaceGeometry.allowPlacementOverlap
+                    ignoreItems = WorkspaceGeometry.allowWidgetOverlap
                 )
             ) {
                 return@mutateFitted current
@@ -1483,9 +1483,14 @@ class LauncherRepository(private val context: Context) {
             )
             val valid = displace.all { m ->
                 val item = updated.items.first { it.id == m.itemId }
+                val before = current.items.first { it.id == m.itemId }
+                // What it already lay on or under may stay there.
+                val along = WorkspaceGeometry.idsOverlapping(
+                    current, before.page, WorkspaceGeometry.itemRect(before, cols, rows), cols, rows
+                )
                 WorkspaceGeometry.isAreaFree(
                     updated, item.page, WorkspaceGeometry.itemRect(item, cols, rows),
-                    cols, rows, setOfNotNull(item.id, movingId)
+                    cols, rows, along + setOfNotNull(item.id, movingId)
                 )
             }
             return if (valid) updated else null

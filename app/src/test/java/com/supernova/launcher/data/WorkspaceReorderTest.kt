@@ -116,10 +116,20 @@ class WorkspaceReorderTest {
     }
 
     @Test
-    fun overlapExemptWidgetsAreNotBlockers() {
+    fun widgetOverlapIsForResizingOnly() {
         WorkspaceGeometry.allowWidgetOverlap = true
-        val moves = solve(model(widget("w", 0, 0, 2, 2)), cellX = 0, cellY = 0)
-        assertEquals(emptyList<ReorderMove>(), moves)
+        val m = model(widget("w", 0, 0, 2, 2), icon("a", 2, 0))
+        val moves = solve(m, cellX = 0, cellY = 0)!!
+        assertTrue(moves.any { it.itemId == "w" })
+        val room = WorkspaceGeometry.resizeRoom(m, 0, "w", WorkspaceGeometry.cellRect(0, 0, 2, 2), 1f, 5, 5)
+        assertEquals(3, room.right)
+    }
+
+    // A widget resized over an icon: both can still be pushed together.
+    @Test
+    fun itemsAlreadyOnEachOtherStillMakeRoom() {
+        val moves = solve(model(widget("w", 0, 0, 2, 2), icon("a", 1, 1)), cellX = 0, cellY = 0)!!
+        assertTrue(moves.any { it.itemId == "w" })
     }
 
     @Test

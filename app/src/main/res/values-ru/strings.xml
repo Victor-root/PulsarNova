@@ -706,7 +706,8 @@
     <string name="desktop_padding_v">Отступы страниц по вертикали</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Заблокировать макет</string>
-    <string name="widget_overlap">Разрешить размещать элементы поверх виджетов</string>
+    <string name="widget_overlap">Наложение виджетов</string>
+    <string name="widget_overlap_summary">При изменении размера виджет может находиться поверх других элементов или под ними</string>
     <string name="widget_padding">Отступы виджетов</string>
     <string name="desktop_locked_toast">Макет заблокирован</string>
     <string name="edit_home_locked">Главный экран заблокирован</string>

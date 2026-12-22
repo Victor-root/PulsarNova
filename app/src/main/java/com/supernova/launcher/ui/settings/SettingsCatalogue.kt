@@ -626,7 +626,8 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.widget_overlap,
                     get = { it.widgetOverlap },
-                    set = { viewModel.set(Pref.widgetOverlap, it) }
+                    set = { viewModel.set(Pref.widgetOverlap, it) },
+                    subtitle = R.string.widget_overlap_summary
                 ),
                 SettingItem.Toggle(
                     R.string.overlap_when_placing,

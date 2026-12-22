@@ -16,8 +16,8 @@ object WorkspaceGeometry {
     private const val ALIGN_TOLERANCE = 0.1f
 
     // widgetOverlap pref, pushed from the ViewModel's prefs collector. When
-    // set, space occupied by a widget counts as free, so items can be placed
-    // on top of widgets; grid bounds still apply.
+    // set, a widget resizes over and under whatever is around it; grid bounds
+    // still apply, and a drop still moves aside what it lands on.
     @Volatile
     var allowWidgetOverlap: Boolean = false
 
@@ -196,7 +196,6 @@ object WorkspaceGeometry {
         return fitted(model, cols, rows).items.none { item ->
             item.container == ContainerType.WORKSPACE && item.page == page &&
                 item.id !in excludeIds &&
-                !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) &&
                 overlaps(area, itemRect(item, cols, rows))
         }
     }
@@ -296,8 +295,8 @@ object WorkspaceGeometry {
         return item.copy(cellX = x, cellY = y, spanX = max(1, w), spanY = max(1, cells.last()), halfCells = half)
     }
 
-    // resizeRoom in steps of `step` cells (a half with the subgrid on): how
-    // many free steps lie beyond each edge of `rect` before another item or
+    // How many free steps of `step` cells (a half with the subgrid on) lie
+    // beyond each edge of `rect` before another item or
     // the grid edge.
     fun resizeRoom(
         model: LauncherModel,
@@ -309,7 +308,8 @@ object WorkspaceGeometry {
         rows: Int
     ): ResizeRoom {
         val exclude = setOf(itemId)
-        fun free(area: CellRect) = isAreaFree(model, page, area, cols, rows, exclude)
+        fun free(area: CellRect) =
+            isAreaFree(model, page, area, cols, rows, exclude, ignoreItems = allowWidgetOverlap)
         fun count(next: (Int) -> CellRect): Int {
             var n = 0
             while (free(next(n))) n++
@@ -326,37 +326,6 @@ object WorkspaceGeometry {
                 CellRect(rect.left, rect.bottom + n * step, rect.right, rect.bottom + (n + 1) * step)
             }
         )
-    }
-
-    // How many free whole cells lie beyond each edge of a widget before
-    // another item or the grid edge. Scans one strip at a time per direction.
-    fun resizeRoom(model: LauncherModel, item: LauncherItem, cols: Int, rows: Int): ResizeRoom {
-        val exclude = setOf(item.id)
-        var left = 0
-        while (item.cellX - left > 0 &&
-            isAreaFree(model, item.page, cellRect(item.cellX - left - 1, item.cellY, 1, item.spanY), cols, rows, exclude)
-        ) {
-            left++
-        }
-        var right = 0
-        while (item.cellX + item.spanX + right < cols &&
-            isAreaFree(model, item.page, cellRect(item.cellX + item.spanX + right, item.cellY, 1, item.spanY), cols, rows, exclude)
-        ) {
-            right++
-        }
-        var top = 0
-        while (item.cellY - top > 0 &&
-            isAreaFree(model, item.page, cellRect(item.cellX, item.cellY - top - 1, item.spanX, 1), cols, rows, exclude)
-        ) {
-            top++
-        }
-        var bottom = 0
-        while (item.cellY + item.spanY + bottom < rows &&
-            isAreaFree(model, item.page, cellRect(item.cellX, item.cellY + item.spanY + bottom, item.spanX, 1), cols, rows, exclude)
-        ) {
-            bottom++
-        }
-        return ResizeRoom(left, top, right, bottom)
     }
 
     // The whole cells an item's rect needs: a widget on half cells rounds up.
@@ -423,8 +392,7 @@ object WorkspaceGeometry {
         if (allowPlacementOverlap) return emptyList()
         val statics = fitted(model, cols, rows).items.filter {
             it.container == ContainerType.WORKSPACE && it.page == page &&
-                it.id !in excludeIds &&
-                !(allowWidgetOverlap && it.itemType == ItemType.WIDGET)
+                it.id !in excludeIds
         }
         val rects = statics.associate { it.id to itemRect(it, cols, rows) }
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }
@@ -499,19 +467,21 @@ object WorkspaceGeometry {
             for (other in statics) {
                 if (other.id == id) continue
                 val otherRect = offsetRect(rects.getValue(other.id), dir, shifts[other.id] ?: 0)
-                if (overlaps(moved, otherRect)) {
+                if (overlaps(moved, otherRect) && !overlaps(rects.getValue(id), rects.getValue(other.id))) {
                     queue += other.id to (shifts[other.id] ?: 0) + requiredShift(otherRect, moved, dir)
                 }
             }
         }
 
+        // Two items already on each other (widget overlap) may stay so.
         // The queue rechecks pairs as shifts grow, but verify the final
         // layout wholesale - cheap, and it keeps the solver trustworthy.
         val finalRects = statics.map { it.id to offsetRect(rects.getValue(it.id), dir, shifts[it.id] ?: 0) }
         for (i in finalRects.indices) {
             if (overlaps(finalRects[i].second, target)) return null
             for (j in i + 1 until finalRects.size) {
-                if (overlaps(finalRects[i].second, finalRects[j].second)) return null
+                val before = overlaps(rects.getValue(finalRects[i].first), rects.getValue(finalRects[j].first))
+                if (!before && overlaps(finalRects[i].second, finalRects[j].second)) return null
             }
         }
         return shifts.filterValues { it > 0 }

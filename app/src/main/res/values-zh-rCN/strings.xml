@@ -649,7 +649,8 @@
     <string name="desktop_padding_v">页面垂直边距</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">锁定布局</string>
-    <string name="widget_overlap">允许将项目放在微件上</string>
+    <string name="widget_overlap">微件重叠</string>
+    <string name="widget_overlap_summary">调整大小时，微件可以位于其他项目的上方或下方</string>
     <string name="widget_padding">微件边距</string>
     <string name="desktop_locked_toast">布局已锁定</string>
     <string name="edit_home_locked">主屏幕已锁定</string>

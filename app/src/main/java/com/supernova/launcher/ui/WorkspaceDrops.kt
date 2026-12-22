@@ -313,8 +313,10 @@ class WorkspaceDrops(
     private fun overIcons(payload: DragPayload, page: Int, target: WorkspaceGeometry.CellRect): Boolean {
         val prefs = viewModel.state.value.prefs
         val items = viewModel.state.value.model.items
-        val moving = (payload as? DragPayload.ExistingItem)?.let { dragged -> items.firstOrNull { it.id == dragged.itemId } }
-        val single = payload !is DragPayload.NewWidget && moving?.itemType != ItemType.WIDGET && moving?.isLargeIcon != true
+        val moving = (payload as? DragPayload.ExistingItem)
+            ?.let { dragged -> items.firstOrNull { it.id == dragged.itemId } }
+        val single = payload !is DragPayload.NewWidget &&
+            moving?.itemType != ItemType.WIDGET && moving?.isLargeIcon != true
         if (!single || WorkspaceGeometry.allowPlacementOverlap) return false
         val taken = items.filter {
             it.container == ContainerType.WORKSPACE && it.page == page && it.id != moving?.id &&
@@ -375,9 +377,9 @@ class WorkspaceDrops(
         rawCellX: Float,
         rawCellY: Float
     ): LiveDragController.Hover {
-        val (target, exclude) = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY)
-            ?: return LiveDragController.Hover(null, null)
-        if (viewModel.state.value.prefs.desktopLocked) return LiveDragController.Hover(target, null)
+        val aim = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY)
+        if (aim == null || viewModel.state.value.prefs.desktopLocked) return LiveDragController.Hover(aim?.first, null)
+        val (target, exclude) = aim
         if (reorderCanvas !== canvas) lastFree = null
         val join = joinTarget(payload, page, canvas, rawCellX * cellWidth, rawCellY * cellHeight)
         joining = join?.getTag(R.id.tag_item_id) as? String

@@ -728,7 +728,8 @@
     <string name="desktop_padding_v">Vertical page padding</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Lock layout</string>
-    <string name="widget_overlap">Allow placing items over widgets</string>
+    <string name="widget_overlap">Widget overlap</string>
+    <string name="widget_overlap_summary">A widget being resized may go over or under other items</string>
     <string name="widget_padding">Widget padding</string>
     <string name="desktop_locked_toast">Layout is locked</string>
     <string name="edit_home_locked">Home screen is locked</string>

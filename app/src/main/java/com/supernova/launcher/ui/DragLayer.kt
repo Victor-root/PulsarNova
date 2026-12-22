@@ -111,10 +111,10 @@ class DragLayer @JvmOverloads constructor(
 
     // Picks up `picture` at the finger. Its source is the screen rect it was
     // drawn from (the icon image, the widget frame), so it starts exactly over
-    // it; null centres it on the finger. It takes its carried size at once, or over `growMs` when it was lifted from something of
-    // another size: a search pill's small icon, drawn at desktop size, starts
-    // at the source's size, over it. So does one taken over from a folder's
-    // own drag, whatever its size there.
+    // it; null centres it on the finger. It takes its carried size at once, or
+    // over `growMs` when it was lifted from something of another size: a
+    // search pill's small icon, drawn at desktop size, starts at the source's
+    // size, over it. So does one taken over from a folder's own drag.
     internal fun begin(picture: DragPicture, fingerRawX: Float, fingerRawY: Float, growMs: Long) {
         cancel()
         getLocationOnScreen(origin)

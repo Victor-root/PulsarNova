@@ -687,7 +687,8 @@
     <string name="desktop_padding_v">Spaziatura verticale della pagina</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Blocca layout</string>
-    <string name="widget_overlap">Consenti elementi sopra i widget</string>
+    <string name="widget_overlap">Sovrapposizione dei widget</string>
+    <string name="widget_overlap_summary">Durante il ridimensionamento un widget può stare sopra o sotto altri elementi</string>
     <string name="widget_padding">Spaziatura dei widget</string>
     <string name="desktop_locked_toast">Il layout è bloccato</string>
     <string name="edit_home_locked">La schermata Home è bloccata</string>

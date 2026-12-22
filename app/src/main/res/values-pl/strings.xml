@@ -706,7 +706,8 @@
     <string name="desktop_padding_v">Pionowy margines strony</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Zablokuj układ</string>
-    <string name="widget_overlap">Zezwalaj na nakładanie elementów na widżety</string>
+    <string name="widget_overlap">Nakładanie widżetów</string>
+    <string name="widget_overlap_summary">Widżet, którego rozmiar jest zmieniany, może znaleźć się nad innymi elementami lub pod nimi</string>
     <string name="widget_padding">Marginesy widżetu</string>
     <string name="desktop_locked_toast">Układ jest zablokowany</string>
     <string name="edit_home_locked">Ekran główny jest zablokowany</string>

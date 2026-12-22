@@ -668,7 +668,8 @@
     <string name="desktop_padding_v">Vertikaler Abstand der Seiten</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Layout sperren</string>
-    <string name="widget_overlap">Elemente über Widgets platzieren</string>
+    <string name="widget_overlap">Widget-Überlappung</string>
+    <string name="widget_overlap_summary">Ein Widget darf beim Ändern der Größe über oder unter anderen Elementen liegen</string>
     <string name="widget_padding">Widget-Abstand</string>
     <string name="desktop_locked_toast">Das Layout ist gesperrt</string>
     <string name="edit_home_locked">Startbildschirm ist gesperrt</string>

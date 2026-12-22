@@ -101,25 +101,6 @@ object Styles {
     fun drawerText(surfaceBase: Int, alpha: Float, onWallpaper: Int): Int =
         if (isSeeThrough(alpha)) onWallpaper else Contrast.readableOn(surfaceBase, DARK_TEXT, onWallpaper)
 
-    // A surface's default text from its color and effective alpha (`auto`),
-    // when it has one and the style sets no text color; null otherwise. It
-    // keeps the style's minimum contrast from the surface, except when it is
-    // read on the wallpaper the surface barely covers.
-    private fun autoText(
-        styled: Int?,
-        surfaceBase: Int,
-        alpha: Float?,
-        auto: ((surfaceBase: Int, alpha: Float) -> Int)?,
-        minContrast: Int?
-    ): Int? {
-        if (styled != null || auto == null) return null
-        val effective = alpha ?: (android.graphics.Color.alpha(surfaceBase) / MAX_ALPHA)
-        val text = auto(surfaceBase, effective)
-        return if (isSeeThrough(effective)) text else Contrast.ensure(text, surfaceBase, minContrast)
-    }
-
-    private const val MAX_ALPHA = 255f
-
     private fun keyFor(context: Context, prefs: LauncherPrefs, night: Boolean) = Key(
         prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
         prefs.accentColor.name, prefs.drawerBgColor, prefs.folderBgColor,
@@ -317,6 +298,24 @@ private fun readable(themeText: Int): (Int, Float) -> Int = { base, _ ->
 }
 
 private const val LIGHT_TONE = 50.0
+private const val MAX_ALPHA = 255f
+
+// A surface's default text from its color and effective alpha (`auto`),
+// when it has one and the style sets no text color; null otherwise. It
+// keeps the style's minimum contrast from the surface, except when it is
+// read on the wallpaper the surface barely covers.
+private fun autoText(
+    styled: Int?,
+    surfaceBase: Int,
+    alpha: Float?,
+    auto: ((surfaceBase: Int, alpha: Float) -> Int)?,
+    minContrast: Int?
+): Int? {
+    if (styled != null || auto == null) return null
+    val effective = alpha ?: (android.graphics.Color.alpha(surfaceBase) / MAX_ALPHA)
+    val text = auto(surfaceBase, effective)
+    return if (Styles.isSeeThrough(effective)) text else Contrast.ensure(text, surfaceBase, minContrast)
+}
 
 // Numeric notification badges' plate: white by night, by day the primary
 // palette's tone 60, both a little see-through.

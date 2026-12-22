@@ -33,8 +33,11 @@ object PressScale {
     const val PRESSED = 0.97f
 
     const val ICON_PRESSED = 1.1f
-    private val BUTTON = Feel(PRESSED, 100L, 150L, Motion.OUT, Motion.OUT)
-    private val ICON = Feel(ICON_PRESSED, 200L, 200L, AccelerateInterpolator(), DecelerateInterpolator())
+    private const val BUTTON_IN_MS = 100L
+    private const val BUTTON_OUT_MS = 150L
+    private const val ICON_MS = 200L
+    private val BUTTON = Feel(PRESSED, BUTTON_IN_MS, BUTTON_OUT_MS, Motion.OUT, Motion.OUT)
+    private val ICON = Feel(ICON_PRESSED, ICON_MS, ICON_MS, AccelerateInterpolator(), DecelerateInterpolator())
     private const val RIPPLE_ALPHA = 0x33
     private const val ALPHA_SHIFT = 24
     private const val RGB = 0xFFFFFF

@@ -1075,7 +1075,8 @@ class LiveDragController(
     // preview, or the folder's middle past those it shows.
     private fun joinRect(icon: View): RectF {
         val state = viewModel.state.value
-        val tile = generateSequence<View>(icon) { it.parent as? View }.firstOrNull { it.getTag(R.id.tag_item_id) != null }
+        val tile = generateSequence<View>(icon) { it.parent as? View }
+            .firstOrNull { it.getTag(R.id.tag_item_id) != null }
         val item = (tile?.getTag(R.id.tag_item_id) as? String)?.let(::itemById)
         val count = 1 + if (item?.itemType == ItemType.FOLDER) viewModel.folderMembers(item.id).size else 1
         val slot = FolderPreviewLayout.slots(state.prefs.folderPreviewStyle, count).firstOrNull { it.app == count - 1 }

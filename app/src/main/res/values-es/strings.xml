@@ -687,7 +687,8 @@
     <string name="desktop_padding_v">Margen vertical de las páginas</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Bloquear el diseño</string>
-    <string name="widget_overlap">Permitir colocar elementos sobre los widgets</string>
+    <string name="widget_overlap">Superposición de widgets</string>
+    <string name="widget_overlap_summary">Al cambiar de tamaño, un widget puede quedar encima o debajo de otros elementos</string>
     <string name="widget_padding">Margen de los widgets</string>
     <string name="desktop_locked_toast">El diseño está bloqueado</string>
     <string name="edit_home_locked">La pantalla de inicio está bloqueada</string>

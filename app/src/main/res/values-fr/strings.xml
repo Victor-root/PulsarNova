@@ -687,7 +687,8 @@
     <string name="desktop_padding_v">Marge verticale des pages</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Verrouiller la disposition</string>
-    <string name="widget_overlap">Autoriser les éléments au-dessus des widgets</string>
+    <string name="widget_overlap">Chevauchement des widgets</string>
+    <string name="widget_overlap_summary">Un widget redimensionné peut passer au-dessus ou en dessous d’autres éléments</string>
     <string name="widget_padding">Marge des widgets</string>
     <string name="desktop_locked_toast">La disposition est verrouillée</string>
     <string name="edit_home_locked">L’écran d’accueil est verrouillé</string>
