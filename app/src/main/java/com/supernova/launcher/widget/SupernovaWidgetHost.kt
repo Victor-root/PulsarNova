@@ -8,6 +8,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentSender
 import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.MotionEvent
@@ -66,6 +67,18 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
     )
 }
 
+// A widget that rounds its own background keeps that shape inside any clip,
+// so the background takes the launcher's radius as well: the view the widget
+// names as its background, else its root, where it clips to its shape. An
+// update may put the widget's own back, before a layout.
+private fun AppWidgetHostView.shapeBackground(radius: Float) {
+    val view = (findViewById(android.R.id.background) ?: getChildAt(0))?.takeIf { it.clipToOutline }
+    val shape = view?.background as? GradientDrawable
+    if (shape == null || shape.cornerRadius == radius) return
+    (shape.mutate() as GradientDrawable).cornerRadius = radius
+    view.invalidateOutline()
+}
+
 // Jobs the stock AppWidgetHostView can't do:
 //
 // 1. Corner clip that survives updates. On API 31+ the framework re-runs its
@@ -113,6 +126,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
             override fun onViewDetachedFromWindow(v: View) = Unit
         })
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (pinned) shapeBackground(pinnedRadius) }
     }
 
     // Marquee TextViews that took focus in this widget: the ones a widget
@@ -129,7 +143,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         super.requestChildFocus(child, focused)
     }
 
-    var cornerRadiusPx: Float = 0f
+    // Zero is a radius too, square corners; UNSET leaves the widget its own.
+    var cornerRadiusPx: Float = UNSET
         set(value) {
             if (field == value) return
             field = value
@@ -168,11 +183,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private val outline = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
             val inset = cardInset
-            val radius = when {
-                inset.inUse -> inset.radius
-                squareCorners -> 0f
-                else -> cornerRadiusPx
-            }
+            val radius = if (inset.inUse) inset.radius else pinnedRadius
             outline.setRoundRect(
                 inset.x.toInt(), inset.y.toInt(),
                 (view.width - inset.x).toInt(), (view.height - inset.y).toInt(),
@@ -191,6 +202,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 
     override fun setClipToOutline(clip: Boolean) {
+        if (pinned) shapeBackground(pinnedRadius)
         if (pinned && !clip) return
         super.setClipToOutline(clip)
     }
@@ -204,9 +216,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     // The launcher owns the shape: a radius it was given, or the square
     // of a full-page widget. Otherwise the framework keeps its own.
-    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners || cardInset.inUse
+    private val pinned: Boolean get() = cornerRadiusPx >= 0f || squareCorners || cardInset.inUse
+
+    private val pinnedRadius: Float get() = if (squareCorners) 0f else cornerRadiusPx.coerceAtLeast(0f)
 
     private fun applyCornerClip() {
+        if (pinned) shapeBackground(pinnedRadius)
         if (pinned) {
             super.setOutlineProvider(outline)
             super.setClipToOutline(true)
@@ -215,6 +230,10 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             super.setOutlineProvider(ViewOutlineProvider.BACKGROUND)
             super.setClipToOutline(false)
         }
+    }
+
+    private companion object {
+        const val UNSET = -1f
     }
 
     private var longPressFired = false

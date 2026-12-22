@@ -740,7 +740,7 @@ class WidgetController(
     private fun applyWidgetCornerRadius(hostView: View) {
         val radiusDp = viewModel.state.value.prefs.widgetCornerRadius
         if (hostView is com.supernova.launcher.widget.SupernovaWidgetHostView) {
-            hostView.cornerRadiusPx = if (radiusDp > 0) activity.dp(radiusDp).toFloat() else 0f
+            hostView.cornerRadiusPx = activity.dp(radiusDp).toFloat()
             return
         }
         if (radiusDp > 0) {
