@@ -49,7 +49,7 @@ internal object CellGeometry {
     fun layout(dockBoxPx: Int, dockLabelsDp: Float, s: BottomChrome.Spec): BottomChrome.Result {
         val chrome = BottomChrome.layout(s)
         if (!s.dockEnabled || s.landscape) return chrome
-        val band = onTheBand(chrome, dockBoxPx, dockLabelsDp, s)
+        val band = onTheBand(chrome, dockBoxPx, dockLabelsDp, s).overArrow(s)
         return if (s.dockOverlay) band.withFloor(chrome.pagerBottom) else band
     }
 
@@ -137,4 +137,14 @@ internal object CellGeometry {
         val cellTop = params.centerY * height - height.toFloat() / params.rows / 2
         return (cellTop + inCell(params, height, density)).roundToInt() - padTop
     }
+}
+
+private const val ARROW_STRIP_DP = 24
+
+// The swipe arrow's strip, between the dock and the grid.
+private fun BottomChrome.Result.overArrow(s: BottomChrome.Spec): BottomChrome.Result {
+    if (!s.arrowWanted) return this
+    val strip = (ARROW_STRIP_DP * s.density).roundToInt()
+    val arrow = pagerBottom + (strip - s.arrowHeight) / 2
+    return BottomChrome.Result(dockBottom, barBottom, arrow, indicatorBottom + strip, pagerBottom + strip)
 }

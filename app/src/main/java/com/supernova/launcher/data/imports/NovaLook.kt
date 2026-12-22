@@ -230,8 +230,9 @@ internal object NovaLook {
             }
 
             // A color as "#rrggbb", "#aarrggbb" or a signed whole number.
-            // White is what labels on the wallpaper have anyway; a number
-            // with no alpha names one of Nova's theme colors, not a color.
+            // White is the default, left automatic so labels on the wallpaper
+            // can turn dark and those on a panel follow it; a number with no alpha
+            // names one of Nova's theme colors, not a color.
             private fun color(raw: String): String? {
                 val hex = raw.takeIf { it.startsWith("#") }?.drop(1)?.takeIf { it.length == RGB || it.length == ARGB }
                 val argb = if (hex != null) {

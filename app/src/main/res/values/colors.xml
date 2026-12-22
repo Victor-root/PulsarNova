@@ -27,6 +27,8 @@
     <!-- Drawn over the wallpaper, never over an app surface: stays light in
          both themes so labels survive a dark wallpaper in light mode. -->
     <color name="onWallpaper">#FFFFFFFF</color>
+    <!-- And on a wallpaper light enough for dark text. -->
+    <color name="onLightWallpaper">#FF000000</color>
 
     <!-- Accent swatches for the theme picker. -->
     <color name="accentBlue">#2E89FF</color>

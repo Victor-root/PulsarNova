@@ -81,7 +81,7 @@ internal class HomeIconLook(private val context: Context, private val catalog: A
         view.icon.foreground = if (prefs.iconSwipeIndicator && swipes) {
             SwipeIndicatorDrawable(
                 context.resources.displayMetrics.density,
-                LabelStyler.parseColor(prefs.labelColor, context.getColor(R.color.onWallpaper))
+                HomeInk.of(context, prefs)
             )
         } else {
             null

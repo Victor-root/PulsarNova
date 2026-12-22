@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -77,7 +78,7 @@ object LabelStyler {
         val look = surface?.let { Styles.resolve(view.context, prefs).of(it) }
         val fallback = when {
             look != null -> look.text
-            onWallpaper -> view.context.getColor(R.color.onWallpaper)
+            onWallpaper -> HomeInk.onWallpaper(view.context)
             else -> view.context.getColor(R.color.textPrimary)
         }
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeFor(context, prefs).toFloat())
@@ -86,7 +87,8 @@ object LabelStyler {
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
         view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
         applyLines(view, prefs, context, inGrid)
-        if (labelShadowed(context, prefs)) {
+        // Dark letters on a light wallpaper read without one.
+        if (labelShadowed(context, prefs) && ColorUtils.calculateLuminance(view.currentTextColor) > DARK_INK) {
             val density = view.resources.displayMetrics.density
             view.setShadows(
                 FadingTextView.TextShadow(AMBIENT_RADIUS_DP * density, 0f, 0f, AMBIENT_COLOR),
@@ -113,6 +115,7 @@ object LabelStyler {
         reserveLines(view, if (inGrid && evenRows(context, prefs)) targetMax else 0)
         if (inGrid) LabelFit.style(view)
         if (context == LabelContext.FOLDER) LabelFit.uncap(view)
+        if (context != LabelContext.DESKTOP) LabelFit.widen(view)
     }
 
     // Whether a surface draws its labels on one line. The dock is a row of
@@ -174,6 +177,7 @@ object LabelStyler {
 
     // The label's shadows, as measured: a wide faint one all round and a
     // tight dark one down and to the right.
+    private const val DARK_INK = 0.1
     private const val AMBIENT_RADIUS_DP = 2.5f
     private const val AMBIENT_COLOR = 0x26000000
     private const val KEY_RADIUS_DP = 1f

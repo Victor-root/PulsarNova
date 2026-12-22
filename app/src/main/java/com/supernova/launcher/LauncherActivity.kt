@@ -114,7 +114,7 @@ import com.supernova.launcher.ui.BadgeStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.folderCardShadow
 import com.supernova.launcher.ui.FolderEditSheet
-import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.HomeInk
 import com.supernova.launcher.ui.SwipeArrowDrawable
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderMemberAdapter
@@ -2632,7 +2632,7 @@ open class LauncherActivity :
         binding.dockBar.setPadding(dp(prefs.dockPaddingH), 0, dp(prefs.dockPaddingH), 0)
         val arrowWanted = swipeArrowWanted(prefs)
         val arrow = if (arrowWanted) {
-            SwipeArrowDrawable(density, LabelStyler.parseColor(prefs.labelColor, getColor(R.color.onWallpaper)))
+            SwipeArrowDrawable(density, HomeInk.of(this, prefs))
         } else {
             null
         }

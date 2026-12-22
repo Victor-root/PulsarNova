@@ -13,9 +13,9 @@ import kotlin.math.roundToInt
 
 // Tile labels as the reference launcher draws them, measured beside it on two
 // phones: a name that does not fit its line has its letters set closer to fit
-// it, by no more than CLOSEST, and wraps if it still does not fit; a label of two
-// lines keeps SIDE_DP clear on both sides and one of a single line runs the
-// whole width of its tile; what is left over ends in an ellipsis, not a fade.
+// it, by no more than CLOSEST, and wraps if it still does not fit; a label
+// keeps SIDE_DP clear on both sides, but in the drawer, where one of a single
+// line runs the whole width of its tile; what is left over ends in an ellipsis, not a fade.
 // Letters sit on subpixels, so a tightened name is exactly as narrow as asked.
 // A label sits GAP_DP further from its icon. FadingTextView calls fit before
 // it measures.
@@ -47,6 +47,9 @@ object LabelFit {
     // lines (the drawer's and the folders').
     fun uncap(view: TextView) = view.setTag(R.id.tag_label_uncapped, true)
 
+    // One whose single line runs its tile's whole width (the drawer's).
+    fun widen(view: TextView) = view.setTag(R.id.tag_label_wide, true)
+
     // The room the dock keeps for its labels' lines, in dp; 0 with them off.
     fun dockLinesDp(prefs: LauncherPrefs, fontScale: Float): Float {
         if (!prefs.dockLabels) return 0f
@@ -67,7 +70,7 @@ object LabelFit {
         val density = view.resources.displayMetrics.density
         val top = own.top + (GAP_DP * density).roundToInt()
         val (left, right) = when {
-            view.maxLines <= 1 -> 0 to 0
+            view.maxLines <= 1 && view.getTag(R.id.tag_label_wide) == true -> 0 to 0
             view.getTag(R.id.tag_label_uncapped) == true -> own.left to own.right
             else -> (SIDE_DP * density).toInt().let { it to it }
         }

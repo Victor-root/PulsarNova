@@ -22,6 +22,17 @@ object WallpaperStatusIcons {
     // where the announcement carried them (#502), so it stands in for one.
     @Volatile
     var announced: WallpaperColors? = null
+        set(value) {
+            field = value
+            darkText = null
+        }
+
+    // darkIcons as last read, for the labels, which ask on every bind.
+    @Volatile
+    private var darkText: Boolean? = null
+
+    fun darkText(context: Context): Boolean =
+        darkText ?: (darkIcons(context) ?: false).also { darkText = it }
 
     fun darkIcons(context: Context): Boolean? {
         val colors = runCatching {
