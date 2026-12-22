@@ -24,6 +24,7 @@ internal class NovaBackup(
         private const val FLAGS = "novaFlags"
         private const val SCREEN_COUNT = "workspace_screen_count"
         private const val DOCK_COLUMNS = "dock_grid_cols"
+        private const val DOCK_PAGES = "dock_pages_count"
 
         // The layout as that launcher shows it, with its own settings along; a
         // backup of any other launcher leaves the layout as it is.
@@ -67,17 +68,19 @@ internal class NovaBackup(
             }
 
         // It numbers its pages by id: pages past its page count are ids,
-        // and close up in their order. Its dock shows one page of its own
-        // columns; rows left past them are leftovers it never draws. Its
-        // pictures are cut to their icons (NovaIcons), but an app shortcut's,
-        // which carries its app's badge past the icon.
+        // and close up in their order. Its dock shows as many pages as it was
+        // given, one unless told, of its own columns; rows left past them are
+        // leftovers it never draws. Its pictures are cut to their icons
+        // (NovaIcons), but an app shortcut's, which carries its app's badge
+        // past the icon.
         private fun shown(layout: ForeignLayout, prefs: Map<String, String>): ForeignLayout {
             val pageCount = prefs[SCREEN_COUNT]?.toIntOrNull()
             val pages = layout.items.filter { it.place == ForeignPlace.DESKTOP }.map { it.page }
             val literal = layout.literalPages && (pageCount == null || pages.all { it in 0 until pageCount })
             val dockColumns = prefs[DOCK_COLUMNS]?.toIntOrNull()
+            val dockPages = prefs[DOCK_PAGES]?.toIntOrNull() ?: 1
             val hidden = layout.items.filter {
-                it.place == ForeignPlace.DOCK && (it.page > 0 || (dockColumns != null && it.x >= dockColumns))
+                it.place == ForeignPlace.DOCK && (it.page >= dockPages || (dockColumns != null && it.x >= dockColumns))
             }.map { it.id }.toSet()
             return layout.copy(
                 items = layout.items.filterNot { it.id in hidden || it.parentId in hidden }

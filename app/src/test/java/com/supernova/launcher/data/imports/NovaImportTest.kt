@@ -94,8 +94,8 @@ class NovaImportTest {
         "night_mode_bg_color" to "-13619152"
     )
 
-    private fun convert(rows: List<Row>) = LayoutConverter.convert(
-        BackupLayouts.layout(BackupContents(tables = mapOf("favorites" to rows), prefs = prefs))!!,
+    private fun convert(rows: List<Row>, vararg changed: Pair<String, String>) = LayoutConverter.convert(
+        BackupLayouts.layout(BackupContents(tables = mapOf("favorites" to rows), prefs = prefs + changed))!!,
         LauncherPrefs(),
         phone
     )
@@ -118,6 +118,20 @@ class NovaImportTest {
         assertEquals(listOf("c.c"), result.items.filter { it.container == ContainerType.DOCK }.map { it.packageName })
         assertEquals(4, result.prefs.dockCount)
         assertEquals(1, result.prefs.dockPages)
+    }
+
+    @Test
+    fun dockPagesThatLauncherShowsComeOver() {
+        val result = convert(
+            listOf(
+                row(1, 0, -101, "screen" to 0L, "cellX" to 3.0, "intent" to app("c.c/.C")),
+                row(2, 0, -101, "screen" to 1L, "cellX" to 2.0, "intent" to app("e.e/.E")),
+                row(3, 0, -101, "screen" to 2L, "cellX" to 0.0, "intent" to app("f.f/.F"))
+            ),
+            "dock_pages_count" to "2"
+        )
+        assertEquals(mapOf("c.c" to 3, "e.e" to 6), result.items.associate { it.packageName to it.rank })
+        assertEquals(2, result.prefs.dockPages)
     }
 
     @Test
