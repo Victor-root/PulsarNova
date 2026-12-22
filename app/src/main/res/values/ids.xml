@@ -16,6 +16,7 @@
          from layout (WorkspaceCanvas), so a freshly bound child rests at
          zero. -->
     <item name="tag_preview_base" type="id" />
+    <item name="tag_preview_target" type="id" />
     <!-- View tag: the real page a workspace canvas renders, so the drag
          layer can turn "the canvas under the finger" into a page number. -->
     <item name="tag_page" type="id" />

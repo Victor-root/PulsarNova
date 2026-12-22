@@ -1,304 +1,282 @@
 package com.supernova.launcher.widget
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.view.View
-import com.supernova.launcher.data.WorkspaceGeometry
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import com.supernova.launcher.data.WidgetResize
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
+import com.supernova.launcher.ui.screenScale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// Launcher3-style resize frame: an outline over the widget with four handles.
-// Any widget resizes both ways, whatever its provider declares, down to one
-// step. A drag from anywhere along an edge, either side of it, moves that edge,
-// a corner both of its edges, snapping to whole cells. Left/top drags move the
-// anchor cell in lockstep with the span so the opposite edge stays fixed. The
-// activity hands a drag over from dispatchTouchEvent (WidgetController), so
-// nothing else reads it, and the grab band can reach outside this view.
-// The frame sits on whole cells and the widget view it wraps rides along
-// inset: the canvas lays both out from their cells (WidgetParams). Both
-// animate to each new snap rather than jumping, so the commit's rebind lands
-// on a rect that is already there.
+// An outline on a widget's edges with a handle on each. Any widget resizes both
+// ways, whatever its provider declares, down to one step. A drag from anywhere
+// along an edge, either side of it, moves that edge, a corner both of its
+// edges: the outline follows the finger, and the widget takes the next cells
+// once the edge is most of the way there, what is in the way stepping aside.
+// Let go, the outline settles on the widget.
 //
-// The frame stays up through that rebind, for the next drag: the page keeps
-// it, and the activity anchors it to the widget's new view and cells until
-// it is dismissed.
+// It covers the page's canvas and draws in its pixels. The activity hands a
+// drag over from dispatchTouchEvent (WidgetController), so nothing else reads
+// it. It stays up through the rebind a resize brings, for the next drag: the
+// page keeps it, and the activity anchors it to the widget's new view and
+// cells until it is dismissed.
 class WidgetResizeFrame(
     context: Context,
     // The widget it frames; a rebind finds the widget's new view by it.
     val itemId: String,
-    // Re-read on every drag start so consecutive drags see fresh occupancy.
-    // Asked about the frame's own cells: the model can still be catching up
-    // with the last lift.
-    private val roomProvider: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> WorkspaceGeometry.ResizeRoom,
-    // How long each snap step takes; 0 snaps at once.
-    private val snapDurationMs: Long = 0L,
-    // Steps per cell: 2 with subgrid positioning, which resizes in half
-    // cells. cellX, spanX and the rest, and what roomProvider and onCommit
-    // are handed, all count these steps.
-    private val units: Int = 1,
-    private val onCommit: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> Unit
-) : View(context) {
+    // Steps per cell: 2 with subgrid positioning, which resizes in half cells.
+    private val units: Int,
+    private val look: Look,
+    private val host: Host
+) : FrameLayout(context) {
 
-    enum class Press { EDGE, WIDGET, OUTSIDE }
+    class Look(val accent: Int, val onAccent: Int, val glideMs: Long)
+
+    interface Host {
+        // The page makes room for this size, or has none and this is false.
+        fun canTake(canvas: ViewGroup, resize: WidgetResize): Boolean
+        fun commit(resize: WidgetResize)
+
+        // The resize is off: what stepped aside comes back.
+        fun dismiss()
+    }
+
+    enum class Press { FRAME, WIDGET, OUTSIDE }
 
     // Only its width changes: the search bar keeps its height.
     var sidesOnly = false
 
-    var cellX: Int = 0
-        private set
-    var cellY: Int = 0
-        private set
-    var spanX: Int = 1
-        private set
-    var spanY: Int = 1
-        private set
+    // One drag: the edges it moves, where the finger and the widget were at its
+    // start, and the way the last step went.
+    private class Drag(
+        val edges: List<ResizeEdge>,
+        val x: Float,
+        val y: Float,
+        val scale: Float,
+        val steps: ResizeSteps,
+        val outline: RectF
+    ) {
+        var push = 0 to 0
+    }
 
-    // The cells the frame covers right now, for the placement grid's outline
-    // (#377): in whole cells, however the steps are counted.
-    val cellRect: WorkspaceGeometry.CellRect
-        get() = WorkspaceGeometry.CellRect(
-            cellX / units.toFloat(), cellY / units.toFloat(),
-            (cellX + spanX) / units.toFloat(), (cellY + spanY) / units.toFloat()
-        )
-
-    // The widget's host view, resized live under the frame.
+    private var steps = ResizeSteps(0, 0, 1, 1, units)
     private var widgetView: View? = null
+    private var drag: Drag? = null
 
-    private val handleRadius = HANDLE_RADIUS_DP * resources.displayMetrics.density
-    private val grabBand = GRAB_BAND_DP * resources.displayMetrics.density
+    // The button for the widget's own settings, in the frame's bottom right.
+    var settings: View? = null
+        set(value) {
+            field = value
+            value?.let(::addView)
+        }
 
+    // Where the outline is while it is not on the widget: under a drag, and
+    // gliding back after one.
+    private var loose: RectF? = null
+    private var glide: ValueAnimator? = null
+    private var restingAlpha = 1f
+
+    private val density = resources.displayMetrics.density
+    private val handleRadius = HANDLE_RADIUS_DP * density
+    private val screenLocation = IntArray(2)
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2f * resources.displayMetrics.density
-        color = OUTLINE_COLOR
+        strokeWidth = STROKE_DP * density
+        color = look.accent
     }
-    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HANDLE_COLOR }
+    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.accent }
 
-    // The edges the drag in progress moves.
-    private var dragLeft = false
-    private var dragRight = false
-    private var dragTop = false
-    private var dragBottom = false
-    private val dragging get() = dragLeft || dragRight || dragTop || dragBottom
-    private var dragScale = 1f
-    private var dragStartX = 0f
-    private var dragStartY = 0f
-    private var startCellX = 0
-    private var startCellY = 0
-    private var startSpanX = 1
-    private var startSpanY = 1
-    // The canvas's whole-pixel cells, which the finger's travel is counted
-    // in: read at each press, from the canvas's size then.
-    private var cellWidthPx = 1
-    private var cellHeightPx = 1
-    private var room = WorkspaceGeometry.ResizeRoom(0, 0, 0, 0)
-    private var snapAnimator: android.animation.ValueAnimator? = null
-    private val screenLocation = IntArray(2)
+    init {
+        setWillNotDraw(false)
+        clipChildren = false
+    }
 
-    // Puts the frame on the widget's cells, around its host view: when the
-    // frame opens, and after every rebind of its page, which gives the widget
-    // new params from the model (a committed resize does) or a new view. A
-    // drag in progress keeps its own cells - that rebind is catching up with
-    // an earlier lift - and hands them to the new params; its own lift
-    // commits, and the rebind after it anchors the frame again.
+    private val cells get() = widgetView?.layoutParams as? WorkspaceCanvas.WidgetParams
+
+    // The outline on the widget.
+    private val resting get() = cells?.let { steps.onCanvas(it, width, height) } ?: RectF()
+
+    // Puts the frame around the widget's host view: when the frame opens, and
+    // after every rebind of its page, which gives the widget new params from
+    // the model (a committed resize does) or a new view. A drag in progress
+    // keeps its own size - that rebind is catching up with an earlier lift -
+    // and hands it to the new params.
     // False if the view isn't a widget laid out in cells.
     fun anchor(widgetView: View): Boolean {
-        val cells = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams ?: return false
+        val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams ?: return false
         this.widgetView = widgetView
-        if (dragging) {
-            placeWidget()
+        if (drag != null) {
+            steps.putOn(params)
         } else {
-            cellX = (cells.cellX * units).roundToInt()
-            cellY = (cells.cellY * units).roundToInt()
-            spanX = (cells.spanX * units).roundToInt()
-            spanY = (cells.spanY * units).roundToInt()
-            layoutParams = WorkspaceCanvas.WidgetParams(0, 0, 1, 1, cells.cols, cells.rows, 0).apply {
-                this.cellX = this@WidgetResizeFrame.cellX / units.toFloat()
-                this.cellY = this@WidgetResizeFrame.cellY / units.toFloat()
-                this.spanX = this@WidgetResizeFrame.spanX / units.toFloat()
-                this.spanY = this@WidgetResizeFrame.spanY / units.toFloat()
-            }
-            invalidate()
+            steps = ResizeSteps.of(params, units)
         }
+        refresh()
         return true
     }
 
     // What a press at this screen point is on, starting the drag if that is an
     // edge's band. Not shown also covers a frame left on a page the pager has
-    // let go. Measured in the frame's own pixels: edit mode scales the page
+    // let go. Measured in the canvas's own pixels: edit mode scales the page
     // down, and the band stays the same size on screen.
     fun press(rawX: Float, rawY: Float): Press {
         if (!isShown) return Press.OUTSIDE
+        glide?.end()
         getLocationOnScreen(screenLocation)
-        dragScale = screenScale()
-        val x = (rawX - screenLocation[0]) / dragScale
-        val y = (rawY - screenLocation[1]) / dragScale
-        val band = grabBand / dragScale
-        val inBand = within(x, width, band) && within(y, height, band)
-        val edgeX = if (inBand) edgeOf(x, width, band) else 0
-        val edgeY = if (inBand && !sidesOnly) edgeOf(y, height, band) else 0
-        dragLeft = edgeX < 0
-        dragRight = edgeX > 0
-        dragTop = edgeY < 0
-        dragBottom = edgeY > 0
-        if (dragging) beginDrag(rawX, rawY)
+        val scale = screenScale().x
+        val x = (rawX - screenLocation[0]) / scale
+        val y = (rawY - screenLocation[1]) / scale
+        val outline = resting
+        val onButton = settings?.placedBounds()?.grown(BUTTON_REACH_DP * density)?.contains(x, y) == true
+        settings?.isPressed = onButton
+        val edges = outline.edgesAt(x, y, GRAB_BAND_DP * density / scale)
+            .filter { !onButton && (it.sideways || !sidesOnly) }
+        if (edges.isNotEmpty()) {
+            drag = Drag(edges, rawX, rawY, scale, steps, outline)
+            loose = RectF(outline)
+            restingAlpha = 0f
+            refresh()
+        }
         return when {
-            dragging -> Press.EDGE
-            within(x, width, 0f) && within(y, height, 0f) -> Press.WIDGET
+            edges.isNotEmpty() || onButton -> Press.FRAME
+            outline.contains(x, y) -> Press.WIDGET
             else -> Press.OUTSIDE
         }
     }
 
-    private fun beginDrag(rawX: Float, rawY: Float) {
-        val canvas = parent as? View ?: return
-        val cells = layoutParams as? WorkspaceCanvas.WidgetParams ?: return
-        dragStartX = rawX
-        dragStartY = rawY
-        startCellX = cellX
-        startCellY = cellY
-        startSpanX = spanX
-        startSpanY = spanY
-        cellWidthPx = (cellSize(canvas.width, cells.cols) / units).coerceAtLeast(1)
-        cellHeightPx = (cellSize(canvas.height, cells.rows) / units).coerceAtLeast(1)
-        room = roomProvider(cellX, cellY, spanX, spanY)
-    }
-
-    // How much the views above it scale this frame on screen.
-    private fun screenScale(): Float {
-        var scale = 1f
-        var view: View? = this
-        while (view != null) {
-            scale *= view.scaleX
-            view = view.parent as? View
-        }
-        return scale
-    }
-
     fun dragTo(rawX: Float, rawY: Float) {
-        if (dragging) applyDrag((rawX - dragStartX) / dragScale, (rawY - dragStartY) / dragScale)
+        val drag = drag ?: return
+        val params = cells ?: return
+        val dx = (rawX - drag.x) / drag.scale
+        val dy = (rawY - drag.y) / drag.scale
+        val outline = RectF(drag.outline)
+        for (edge in drag.edges) {
+            val travel = if (edge.sideways) dx else dy
+            val count = if (edge.sideways) params.cols else params.rows
+            val cell = cellSize(if (edge.sideways) width else height, count)
+            val limit = if (edge.atEnd) cell * count - params.inset else params.inset
+            outline.stretch(edge, travel, limit.toFloat(), handleRadius * 2)
+            step(drag, edge, travel * units / cell, steps.range(edge, count * units))
+        }
+        loose = outline
+        refresh()
     }
 
-    fun endDrag() {
-        if (!dragging) return
-        dragLeft = false
-        dragRight = false
-        dragTop = false
-        dragBottom = false
-        // Land on the final rect before the model write rebinds the page, so
-        // the rebind changes nothing visible.
-        snapAnimator?.end()
-        onCommit(cellX, cellY, spanX, spanY)
+    // The widget's edge, `travel` steps from where the drag found it: to the
+    // step it is nearest, or as near that as the page can make room for.
+    private fun step(drag: Drag, edge: ResizeEdge, travel: Float, range: IntRange) {
+        val canvas = parent as? ViewGroup ?: return
+        val now = steps.of(edge)
+        val ahead = travel - (now - drag.steps.of(edge))
+        val wanted = if (abs(ahead) > STEP_THRESHOLD) (now + ahead.roundToInt()).coerceIn(range) else now
+        val way = if (wanted > now) 1 else -1
+        val push = if (edge.sideways) way to 0 else 0 to way
+        generateSequence(wanted) { it - way }.takeWhile { it != now }.map { steps.with(edge, it) }
+            .firstOrNull { host.canTake(canvas, it.resize(itemId, push)) }
+            ?.let { taken ->
+                steps = taken
+                drag.push = push
+                cells?.let(taken::putOn)
+                widgetView?.requestLayout()
+            }
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val inset = outlinePaint.strokeWidth
-        canvas.drawRoundRect(
-            inset, inset, width - inset, height - inset,
-            8f * resources.displayMetrics.density, 8f * resources.displayMetrics.density,
-            outlinePaint
-        )
-        canvas.drawCircle(inset, height / 2f, handleRadius, handlePaint)
-        canvas.drawCircle(width - inset, height / 2f, handleRadius, handlePaint)
-        if (sidesOnly) return
-        canvas.drawCircle(width / 2f, inset, handleRadius, handlePaint)
-        canvas.drawCircle(width / 2f, height - inset, handleRadius, handlePaint)
+    // The press is over, by the finger's lift or cut short.
+    fun endPress(lifted: Boolean) {
+        val button = settings
+        if (button?.isPressed == true) {
+            button.isPressed = false
+            if (lifted) button.performClick()
+        }
+        val ended = drag ?: return
+        drag = null
+        settle()
+        host.commit(steps.resize(itemId, ended.push))
     }
 
-    private fun applyDrag(dx: Float, dy: Float) {
-        val cellsX = (dx / cellWidthPx).roundToInt()
-        val cellsY = (dy / cellHeightPx).roundToInt()
-
-        var newCellX = cellX
-        var newSpanX = spanX
-        if (dragRight) {
-            newSpanX = (startSpanX + cellsX).coerceIn(MIN_SPAN, startSpanX + room.right)
-        } else if (dragLeft) {
-            newSpanX = (startSpanX - cellsX).coerceIn(MIN_SPAN, startSpanX + room.left)
-            newCellX = startCellX + (startSpanX - newSpanX)
-        }
-
-        var newCellY = cellY
-        var newSpanY = spanY
-        if (dragBottom) {
-            newSpanY = (startSpanY + cellsY).coerceIn(MIN_SPAN, startSpanY + room.bottom)
-        } else if (dragTop) {
-            newSpanY = (startSpanY - cellsY).coerceIn(MIN_SPAN, startSpanY + room.top)
-            newCellY = startCellY + (startSpanY - newSpanY)
-        }
-
-        if (newSpanX == spanX && newSpanY == spanY && newCellX == cellX && newCellY == cellY) return
-        cellX = newCellX
-        cellY = newCellY
-        spanX = newSpanX
-        spanY = newSpanY
-        snapTo(cellX, cellY, spanX, spanY)
-    }
-
-    // Animates the frame (and the widget under it) from wherever the last
-    // step left them to the new cells, in fractions of a cell mid-slide.
-    private fun snapTo(toCellX: Int, toCellY: Int, toSpanX: Int, toSpanY: Int) {
-        snapAnimator?.cancel()
-        val frameLp = layoutParams as? WorkspaceCanvas.WidgetParams ?: return
-        val fromCellX = frameLp.cellX
-        val fromCellY = frameLp.cellY
-        val fromSpanX = frameLp.spanX
-        val fromSpanY = frameLp.spanY
-        // Exact at both ends, so a finished slide sits on whole steps.
-        fun lerp(from: Float, to: Int, fraction: Float): Float =
-            from * (1f - fraction) + to / units.toFloat() * fraction
-        fun apply(fraction: Float) {
-            frameLp.cellX = lerp(fromCellX, toCellX, fraction)
-            frameLp.cellY = lerp(fromCellY, toCellY, fraction)
-            frameLp.spanX = lerp(fromSpanX, toSpanX, fraction)
-            frameLp.spanY = lerp(fromSpanY, toSpanY, fraction)
-            layoutParams = frameLp
-            placeWidget()
-        }
-        if (snapDurationMs <= 0L) {
-            apply(1f)
-            return
-        }
-        snapAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = snapDurationMs
-            interpolator = android.view.animation.DecelerateInterpolator()
-            addUpdateListener { apply(it.animatedValue as Float) }
+    // The outline back on the widget and its other handles back.
+    private fun settle() {
+        val from = loose ?: return
+        glide = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = look.glideMs
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val t = it.animatedValue as Float
+                val to = resting
+                fun between(a: Float, b: Float) = a + (b - a) * t
+                loose = RectF(
+                    between(from.left, to.left), between(from.top, to.top),
+                    between(from.right, to.right), between(from.bottom, to.bottom)
+                ).takeIf { t < 1f }
+                restingAlpha = t
+                refresh()
+            }
             start()
         }
     }
 
-    // The widget takes the frame's cells, however far a slide has got; the
-    // canvas lays it out inset by the widget padding, so the two meet at
-    // every step.
-    private fun placeWidget() {
-        val frameLp = layoutParams as? WorkspaceCanvas.WidgetParams ?: return
-        val view = widgetView ?: return
-        val lp = view.layoutParams as? WorkspaceCanvas.WidgetParams ?: return
-        lp.cellX = frameLp.cellX
-        lp.cellY = frameLp.cellY
-        lp.spanX = frameLp.spanX
-        lp.spanY = frameLp.spanY
-        view.layoutParams = lp
+    private fun refresh() {
+        val outline = loose ?: resting
+        settings?.let {
+            val margin = BUTTON_MARGIN_DP * density
+            it.translationX = outline.right - margin - it.layoutParams.width
+            it.translationY = outline.bottom - margin - it.layoutParams.height
+        }
+        invalidate()
     }
 
-    companion object {
-        private const val HANDLE_RADIUS_DP = 9.5f
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        refresh()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        glide?.cancel()
+        if (drag != null) host.dismiss()
+        drag = null
+        loose = null
+        restingAlpha = 1f
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val outline = loose ?: resting
+        val corner = CORNER_DP * density
+        canvas.drawRoundRect(outline, corner, corner, outlinePaint)
+        for (edge in ResizeEdge.entries) {
+            if (sidesOnly && !edge.sideways) continue
+            val alpha = if (drag?.edges?.contains(edge) == true) 1f else restingAlpha
+            handlePaint.alpha = (alpha * OPAQUE).roundToInt()
+            val end = if (edge.sideways) outline.right else outline.bottom
+            val start = if (edge.sideways) outline.left else outline.top
+            val at = if (edge.atEnd) end else start
+            canvas.drawCircle(
+                if (edge.sideways) at else outline.centerX(), if (edge.sideways) outline.centerY() else at,
+                handleRadius, handlePaint
+            )
+        }
+    }
+
+    private companion object {
+        const val STROKE_DP = 2f
+        const val CORNER_DP = 8f
+        const val HANDLE_RADIUS_DP = 8f
+
         // How far either side of an edge a press still takes it.
-        private const val GRAB_BAND_DP = 24f
-        // One step: a cell, or half a cell with subgrid positioning.
-        private const val MIN_SPAN = 1
-        private const val OUTLINE_COLOR = 0xCCFFFFFF.toInt()
-        private const val HANDLE_COLOR = 0xFFFFFFFF.toInt()
+        const val GRAB_BAND_DP = 24f
+
+        // How far towards the next step, in steps, before the widget takes it.
+        const val STEP_THRESHOLD = 0.66f
+        const val OPAQUE = 255
+
+        const val BUTTON_MARGIN_DP = 14f
+        const val BUTTON_REACH_DP = 6f
     }
-}
-
-private fun within(position: Float, size: Int, margin: Float) = position >= -margin && position <= size + margin
-
-// Which edge's band a position along one axis is in: -1 the start, 1 the end,
-// 0 neither. On a widget narrower than two bands, the nearer edge.
-private fun edgeOf(position: Float, size: Int, band: Float): Int = when {
-    position < band && position <= size - position -> -1
-    position > size - band -> 1
-    else -> 0
 }

@@ -12,10 +12,9 @@ import com.supernova.launcher.ui.theme.Styles
 
 // The placement grid on a workspace page: cell-corner sparkles under the
 // page's items and the target's outline over them, two views the page's
-// layout carries (view_workspace_page.xml). One of these drives the grid for
-// one kind of gesture and remembers the page it is up on, so it can be taken
-// down again: a live drag (LiveDragController) has one, and a widget resize
-// (WidgetController) another, both showing the same grid (#377).
+// layout carries (view_workspace_page.xml). A live drag (LiveDragController)
+// drives them through this, which remembers the page they are up on so they
+// can be taken down again.
 internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
 
     // The page showing the grid, if any.
@@ -40,8 +39,8 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
         val prefs = currentPrefs()
         if (prefs.gridCols <= 0 || prefs.gridRows <= 0) return
         // The grid views fill the page, so page coordinates are theirs. Edit
-        // mode scales the pager, and a resize can run on a page scaled like
-        // that, so the finger is measured in the page's own pixels.
+        // mode scales the pager, so the finger is measured in the page's own
+        // pixels.
         page.getLocationOnScreen(pageLocation)
         val scale = page.screenScale()
         val hover = GridHover(

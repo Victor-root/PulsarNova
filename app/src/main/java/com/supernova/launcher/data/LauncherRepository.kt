@@ -558,42 +558,14 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    // Provider/grid constraint validation happens in the UI layer (WidgetSizing);
-    // the repository enforces only occupancy and the >=1 floor. The anchor cell
-    // moves along with the span when resizing from the top or left edge.
     // False when the resize was refused (nothing saved), so the caller can
     // put the widget and its frame back.
-    // rect is in cells, on half cells with the subgrid on.
-    suspend fun resizeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean {
+    suspend fun resizeWidget(resize: WidgetResize, cols: Int, rows: Int): Boolean {
         var saved = false
         mutateFitted(cols, rows) { current ->
-            val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
-                ?: return@mutateFitted current
-            val width = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
-            val height = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
-            val left = rect.left.coerceIn(0f, cols - width)
-            val top = rect.top.coerceIn(0f, rows - height)
-            val area = WorkspaceGeometry.CellRect(left, top, left + width, top + height)
-            // Items already under the widget were let in there (widget
-            // overlap, overlap when placing); like the frame's room check,
-            // the resize only has to keep clear of the rest. Counted, they
-            // refused every resize, shrinking included.
-            val underneath = WorkspaceGeometry.idsOverlapping(
-                current, widget.page, WorkspaceGeometry.itemRect(widget, cols, rows), cols, rows
-            )
-            if (!WorkspaceGeometry.isAreaFree(
-                    current, widget.page, area, cols, rows, underneath + widget.id,
-                    ignoreItems = WorkspaceGeometry.allowWidgetOverlap
-                )
-            ) {
-                return@mutateFitted current
-            }
-            saved = true
-            current.copy(
-                items = current.items.map {
-                    if (it.id == itemId) WorkspaceGeometry.widgetOn(it, area) else it
-                }
-            )
+            val resized = resize.applied(current, cols, rows)
+            saved = resized != null
+            resized ?: current
         }
         return saved
     }
@@ -1772,8 +1744,6 @@ class LauncherRepository(private val context: Context) {
 
         private const val AUTO_BACKUP_KEEP = 5
         private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
-        // The narrowest a widget resizes to: half a cell, on the subgrid.
-        private const val MIN_WIDGET_SPAN = 0.5f
         // Shared with the surfaces that offer an add-page control. The
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.

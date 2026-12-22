@@ -33,11 +33,11 @@ internal class DragPicture(
     val width: Int,
     val height: Int,
     val source: Rect?,
-    val scale: Float = 1f
+    val scale: Float
 ) {
 
-    constructor(bitmap: Bitmap, source: Rect?) :
-        this(OutsetPicture(bitmap, 0), bitmap.width, bitmap.height, source)
+    constructor(bitmap: Bitmap, source: Rect?, scale: Float) :
+        this(OutsetPicture(bitmap, 0), bitmap.width, bitmap.height, source, scale)
 
     // The same, lifted from somewhere else.
     fun over(source: Rect) = DragPicture(drawable, width, height, source, scale)
@@ -175,6 +175,11 @@ class DragLayer @JvmOverloads constructor(
         val left = origin[0] + view.x + view.pivotX * (1f - scale)
         val top = origin[1] + view.y + view.pivotY * (1f - scale)
         return RectF(left, top, left + pictureWidth * scale, top + pictureHeight * scale)
+    }
+
+    // The same at the size it will land: what a widget's cells are read from.
+    fun landingRect(): RectF? = visualRect()?.apply {
+        inset((width() - pictureWidth) / 2f, (height() - pictureHeight) / 2f)
     }
 
     // Flies the picture to `target` (screen coordinates), then removes it. It

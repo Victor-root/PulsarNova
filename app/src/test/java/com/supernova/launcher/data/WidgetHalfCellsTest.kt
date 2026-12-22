@@ -34,17 +34,6 @@ class WidgetHalfCellsTest {
     }
 
     @Test
-    fun resizeRoomCountsHalfSteps() {
-        // A 2x2 widget at (0,0) on a 4x4 grid, an icon in the cell at (3,0).
-        val icon = LauncherItem(id = "i", itemType = ItemType.APP, cellX = 3, cellY = 0)
-        val model = LauncherModel(items = listOf(widget(), icon), pageCount = 1)
-        val room = WorkspaceGeometry.resizeRoom(
-            model, 0, "w", WorkspaceGeometry.CellRect(0f, 0f, 2f, 2f), 0.5f, 4, 4
-        )
-        assertEquals(WorkspaceGeometry.ResizeRoom(left = 0, top = 0, right = 2, bottom = 4), room)
-    }
-
-    @Test
     fun aRelocatedHalfCellWidgetLandsOnWholeCells() {
         val rect = WorkspaceGeometry.CellRect(0.5f, 0f, 3f, 2f)
         val moved = WorkspaceGeometry.displaced(rect, WorkspaceGeometry.ReorderMove("w", 1, 1, snapToCell = true))

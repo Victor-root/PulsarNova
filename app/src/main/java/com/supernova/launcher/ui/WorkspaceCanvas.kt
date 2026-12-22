@@ -80,8 +80,8 @@ internal fun largeIconBoxPx(span: Int, cellW: Int, cellH: Int, boxPx: Int, padPx
 // more room than its cell shrinks into it (IconFit), as the cell's size is
 // only known here: a cold start binds the page before the canvas has one.
 // Widgets carry their cells
-// (WidgetParams), which become their margins and size at every measure, and
-// so does the resize frame around one, with no inset.
+// (WidgetParams), which become their margins and size at every measure.
+// The resize frame around one covers the canvas and draws where that puts it.
 //
 // Laid out, not moved with x/y, so translation is left to the reorder
 // preview: a relayout in the middle of a preview doesn't snap a shifted item
@@ -158,10 +158,9 @@ class WorkspaceCanvas @JvmOverloads constructor(
     }
 
     // `spanX` x `spanY` cells of the `cols` x `rows` grid from (`cellX`,
-    // `cellY`), inset on every side. Floats so the resize frame can slide
-    // itself and the widget between two snaps; a bound widget sits on whole
-    // cells. LEFT, not START: cells count from the left in either layout
-    // direction, as drops do.
+    // `cellY`), inset on every side. Floats for the half cells of the subgrid.
+    // LEFT, not START: cells count from the left in either layout direction,
+    // as drops do.
     class WidgetParams(
         cellX: Int,
         cellY: Int,

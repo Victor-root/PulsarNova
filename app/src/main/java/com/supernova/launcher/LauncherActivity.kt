@@ -341,7 +341,11 @@ open class LauncherActivity :
                 itemId: String,
                 rect: com.supernova.launcher.data.WorkspaceGeometry.CellRect,
                 done: (Boolean) -> Unit
-            ) = viewModel.resizeWidget(itemId, rect, onRefused = { done(false) }, onSaved = { done(true) })
+            ) = viewModel.resizeWidget(
+                com.supernova.launcher.data.WidgetResize(itemId, rect),
+                onRefused = { done(false) },
+                onSaved = { done(true) }
+            )
 
             override fun announce(message: Int) = binding.root.announceForAccessibility(getString(message))
         }
@@ -3221,7 +3225,7 @@ open class LauncherActivity :
         // The widget's own settings screen, for widgets that offer it
         // after they are placed.
         if (widgets.isReconfigurable(item)) {
-            menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
+            menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_settings) {
                 widgets.openWidgetSettings(item)
             }
         }

@@ -2,12 +2,10 @@ package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
-import android.graphics.PointF
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.PathInterpolator
 import android.widget.Toast
 import androidx.core.view.children
 import com.supernova.launcher.R
@@ -54,12 +52,7 @@ class WorkspaceDrops(
     private var pendingReorder: Runnable? = null
     private var reorderHoverKey: ReorderHoverKey? = null
     private var reorderCanvas: ViewGroup? = null
-    private var reorderCellW = 1
-    private var reorderCellH = 1
-
-    // Material fast-out-slow-in: preview slides accelerate away and settle
-    // gently instead of moving linearly.
-    private val reorderInterpolator = PathInterpolator(EASE_OUT_X, 0f, EASE_IN_X, 1f)
+    private val preview = ReorderPreview { viewModel.state.value.prefs }
 
     private data class ReorderHoverKey(
         val canvas: ViewGroup,
@@ -387,7 +380,7 @@ class WorkspaceDrops(
             holdStill(canvas)
         } else {
             lastFree = target
-            makeRoom(ReorderHoverKey(canvas, page, target.left, target.top), target, exclude, cellWidth, cellHeight)
+            makeRoom(ReorderHoverKey(canvas, page, target.left, target.top), target, exclude)
         }
         return LiveDragController.Hover(lastFree, join?.findViewById(R.id.icon))
     }
@@ -397,31 +390,27 @@ class WorkspaceDrops(
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
         reorderHoverKey = null
-        previewReorder(emptyMap())
+        preview.show(canvas, emptyList())
         reorderCanvas = canvas
     }
 
     private fun makeRoom(
         key: ReorderHoverKey,
         target: WorkspaceGeometry.CellRect,
-        exclude: Set<String>,
-        cellWidth: Int,
-        cellHeight: Int
+        exclude: Set<String>
     ) {
         if (key == reorderHoverKey) return
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
-        if (reorderCanvas !== key.canvas) previewReorder(emptyMap())
+        if (reorderCanvas !== key.canvas) preview.clear(animate = true)
         reorderHoverKey = key
         reorderCanvas = key.canvas
-        reorderCellW = cellWidth
-        reorderCellH = cellHeight
         val run = Runnable {
             val prefs = viewModel.state.value.prefs
             val moves = WorkspaceGeometry.solveReorder(
                 viewModel.state.value.model, key.page, target, prefs.gridCols, prefs.gridRows, exclude
             )
-            previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
+            preview.show(key.canvas, moves.orEmpty())
         }
         pendingReorder = run
         reorderHandler.postDelayed(run, REORDER_HOVER_DELAY_MS)
@@ -433,57 +422,17 @@ class WorkspaceDrops(
         reorderHoverKey = null
         joining = null
         lastFree = null
-        previewReorder(emptyMap(), animate)
+        preview.clear(animate)
         reorderCanvas = null
-    }
-
-    // Shifts the hovered page's children by cell deltas (empty map reverts).
-    // Only the translation moves; the model stays untouched until the drop.
-    // Deltas are applied RELATIVE to each child's resting translation, the
-    // base captured the first time the preview moves it. The canvas lays
-    // icons out on their point and widgets on their cells, so that rest is
-    // zero after a bind - but the base, not zero, is what a revert returns to.
-    private fun previewReorder(offsets: Map<String, Pair<Int, Int>>, animate: Boolean = true) {
-        val canvas = reorderCanvas ?: return
-        val useAnim = animate && Animations.enabled(viewModel.state.value.prefs)
-        for (i in 0 until canvas.childCount) {
-            val child = canvas.getChildAt(i)
-            val id = child.getTag(R.id.tag_item_id) as? String ?: continue
-            val delta = offsets[id]
-            val storedBase = child.getTag(R.id.tag_preview_base) as? PointF
-            // Never touched by the preview and not shifting now: leave it
-            // alone rather than trusting translation zero to be its home.
-            if (delta == null && storedBase == null) continue
-            val base = storedBase
-                ?: PointF(child.translationX, child.translationY).also { child.setTag(R.id.tag_preview_base, it) }
-            val tx = base.x + (delta?.first ?: 0) * reorderCellW.toFloat()
-            val ty = base.y + (delta?.second ?: 0) * reorderCellH.toFloat()
-            if (child.translationX == tx && child.translationY == ty) continue
-            if (useAnim) {
-                child.animate().translationX(tx).translationY(ty)
-                    .setDuration(Animations.duration(viewModel.state.value.prefs, REORDER_ANIM_MS))
-                    .setInterpolator(reorderInterpolator)
-                    .start()
-            } else {
-                child.animate().cancel()
-                child.translationX = tx
-                child.translationY = ty
-            }
-        }
     }
 
     private companion object {
         // Reorder: how long a drag must hover one spot before items move
-        // aside, and how fast they slide.
+        // aside.
         const val REORDER_HOVER_DELAY_MS = 250L
-        const val REORDER_ANIM_MS = 180L
 
         // An icon's point is its centre, half a cell in from its cell's edge.
         const val HALF_CELL = 0.5f
-
-        // Material fast-out-slow-in, as control points.
-        const val EASE_OUT_X = 0.4f
-        const val EASE_IN_X = 0.2f
 
         // What an icon dropped on its middle joins, or makes a folder with.
         val FOLDER_TARGETS = setOf(ItemType.APP, ItemType.SHORTCUT, ItemType.FOLDER)

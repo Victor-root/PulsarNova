@@ -709,9 +709,9 @@ class LiveDragController(
         pendingDragStartY = Float.NaN
         pendingDragPointerId = -1
         dropHeld()
-        if (touching && !isWidgetPayload(payload)) {
+        if (touching) {
             PressScale.release(anchor)
-            held = dragIconView(anchor)?.let(::HeldLift)
+            held = (if (isWidgetPayload(payload)) anchor else dragIconView(anchor))?.let(::HeldLift)
         }
     }
 
@@ -919,7 +919,9 @@ class LiveDragController(
                     // corner radius is cut into the picture by hand.
                     val radius = context.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat()
                     runLogged("draw drag picture") {
-                        DragPicture(roundedCorners(anchor.drawToBitmap(), radius), anchor.screenRect())
+                        DragPicture(
+                            roundedCorners(anchor.drawToBitmap(), radius), anchor.screenRect(), liftScale(anchor.width)
+                        )
                     }
                         .getOrNull()
                 } else {
@@ -953,7 +955,7 @@ class LiveDragController(
                 val fit = minOf(boxW.toFloat() / iw, boxH.toFloat() / ih)
                 val w = (iw * fit).toInt().coerceAtLeast(1)
                 val h = (ih * fit).toInt().coerceAtLeast(1)
-                DragPicture(d.toBitmap(w, h), null)
+                DragPicture(d.toBitmap(w, h), null, liftScale(w))
             }
         }
     }
@@ -1289,7 +1291,7 @@ class LiveDragController(
     // In the canvas's own pixels, whatever it is scaled by on screen - the
     // edit-mode zoom is still easing back as a drag starts.
     private fun dropPointOnCanvas(canvas: View, payload: DragPayload): PointF? {
-        val visual = dragLayer.visualRect() ?: return null
+        val visual = dragLayer.landingRect() ?: return null
         val slide = pageSlideX(canvas)
         canvas.getLocationOnScreen(hitLocation)
         hitLocation[0] -= slide

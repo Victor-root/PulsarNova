@@ -1030,14 +1030,13 @@ class LauncherViewModel(
     fun setWidgetId(itemId: String, appWidgetId: Int) = persist { repository.setWidgetId(itemId, appWidgetId) }
 
     fun resizeWidget(
-        itemId: String,
-        rect: WorkspaceGeometry.CellRect,
+        resize: com.supernova.launcher.data.WidgetResize,
         onRefused: () -> Unit = {},
         onSaved: () -> Unit = {}
     ) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            if (repository.resizeWidget(itemId, rect, prefs.gridCols, prefs.gridRows)) onSaved() else onRefused()
+            if (repository.resizeWidget(resize, prefs.gridCols, prefs.gridRows)) onSaved() else onRefused()
         }
     }
 

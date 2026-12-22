@@ -121,8 +121,38 @@ class WorkspaceReorderTest {
         val m = model(widget("w", 0, 0, 2, 2), icon("a", 2, 0))
         val moves = solve(m, cellX = 0, cellY = 0)!!
         assertTrue(moves.any { it.itemId == "w" })
-        val room = WorkspaceGeometry.resizeRoom(m, 0, "w", WorkspaceGeometry.cellRect(0, 0, 2, 2), 1f, 5, 5)
-        assertEquals(3, room.right)
+        assertEquals(emptyList<ReorderMove>(), widen(m, to = 3))
+    }
+
+    // "w" at the page's top left, its right edge taken to column `to`.
+    private fun widen(model: LauncherModel, to: Int, rows: Int = 5) =
+        WidgetResize("w", WorkspaceGeometry.cellRect(0, 0, to, 2), push = 1 to 0).moves(model, 5, rows)
+
+    @Test
+    fun aResizePushesTheWayItGoes() {
+        // Low in the way, so a drop there would push it down.
+        assertEquals(listOf(ReorderMove("a", 1, 0)), widen(model(widget("w", 0, 0, 2, 2), icon("a", 2, 1)), to = 3))
+    }
+
+    @Test
+    fun aResizeGoesAroundWhatCannotMoveOn() {
+        val m = model(widget("w", 0, 0, 2, 2), icon("a", 4, 1))
+        assertEquals(listOf(ReorderMove("a", 0, 1)), widen(m, to = 5))
+        assertNull(widen(m, to = 5, rows = 2))
+    }
+
+    @Test
+    fun aResizeLeavesWhatWasUnderTheWidget() {
+        val m = model(widget("w", 0, 0, 2, 2), icon("a", 1, 1))
+        assertEquals(emptyList<ReorderMove>(), widen(m, to = 3))
+    }
+
+    @Test
+    fun aResizeIsSavedWithWhatSteppedAside() {
+        val m = model(widget("w", 0, 0, 2, 2), icon("a", 2, 0))
+        val resized = WidgetResize("w", WorkspaceGeometry.cellRect(0, 0, 3, 2), 1 to 0).applied(m, 5, 5)!!
+        assertEquals(3, resized.items.first { it.id == "w" }.spanX)
+        assertEquals(3, resized.items.first { it.id == "a" }.cellX)
     }
 
     // A widget resized over an icon: both can still be pushed together.

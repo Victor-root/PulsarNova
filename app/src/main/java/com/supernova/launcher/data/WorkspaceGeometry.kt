@@ -282,8 +282,6 @@ object WorkspaceGeometry {
         return if (toFront) rest + item else listOf(item) + rest
     }
 
-    data class ResizeRoom(val left: Int, val top: Int, val right: Int, val bottom: Int)
-
     // A widget on `rect` (in cells): whole cells where every edge is on one,
     // half cells (halfCells) where any edge falls between two.
     fun widgetOn(item: LauncherItem, rect: CellRect): LauncherItem {
@@ -293,39 +291,6 @@ object WorkspaceGeometry {
         val cells = if (half) units else units.map { it / 2 }
         val (x, y, w) = cells
         return item.copy(cellX = x, cellY = y, spanX = max(1, w), spanY = max(1, cells.last()), halfCells = half)
-    }
-
-    // How many free steps of `step` cells (a half with the subgrid on) lie
-    // beyond each edge of `rect` before another item or
-    // the grid edge.
-    fun resizeRoom(
-        model: LauncherModel,
-        page: Int,
-        itemId: String,
-        rect: CellRect,
-        step: Float,
-        cols: Int,
-        rows: Int
-    ): ResizeRoom {
-        val exclude = setOf(itemId)
-        fun free(area: CellRect) =
-            isAreaFree(model, page, area, cols, rows, exclude, ignoreItems = allowWidgetOverlap)
-        fun count(next: (Int) -> CellRect): Int {
-            var n = 0
-            while (free(next(n))) n++
-            return n
-        }
-        // isAreaFree already refuses an area past the grid edge.
-        return ResizeRoom(
-            left = count { n -> CellRect(rect.left - (n + 1) * step, rect.top, rect.left - n * step, rect.bottom) },
-            top = count { n -> CellRect(rect.left, rect.top - (n + 1) * step, rect.right, rect.top - n * step) },
-            right = count { n ->
-                CellRect(rect.right + n * step, rect.top, rect.right + (n + 1) * step, rect.bottom)
-            },
-            bottom = count { n ->
-                CellRect(rect.left, rect.bottom + n * step, rect.right, rect.bottom + (n + 1) * step)
-            }
-        )
     }
 
     // The whole cells an item's rect needs: a widget on half cells rounds up.
@@ -372,7 +337,8 @@ object WorkspaceGeometry {
     // moves that clear the area (empty when it is already free), or null when
     // no arrangement exists. Overlapped items are pushed away from the target in
     // cascading whole-cell steps - the push direction that most agrees with
-    // where the blockers already sit is tried first - and blockers that cannot
+    // where the blockers already sit is tried first, or `push` and its opposite
+    // for a resize, which goes that way - and blockers that cannot
     // be pushed are relocated to their nearest free cells instead.
     fun solveReorder(
         model: LauncherModel,
@@ -380,16 +346,13 @@ object WorkspaceGeometry {
         target: CellRect,
         cols: Int,
         rows: Int,
-        excludeIds: Set<String>
+        excludeIds: Set<String>,
+        push: Pair<Int, Int>? = null
     ): List<ReorderMove>? {
-        if (target.left < -EPSILON || target.top < -EPSILON ||
-            target.right > cols + EPSILON || target.bottom > rows + EPSILON
-        ) {
-            return null
-        }
+        if (!inBounds(target, cols, rows)) return null
         // Overlap-when-placing: the drop lands over whatever is there, so
         // nothing needs to move.
-        if (allowPlacementOverlap) return emptyList()
+        if (allowPlacementOverlap && push == null) return emptyList()
         val statics = fitted(model, cols, rows).items.filter {
             it.container == ContainerType.WORKSPACE && it.page == page &&
                 it.id !in excludeIds
@@ -398,10 +361,10 @@ object WorkspaceGeometry {
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }
         if (blockers.isEmpty()) return emptyList()
 
-        for (dir in pushDirections(target, blockers, rects)) {
-            attemptPush(statics, blockers, rects, target, dir, cols, rows)?.let { return it }
-        }
-        return relocateBlockers(statics, blockers, rects, target, cols, rows)
+        val pushed = push?.let { listOf(it, -it.first to -it.second) }.orEmpty()
+        return (pushed + pushDirections(target, blockers, rects)).distinct().firstNotNullOfOrNull { dir ->
+            attemptPush(statics, blockers, rects, target, dir, cols, rows)
+        } ?: relocateBlockers(statics, blockers, rects, target, cols, rows)
     }
 
     // The four cardinal directions, best-aligned with the blockers first: a

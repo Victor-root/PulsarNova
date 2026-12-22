@@ -544,6 +544,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                 child.scaleY = 1f
                 child.setTag(R.id.tag_item_id, item.id)
                 child.setTag(R.id.tag_preview_base, null)
+                child.setTag(R.id.tag_preview_target, null)
 
                 when (item.itemType) {
                     ItemType.WIDGET -> {

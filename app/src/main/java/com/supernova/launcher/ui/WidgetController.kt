@@ -33,14 +33,17 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isSearchBar
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.runLogged
-import com.supernova.launcher.widget.SupernovaWidgetHost
-import com.supernova.launcher.widget.SupernovaWidgetHostView
+import com.supernova.launcher.ui.theme.PaletteRole
+import com.supernova.launcher.ui.theme.PaletteTone
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.widget.SupernovaWidgetHost
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.SearchBarWidget
 import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetHostRestore
 import com.supernova.launcher.widget.WidgetResizeFrame
+import com.supernova.launcher.widget.resizeSettingsButton
 import com.supernova.launcher.widget.WidgetSizing
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -218,12 +221,8 @@ class WidgetController(
     // sweep already reading the old layout would delete them.
     private val reboundIds = HashSet<Int>()
 
-    // From a press on that frame's edge to its lift. See trackResizeDrag.
+    // From a press on that frame's edge or button to its lift. See trackResizeDrag.
     private var resizeDragActive = false
-    // The placement grid while a handle is dragged (#377): the same cell
-    // sparkles and target outline a live drag shows, on the framed widget's
-    // page, with the outline on the cells the resize has snapped to.
-    private val resizeGrid = DragGridOverlay { viewModel.state.value.prefs }
     // A press on the framed widget, until it moves or lifts.
     private var pressOnFramedWidget = false
     private var pressStartX = 0f
@@ -329,8 +328,8 @@ class WidgetController(
     }
 
     // The resize frame's share of a touch, ahead of the swipe trackers. A press
-    // on an edge's band starts the frame's drag, which is the frame's alone, as
-    // a live drag is the drag layer's: true for its whole stream. A press
+    // on an edge's band or on the frame's button is the frame's alone, as a live
+    // drag is the drag layer's: true for its whole stream. A press
     // anywhere else takes the frame down and goes on as it would have, except
     // on the widget itself, where a tap keeps it up and a move does not. In
     // edit mode that press keeps it up too (keepOnPress): a tap would otherwise
@@ -343,12 +342,10 @@ class WidgetController(
                 resizeDragActive = false
                 pressOnFramedWidget = false
                 if (frame != null && !host.feedOpen) onFramePress(frame, ev, keepOnPress)
-                if (resizeDragActive && frame != null) showResizeGrid(frame, ev)
             }
             MotionEvent.ACTION_MOVE ->
                 if (resizeDragActive) {
                     frame?.dragTo(ev.rawX, ev.rawY)
-                    frame?.let { showResizeGrid(it, ev) }
                 } else if (pressOnFramedWidget && hypot(ev.rawX - pressStartX, ev.rawY - pressStartY) > touchSlop) {
                     pressOnFramedWidget = false
                     dismissResizeFrame()
@@ -357,8 +354,7 @@ class WidgetController(
                 pressOnFramedWidget = false
                 val ended = resizeDragActive
                 resizeDragActive = false
-                resizeGrid.hide(animate = true)
-                if (ended) frame?.endDrag()
+                if (ended) frame?.endPress(lifted = ev.actionMasked == MotionEvent.ACTION_UP)
                 return ended
             }
         }
@@ -367,7 +363,7 @@ class WidgetController(
 
     private fun onFramePress(frame: WidgetResizeFrame, ev: MotionEvent, keepOnPress: Boolean) {
         when (frame.press(ev.rawX, ev.rawY)) {
-            WidgetResizeFrame.Press.EDGE -> resizeDragActive = true
+            WidgetResizeFrame.Press.FRAME -> resizeDragActive = true
             WidgetResizeFrame.Press.WIDGET -> {
                 pressOnFramedWidget = true
                 pressStartX = ev.rawX
@@ -375,14 +371,6 @@ class WidgetController(
             }
             WidgetResizeFrame.Press.OUTSIDE -> if (!keepOnPress) dismissResizeFrame()
         }
-    }
-
-    // The grid on the page under the framed widget, around its canvas's
-    // cells: the sparkles brightest at the finger, the outline on the cells
-    // the frame has snapped to.
-    private fun showResizeGrid(frame: WidgetResizeFrame, ev: MotionEvent) {
-        val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
-        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY)
     }
 
     // True while the widget under the finger is handling this gesture itself.
@@ -594,43 +582,28 @@ class WidgetController(
     // press takes it down.
     fun showResizeFrame(item: LauncherItem, widgetView: View) {
         dismissResizeFrame()
-        // Subgrid positioning resizes in half cells; the frame counts in
-        // those steps.
-        val units = if (viewModel.state.value.prefs.subgrid) 2 else 1
-        fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
-            cellX / units.toFloat(), cellY / units.toFloat(),
-            (cellX + spanX) / units.toFloat(), (cellY + spanY) / units.toFloat()
+        val prefs = viewModel.state.value.prefs
+        val look = WidgetResizeFrame.Look(
+            accent = Styles.toned(activity, prefs, RESIZE_ACCENT),
+            onAccent = Styles.toned(activity, prefs, RESIZE_ON_ACCENT),
+            glideMs = Animations.duration(prefs, RESIZE_GLIDE_MS)
         )
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,
-            // Growth stops at the first neighbouring item, not just the grid edge.
-            roomProvider = { cellX, cellY, spanX, spanY ->
-                val state = viewModel.state.value
-                WorkspaceGeometry.resizeRoom(
-                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), 1f / units,
-                    state.prefs.gridCols, state.prefs.gridRows
-                )
-            },
-            snapDurationMs = Animations.duration(viewModel.state.value.prefs, RESIZE_SNAP_MS),
-            units = units,
-            onCommit = { cellX, cellY, spanX, spanY ->
-                val state = viewModel.state.value
-                val current = state.model.items.firstOrNull { it.id == item.id }
-                val resized = rect(cellX, cellY, spanX, spanY)
-                if (current != null &&
-                    resized != WorkspaceGeometry.itemRect(current, state.prefs.gridCols, state.prefs.gridRows)
-                ) {
-                    viewModel.resizeWidget(item.id, resized, onRefused = {
-                        // Nothing was saved, so no rebind is coming: the page
-                        // is rebuilt to put the widget, and the frame with it
-                        // (onPageBound), back at the size it has.
-                        host.workspaceAdapter.invalidatePagesWith { it.id == item.id }
-                    })
-                }
-            }
+            // Subgrid positioning resizes in half cells.
+            units = if (prefs.subgrid) 2 else 1,
+            look = look,
+            // Nothing saved, so no rebind is coming: the page is rebuilt to put
+            // the widget, and the frame with it (onPageBound), back at its size.
+            host = WidgetResizing(viewModel) { host.workspaceAdapter.invalidatePagesWith { it.id == item.id } }
         )
         frame.sidesOnly = item.isSearchBar
+        if (isReconfigurable(item)) {
+            frame.settings = resizeSettingsButton(activity, look, activity.getString(R.string.widget_settings)) {
+                openWidgetSettings(item)
+            }
+        }
         if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
     }
 
@@ -667,7 +640,6 @@ class WidgetController(
     fun dismissResizeFrame(): Boolean {
         val frame = activeResizeFrame ?: return false
         activeResizeFrame = null
-        resizeGrid.hide(animate = true)
         (frame.parent as? ViewGroup)?.removeView(frame)
         return true
     }
@@ -1104,7 +1076,9 @@ class WidgetController(
         private const val QUICK_SETUP_CANCEL_MS = 1500L
         private const val MS_PER_S = 1000
         // Widget resize: each snap to a new cell edge eases there.
-        private const val RESIZE_SNAP_MS = 120L
+        private const val RESIZE_GLIDE_MS = 150L
+        private val RESIZE_ACCENT = PaletteTone(PaletteRole.PRIMARY, tone = 60)
+        private val RESIZE_ON_ACCENT = PaletteTone(PaletteRole.PRIMARY, tone = 10)
         // The dim behind the padding dialog, which previews on the home screen.
         private const val PREVIEW_DIALOG_DIM = 0.15f
 
