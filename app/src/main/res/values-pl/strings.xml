@@ -725,7 +725,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Promień zaokrąglenia widżetów</string>
     <string name="show_scrims">Pokazuj cień</string>
-    <string name="show_scrims_summary">Delikatny cień za paskiem stanu i dockiem</string>
+    <string name="show_scrims_summary">Delikatny cień za paskiem stanu</string>
     <string name="wallpaper_zoom">Efekt powiększenia tapety</string>
     <string name="auto_add_apps">Dodawaj nowe aplikacje do ekranu głównego</string>
     <string name="label_font">Czcionka etykiety</string>

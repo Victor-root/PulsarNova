@@ -674,7 +674,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">微件圆角半径</string>
     <string name="show_scrims">显示阴影</string>
-    <string name="show_scrims_summary">在状态栏和 Dock 栏后方显示柔和的阴影</string>
+    <string name="show_scrims_summary">在状态栏后方显示柔和的阴影</string>
     <string name="wallpaper_zoom">壁纸缩放效果</string>
     <string name="auto_add_apps">将新应用添加到主屏幕</string>
     <string name="label_font">名称字体</string>

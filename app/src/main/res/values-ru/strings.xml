@@ -725,7 +725,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Радиус углов виджетов</string>
     <string name="show_scrims">Показывать тень</string>
-    <string name="show_scrims_summary">Мягкое затемнение за строкой состояния и док-панелью</string>
+    <string name="show_scrims_summary">Мягкое затемнение за строкой состояния</string>
     <string name="wallpaper_zoom">Эффект масштаба обоев</string>
     <string name="auto_add_apps">Добавлять новые приложения на главный экран</string>
     <string name="label_font">Шрифт подписей</string>

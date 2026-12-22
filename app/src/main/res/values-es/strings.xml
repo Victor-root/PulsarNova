@@ -708,7 +708,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Radio de las esquinas de los widgets</string>
     <string name="show_scrims">Mostrar sombra</string>
-    <string name="show_scrims_summary">Un sombreado suave detrás de la barra de estado y del dock</string>
+    <string name="show_scrims_summary">Un sombreado suave detrás de la barra de estado</string>
     <string name="wallpaper_zoom">Efecto de zoom del fondo de pantalla</string>
     <string name="auto_add_apps">Añadir las apps nuevas a la pantalla de inicio</string>
     <string name="label_font">Fuente de las etiquetas</string>

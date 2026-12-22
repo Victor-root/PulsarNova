@@ -691,7 +691,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Eckenradius der Widgets</string>
     <string name="show_scrims">Schatten anzeigen</string>
-    <string name="show_scrims_summary">Dunkelt den Bereich hinter der Statusleiste und dem Dock leicht ab</string>
+    <string name="show_scrims_summary">Dunkelt den Bereich hinter der Statusleiste leicht ab</string>
     <string name="wallpaper_zoom">Zoomeffekt des Hintergrundbilds</string>
     <string name="auto_add_apps">Neue Apps zum Startbildschirm hinzufügen</string>
     <string name="label_font">Schrift der Beschriftung</string>

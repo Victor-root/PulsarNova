@@ -141,6 +141,7 @@ import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.SearchController
+import com.supernova.launcher.ui.TopShade
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
@@ -1718,6 +1719,7 @@ open class LauncherActivity :
         // A drawer field that is hidden, or hands its taps to the search
         // window, would leave a plain drawer with nothing to type in: the
         // bar opens the search window then too (#520).
+        binding.topShade.background = TopShade.drawable()
         wireSearchBar(binding.desktopSearchBar)
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
     }
@@ -2553,8 +2555,6 @@ open class LauncherActivity :
     // dock, workspace, indicator and desktop bar take theirs inside
     // applyDockChrome, which already owns every margin on those views.
     private fun applyWindowInsets() {
-        binding.scrimTop.updateLayoutParams { height = dp(96) + systemInsets.top }
-        binding.scrimBottom.updateLayoutParams { height = dp(96) + systemInsets.bottom }
         binding.statusBarBand.updateLayoutParams { height = systemInsets.top }
         binding.navBarBand.updateLayoutParams { height = systemInsets.bottom }
         if (::drawer.isInitialized) drawer.setSystemInsets(systemInsets)
@@ -2586,8 +2586,7 @@ open class LauncherActivity :
         binding.dockBar.visibility =
             if (prefs.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
         syncDockParts(prefs)
-        binding.scrimTop.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
-        binding.scrimBottom.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
+        binding.topShade.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
         // Desktop search bar placement. DOCK_ABOVE/DOCK_BELOW only exist
         // relative to a visible dock; PERSISTENT degrades to the bare bottom
         // when the dock is off. TOP is pinned under the status bar whatever

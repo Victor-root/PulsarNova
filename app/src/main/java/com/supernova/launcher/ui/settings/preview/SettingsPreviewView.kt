@@ -35,6 +35,7 @@ import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.SearchBarView
+import com.supernova.launcher.ui.TopShade
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.settings.SurfaceOpacity
@@ -550,13 +551,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
-        // The edge scrims under everything else, as the home screen has
-        // them, at the strip's ends.
+        // The shade behind the status bar, under everything else.
         if (prefs.showScrims) {
-            addView(View(context).apply { setBackgroundResource(R.drawable.scrim_top) },
-                LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.TOP))
-            addView(View(context).apply { setBackgroundResource(R.drawable.scrim_bottom) },
-                LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.BOTTOM))
+            addView(View(context).apply { background = TopShade.drawable() },
+                LayoutParams(LayoutParams.MATCH_PARENT, dp(TopShade.HEIGHT_DP), Gravity.TOP))
         }
         // The page sits above the page indicator when there is one (#365).
         val indicated = prefs.pageIndicatorStyle != com.supernova.launcher.ui.IndicatorStyle.NONE
@@ -1697,9 +1695,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val OPAQUE = 255
         const val MAX_PILL_RADIUS_DP = com.supernova.launcher.ui.DesktopSearchBarConfig.MAX_RADIUS
         const val SEARCH_DEMO_QUERY = "cal"
-        // The Home strip's edge scrims and page indicator, and the pages
-        // the indicator counts.
-        const val HOME_SCRIM_DP = 28
         const val HOME_INDICATOR_DP = 24
         const val HOME_PREVIEW_PAGES = 3
         // The dock's background padding, its item and slot padding, and

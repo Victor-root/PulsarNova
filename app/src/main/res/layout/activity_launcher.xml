@@ -12,20 +12,10 @@
     <!-- Optional status/nav contrast scrims: behind all content, over the
          wallpaper (the wallpaper renders behind the window). -->
     <View
-        android:id="@+id/scrimTop"
+        android:id="@+id/topShade"
         android:layout_width="match_parent"
-        android:layout_height="96dp"
+        android:layout_height="100dp"
         android:layout_gravity="top"
-        android:background="@drawable/scrim_top"
-        android:importantForAccessibility="no"
-        android:visibility="gone" />
-
-    <View
-        android:id="@+id/scrimBottom"
-        android:layout_width="match_parent"
-        android:layout_height="96dp"
-        android:layout_gravity="bottom"
-        android:background="@drawable/scrim_bottom"
         android:importantForAccessibility="no"
         android:visibility="gone" />
 

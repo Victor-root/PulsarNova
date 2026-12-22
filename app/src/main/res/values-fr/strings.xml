@@ -726,7 +726,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Rayon des coins des widgets</string>
     <string name="show_scrims">Afficher le dégradé</string>
-    <string name="show_scrims_summary">Un léger dégradé derrière la barre d’état et le dock</string>
+    <string name="show_scrims_summary">Un léger dégradé derrière la barre d’état</string>
     <string name="wallpaper_zoom">Effet de zoom du fond d’écran</string>
     <string name="auto_add_apps">Ajouter les nouvelles applis à l’écran d’accueil</string>
     <string name="auto_add_pinned_shortcuts">Ajouter les raccourcis sans demander</string>

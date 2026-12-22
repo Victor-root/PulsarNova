@@ -708,7 +708,7 @@
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Raio dos cantos dos widgets</string>
     <string name="show_scrims">Mostrar sombra</string>
-    <string name="show_scrims_summary">Um leve sombreado atrás da barra de status e do dock</string>
+    <string name="show_scrims_summary">Um leve sombreado atrás da barra de status</string>
     <string name="wallpaper_zoom">Efeito de zoom no papel de parede</string>
     <string name="auto_add_apps">Adicionar novos apps à tela inicial</string>
     <string name="label_font">Fonte dos rótulos</string>
