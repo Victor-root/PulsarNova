@@ -929,7 +929,7 @@
     <string name="search_web_custom_invalid">Enter an address starting with https://</string>
     <string name="search_contacts">Search contacts</string>
     <string name="search_shortcuts">Search app shortcuts</string>
-    <string name="search_calculator">Calculator</string>
+    <string name="search_calculator">Calculator and unit conversions</string>
     <string name="search_hidden_apps">Search hidden apps</string>
     <string name="search_hidden_apps_summary">Hidden apps will appear in search results</string>
     <string name="search_history">Make shortcuts from my recent searches</string>

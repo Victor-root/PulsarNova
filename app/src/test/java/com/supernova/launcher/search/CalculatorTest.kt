@@ -75,20 +75,39 @@ class CalculatorTest {
 
     @Test
     fun lengthConversion() {
-        assertEquals("12 km = 7.456454 mi", display("12 km to mi"))
+        assertEquals("12 km = 7.456 mi", display("12 km to mi"))
         assertEquals("1 m = 100 cm", display("m to cm"))
     }
 
     @Test
     fun temperatureConversion() {
-        assertEquals("100 °F = 37.777778 °C", display("100 f to c"))
+        assertEquals("100 °F = 37.78 °C", display("100 f to c"))
         assertEquals("0 °C = 32 °F", display("0 c in f"))
     }
 
     @Test
     fun dataAndMassConversion() {
         assertEquals("2 GB = 2048 MB", display("2 gb to mb"))
-        assertEquals("1 kg = 2.204623 lb", display("1 kg to lb"))
+        assertEquals("1 kg = 2.205 lb", display("1 kg to lb"))
+    }
+
+    @Test
+    fun anAmountAloneTurnsIntoTheOtherSystem() {
+        assertEquals("5 km = 3.107 mi", display("5 km"))
+        assertEquals("10 kg = 22.05 lb", display("10kg"))
+        assertEquals("-40 °F = -40 °C", display("-40 f"))
+        assertEquals("33 cl = 11.16 fl oz", display("33 cl"))
+        assertNull(display("km"))
+        assertNull(display("2 h"))
+    }
+
+    @Test
+    fun unitsByTheirNamesInOtherLanguages() {
+        assertEquals("5 km = 3.107 mi", display("5 kilomètres en miles"))
+        assertEquals("6 ft = 1.829 m", display("6 pieds en mètres"))
+        assertEquals("90 km/h = 55.92 mph", display("90 km/h en mph"))
+        assertEquals("1.5 h = 90 min", display("1,5 heure en minutes"))
+        assertEquals("1 TB = 1024 GB", display("1 to en go"))
     }
 
     @Test

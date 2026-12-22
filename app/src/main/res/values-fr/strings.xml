@@ -864,7 +864,7 @@
     <string name="search_web_custom_invalid">Saisissez une adresse commençant par https://</string>
     <string name="search_contacts">Rechercher des contacts</string>
     <string name="search_shortcuts">Rechercher dans les raccourcis des applis</string>
-    <string name="search_calculator">Calculatrice</string>
+    <string name="search_calculator">Calculatrice et conversions d’unités</string>
     <string name="search_hidden_apps">Inclure les applis masquées</string>
     <string name="search_hidden_apps_summary">Les applis masquées apparaîtront dans les résultats de recherche</string>
     <string name="search_history">Créer des raccourcis depuis mes recherches récentes</string>

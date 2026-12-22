@@ -4,7 +4,7 @@ import kotlin.math.abs
 import kotlin.math.pow
 
 // On-device evaluator behind the search microresults: arithmetic expressions
-// ("5*8+2") and unit conversions ("12 km to mi", "100 f in c"). Anything that
+// ("5*8+2") and unit conversions (UnitConverter). Anything that
 // doesn't parse returns null so the search surface shows nothing rather than
 // a junk row. Pure Kotlin, no Android types, fully unit-testable.
 object Calculator {
@@ -14,8 +14,7 @@ object Calculator {
     fun evaluate(raw: String): Result? {
         val text = normalizeNumbers(raw.trim().lowercase()) ?: return null
         if (text.isEmpty()) return null
-        convertUnits(text)?.let { return it }
-        return evaluateExpression(text)
+        return UnitConverter.convert(text)?.let(::Result) ?: evaluateExpression(text)
     }
 
     // ------------------------------------------------------------- numbers
@@ -57,80 +56,6 @@ object Calculator {
         val tail = groups.drop(1)
         if (tail.last().length != 3 || tail.any { it.length !in 2..3 }) return null
         return groups.joinToString("")
-    }
-
-    // ---------------------------------------------------------------- units
-
-    private class Unit(val symbol: String, val toBase: Double, val category: Int)
-
-    private const val LENGTH = 0
-    private const val MASS = 1
-    private const val DATA = 2
-    private const val TIME = 3
-    private const val TEMP = 4
-
-    private val units: Map<String, Unit> = buildMap {
-        fun put(unit: Unit, vararg names: String) = names.forEach { this[it] = unit }
-        put(Unit("mm", 0.001, LENGTH), "mm", "millimeter", "millimeters")
-        put(Unit("cm", 0.01, LENGTH), "cm", "centimeter", "centimeters")
-        put(Unit("m", 1.0, LENGTH), "m", "meter", "meters", "metre", "metres")
-        put(Unit("km", 1000.0, LENGTH), "km", "kilometer", "kilometers")
-        put(Unit("in", 0.0254, LENGTH), "in", "inch", "inches")
-        put(Unit("ft", 0.3048, LENGTH), "ft", "foot", "feet")
-        put(Unit("yd", 0.9144, LENGTH), "yd", "yard", "yards")
-        put(Unit("mi", 1609.344, LENGTH), "mi", "mile", "miles")
-        put(Unit("mg", 1e-6, MASS), "mg")
-        put(Unit("g", 0.001, MASS), "g", "gram", "grams")
-        put(Unit("kg", 1.0, MASS), "kg", "kilogram", "kilograms")
-        put(Unit("oz", 0.0283495231, MASS), "oz", "ounce", "ounces")
-        put(Unit("lb", 0.45359237, MASS), "lb", "lbs", "pound", "pounds")
-        put(Unit("t", 1000.0, MASS), "t", "ton", "tons", "tonne", "tonnes")
-        put(Unit("B", 1.0, DATA), "b", "byte", "bytes")
-        put(Unit("KB", 1024.0, DATA), "kb")
-        put(Unit("MB", 1024.0 * 1024, DATA), "mb")
-        put(Unit("GB", 1024.0 * 1024 * 1024, DATA), "gb")
-        put(Unit("TB", 1024.0 * 1024 * 1024 * 1024, DATA), "tb")
-        put(Unit("ms", 0.001, TIME), "ms")
-        put(Unit("s", 1.0, TIME), "s", "sec", "secs", "second", "seconds")
-        put(Unit("min", 60.0, TIME), "min", "mins", "minute", "minutes")
-        put(Unit("h", 3600.0, TIME), "h", "hr", "hrs", "hour", "hours")
-        put(Unit("d", 86400.0, TIME), "d", "day", "days")
-        put(Unit("wk", 604800.0, TIME), "wk", "week", "weeks")
-        put(Unit("°C", 1.0, TEMP), "c", "celsius", "°c")
-        put(Unit("°F", 1.0, TEMP), "f", "fahrenheit", "°f")
-        put(Unit("K", 1.0, TEMP), "k", "kelvin")
-    }
-
-    // "<number?> <unit> to|in|as <unit>"
-    private val conversionPattern =
-        Regex("""^(-?\d+(?:\.\d+)?)?\s*([a-z°]+)\s+(?:to|in|as)\s+([a-z°]+)$""")
-
-    private fun convertUnits(text: String): Result? {
-        val match = conversionPattern.matchEntire(text) ?: return null
-        val amount = match.groupValues[1].toDoubleOrNull() ?: 1.0
-        val from = units[match.groupValues[2]] ?: return null
-        val to = units[match.groupValues[3]] ?: return null
-        if (from.category != to.category) return null
-        val converted = if (from.category == TEMP) {
-            convertTemperature(amount, from.symbol, to.symbol)
-        } else {
-            amount * from.toBase / to.toBase
-        }
-        if (!converted.isFinite()) return null
-        return Result("${formatNumber(amount)} ${from.symbol} = ${formatNumber(converted)} ${to.symbol}")
-    }
-
-    private fun convertTemperature(value: Double, from: String, to: String): Double {
-        val kelvin = when (from) {
-            "°C" -> value + 273.15
-            "°F" -> (value - 32) * 5 / 9 + 273.15
-            else -> value
-        }
-        return when (to) {
-            "°C" -> kelvin - 273.15
-            "°F" -> (kelvin - 273.15) * 9 / 5 + 32
-            else -> kelvin
-        }
     }
 
     // ----------------------------------------------------------- expression

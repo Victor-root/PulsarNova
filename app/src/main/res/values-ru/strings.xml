@@ -884,7 +884,7 @@
     <string name="search_web_custom_invalid">Введите адрес, начинающийся с https://</string>
     <string name="search_contacts">Поиск контактов</string>
     <string name="search_shortcuts">Поиск ярлыков приложений</string>
-    <string name="search_calculator">Калькулятор</string>
+    <string name="search_calculator">Калькулятор и перевод единиц</string>
     <string name="search_hidden_apps">Поиск скрытых приложений</string>
     <string name="search_hidden_apps_summary">Скрытые приложения появятся в результатах поиска</string>
     <string name="search_history">Создавать ярлыки из моих недавних запросов</string>

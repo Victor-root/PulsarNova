@@ -844,7 +844,7 @@
     <string name="search_web_custom_invalid">Eine Adresse eingeben, die mit https:// beginnt</string>
     <string name="search_contacts">Kontakte durchsuchen</string>
     <string name="search_shortcuts">App-Verknüpfungen durchsuchen</string>
-    <string name="search_calculator">Rechner</string>
+    <string name="search_calculator">Rechner und Einheitenumrechnung</string>
     <string name="search_hidden_apps">Ausgeblendete Apps durchsuchen</string>
     <string name="search_hidden_apps_summary">Ausgeblendete Apps erscheinen in den Suchergebnissen</string>
     <string name="search_history">Verknüpfungen aus meinen letzten Suchanfragen erstellen</string>

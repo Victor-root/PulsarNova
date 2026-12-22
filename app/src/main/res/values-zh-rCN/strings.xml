@@ -824,7 +824,7 @@
     <string name="search_web_custom_invalid">请输入以 https:// 开头的网址</string>
     <string name="search_contacts">搜索联系人</string>
     <string name="search_shortcuts">搜索应用快捷方式</string>
-    <string name="search_calculator">计算器</string>
+    <string name="search_calculator">计算器与单位换算</string>
     <string name="search_hidden_apps">搜索隐藏的应用</string>
     <string name="search_hidden_apps_summary">隐藏的应用会出现在搜索结果中</string>
     <string name="search_history">根据我最近的搜索创建快捷方式</string>

@@ -864,7 +864,7 @@
     <string name="search_web_custom_invalid">Digite um endereço que comece com https://</string>
     <string name="search_contacts">Pesquisar contatos</string>
     <string name="search_shortcuts">Pesquisar atalhos de apps</string>
-    <string name="search_calculator">Calculadora</string>
+    <string name="search_calculator">Calculadora e conversão de unidades</string>
     <string name="search_hidden_apps">Pesquisar apps ocultos</string>
     <string name="search_hidden_apps_summary">Os apps ocultos aparecem nos resultados da pesquisa</string>
     <string name="search_history">Criar atalhos a partir das minhas pesquisas recentes</string>

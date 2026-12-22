@@ -864,7 +864,7 @@
     <string name="search_web_custom_invalid">Inserire un indirizzo che inizi con https://</string>
     <string name="search_contacts">Cerca contatti</string>
     <string name="search_shortcuts">Cerca scorciatoie delle app</string>
-    <string name="search_calculator">Calcolatrice</string>
+    <string name="search_calculator">Calcolatrice e conversione di unità</string>
     <string name="search_hidden_apps">Cerca app nascoste</string>
     <string name="search_hidden_apps_summary">Le app nascoste compariranno nei risultati di ricerca</string>
     <string name="search_history">Creare scorciatoie dalle mie ricerche recenti</string>

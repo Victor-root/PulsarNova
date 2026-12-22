@@ -884,7 +884,7 @@
     <string name="search_web_custom_invalid">Należy wpisać adres zaczynający się od https://</string>
     <string name="search_contacts">Szukaj w kontaktach</string>
     <string name="search_shortcuts">Szukaj w skrótach aplikacji</string>
-    <string name="search_calculator">Kalkulator</string>
+    <string name="search_calculator">Kalkulator i przeliczanie jednostek</string>
     <string name="search_hidden_apps">Szukaj w ukrytych aplikacjach</string>
     <string name="search_hidden_apps_summary">Ukryte aplikacje będą widoczne w wynikach wyszukiwania</string>
     <string name="search_history">Twórz skróty z moich ostatnich wyszukiwań</string>
