@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,11 +46,14 @@ internal fun TvProgramCard(
     width: Int,
     height: Int,
     focused: Boolean,
-    glow: Color,
+    glow: () -> Color,
     onFocusBounds: (android.graphics.Rect) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LaunchedEffect(program.poster, posters.web) { posters.request(program.poster) }
+    DisposableEffect(program.poster, posters.web) {
+        posters.show(program.poster)
+        onDispose { posters.leave(program.poster) }
+    }
     val poster = posters[program.poster]
     TvCardFrame(width, height, focused, glow, onFocusBounds, modifier) {
         if (poster != null) {

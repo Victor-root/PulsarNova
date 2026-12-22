@@ -24,9 +24,9 @@ import kotlin.math.roundToInt
 // draw where it had six full-screen gradients.
 internal object TvBackdropArt {
 
-    // Half the stage, in its shape.
-    private const val WIDTH = TvLayout.STAGE_W / 2
-    private const val HEIGHT = TvLayout.STAGE_H / 2
+    // A third of the stage, in its shape.
+    private const val WIDTH = TvLayout.STAGE_W / 3
+    private const val HEIGHT = TvLayout.STAGE_H / 3
 
     fun plain(): ImageBitmap = paint { drawPlain() }
 

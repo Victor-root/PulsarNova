@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,10 +31,12 @@ import com.supernova.launcher.R
 // icon and its name are centred on the row as one block.
 @Composable
 internal fun RailItem(state: TvHomeState, row: TvRow, index: Int, y: Int, height: Int) {
-    val here = state.row == index && !state.onCustomize
-    val onIcon = state.onRail && here && state.railControl == RailControl.ICON && !state.reordering
-    if (here && state.reordering) MoveBand(y, height)
-    val controls = state.onRail && here && !onIcon && row.channel != null
+    val here by remember(index) { derivedStateOf { state.row == index && !state.onCustomize } }
+    val onRail = here && state.onRail
+    val moving = here && state.reordering
+    val onIcon = onRail && !moving && state.railControl == RailControl.ICON
+    if (moving) MoveBand(y, height)
+    val controls = onRail && !onIcon && row.channel != null
     Box(Modifier.at(TvLayout.RAIL_X, y + height / 2 - TvLayout.RAIL_ITEM_H / 2).width(TvLayout.RAIL_W.dp)) {
         RailIcon(
             row, focused = onIcon, current = here, hint = onIcon && row.channel != null,

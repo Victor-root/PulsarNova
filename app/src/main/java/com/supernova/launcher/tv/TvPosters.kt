@@ -29,21 +29,53 @@ internal class TvPosters(
     // Whether web addresses may be fetched; cards ask again when it changes.
     val web: Boolean get() = webImages()
 
-
     private val images = mutableStateMapOf<Uri, ImageBitmap>()
     private val asked = HashSet<Uri>()
+    // How many cards show each poster, and the ones none shows any more, the
+    // longest gone first.
+    private val shown = HashMap<Uri, Int>()
+    private val spare = LinkedHashSet<Uri>()
     private val reader = Dispatchers.IO.limitedParallelism(PARALLEL)
 
     operator fun get(uri: Uri?): ImageBitmap? = uri?.let(images::get)
 
-    fun request(uri: Uri?) {
-        if (uri == null || !allowed(uri) || !asked.add(uri)) return
+    fun show(uri: Uri?) {
+        if (uri == null) return
+        shown[uri] = (shown[uri] ?: 0) + 1
+        spare -= uri
+        request(uri)
+    }
+
+    // A few posters no card shows stay, for a way back; an old TV box has no
+    // room for all of them.
+    fun leave(uri: Uri?) {
+        val cards = shown[uri ?: return] ?: 0
+        if (cards > 1) {
+            shown[uri] = cards - 1
+        } else {
+            shown -= uri
+            spare += uri
+            if (spare.size > SPARE) forget(spare.first())
+        }
+    }
+
+    // While an app or a video has the screen, it needs the room more.
+    fun trim() = spare.toList().forEach(::forget)
+
+    private fun forget(uri: Uri) {
+        spare -= uri
+        asked -= uri
+        images -= uri
+    }
+
+    private fun request(uri: Uri) {
+        if (!allowed(uri) || !asked.add(uri)) return
         val height = (POSTER_HEIGHT_DP * context.resources.displayMetrics.density).toInt()
         scope.launch {
             withContext(reader) { runCatching { read(context, uri, height) } }
                 // One the app could not give (its server away) is asked again
                 // next time its card comes on screen.
-                .onSuccess { image -> if (image != null) images[uri] = image }
+                .onSuccess { image -> if (image != null && uri in asked) images[uri] = image }
                 .onFailure { asked.remove(uri) }
         }
     }
@@ -55,12 +87,14 @@ internal class TvPosters(
     fun keep(uris: Set<Uri>) {
         images.keys.retainAll(uris)
         asked.retainAll(uris)
+        spare.retainAll(uris)
     }
 
     private companion object {
         const val PARALLEL = 3
-        // The tallest card, a large tile's poster row, grown by the focus.
-        const val POSTER_HEIGHT_DP = 190
+        const val SPARE = 40
+        // A program's card, grown by the focus.
+        const val POSTER_HEIGHT_DP = 134
         const val WEB = "https"
         const val AGENT = "PulsarNova"
         const val TIMEOUT_MS = 8000
@@ -86,6 +120,10 @@ internal class TvPosters(
             while (bounds.outHeight / (sample * 2) >= heightPx) sample *= 2
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sample
+                if (bounds.outHeight > heightPx) {
+                    inDensity = bounds.outHeight
+                    inTargetDensity = heightPx * sample
+                }
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
             val bitmap = bounds.outHeight.takeIf { it > 0 }

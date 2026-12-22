@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -50,7 +51,7 @@ private const val HERO_DROP = 16
 internal fun TvHomeScreen(
     state: TvHomeState,
     posters: TvPosters,
-    glow: Color,
+    glow: () -> Color,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
     val rows = state.rows
@@ -69,6 +70,7 @@ internal fun TvHomeScreen(
     val tops = remember(heights) { TvLayout.rowTops(heights) }
     val target = TvLayout.rise(tops, heights, focusedRow, programs)
     val rise by animateFloatAsState(-target.toFloat(), TvTheme.move(RISE_MS), label = "rise")
+    val reach by rememberReach()
     val now by rememberNow()
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         TopBar(
@@ -94,7 +96,7 @@ internal fun TvHomeScreen(
         Box(Modifier.graphicsLayer { translationY = rise * density }) {
             rows.forEachIndexed { index, row ->
                 // Rows far off the stage are left out.
-                if (tops[index] - target !in -TvLayout.STAGE_H..2 * TvLayout.STAGE_H) return@forEachIndexed
+                if (!near(tops[index] - target, TvLayout.STAGE_H, reach)) return@forEachIndexed
                 val alpha = when {
                     focusedRow <= 0 || index >= focusedRow -> 1f
                     programs -> 0f
@@ -212,14 +214,15 @@ private fun HomeRow(
     tileW: Int,
     height: Int,
     alpha: Float,
-    glow: Color,
+    glow: () -> Color,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
     val dim by animateFloatAsState(alpha, TvTheme.move(FADE_MS), label = "dim")
     val widths = remember(row, tileW, height) { rowWidths(row, tileW, height, add = false) }
     val xs = remember(widths) { widths.runningFold(TvLayout.SIDE) { x, w -> x + w + TvLayout.GAP } }
-    val shift = rowShift(xs, TvLayout.SIDE, if (state.row == index) state.col else 0)
-    val slide by animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
+    val col by remember(index) { derivedStateOf { if (state.row == index) state.col else 0 } }
+    val shift = rowShift(xs, TvLayout.SIDE, col)
+    val slide = animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
     // Alpha drawn straight onto each card: an offscreen layer would be the
     // size of this box and cut the cards placed outside it.
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
@@ -230,7 +233,8 @@ private fun HomeRow(
             TvText(stringResource(row.section?.title ?: R.string.tv_row_all), titleAt, style = TvTheme.rowTitle)
         }
         Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS)) {
-            RowCards(state, posters, index, row, height, glow, widths, xs, shift, slide, add = false, onFocusBounds)
+            val track = RowTrack(widths, xs, shift, slide)
+            RowCards(state, posters, index, row, height, glow, track, add = false, onFocusBounds)
         }
     }
 }

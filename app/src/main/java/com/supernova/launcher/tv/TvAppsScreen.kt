@@ -44,7 +44,7 @@ private const val SEARCH_GROW = 0.05f
 // Every app, TV ones as banners and phone ones as square tiles, with the
 // search field at the top right.
 @Composable
-internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
+internal fun TvAppsScreen(state: TvHomeState, glow: () -> Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
     val grid = state.grid
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         TvText(stringResource(R.string.tv_row_all), Modifier.at(TvLayout.SIDE, 34), style = TvTheme.screenTitle)
@@ -54,6 +54,7 @@ internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
         val target = ((focus?.y ?: 0) - TvLayout.GRID_FOCUS_Y).coerceAtLeast(0)
         val scroll by animateFloatAsState(-target.toFloat(), TvTheme.move(GRID_SCROLL_MS), label = "scroll")
         val height = TvLayout.STAGE_H - TvLayout.GRID_TOP
+        val reach by rememberReach()
         Box(
             Modifier.at(0, TvLayout.GRID_TOP).size(TvLayout.STAGE_W.dp, height.dp)
                 .fadeEdges(bottom = GRID_FADE)
@@ -72,7 +73,7 @@ internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
                     )
                 }
                 grid.cells.forEachIndexed { i, cell ->
-                    if (cell.y - target !in -height..2 * height) return@forEachIndexed
+                    if (!near(cell.y - target, height, reach)) return@forEachIndexed
                     val focused = i == state.gridIndex
                     key(cell.app.packageName) {
                         TvCard(

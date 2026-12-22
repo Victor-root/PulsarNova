@@ -46,6 +46,8 @@ internal object TvTheme {
     val faint = Color.White.copy(alpha = 0.05f)
     val faint6 = Color.White.copy(alpha = 0.06f)
     val faint8 = Color.White.copy(alpha = 0.08f)
+    // Over what a side panel leaves in sight.
+    val dim = Color(0xFF050304)
     val switchOff = Color(0xFF5A4A4F)
     val good = Color(0xFF57D68C)
     val goodInk = Color(0xFF08210F)

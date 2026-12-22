@@ -3,11 +3,10 @@ package com.supernova.launcher.tv
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -21,6 +20,8 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     class Source(val key: String, val make: () -> TvArt)
 
     private val arts = mutableStateMapOf<String, TvArt>()
+    // Their keys, the last used at the end.
+    private val used = LinkedHashSet<String>()
 
     operator fun get(source: Source?): TvArt? = source?.let { arts[it.key] }
 
@@ -38,17 +39,25 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     // The background keeps the last art while the next one is made, or while
     // the focus is on something else than an app or a program.
     @Composable
-    fun rememberArt(source: Source?): TvArt? {
+    fun rememberArt(source: Source?): State<TvArt?> {
         LaunchedEffect(source?.key) { source?.let(::prepare) }
         val wanted = get(source)
-        var art by remember { mutableStateOf<TvArt?>(null) }
-        LaunchedEffect(wanted) { if (wanted != null) art = wanted }
+        val art = remember { mutableStateOf<TvArt?>(null) }
+        LaunchedEffect(wanted) { if (wanted != null) art.value = wanted }
         return art
     }
 
     private fun prepare(source: Source) {
+        used -= source.key
+        used += source.key
         if (source.key in arts) return
-        scope.launch { arts[source.key] = withContext(Dispatchers.Default) { source.make() } }
+        scope.launch {
+            arts[source.key] = withContext(Dispatchers.Default) { source.make() }
+            if (used.size > KEPT) used.first().let {
+                used -= it
+                arts -= it
+            }
+        }
     }
 
     // Arts of apps gone and of posters no program uses any more are let go.
@@ -60,6 +69,7 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     }
 
     companion object {
+        private const val KEPT = 24
         // What no package is named after: a colon.
         private const val POSTER = "poster:"
         val BRAND = Source("screen:brand", TvArtMaker::brand)

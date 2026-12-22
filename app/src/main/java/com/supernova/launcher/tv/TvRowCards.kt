@@ -4,8 +4,12 @@ import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,8 +33,11 @@ internal fun rowWidths(row: TvRow, tileW: Int, height: Int, add: Boolean): List<
 internal fun rowShift(xs: List<Int>, startX: Int, focusedCol: Int): Int =
     if (focusedCol >= 1) xs[(focusedCol - 1).coerceAtMost(xs.lastIndex)] - startX else 0
 
-// [xs] are the cards' positions, [shift] how far the row is to slide and
-// [slide] how far it has, on its way there.
+// Where a row's cards are: how wide each is, how far along the row, how far
+// the row is to slide and how far it has, on its way there.
+@Immutable
+internal data class RowTrack(val widths: List<Int>, val xs: List<Int>, val shift: Int, val slide: State<Float>)
+
 @Composable
 internal fun RowCards(
     state: TvHomeState,
@@ -38,19 +45,22 @@ internal fun RowCards(
     index: Int,
     row: TvRow,
     height: Int,
-    glow: Color,
-    widths: List<Int>,
-    xs: List<Int>,
-    shift: Int,
-    slide: Float,
+    glow: () -> Color,
+    track: RowTrack,
     add: Boolean,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
-    Box(Modifier.graphicsLayer { translationX = slide * density }) {
+    // The card with the focus, so a move elsewhere leaves this row alone.
+    val focus by remember(index) {
+        derivedStateOf { if (state.row == index && !state.onRail) state.col else -1 }
+    }
+    val reach by rememberReach()
+    val (widths, xs) = track
+    Box(Modifier.graphicsLayer { translationX = track.slide.value * density }) {
         // Only the cards near the screen are composed; the margin covers a
         // slide still under way.
-        widths.indices.filter { xs[it] - shift in -TvLayout.STAGE_W..2 * TvLayout.STAGE_W }.forEach { i ->
-            val focused = state.row == index && state.col == i && !state.onRail
+        widths.indices.filter { near(xs[it] - track.shift, TvLayout.STAGE_W, reach) }.forEach { i ->
+            val focused = focus == i
             if (row.hasPrograms) {
                 val program = row.programs[i]
                 key(program.key) {

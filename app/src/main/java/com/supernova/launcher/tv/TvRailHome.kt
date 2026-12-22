@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -43,7 +44,7 @@ private const val CLIP_BELOW = 140
 internal fun TvRailHome(
     state: TvHomeState,
     posters: TvPosters,
-    glow: Color,
+    glow: () -> Color,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
     val rows = state.rows
@@ -64,6 +65,7 @@ internal fun TvRailHome(
     val aside by animateFloatAsState(
         if (controls) TvLayout.RAIL_CONTROLS_SHIFT.toFloat() else 0f, TvTheme.move(SLIDE_MS), label = "aside"
     )
+    val reach by rememberReach()
     val now by rememberNow()
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         RailTopBar(state, now)
@@ -77,7 +79,7 @@ internal fun TvRailHome(
                 rows.forEachIndexed { index, row ->
                     val y = tops[index] - TvLayout.RAIL_VIEW_TOP
                     // Rows far off the stage are left out.
-                    if (tops[index] - shift !in -TvLayout.STAGE_H..2 * TvLayout.STAGE_H) return@forEachIndexed
+                    if (!near(tops[index] - shift, TvLayout.STAGE_H, reach)) return@forEachIndexed
                     key(row.key) {
                         val alpha = rowAlpha(index, focused)
                         RailRow(state, posters, index, row, y, tileW, heights[index], alpha, glow, onFocusBounds)
@@ -109,17 +111,18 @@ private fun RailRow(
     tileW: Int,
     height: Int,
     alpha: Float,
-    glow: Color,
+    glow: () -> Color,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
     val dim by animateFloatAsState(alpha, TvTheme.move(FADE_MS), label = "dim")
     val widths = remember(row, tileW, height) { rowWidths(row, tileW, height, add = true) }
     val xs = remember(widths) { widths.runningFold(TvLayout.RAIL_CARDS_X) { x, w -> x + w + TvLayout.GAP } }
-    val shift = rowShift(xs, TvLayout.RAIL_CARDS_X, state.rowCol(index))
-    val slide by animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
+    val col by remember(index) { derivedStateOf { state.rowCol(index) } }
+    val shift = rowShift(xs, TvLayout.RAIL_CARDS_X, col)
+    val slide = animateFloatAsState(-shift.toFloat(), TvTheme.move(ROW_SLIDE_MS), label = "slide")
     // Cards go under the rail's clip as long as the row is slid, also on its
     // way back.
-    val slid = slide < -SLID
+    val slid by remember { derivedStateOf { slide.value < -SLID } }
     val left = if (slid) TvLayout.RAIL_CLIP_X else 0
     Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
         RailItem(state, row, index, y, height)
@@ -132,7 +135,8 @@ private fun RailRow(
                 .then(if (slid) Modifier.fadeEdges(left = CLIP_FADE) else Modifier)
         ) {
             Box(Modifier.at(-left, CLIP_ABOVE)) {
-                RowCards(state, posters, index, row, height, glow, widths, xs, shift, slide, add = true, onFocusBounds)
+                val track = RowTrack(widths, xs, shift, slide)
+                RowCards(state, posters, index, row, height, glow, track, add = true, onFocusBounds)
             }
         }
     }

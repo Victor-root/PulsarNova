@@ -18,11 +18,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.Lifecycle
@@ -127,15 +127,23 @@ class TvActivity : ComponentActivity() {
                 else -> source
             }
         )
-        val glow = if (store.halos) (arts[source] ?: art)?.light ?: TvTheme.accent else Color.Transparent
+        // Read as the halo is drawn, so the focus on another app redraws the
+        // halo and nothing else.
+        val glow = {
+            if (store.halos) (arts[arts.source(state)] ?: art.value)?.light ?: TvTheme.accent else Color.Transparent
+        }
+        val onFocusBounds = { bounds: android.graphics.Rect -> focusBounds = bounds }
         LaunchedEffect(Unit) {
             // The rows change under the focus (an app opened, hidden,
             // installed): the focus stays with its app.
             snapshotFlow { state.rows }.collect { state.follow() }
         }
         TvStage {
-            TvBackdrop(backdrop?.backdrop, store.grain)
-            Screens(glow)
+            Box(Modifier.under(LocalTvCover.current)) {
+                TvBackdrop(backdrop.value?.backdrop, store.grain)
+                TvShownScreen(state, posters, glow, onFocusBounds)
+            }
+            TvPanels(state, glow, onFocusBounds)
             TvMenu(state, posters)
             TvToastLine(state)
         }
@@ -149,29 +157,6 @@ class TvActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    // The screen shown. The rail style keeps its home under the apps list,
-    // which slides over it.
-    @Composable
-    private fun Screens(glow: Color) {
-        Crossfade(screenUnder(state, state.screen), animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
-            when (screen) {
-                TvScreen.HOME ->
-                    if (state.rail) TvRailHome(state, posters, glow) { focusBounds = it }
-                    else TvHomeScreen(state, posters, glow) { focusBounds = it }
-                TvScreen.APPS -> TvAppsScreen(state, glow) { focusBounds = it }
-                TvScreen.SETTINGS -> TvSettingsScreen(state)
-                TvScreen.SETUP -> TvSetupScreen(state, setup)
-                TvScreen.WELCOME -> TvWelcomeScreen(state)
-                TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS, TvScreen.ACCESS -> Unit
-            }
-        }
-        if (state.rail) TvAppsPanel(state, glow) { focusBounds = it }
-        TvCustomPanel(state)
-        TvNoticePanel(state)
-        TvNoticeAppsPanel(state)
-        TvAccessPanel(state)
     }
 
     private fun reload() {
@@ -218,6 +203,11 @@ class TvActivity : ComponentActivity() {
         // the start of the home. (Android pauses the activity before handing
         // it the intent, so it can't tell the two apart anyway.)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) state.reset()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) posters.trim()
     }
 
     override fun onDestroy() {
@@ -400,7 +390,6 @@ class TvActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val SCREEN_FADE_MS = 300
         // The screens drawn in the logo's colours rather than an app's.
         val BRANDED = setOf(TvScreen.SETTINGS, TvScreen.SETUP, TvScreen.WELCOME)
         const val SAMPLE_ICON_PX = 192

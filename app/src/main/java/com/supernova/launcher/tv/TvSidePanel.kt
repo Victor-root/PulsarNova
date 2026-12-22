@@ -1,20 +1,22 @@
 package com.supernova.launcher.tv
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
 private const val DIM = 0.62f
-private const val SLIDE_MS = 320
+internal const val PANEL_SLIDE_MS = 320
 private const val DIM_MS = 250
 private const val SHADOW_ALPHA = 0.45f
 private const val FADE_BOTTOM = 28
@@ -41,12 +43,14 @@ internal fun TvSidePanel(
 ) {
     val dim by animateFloatAsState(if (open) DIM else 0f, TvTheme.move(DIM_MS), label = "dim")
     val hidden = TvLayout.PANEL_W.toFloat()
-    val slide by animateFloatAsState(if (open) 0f else hidden, TvTheme.move(SLIDE_MS), label = "slide")
-    if (!open && slide >= hidden - 1) return
-    Box(Modifier.fillMaxSize().background(Color(0xFF050304).copy(alpha = dim)))
+    val slide = animateFloatAsState(if (open) 0f else hidden, TvTheme.move(PANEL_SLIDE_MS), label = "slide")
+    val gone by remember { derivedStateOf { slide.value >= hidden - 1 } }
+    if (!open && gone) return
+    LocalTvCover.current.Panel(slide)
+    Canvas(Modifier.fillMaxSize().under(LocalTvCover.current)) { drawRect(TvTheme.dim, alpha = dim) }
     Box(
         Modifier.size(TvLayout.PANEL_W.dp, TvLayout.STAGE_H.dp)
-            .graphicsLayer { translationX = (TvLayout.STAGE_W - TvLayout.PANEL_W + slide) * density }
+            .graphicsLayer { translationX = (TvLayout.STAGE_W - TvLayout.PANEL_W + slide.value) * density }
             .edgeShadow(SHADOW_ALPHA)
     ) {
         PanelSurface(grain)

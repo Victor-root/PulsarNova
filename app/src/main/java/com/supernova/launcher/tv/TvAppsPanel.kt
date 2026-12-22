@@ -22,7 +22,7 @@ private const val SEARCH_END = 30
 // the dimmed home, TV apps as banners then phone apps as square tiles, the
 // search field at its top right.
 @Composable
-internal fun TvAppsPanel(state: TvHomeState, glow: Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
+internal fun TvAppsPanel(state: TvHomeState, glow: () -> Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
     val head = @Composable {
         if (state.picking) stringResource(R.string.tv_pick_title) to stringResource(R.string.tv_pick_hint)
         else stringResource(R.string.tv_row_all) to subtitle(state)
@@ -34,12 +34,13 @@ internal fun TvAppsPanel(state: TvHomeState, glow: Color, onFocusBounds: (androi
 }
 
 @Composable
-private fun PanelGrid(state: TvHomeState, glow: Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
+private fun PanelGrid(state: TvHomeState, glow: () -> Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
     val grid = state.grid
     val focus = grid.cells.getOrNull(state.gridIndex)
     val target = ((focus?.y ?: 0) - TvLayout.PANEL_FOCUS_Y).coerceAtLeast(0)
     val scroll by animateFloatAsState(-target.toFloat(), TvTheme.move(SCROLL_MS), label = "scroll")
     val height = TvLayout.STAGE_H - TvLayout.PANEL_TOP
+    val reach by rememberReach(after = PANEL_SLIDE_MS)
     TvPanelList {
         Box(Modifier.graphicsLayer { translationY = (scroll + TvLayout.PANEL_GRID_TOP_PAD) * density }) {
             grid.bannerTitleY?.let {
@@ -59,7 +60,7 @@ private fun PanelGrid(state: TvHomeState, glow: Color, onFocusBounds: (android.g
                 TvText(empty, Modifier.at(TvLayout.PANEL_PAD, 0), style = TvTheme.screenSub)
             }
             grid.cells.forEachIndexed { i, cell ->
-                if (cell.y - target !in -height..2 * height) return@forEachIndexed
+                if (!near(cell.y - target, height, reach)) return@forEachIndexed
                 val focused = i == state.gridIndex
                 key(cell.app.packageName) {
                     TvCard(
