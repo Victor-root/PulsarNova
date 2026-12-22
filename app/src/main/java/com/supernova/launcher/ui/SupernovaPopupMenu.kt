@@ -111,7 +111,7 @@ enum class PopupMenuStyle {
     val fixedCorners: Boolean get() = this == ANDROID12 || this == SHEET
 
     // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<PopupMenuStyle>("PopupMenuStyle", entries, BLOCK)
+    object Names : SettingEnumSerializer<PopupMenuStyle>("PopupMenuStyle", entries, PILLS)
 
     companion object {
         fun fromName(name: String): PopupMenuStyle = Names.parse(name)
@@ -146,12 +146,14 @@ class SupernovaPopupMenu(
     private val cornerRadiusDp = prefs.popupCornerRadius
 
     // popupActionIcons, or a menu that always has them: the actions are a bar
-    // of icons. An anchored menu has the bar by itself beside shortcuts, or
+    // of icons. An icon's menu has the bar by itself beside shortcuts, or
     // with more actions than rows are good for. Set before show.
     var actionIcons: Boolean = false
 
+    private val atIcon get() = anchored && !aimsAtMiddle
+
     private val barShown: Boolean
-        get() = actionIcons || (anchored && (shortcutCount > 0 || actions.count { !it.extra } > MOST_ROWS))
+        get() = actionIcons || (atIcon && (shortcutCount > 0 || actions.count { !it.extra } > MOST_ROWS))
 
     // An item's menu: it points at the icon it opens from and opens above it
     // when it fits. What is nearest the icon is its

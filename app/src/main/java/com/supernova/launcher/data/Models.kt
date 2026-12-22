@@ -550,7 +550,7 @@ data class LauncherPrefs(
     // is.
     val popupActionIcons: Boolean = false,
     // Long-press menu layout (ui/PopupMenuStyle name): BLOCK/PILLS/ANDROID12.
-    val popupStyle: PopupMenuStyle = PopupMenuStyle.BLOCK,
+    val popupStyle: PopupMenuStyle = PopupMenuStyle.PILLS,
     // The classic menu's outer corner radius, and the bubbles', in dp.
     val popupCornerRadius: Int = 8,
     // Optional popup rows (ui/SupernovaPopupMenu PopupRows tokens, comma

@@ -348,7 +348,7 @@ class NovaImportTest {
     fun popupMenuWithItsCardIsOneSlabAndWithoutItBubbles() {
         assertEquals(PopupMenuStyle.BLOCK, popup("true:false:8:-1:262914").popupStyle)
         assertEquals(PopupMenuStyle.PILLS, popup("false:false:8:-1:262914").popupStyle)
-        assertEquals(PopupMenuStyle.BLOCK, NovaLook.applied(emptyMap(), LauncherPrefs()).popupStyle)
+        assertEquals(PopupMenuStyle.PILLS, NovaLook.applied(emptyMap(), LauncherPrefs()).popupStyle)
     }
 
     @Test
