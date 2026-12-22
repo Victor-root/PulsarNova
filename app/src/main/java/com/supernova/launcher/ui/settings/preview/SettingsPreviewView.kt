@@ -38,6 +38,7 @@ import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
@@ -132,10 +133,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var badgeIconColor: Int? = null
     private var swipeIcon: ImageView? = null
 
-    // Base RGB plus any explicit style-config alpha, captured at bind so a
-    // tick can recombine the surface color without re-resolving.
+    // Base RGB, captured at bind so a tick can recombine the surface color
+    // without re-resolving.
     private var surfaceRgb = 0
-    private var styleAlpha: Float? = null
 
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
@@ -363,7 +363,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // being drawn: the opacity bar's frames clear it (SurfaceOpacity.preview),
     // so one captured at bind would hold the bar still.
     private fun storedAlpha(prefs: LauncherPrefs, id: SurfaceId): Float? =
-        StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha
+        SurfaceOpacity.stored(context, prefs, id)
 
     private fun withAlpha(alpha: Float): Int =
         ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24) or surfaceRgb
@@ -657,7 +657,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun buildDock(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
         surfaceRgb = resolved.surface and 0xFFFFFF
-        styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
         val behindNav = bg && prefs.dockBgBehindNav
@@ -782,7 +781,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun buildFolder(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
         surfaceRgb = resolved.surface and 0xFFFFFF
-        styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).alpha
 
         val own = ownHome(viewModel).folder()
         val row = LinearLayout(context).apply {
@@ -991,7 +989,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val resolved = styles.of(SurfaceId.DRAWER)
         val bar = styles.of(SurfaceId.SEARCH_BAR)
         surfaceRgb = resolved.surface and 0xFFFFFF
-        styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DRAWER).alpha
         val density = resources.displayMetrics.density
         // WINDOW floats an inset rounded card; IMMERSIVE fills the screen. Same
         // split the real overlay makes.
@@ -1239,7 +1236,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipChildren = false
         }
         val list = DrawerListStrip(context, viewModel, screen)
-        list.bind(prefs, drawerColumns(prefs, if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale))
+        list.bind(
+            prefs, drawerColumns(prefs, if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale),
+            tabsOnTop = prefs.drawerTabBar == com.supernova.launcher.ui.DrawerTabBar.TOP
+        )
         drawerList = list
         val listFrame = drawerListFrame(prefs, resolved, list)
 
@@ -1259,6 +1259,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val sortBar = drawerSortBar(prefs, resolved)
         val parts = listOfNotNull(
             searchRow.takeIf { searchTop },
+            list.rowOverTabs,
             tabs.takeIf { !tabsBottom },
             sortBar,
             listFrame,

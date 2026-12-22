@@ -1,11 +1,13 @@
 package com.supernova.launcher.ui
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -13,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.tabs.TabLayout
 
 // The Pills tab type: a rounded chip per tab, the selected one filled with
@@ -25,7 +28,10 @@ internal object DrawerTabPills {
     private const val MIN_WIDTH_DP = 88
     private const val HEIGHT_DP = 40
     const val BELOW_DP = 24
+    private const val DEFAULT_HIGHLIGHT = 0x33FFFFFF
     const val RULE_GAP_DP = 8
+    // The room left under the rule of a bar at the top.
+    const val UNDER_RULE_DP = BELOW_DP - RULE_GAP_DP
     private const val RULE_ALPHA = 0x3C
     private const val BAR_DP = HEIGHT_DP + BELOW_DP
     private const val TEXT_SP = 15f
@@ -93,7 +99,8 @@ internal object DrawerTabPills {
         val text = view.findViewById<TextView>(android.R.id.text1)
         val dressed = view.background as? Pills
         val stock = dressed?.stock ?: Stock(view.background, view.minimumHeight, view.minimumWidth, text?.textSize)
-        view.background = Pills(chips, stock)
+        val ripple = RippleDrawable(ColorStateList.valueOf(highlight(view)), null, chip(Color.WHITE))
+        view.background = Pills(chips, ripple, stock)
         view.minimumHeight = (BAR_DP * density).toInt()
         view.minimumWidth = ((MIN_WIDTH_DP + GAP_DP) * density).toInt()
         text?.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
@@ -126,9 +133,17 @@ internal object DrawerTabPills {
 
     private class Stock(val background: Drawable?, val minHeight: Int, val minWidth: Int, val textSize: Float?)
 
-    // The chips under the bar's own ripple.
-    private class Pills(chips: Drawable, val stock: Stock) :
-        LayerDrawable(listOfNotNull(chips, stock.background).toTypedArray())
+    // The chips under a ripple of their own shape.
+    private class Pills(chips: Drawable, ripple: Drawable, val stock: Stock) :
+        LayerDrawable(arrayOf(chips, ripple)) {
+        init {
+            // Nested, the ripple's own insets would come on top of the chips'.
+            paddingMode = PADDING_MODE_STACK
+        }
+    }
+
+    private fun highlight(view: View): Int =
+        MaterialColors.getColor(view, android.R.attr.colorControlHighlight, DEFAULT_HIGHLIGHT)
 
     private fun readableOn(background: Int): Int {
         val onBlack = ColorUtils.calculateContrast(Color.BLACK, background)

@@ -39,6 +39,10 @@ internal class DrawerListStrip(
 
     private val icons = ItemIcons(context, viewModel)
     private val topRow = FrequentAppsRowView(context)
+
+    // The top row when it stands over the tab bar instead of in the list.
+    var rowOverTabs: View? = null
+        private set
     private val tiles = AppDrawerAdapter(
         appCatalog = viewModel.appCatalog(),
         decorateIcon = { icon, app ->
@@ -63,7 +67,7 @@ internal class DrawerListStrip(
     @SuppressLint("ClickableViewAccessibility")
     override fun dispatchTouchEvent(event: MotionEvent): Boolean = false
 
-    fun bind(prefs: LauncherPrefs, columns: Int) {
+    fun bind(prefs: LauncherPrefs, columns: Int, tabsOnTop: Boolean) {
         val list = prefs.drawerStyle == DrawerStyle.VERTICAL_LIST
         this.columns = columns
         tiles.displayMode = if (list) AppDrawerAdapter.DisplayMode.ROW else AppDrawerAdapter.DisplayMode.TILE
@@ -78,7 +82,9 @@ internal class DrawerListStrip(
             else -> AppDrawerAdapter.Order.UNSORTED
         }
         tiles.submit(mainListApps(), folders(), prefs.drawerFoldersFirst, order, replace = true)
-        tiles.setHeader(topRow.takeIf { prefs.drawerFrequentRow })
+        val row = topRow.takeIf { prefs.drawerFrequentRow }
+        rowOverTabs = row.takeIf { tabsOnTop && prefs.drawerStyle != DrawerStyle.PAGED_GRID }
+        tiles.setHeader(row.takeIf { rowOverTabs == null })
     }
 
     // iconScale: the size the drawer draws at.
@@ -99,6 +105,7 @@ internal class DrawerListStrip(
         val rowed = prefs.drawerStyle != DrawerStyle.VERTICAL_LIST && prefs.drawerRows > 0 && height > 0
         val measured = if (rowed) tiles.measureTile(this) else null
         tiles.tileHeightPx = if (measured == null) 0 else DrawerTileFit.rowHeight(height, prefs.drawerRows, 0, false)
+        tiles.verticalTiles = prefs.drawerStyle == DrawerStyle.VERTICAL_GRID
         tiles.tileContentPx = measured?.get(0) ?: 0
         tiles.tileCompactPx = measured?.get(1) ?: 0
     }

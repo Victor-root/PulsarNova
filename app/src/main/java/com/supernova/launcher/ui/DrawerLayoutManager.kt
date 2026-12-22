@@ -14,7 +14,36 @@ import androidx.recyclerview.widget.RecyclerView
 // position is the rows above the top one plus how far that one has gone.
 // The ends come out exact whatever a row never seen is guessed at: at the
 // top nothing is above, and at the bottom the same guess is in the total.
-class DrawerLayoutManager(context: Context, spanCount: Int) : GridLayoutManager(context, spanCount) {
+class DrawerLayoutManager(
+    context: Context,
+    spanCount: Int,
+    private val onLaidOut: () -> Unit = {}
+) : GridLayoutManager(context, spanCount) {
+
+    // How far the head over the list goes up with it (DrawerHead): a list too
+    // short to scroll that far gets the room to, as a longer one has it.
+    var collapse = 0
+    private var room = 0
+
+    override fun getPaddingBottom(): Int = super.getPaddingBottom() + room
+
+    // The list from its first item, `offset` up its top.
+    fun startAt(offset: Int) {
+        room = height
+        scrollToPositionWithOffset(0, -offset)
+    }
+
+    override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
+        super.onLayoutChildren(recycler, state)
+        if (state.isPreLayout || (collapse == 0 && room == 0)) return
+        regroup = true
+        syncRows()
+        val content = paddingTop + rows.total + super.getPaddingBottom()
+        val wanted = if (collapse == 0) 0 else (height + collapse - content).coerceAtLeast(0)
+        if (wanted == room) return
+        room = wanted
+        super.onLayoutChildren(recycler, state)
+    }
 
     private val rows = ScrollRows()
     // Every change to the items or the columns ends in a layout pass, and
@@ -26,11 +55,12 @@ class DrawerLayoutManager(context: Context, spanCount: Int) : GridLayoutManager(
     override fun onLayoutCompleted(state: RecyclerView.State?) {
         super.onLayoutCompleted(state)
         regroup = true
+        onLaidOut()
     }
 
     override fun computeVerticalScrollRange(state: RecyclerView.State): Int {
         if (syncRows() == null) return 0
-        return paddingTop + rows.total + paddingBottom
+        return paddingTop + rows.total + super.getPaddingBottom()
     }
 
     override fun computeVerticalScrollExtent(state: RecyclerView.State): Int =

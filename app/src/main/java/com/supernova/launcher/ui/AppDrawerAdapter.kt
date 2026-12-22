@@ -139,9 +139,10 @@ class AppDrawerAdapter(
     var tileContentPx: Int = 0
     var tileCompactPx: Int = 0
 
-    // Whether a two-line label has its tile's whole room, not the narrower
-    // one the pages' and the home screen's labels keep.
-    var fullWidthLabels = true
+    // The vertical grid's tiles, not a page's: a two-line label has the
+    // tile's whole room, not the narrower one the pages' and the home
+    // screen's labels keep, and a short row shrinks icon and label alike.
+    var verticalTiles = true
 
     // A tile's content height at the current icon size and label style
     // (tileContentPx, then tileCompactPx), taken from the app whose label
@@ -180,8 +181,8 @@ class AppDrawerAdapter(
         rowPx,
         (TILE_PADDING_V_DP * density).toInt(),
         tileContentPx,
-        tileCompactPx,
-        iconPx
+        if (verticalTiles) tileContentPx else tileCompactPx,
+        if (verticalTiles) 0 else iconPx
     )
 
     // A grid tile as the drawer draws it, for the search window's tiles,
@@ -315,8 +316,10 @@ class AppDrawerAdapter(
 
     // Paged mode: a page is an exact slice of items(), already ordered and
     // filtered, so it bypasses submit()/applyFilter() entirely.
-    fun submitPage(items: List<Any>) {
+    fun submitPage(items: List<Any>, topRow: View?) {
+        headerView = topRow
         displayItems.clear()
+        if (topRow != null) displayItems.add(HeaderItem)
         displayItems.addAll(items)
         notifyDataSetChanged()
     }
@@ -512,7 +515,7 @@ class AppDrawerAdapter(
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
         ItemDrawerAppBinding.inflate(inflater, parent, false).also {
             PressScale.attachIcon(it.appIcon)
-            if (fullWidthLabels) LabelFit.uncap(it.appLabel)
+            if (verticalTiles) LabelFit.uncap(it.appLabel)
         }
 
     private fun rowBinding(inflater: LayoutInflater, parent: ViewGroup) =

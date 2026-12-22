@@ -214,6 +214,7 @@
             app:tabIndicatorColor="?attr/colorAccent"
             app:tabIndicatorFullWidth="false"
             app:tabIndicatorHeight="3dp"
+            app:tabMaxWidth="0dp"
             app:tabMinWidth="48dp"
             app:tabMode="scrollable"
             app:tabPaddingEnd="12dp"
@@ -280,7 +281,8 @@
 
         <!-- The top row of apps (drawerFrequentRow), with a short centred
              rule separating it from the list. DrawerController moves both
-             into the list's header, the rule into DrawerSortBars' strip. -->
+             into the head over the list, the rule into DrawerSortBars'
+             strip. -->
         <com.supernova.launcher.ui.FrequentAppsRowView
             android:id="@+id/drawerFrequentRow"
             android:layout_width="match_parent"
@@ -298,103 +300,111 @@
             android:importantForAccessibility="no"
             android:visibility="gone" />
 
+        <!-- The list's room. DrawerController adds the head over the list
+             (DrawerHead). -->
         <FrameLayout
-            android:id="@+id/drawerListContainer"
+            android:id="@+id/drawerBody"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/drawerRecycler"
+            <FrameLayout
+                android:id="@+id/drawerListContainer"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:paddingBottom="@dimen/space_ml"
-                android:scrollbars="none" />
+                android:layout_height="match_parent">
 
-            <!-- Paged drawer style only: real page views, so the page effect
-                 and the wrap-around work the way the workspace pager's do. -->
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/drawerPager"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/drawerRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:paddingBottom="@dimen/space_ml"
+                    android:scrollbars="none" />
 
-            <!-- The Work tab while the work profile is paused: this card
-                 stands in for its apps. -->
-            <LinearLayout
-                android:id="@+id/drawerWorkPaused"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="@dimen/space_md"
-                android:visibility="gone">
+                <!-- Paged drawer style only: real page views, so the page effect
+                     and the wrap-around work the way the workspace pager's do. -->
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/drawerPager"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
 
+                <!-- The Work tab while the work profile is paused: this card
+                     stands in for its apps. -->
+                <LinearLayout
+                    android:id="@+id/drawerWorkPaused"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/drawerWorkPausedTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="40dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="@string/work_apps_paused_title"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_title" />
+
+                    <TextView
+                        android:id="@+id/drawerWorkPausedBody"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:layout_marginBottom="@dimen/space_lg"
+                        android:gravity="center"
+                        android:text="@string/work_apps_paused_body"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <Button
+                        android:id="@+id/drawerWorkTurnOn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/work_apps_turn_on" />
+                </LinearLayout>
+
+                <!-- The drawer search is the search window: while the field
+                     holds a query this list - the search controller's results -
+                     stands in for the drawer's own. -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/drawerSearchResults"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:visibility="gone" />
+
+                <!-- The fast scrollbar: the visible 32dp of its 58dp scroller,
+                     which hangs 26dp past the list's edge. -->
+                <com.supernova.launcher.ui.FastScrollerView
+                    android:id="@+id/drawerFastScroller"
+                    android:layout_width="32dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end"
+                    android:paddingVertical="@dimen/space_ms"
+                    android:visibility="gone" />
+
+                <!-- Its letter bubble, placed by the scroller, at the
+                     fastscroll_popup sizes. -->
                 <TextView
-                    android:id="@+id/drawerWorkPausedTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="40dp"
-                    android:fontFamily="sans-serif-medium"
+                    android:id="@+id/drawerFastScrollBubble"
+                    android:layout_width="75dp"
+                    android:layout_height="62dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginEnd="@dimen/space_ml"
+                    android:background="@drawable/bg_fast_scroll_bubble"
+                    android:elevation="3dp"
                     android:gravity="center"
-                    android:text="@string/work_apps_paused_title"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="@dimen/text_title" />
-
-                <TextView
-                    android:id="@+id/drawerWorkPausedBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:layout_marginBottom="@dimen/space_lg"
-                    android:gravity="center"
-                    android:text="@string/work_apps_paused_body"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <Button
-                    android:id="@+id/drawerWorkTurnOn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/work_apps_turn_on" />
-            </LinearLayout>
-
-            <!-- The drawer search is the search window: while the field
-                 holds a query this list - the search controller's results -
-                 stands in for the drawer's own. -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/drawerSearchResults"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:visibility="gone" />
-
-            <!-- The fast scrollbar: the visible 32dp of its 58dp scroller,
-                 which hangs 26dp past the list's edge. -->
-            <com.supernova.launcher.ui.FastScrollerView
-                android:id="@+id/drawerFastScroller"
-                android:layout_width="32dp"
-                android:layout_height="match_parent"
-                android:layout_gravity="end"
-                android:paddingVertical="@dimen/space_ms"
-                android:visibility="gone" />
-
-            <!-- Its letter bubble, placed by the scroller, at the
-                 fastscroll_popup sizes. -->
-            <TextView
-                android:id="@+id/drawerFastScrollBubble"
-                android:layout_width="75dp"
-                android:layout_height="62dp"
-                android:layout_gravity="top|end"
-                android:layout_marginEnd="@dimen/space_ml"
-                android:background="@drawable/bg_fast_scroll_bubble"
-                android:elevation="3dp"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:includeFontPadding="false"
-                android:paddingHorizontal="@dimen/space_ms"
-                android:textSize="@dimen/text_display"
-                android:visibility="invisible" />
+                    android:importantForAccessibility="no"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="@dimen/space_ms"
+                    android:textSize="@dimen/text_display"
+                    android:visibility="invisible" />
+            </FrameLayout>
         </FrameLayout>
     </LinearLayout>
 

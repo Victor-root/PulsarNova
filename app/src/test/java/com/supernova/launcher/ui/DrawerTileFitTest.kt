@@ -82,6 +82,7 @@ class DrawerTileFitTest {
     @Test
     fun withoutTheIconBoxEverythingShrinksAlike() {
         val fit = DrawerTileFit.of(150, pad, content, compact)
+        assertFalse(fit.singleLine)
         assertEquals(0.75f, fit.iconScale, 0.0001f)
         assertEquals(0.75f, fit.labelScale, 0.0001f)
     }

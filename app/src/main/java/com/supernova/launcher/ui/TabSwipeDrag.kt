@@ -77,7 +77,8 @@ internal class TabSwipeDrag(
     private var startX = 0f
     private var totalMotion = 0f
     private var lastX = 0f
-    private var dragging = false
+    var dragging = false
+        private set
     // Past the slop and more sideways than up or down, so far; the sheet is
     // held while it is.
     private var sideways = false
@@ -177,28 +178,14 @@ internal class TabSwipeDrag(
         // Measured from the press, as the pager does; the list itself only
         // moved from where the swipe was claimed.
         val dx = x - downX
-        val delta = if (cancelled || width <= 0f) 0 else target(dx, velocity, width)
+        val flung = if (totalMotion > pagingSlop) velocity else 0f
+        val delta = if (cancelled || width <= 0f) 0 else target(dx, flung, width, FLING_THRESHOLD_DP * density)
         if (delta != 0 && host.hasTab(delta)) {
             // On a whole width over, where the next tab sits.
             settleTo(-delta * width, abs(velocity)) { host.onLanded(delta) }
         } else {
             // Back in place.
             settleTo(0f, abs(velocity)) { host.onMoving(false) }
-        }
-    }
-
-    // The classic launcher pager's choice on a lift: a significant move goes
-    // the way it went, a fling the way it flew, and a fling back against a
-    // long move stays.
-    private fun target(dx: Float, velocity: Float, width: Float): Int {
-        val significant = abs(dx) > width * SIGNIFICANT_MOVE
-        val fling = totalMotion > pagingSlop && abs(velocity) > FLING_THRESHOLD_DP * density
-        val flungBack = fling && abs(dx) > width * RETURN_THRESHOLD && sign(velocity) != sign(dx)
-        return when {
-            flungBack -> 0
-            fling -> if (velocity < 0) 1 else -1
-            significant -> if (dx < 0) 1 else -1
-            else -> 0
         }
     }
 
@@ -225,6 +212,17 @@ internal class TabSwipeDrag(
         }
     }
 
+    // The list comes in from a whole width aside, on the side of the tab just
+    // picked, as a page of a pager does. A slide or a spring back still under
+    // way ends where it was going; with a `delta` of 0, that is all.
+    fun slideIn(delta: Int) {
+        settle?.end()
+        if (delta == 0) return
+        host.onMoving(true)
+        moveTo(delta * list.width.toFloat())
+        settleTo(0f, 0f) { host.onMoving(false) }
+    }
+
     private fun release() {
         dragging = false
         tracker?.recycle()
@@ -233,12 +231,28 @@ internal class TabSwipeDrag(
 
     private companion object {
         const val SIDEWAYS_RATIO = 1.5f
-        // The classic launcher pager's thresholds.
-        const val SIGNIFICANT_MOVE = 0.4f
-        const val RETURN_THRESHOLD = 0.33f
         const val FLING_THRESHOLD_DP = 500f
         const val EDGE_RESISTANCE = 0.25f
         const val MS_PER_S = 1000
+    }
+}
+
+// The classic launcher pager's thresholds.
+private const val SIGNIFICANT_MOVE = 0.4f
+private const val RETURN_THRESHOLD = 0.33f
+
+// The classic launcher pager's choice on a lift: a significant move goes
+// the way it went, a fling the way it flew, and a fling back against a
+// long move stays.
+private fun target(dx: Float, velocity: Float, width: Float, flingVelocity: Float): Int {
+    val significant = abs(dx) > width * SIGNIFICANT_MOVE
+    val fling = abs(velocity) > flingVelocity
+    val flungBack = fling && abs(dx) > width * RETURN_THRESHOLD && sign(velocity) != sign(dx)
+    return when {
+        flungBack -> 0
+        fling -> if (velocity < 0) 1 else -1
+        significant -> if (dx < 0) 1 else -1
+        else -> 0
     }
 }
 

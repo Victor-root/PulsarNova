@@ -12,14 +12,12 @@ import kotlin.math.roundToInt
 // How a drawer tile fits a grid row of a set height: the vertical grid with
 // Rows set shares the list's height out between that many rows. A row with
 // room keeps the tile's padding around its icon and label, centred. A
-// shorter one gives the padding up first, then puts the label on one line,
-// then shrinks the label into what the icon leaves. The icon holds the size
-// the Icon size bar asked for throughout - the size the home screen and the
-// dock draw it at, labels or no labels (#383) - and only a row shorter than
-// the icon itself shrinks the icon, as a too-small cell does on the home
-// screen. Before, the row stopped shrinking at the tile's own height, so a
-// dense grid showed fewer rows than it was set to and left gaps between
-// them.
+// shorter one gives the padding up first; past that the vertical grid
+// shrinks icon and label alike. A page's tile instead puts the label on one
+// line, then shrinks the label into what the icon leaves, and only a row
+// shorter than the icon itself shrinks the icon (#383). Before, the row
+// stopped shrinking at the tile's own height, so a dense grid showed fewer
+// rows than it was set to and left gaps between them.
 data class DrawerTileFit(
     // The tile's top and bottom padding.
     val paddingPx: Int,
@@ -47,8 +45,8 @@ data class DrawerTileFit(
         // own top and bottom padding. contentPx: its icon, gap and label with
         // the labels wrapping as set; compactPx: the same on one line. 0 for
         // either when not measured yet, which leaves the tile as it is.
-        // iconPx: the icon box measured in those, 0 when unknown (everything
-        // then shrinks alike).
+        // iconPx: the icon box measured in those, 0 to shrink everything
+        // alike.
         fun of(rowPx: Int, paddingPx: Int, contentPx: Int, compactPx: Int, iconPx: Int = 0): DrawerTileFit {
             val spare = rowPx - contentPx
             val compact = compactPx.takeIf { it in 1..contentPx } ?: contentPx
@@ -68,8 +66,8 @@ data class DrawerTileFit(
         private fun shrunk(rowPx: Int, compact: Int, iconPx: Int): DrawerTileFit {
             val label = (compact - iconPx).toFloat()
             return when {
-                // No icon box measured: everything shrinks alike.
-                iconPx <= 0 -> DrawerTileFit(0, singleLine = true, iconScale = rowPx.toFloat() / compact)
+                // No icon box to spare: everything shrinks alike.
+                iconPx <= 0 -> DrawerTileFit(0, singleLine = false, iconScale = rowPx.toFloat() / compact)
                 // Shorter than the icon itself: the icon fits the row and
                 // there is nothing left for a label beside it.
                 rowPx < iconPx ->
