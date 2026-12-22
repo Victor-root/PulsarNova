@@ -87,6 +87,7 @@ class WallpaperCropTest {
     @Test
     fun theHomePagesOffsetFollowsTheScrollMode() {
         assertEquals(0.5f, WallpaperScrollMode.ON.offset(0f, 1), delta)
+        assertEquals(0.5f, WallpaperScrollMode.ON.offset(1f, 2), delta)
         assertEquals(0f, WallpaperScrollMode.ON.offset(0f, 3), delta)
         assertEquals(0.5f, WallpaperScrollMode.ON.offset(1f, 3), delta)
         assertEquals(1f, WallpaperScrollMode.REVERSE.offset(0f, 3), delta)

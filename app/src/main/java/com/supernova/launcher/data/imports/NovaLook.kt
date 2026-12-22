@@ -150,9 +150,7 @@ internal object NovaLook {
             desktopLocked = nova["desktop_lock"]?.toBooleanStrictOrNull() ?: false,
             autoAddApps = nova["auto_add_shortcuts"]?.toBooleanStrictOrNull() ?: false,
             scrollEffect = ScrollEffect.fromImport(nova["scroll_effect"]) ?: prefs.scrollEffect,
-            wallpaperScrollMode = nova["wallpaper_scrolling"]
-                ?.takeIf { raw -> WallpaperScrollMode.entries.any { it.name == raw } }
-                ?: prefs.wallpaperScrollMode,
+            wallpaperScrollMode = WALLPAPER_SCROLLING[nova["wallpaper_scrolling"]]?.name ?: prefs.wallpaperScrollMode,
             launchAnimation = LAUNCH_ANIMATIONS[nova["activity_animation"]] ?: prefs.launchAnimation,
             homeOrientation = ORIENTATIONS[nova["screen_orientation"]] ?: prefs.homeOrientation,
             pageIndicatorStyle = INDICATORS[nova["desktop_scroll_indicator"]] ?: prefs.pageIndicatorStyle,
@@ -302,6 +300,9 @@ internal object NovaLook {
         "JELLYBEAN" to LaunchAnimation.ZOOM,
         "ICS" to LaunchAnimation.BLINK,
         "SLIDE" to LaunchAnimation.SLIDE_LEFT
+    )
+    private val WALLPAPER_SCROLLING = mapOf(
+        "ON" to WallpaperScrollMode.ON, "DISABLED" to WallpaperScrollMode.OFF, "REVERSE" to WallpaperScrollMode.REVERSE
     )
     private val ORIENTATIONS = mapOf(
         "NOSENSOR" to HomeOrientation.DEFAULT.name,

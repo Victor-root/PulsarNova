@@ -182,7 +182,7 @@ class NovaImportTest {
         assertEquals("DEFAULT", applied("screen_orientation" to "NOSENSOR").homeOrientation)
         assertEquals("LANDSCAPE", applied("screen_orientation" to "LANDSCAPE").homeOrientation)
         assertEquals("REVERSE", applied("wallpaper_scrolling" to "REVERSE").wallpaperScrollMode)
-        assertEquals("OFF", applied("wallpaper_scrolling" to "OFF").wallpaperScrollMode)
+        assertEquals("OFF", applied("wallpaper_scrolling" to "DISABLED").wallpaperScrollMode)
     }
 
     @Test

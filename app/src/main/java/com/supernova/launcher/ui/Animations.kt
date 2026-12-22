@@ -172,6 +172,10 @@ enum class WallpaperScrollMode {
     companion object {
         private const val ONE_PAGE_OFFSET = 0.5f
 
+        // The page turns that cross the whole wallpaper, at the least: two
+        // pages move it by half.
+        private const val MIN_TURNS = 2
+
         // "" derives from the legacy wallpaperScroll flag.
         fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode =
             entries.firstOrNull { it.name.equals(prefs.wallpaperScrollMode, ignoreCase = true) }
@@ -189,7 +193,8 @@ enum class WallpaperScrollMode {
     // Where across the wallpaper (0..1) the screen sits at this scroll
     // position, in pages: a one-page home screen sits in the middle.
     fun offset(scrollPosition: Float, pages: Int): Float {
-        val forward = if (pages <= 1) ONE_PAGE_OFFSET else (scrollPosition / (pages - 1)).coerceIn(0f, 1f)
+        val turns = maxOf(MIN_TURNS, pages - 1)
+        val forward = if (pages <= 1) ONE_PAGE_OFFSET else (scrollPosition / turns).coerceIn(0f, 1f)
         return if (this == REVERSE) 1f - forward else forward
     }
 }
