@@ -7,7 +7,6 @@
     <string name="page_removed">Usunięto stronę</string>
     <string name="settings_title">Ustawienia launchera</string>
     <string name="search_apps">Szukaj aplikacji</string>
-    <string name="drawer_search_hint">Szukaj</string>
     <string name="add_to_home">Dodaj do ekranu głównego</string>
     <string name="app_info">O aplikacji</string>
     <string name="uninstall">Odinstaluj</string>

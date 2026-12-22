@@ -147,6 +147,6 @@ class SearchHeaderStyle(private val root: View) {
         private const val OPAQUE = 255
         private const val ALPHA_SHIFT = 24
         private const val RGB = 0xFFFFFF
-        private const val BAR_SHADOW_DP = 4f
+        private const val BAR_SHADOW_DP = 1f
     }
 }

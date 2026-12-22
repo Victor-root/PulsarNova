@@ -195,16 +195,12 @@ class LauncherPreferences(private val context: Context) {
 
     // Smart Folders bookkeeping: one atomic edit replaces every smart-marked
     // group so a regeneration can never interleave with a user edit. The
-    // dismissed keys are read (and [dismiss] joins them) in that same edit:
-    // on a fresh install the launcher's own first pass can land after the
-    // wizard's, and must still leave out the folders that one left out. A
-    // pass that started before Smart Folders went off (an import turns them
-    // off) writes nothing.
-    suspend fun replaceSmartGroups(groups: List<DrawerGroup>, dismiss: Set<String> = emptySet()) {
+    // dismissed keys are read in that same edit. A pass that started before
+    // Smart Folders went off (an import turns them off) writes nothing.
+    suspend fun replaceSmartGroups(groups: List<DrawerGroup>) {
         context.supernovaStore.edit { prefs ->
             if (prefs[Pref.smartFolders.key] == false) return@edit
-            val dismissed = prefs[Pref.smartFoldersDismissed.key].orEmpty() + dismiss
-            if (dismiss.isNotEmpty()) prefs[Pref.smartFoldersDismissed.key] = dismissed
+            val dismissed = prefs[Pref.smartFoldersDismissed.key].orEmpty()
             prefs[Pref.drawerGroups.key] =
                 withSmartGroups(prefs[Pref.drawerGroups.key].orEmpty(), groups, dismissed)
         }
@@ -353,6 +349,12 @@ class LauncherPreferences(private val context: Context) {
                 Pref.drawerIconScale.key, Pref.folderIconScale.key
             ).forEach { key ->
                 if (values[key] == null) values[key] = profile.iconScale
+            }
+            if (!profile.drawerGrid) {
+                listOf(
+                    Pref.drawerColumns.key, Pref.drawerRows.key,
+                    Pref.drawerColumnsLand.key, Pref.drawerRowsLand.key
+                ).forEach { key -> if (values[key] == null) values[key] = 0 }
             }
             values[StoreKeys.deviceProfileApplied] = true
         }

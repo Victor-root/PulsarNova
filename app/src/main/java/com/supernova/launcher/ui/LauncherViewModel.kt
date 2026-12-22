@@ -1660,13 +1660,7 @@ class LauncherViewModel(
         }
     }
 
-    // freshInstall: the one pass a new install makes as the wizard opens (see
-    // seedDefaultLayout). It creates only the folders that start small; the
-    // bigger categories are dismissed, as if the user had deleted them, so
-    // no later pass brings them back. After that the folders are the user's:
-    // they grow as apps install, and turning Smart Folders on again brings
-    // the big ones back too.
-    private suspend fun regenerateSmartFolders(freshInstall: Boolean = false) {
+    private suspend fun regenerateSmartFolders() {
         val generated = withContext(Dispatchers.Default) {
             val hidden = state.value.prefs.hiddenApps
             // Fresh enumeration: the install hook fires before appsFlow updates.
@@ -1698,11 +1692,8 @@ class LauncherViewModel(
                 )
             }
         }
-        val (kept, tooBig) = generated.partition {
-            !freshInstall || it.members.size <= SMART_FOLDER_FRESH_INSTALL_MAX_APPS
-        }
-        // The store drops the dismissed ones itself, in the same edit.
-        preferences.replaceSmartGroups(kept, dismiss = tooBig.mapTo(mutableSetOf()) { it.id })
+        // The store leaves out the dismissed ones itself, in the same edit.
+        preferences.replaceSmartGroups(generated)
     }
 
     private fun smartFolderName(category: com.supernova.launcher.data.SmartCategory): String =
@@ -1773,7 +1764,7 @@ class LauncherViewModel(
     // and a few apps and Supernova Settings on the first page; on a tablet,
     // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
     // is still empty: an import brought its own arrangement. The drawer's
-    // first smart folders come with it, the small ones only.
+    // first smart folders come with it.
     suspend fun seedDefaultLayout() {
         if (!preferences.claimDefaultLayoutSeed()) return
         if (repository.modelFlow.first().items.isNotEmpty()) return
@@ -1783,7 +1774,7 @@ class LauncherViewModel(
         }
         repository.seedDefaultLayout(items)
         placeDefaultSearchBar()
-        if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
+        if (prefs.smartFolders) regenerateSmartFolders()
     }
 
     // The default home-screen bar: the pill under the dock
@@ -1793,7 +1784,11 @@ class LauncherViewModel(
     suspend fun placeDefaultSearchBar() {
         val config = SearchBarConfig.decode(preferences.snapshot().searchBarConfig)
         if (SearchBarPlacement.fromName(config.desktop.placement) != SearchBarPlacement.NONE) return
-        preferences.set(Pref.searchBarConfig, config.copy(desktop = DesktopSearchBarConfig.FRESH).encode())
+        val fresh = config.copy(
+            desktop = DesktopSearchBarConfig.FRESH,
+            drawer = config.drawer.takeUnless { it == DrawerSearchBarConfig() } ?: DrawerSearchBarConfig.FRESH
+        )
+        preferences.set(Pref.searchBarConfig, fresh.encode())
     }
 
     // Back to what a fresh install on this screen starts with: its grid and
@@ -1802,7 +1797,9 @@ class LauncherViewModel(
     suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
         repository.resetToDefaults(
             DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
-                searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
+                searchBarConfig = SearchBarConfig(
+                    desktop = DesktopSearchBarConfig.FRESH, drawer = DrawerSearchBarConfig.FRESH
+                ).encode()
             )
         )
     }
@@ -1969,7 +1966,5 @@ class LauncherViewModel(
         const val STARTUP_VALVE_GIVE_UP_MS = 3500L
         // Categories with fewer apps than this don't earn a smart folder.
         const val SMART_FOLDER_MIN_APPS = 3
-        // ...and on a fresh install, nor do ones with more than this.
-        const val SMART_FOLDER_FRESH_INSTALL_MAX_APPS = 4
     }
 }

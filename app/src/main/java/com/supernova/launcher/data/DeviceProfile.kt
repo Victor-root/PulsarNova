@@ -18,7 +18,10 @@ data class DeviceProfile(
     val gridCols: Int,
     val gridRows: Int,
     val dockCount: Int,
-    val iconScale: Float
+    val iconScale: Float,
+    // A phone's drawer has rows and columns of its own; a tablet's are
+    // worked out from its screen.
+    val drawerGrid: Boolean = false
 ) {
 
     // `prefs` on this profile's grid, dock and icon sizes: what a fresh
@@ -32,7 +35,10 @@ data class DeviceProfile(
         dockIconScale = iconScale,
         drawerIconScale = iconScale,
         folderIconScale = iconScale
-    )
+    ).let { if (drawerGrid) it else withAutoDrawer(it) }
+
+    private fun withAutoDrawer(prefs: LauncherPrefs): LauncherPrefs =
+        prefs.copy(drawerColumns = 0, drawerRows = 0, drawerColumnsLand = 0, drawerRowsLand = 0)
 
     companion object {
         // Material's width classes: compact (< 600dp) is a phone, medium
@@ -47,7 +53,9 @@ data class DeviceProfile(
         fun isWide(context: Context): Boolean =
             context.resources.configuration.smallestScreenWidthDp >= MEDIUM_WIDTH_DP
 
-        val PHONE = DeviceProfile(gridCols = 5, gridRows = 6, dockCount = 5, iconScale = 1f)
+        val PHONE = DeviceProfile(
+            gridCols = 5, gridRows = 6, dockCount = 5, iconScale = PHONE_ICON_SCALE, drawerGrid = true
+        )
         val MEDIUM = DeviceProfile(gridCols = 6, gridRows = 5, dockCount = 6, iconScale = 1.2f)
         val EXPANDED = DeviceProfile(gridCols = 7, gridRows = 6, dockCount = 7, iconScale = 1.35f)
 

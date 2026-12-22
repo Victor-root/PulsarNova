@@ -169,13 +169,16 @@ data class LauncherModel(
 // The dock's height margin when none is chosen, in dp.
 const val DOCK_MARGIN_DEFAULT_DP = 8
 
+// The icon size a phone starts with.
+const val PHONE_ICON_SCALE = 1.25f
+
 @Serializable
 data class LauncherPrefs(
     // Phone grid, 5 columns by 6 rows (see DeviceProfile).
     val gridRows: Int = 6,
     val gridCols: Int = 5,
     val dockCount: Int = 5,
-    val iconScale: Float = 1f,
+    val iconScale: Float = PHONE_ICON_SCALE,
     val showLabels: Boolean = true,
     val wallpaperScroll: Boolean = true,
     // WallpaperScrollMode name adding REVERSE; "" derives from the legacy
@@ -187,7 +190,7 @@ data class LauncherPrefs(
     val iconShape: IconShape = IconShape.SYSTEM,
     // JSON CustomShapeSpec backing IconShape.CUSTOM; "" = default 25% ROUND.
     val iconShapeCustom: String = "",
-    val subgrid: Boolean = false,
+    val subgrid: Boolean = true,
     val badges: Boolean = false,
     val badgeCounts: Boolean = false,
     // "" = legacy-derive from badgeCounts; else DOTS/NUMERIC/DYNAMIC.
@@ -230,7 +233,7 @@ data class LauncherPrefs(
     val dockBgPadding: Boolean = false,
     // Off by default: dock icons go unlabelled.
     val dockLabels: Boolean = false,
-    val dockIconScale: Float = 1f,
+    val dockIconScale: Float = PHONE_ICON_SCALE,
     val widgetOverlap: Boolean = false,
     // Placement drops may land on occupied cells (grid bounds still apply);
     // auto-placement (new apps, pins) keeps looking for free cells.
@@ -238,15 +241,15 @@ data class LauncherPrefs(
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = WIDGET_PADDING_DP,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
-    // 0 = derive from screen width (the pre-setting behavior).
-    val drawerColumns: Int = 0,
-    // Rows for the paged drawer style; 0 = derive from the sheet height.
-    val drawerRows: Int = 0,
+    // 0 = derive from screen width.
+    val drawerColumns: Int = 5,
+    // The rows that share the screen's height; 0 = derive from it.
+    val drawerRows: Int = 6,
     // The landscape grid (#472), set apart from the portrait one as the
     // reference does. 0 = Auto: the portrait counts, scaled to the wider,
     // shorter window (DrawerController.columnCount / pageRows).
-    val drawerColumnsLand: Int = 0,
-    val drawerRowsLand: Int = 0,
+    val drawerColumnsLand: Int = 6,
+    val drawerRowsLand: Int = 5,
     // Opening the drawer focuses search and shows the IME; the keyboard goes
     // back down with the sheet on close.
     val drawerAutoKeyboard: Boolean = false,
@@ -285,11 +288,11 @@ data class LauncherPrefs(
     val drawerFoldersFirst: Boolean = true,
     // Auto-generate FOLDER groups from on-device app categories.
     val smartFolders: Boolean = true,
-    // Smart folders the user deleted, or a fresh install left out as too big,
-    // by name: regenerating on an install leaves them out. Turning Smart
+    // Smart folders the user deleted, by name: regenerating on an install
+    // leaves them out. Turning Smart
     // Folders on again clears it.
     val smartFoldersDismissed: Set<String> = emptySet(),
-    val drawerIconScale: Float = 1f,
+    val drawerIconScale: Float = PHONE_ICON_SCALE,
     // Extra padding around the drawer's app list, in dp per axis: the
     // columns share out what the sides leave, the rows what top and bottom
     // leave.
@@ -322,7 +325,7 @@ data class LauncherPrefs(
     // The buttons inside the drawer search field (comma-joined
     // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
     // until changed.
-    val drawerActionButtons: String = "PLAY_STORE",
+    val drawerActionButtons: String = "",
     // Apps living in TAB-type drawer groups leave the All tab (tab
     // isolation); folder-type groups always did.
     val drawerIsolateTabs: Boolean = false,
@@ -337,13 +340,13 @@ data class LauncherPrefs(
     val drawerHideAllTab: Boolean = false,
     // The All tab's own name; "" = the stock one.
     val drawerAllTabName: String = "",
-    val labelSize: Int = 12,
+    val labelSize: Int = 13,
     // Per-context (dock/drawer/folder) label overrides as one JSON document
     // (see ui/LabelConfig); "" = every context inherits the desktop labels.
     val labelConfig: String = "",
     // "" = default white; else #AARRGGBB.
     val labelColor: String = "",
-    val labelShadow: Boolean = false,
+    val labelShadow: Boolean = true,
     val drawerLabels: Boolean = true,
     val folderLabels: Boolean = true,
     val iconNormalize: Boolean = false,
@@ -363,10 +366,8 @@ data class LauncherPrefs(
     val adaptiveIconAnimations: Boolean = true,
     // IconGlass name (OFF/FROSTED/CLEAR/SMOKED): icon backgrounds as glass.
     val iconGlass: IconGlass = IconGlass.OFF,
-    // A short bar under any icon that has a swipe action bound. An icon swipe
-    // is invisible without it, so it stays on by default; it only ever draws
-    // on icons that actually carry one.
-    val iconSwipeIndicator: Boolean = true,
+    // A short bar under any icon that has a swipe action bound.
+    val iconSwipeIndicator: Boolean = false,
     // Draw adaptive icons' monochrome layer, palette-tinted (API 33+).
     val themedIcons: Boolean = false,
     // Synthesize a monochrome layer for apps that ship none (D8). On, so
@@ -393,7 +394,7 @@ data class LauncherPrefs(
     val folderCloseOnLaunch: Boolean = true,
     // Scale of member icons inside the open folder window; matchDesktop
     // follows iconScale instead and hides the slider.
-    val folderIconScale: Float = 1f,
+    val folderIconScale: Float = PHONE_ICON_SCALE,
     val folderMatchDesktop: Boolean = false,
     // Title text in the open folder window (the edit button stays).
     val folderShowName: Boolean = true,
@@ -419,7 +420,7 @@ data class LauncherPrefs(
     val folderIconOutline: Boolean = false,
     // Plate uses the resolved FOLDER window surface instead of the
     // translucent default plate.
-    val folderMatchWindowColor: Boolean = false,
+    val folderMatchWindowColor: Boolean = true,
     // The folder icon plate while it doesn't match the window; "" = the
     // see-through white default.
     val folderPlateColor: String = "",
@@ -452,18 +453,18 @@ data class LauncherPrefs(
     // An app's "add to home screen" request (a web app, a contact) is placed
     // without asking first.
     val autoAddPinnedShortcuts: Boolean = true,
-    val labelFont: LabelFont = LabelFont.DEFAULT,
+    val labelFont: LabelFont = LabelFont.CONDENSED,
     // One line everywhere by default: a wrapped name reads as a
     // broken word ("OpenWeathe" over "r"). Per-surface overrides in
     // labelConfig can still allow two lines.
     val labelSingleLine: Boolean = true,
     // With two-line labels, drawer and folder rows keep room for a second
     // line even when none of their labels wraps, so every row of icons is
-    // spaced the same (#347). Off by default. labelEvenRows is v0.2.9's one
+    // spaced the same (#347). labelEvenRows is v0.2.9's one
     // switch for both, read as both until either page's switch is used
     // (LabelStyler.evenRowsWrites).
     val labelEvenRows: Boolean = false,
-    val drawerEvenRows: Boolean = false,
+    val drawerEvenRows: Boolean = true,
     val folderEvenRows: Boolean = false,
     val dockInfiniteScroll: Boolean = false,
     // When on, the dock follows iconScale and the dock scale slider hides.

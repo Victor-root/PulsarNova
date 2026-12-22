@@ -204,10 +204,10 @@ internal object OnboardingChoices {
         PrefWrite(Pref.paletteSeed, hex(color))
     )
 
-    // The wallpaper's colours for the palette, and the accent closest to
-    // them for the controls.
+    // The system's palette, which follows the wallpaper, and the accent
+    // closest to the wallpaper's for the controls.
     fun wallpaperWrites(wallpaperColor: Int?, accents: Map<AccentColor, Int>): List<PrefWrite<*>> = listOf(
-        PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
+        PrefWrite(Pref.paletteSource, PaletteSourceMode.SYSTEM),
         PrefWrite(Pref.accentColor, wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE)
     )
 

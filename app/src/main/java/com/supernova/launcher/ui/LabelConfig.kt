@@ -1,12 +1,15 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // Which surface a label is being drawn on. DESKTOP is the base the global
 // label prefs describe; the other contexts can override it per field.
-enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER }
+enum class LabelContext(val onWallpaper: Boolean) {
+    DESKTOP(true), DOCK(true), DRAWER(false), FOLDER(false)
+}
 
 // One context's overrides. Every null field inherits the desktop value, so an
 // all-null override renders exactly like before this pref existed.
@@ -89,3 +92,9 @@ data class LabelConfig(
         }
     }
 }
+
+// Whether a surface's labels have a shadow. The home screen's setting is for
+// labels on the wallpaper; the drawer and folders, on a colour of their own,
+// have one only when asked.
+fun labelShadowed(context: LabelContext, prefs: LauncherPrefs): Boolean =
+    LabelConfig.decode(prefs.labelConfig).of(context).shadow ?: (prefs.labelShadow && context.onWallpaper)

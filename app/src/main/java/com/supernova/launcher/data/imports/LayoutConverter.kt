@@ -120,7 +120,7 @@ internal object LayoutConverter {
                 dockCount = dockCount,
                 dockPages = Pref.dockPages.clamped(dockPages),
                 dockEnabled = base.dockEnabled || dock.isNotEmpty(),
-                subgrid = base.subgrid || grid.subgrid || halfCells,
+                subgrid = (grid.subgrid ?: base.subgrid) || halfCells,
                 drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawerColumns),
                 drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawerRows),
                 drawerColumnsLand = count(grid.drawerColsLand, Pref.drawerColumnsLand, base.drawerColumnsLand),

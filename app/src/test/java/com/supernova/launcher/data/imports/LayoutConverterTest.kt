@@ -47,7 +47,7 @@ class LayoutConverterTest {
     fun iconsKeepTheirPageAndCell() {
         val result = convert(
             listOf(app(1, "com.mail/.Main", page = 2, x = 3f, y = 4f)),
-            ForeignGrid(cols = 4, rows = 5, dockSlots = 4, pageCount = 4)
+            ForeignGrid(cols = 4, rows = 5, dockSlots = 4, pageCount = 4, subgrid = false)
         )
         val item = result.items.single()
         assertEquals(ItemType.APP, item.itemType)

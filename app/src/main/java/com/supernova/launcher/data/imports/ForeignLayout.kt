@@ -60,8 +60,8 @@ internal data class ForeignGrid(
     val drawerColsLand: Int? = null,
     val drawerRowsLand: Int? = null,
     val folderCols: Int? = null,
-    // Icons sit on half cells.
-    val subgrid: Boolean = false
+    // Icons sit on half cells; null where the backup does not say.
+    val subgrid: Boolean? = null
 )
 
 // An app a drawer group holds; the activity may be unnamed.

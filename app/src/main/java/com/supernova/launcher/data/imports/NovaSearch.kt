@@ -18,7 +18,7 @@ internal object NovaSearch {
         // there is on, and a backup that lists some leaves the others off.
         val inline = nova["nova_search_inline_providers"]?.lines()?.toSet()
         return providers(prefs, nova).copy(
-            searchShortcuts = inline?.let { SHORTCUTS in it } ?: prefs.searchShortcuts,
+            searchShortcuts = inline?.let { list -> SHORTCUTS.any { it in list } } ?: prefs.searchShortcuts,
             searchCalculator = inline?.let { MICRO in it } ?: prefs.searchCalculator,
             searchContacts = nova["branch_search_contacts"]?.toBooleanStrictOrNull() ?: prefs.searchContacts,
             searchFolders = nova["folder_search_enabled"]?.toBooleanStrictOrNull() ?: prefs.searchFolders,
@@ -56,7 +56,8 @@ internal object NovaSearch {
         }
     }
 
-    private const val SHORTCUTS = "BRANCH"
+    // An older version's name, then today's.
+    private val SHORTCUTS = listOf("BRANCH", "SESAME_LITE")
     private const val MICRO = "MICRO"
     private const val YOUTUBE_MUSIC_URL = "https://music.youtube.com/search?q=%s"
 }

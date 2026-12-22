@@ -2473,6 +2473,15 @@ open class LauncherActivity :
     private fun dockBoxPx(prefs: LauncherPrefs): Int =
         (dp(ICON_BASE_DP) * if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale).toInt()
 
+    // The search bar's side margin: with the dock, as wide as its icons.
+    private fun barSidePx(prefs: LauncherPrefs, slot: BarSlot?): Int {
+        val byDock = slot == BarSlot.ABOVE_DOCK || slot == BarSlot.BELOW_DOCK
+        if (!byDock || prefs.dockCount == 0) return dp(BAR_SIDE_DP)
+        val slotPx = dockRoomPx(prefs) / prefs.dockCount
+        val density = resources.displayMetrics.density
+        return dp(prefs.dockPaddingH) + CellGeometry.barInsetPx(dockIconBoxPx(prefs), slotPx, density)
+    }
+
     // The length the dock has for its slots: the window's, less the margins it
     // is given.
     private fun dockRoomPx(prefs: LauncherPrefs): Int {
@@ -2655,8 +2664,9 @@ open class LauncherActivity :
         val barParams = binding.desktopSearchBar.layoutParams as ViewGroup.MarginLayoutParams
         barParams.bottomMargin = if (topBar != null) 0 else chrome.barBottom
         barParams.topMargin = topBar?.barTop ?: 0
-        barParams.leftMargin = dp(16) + systemInsets.left
-        barParams.rightMargin = dp(16) + systemInsets.right
+        val barSide = barSidePx(prefs, slot)
+        barParams.leftMargin = barSide + systemInsets.left
+        barParams.rightMargin = barSide + systemInsets.right
         // Same landscape cap the dock takes: a search field running the full
         // width of a landscape window is a very long, very empty box.
         val barWidth = if (dockCap > 0) dockCap else ViewGroup.LayoutParams.MATCH_PARENT
@@ -5693,6 +5703,7 @@ open class LauncherActivity :
         // height, and a drop's settle works out where a desktop item's icon
         // will sit from them.
         private const val ICON_BASE_DP = IconFitRoom.BASE_DP
+        private const val BAR_SIDE_DP = 16
         // item_icon's padding, all round.
         private const val DOCK_ITEM_PADDING_V_DP = IconFitRoom.PADDING_DP
         private const val DOCK_SLOT_PADDING_V_DP = 2

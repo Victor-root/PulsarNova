@@ -16,9 +16,11 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.CellGeometry
 import com.supernova.launcher.ui.DockBackgroundDrawable
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FadingTextView
+import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
@@ -93,7 +95,7 @@ class HomePreviewView @JvmOverloads constructor(
             }
 
         chrome.dockTop?.let { dockTop -> addDock(prefs, model, icons, dockTop, chrome.dockHeight) }
-        chrome.barTop?.let { barTop -> addBar(prefs, barTop) }
+        chrome.barTop?.let { barTop -> addBar(prefs, barTop, byDock = chrome.dockTop != null) }
     }
 
     // Where the dock and the search bar sit, from the bottom up, as the home
@@ -143,7 +145,7 @@ class HomePreviewView @JvmOverloads constructor(
         top: Int,
         height: Int
     ) {
-        val side = dp(DOCK_SIDE_DP)
+        val side = dp(prefs.dockPaddingH)
         val width = homeWidth - 2 * side
         if (prefs.dockBgStyle != DockBgStyle.NONE) {
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
@@ -167,14 +169,22 @@ class HomePreviewView @JvmOverloads constructor(
             }
     }
 
-    private fun addBar(prefs: LauncherPrefs, top: Int) {
+    private fun addBar(prefs: LauncherPrefs, top: Int, byDock: Boolean) {
         val bar = SearchBarView(context).apply {
             interactive = false
             isClickable = false
             isLongClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
-        val side = dp(BAR_SIDE_DP)
+        val side = if (byDock && prefs.dockCount > 0) {
+            val margin = dp(prefs.dockPaddingH)
+            val slot = (homeWidth - 2 * margin) / prefs.dockCount
+            val scale = if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale
+            val box = (dp(IconFitRoom.BASE_DP) * scale).toInt()
+            margin + CellGeometry.barInsetPx(box, slot, resources.displayMetrics.density)
+        } else {
+            dp(BAR_SIDE_DP)
+        }
         addAt(bar, side.toFloat(), top.toFloat(), (homeWidth - 2 * side).toFloat(), dp(BAR_HEIGHT_DP).toFloat())
         val surface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         bar.apply(SearchBarConfig.decode(prefs.searchBarConfig).desktop, surface)
@@ -249,7 +259,6 @@ class HomePreviewView @JvmOverloads constructor(
         const val BOTTOM_GAP_DP = 8
         const val DOCK_PAD_DP = 16
         const val DOCK_BG_PAD_DP = 8
-        const val DOCK_SIDE_DP = 10
         const val BAR_HEIGHT_DP = 48
         const val BAR_GAP_DP = 8
         const val BAR_SIDE_DP = 16

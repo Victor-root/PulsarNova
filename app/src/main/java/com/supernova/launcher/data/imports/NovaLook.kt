@@ -89,10 +89,11 @@ internal object NovaLook {
         var config = LabelConfig.decode(prefs.labelConfig)
         surfaces.forEach { (context, cells) ->
             if (cells == null) return@forEach
+            val shadowed = context.onWallpaper && desktop?.shadow == true
             val override = LabelOverride(
                 size = cells.size.takeIf { it != desktop?.size },
                 font = cells.font?.takeIf { it != desktop?.font }?.name,
-                shadow = cells.shadow.takeIf { it != desktop?.shadow },
+                shadow = cells.shadow.takeIf { it != shadowed },
                 singleLine = cells.singleLine.takeIf { context == LabelContext.DOCK || it != desktop?.singleLine }
             )
             config = config.with(context, override)

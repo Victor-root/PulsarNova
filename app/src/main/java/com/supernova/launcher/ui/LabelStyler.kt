@@ -86,7 +86,7 @@ object LabelStyler {
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
         view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
         applyLines(view, prefs, context, inGrid)
-        if (override.shadow ?: prefs.labelShadow) {
+        if (labelShadowed(context, prefs)) {
             val density = view.resources.displayMetrics.density
             view.setShadows(
                 FadingTextView.TextShadow(AMBIENT_RADIUS_DP * density, 0f, 0f, AMBIENT_COLOR),

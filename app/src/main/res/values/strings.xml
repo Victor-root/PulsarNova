@@ -10,7 +10,6 @@
     <string name="page_removed">Page removed</string>
     <string name="settings_title">Launcher settings</string>
     <string name="search_apps">Search apps</string>
-    <string name="drawer_search_hint">Search</string>
     <!-- "Home" is the home screen, here and in every text that says it. -->
     <string name="add_to_home">Add to Home</string>
     <string name="app_info">App info</string>

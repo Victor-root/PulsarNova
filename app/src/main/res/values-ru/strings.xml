@@ -7,7 +7,6 @@
     <string name="page_removed">Страница удалена</string>
     <string name="settings_title">Настройки лаунчера</string>
     <string name="search_apps">Поиск приложений</string>
-    <string name="drawer_search_hint">Поиск</string>
     <string name="add_to_home">Добавить на главный экран</string>
     <string name="app_info">О приложении</string>
     <string name="uninstall">Удалить</string>

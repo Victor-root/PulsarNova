@@ -161,7 +161,7 @@ class SearchBarView @JvmOverloads constructor(
                     pill.setStroke(0, 0)
                 }
                 if (background !== pill) background = pill
-                elevation = if (config.shadow) dp(4).toFloat() else 0f
+                elevation = if (config.shadow) dp(SHADOW_DP).toFloat() else 0f
             }
 
             val look = HomeBarButtons.look(config)
@@ -229,6 +229,7 @@ class SearchBarView @JvmOverloads constructor(
         const val LOGO_PAD_DP = 10
         const val APPS_LOGO_PAD_DP = 14
         const val FRAMED_LOGO_PAD_DP = 11
+        const val SHADOW_DP = 1
         const val WIDE_LOGO_DP = 20
         const val WIDE_LOGO_ALPHA = 0xC0
         const val WIDE_LOGO_PAD_DP = 18

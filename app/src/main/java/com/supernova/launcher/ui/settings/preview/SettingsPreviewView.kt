@@ -498,11 +498,13 @@ class SettingsPreviewView @JvmOverloads constructor(
             background = pill
         }
         val icon = ImageView(context)
-        field.addView(icon, LinearLayout.LayoutParams(dp(DRAWER_ICON_DP), dp(DRAWER_ICON_DP)).apply {
+        val logo = SearchBarLogo.fromName(SearchBarConfig.decode(prefs.searchBarConfig).drawer.logo)
+        val wide = if (logo == SearchBarLogo.APPS) DRAWER_APPS_LOGO_DP else DRAWER_ICON_DP
+        field.addView(icon, LinearLayout.LayoutParams(dp(wide), dp(DRAWER_ICON_DP)).apply {
             marginEnd = dp(DRAWER_ICON_GAP_DP)
         })
         field.addView(TextView(context).apply {
-            if (SearchBarConfig.decode(prefs.searchBarConfig).drawer.hint) setText(R.string.drawer_search_hint)
+            if (SearchBarConfig.decode(prefs.searchBarConfig).drawer.hint) setText(R.string.search_apps)
             textSize = DRAWER_HINT_SP
             maxLines = 1
             setTextColor((DRAWER_HINT_ALPHA shl 24) or (surface.text and 0xFFFFFF))
@@ -1652,9 +1654,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val SEARCH_BAR_PAD_DP = 28
         // The drawer field's start icon, hint and box, as the drawer has them.
         const val DRAWER_ICON_DP = 20
-        const val DRAWER_SHADOW_DP = 4
-        const val DRAWER_ICON_GAP_DP = 12
-        const val DRAWER_HINT_SP = 16f
+        const val DRAWER_APPS_LOGO_DP = 30
+        const val DRAWER_SHADOW_DP = 1
+        const val DRAWER_ICON_GAP_DP = 22
+        const val DRAWER_HINT_SP = 18f
         const val DRAWER_HINT_ALPHA = 0x8A
         const val DRAWER_STROKE_ALPHA = 0x5A
         const val DRAWER_BUTTON_DP = 36

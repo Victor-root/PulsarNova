@@ -172,7 +172,7 @@ private object FavoritesLayout {
             drawerColsLand = drawerLand?.second,
             drawerRowsLand = drawerLand?.first,
             folderCols = settings["folder_columns"],
-            subgrid = prefs["desktop_grid"]?.contains("subgrid") == true
+            subgrid = prefs["desktop_grid"]?.contains("subgrid")
         )
     }
 

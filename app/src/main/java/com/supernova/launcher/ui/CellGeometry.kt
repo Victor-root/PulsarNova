@@ -5,18 +5,23 @@ import kotlin.math.roundToInt
 // The home screen's lengths, measured beside the launcher this one is made
 // to look like, on two phones with the same backup. An icon's box is its size
 // setting's, but the icon inside is shrunk as that launcher shrinks an
-// adaptive icon of the phone's shape; in its cell, the box and BLOCK_EXTRA_DP
-// under it for the label are centred; the grid runs down to a band for the
+// adaptive icon of the phone's shape; in its cell, the box and the room under
+// it for the label's lines are centred; the grid runs down to a band for the
 // dock, as tall as the dock's box, BAND_EXTRA_DP and all the lines its labels
 // may take (the box and BAND_EXTRA_BARE_DP when they are off), the box
 // DOCK_TOP_DP under the band's top.
 internal object CellGeometry {
 
+    // Under an icon's box, for its two lines of label at the default size.
     const val BLOCK_EXTRA_DP = 40f
+    // The same from the label's own room, whatever its lines and size.
+    private const val LABEL_SHARE = 1.1f
+    private const val LABEL_EXTRA_DP = 6.67f
     private const val BAND_EXTRA_DP = 20f
     private const val BAND_EXTRA_BARE_DP = 16f
     private const val DOCK_TOP_DP = 7.75f
     private const val BAND_RISE_ABOVE_DEFAULT = 1.8f
+    private const val BAR_ICON_SHARE = 0.905f
 
     // With a bar, as measured on the reference: the bar's band is
     // BottomChrome.BAR_BAND_DP, on top of the dock's; a bar above the dock has
@@ -47,6 +52,11 @@ internal object CellGeometry {
         val band = onTheBand(chrome, dockBoxPx, dockLabelsDp, s)
         return if (s.dockOverlay) band.withFloor(chrome.pagerBottom) else band
     }
+
+    // The search bar beside the dock runs from its first icon to its last, as
+    // drawn, a pixel over at each end: how far in from the dock's own room.
+    fun barInsetPx(dockBoxPx: Int, slotPx: Int, density: Float): Int =
+        ((slotPx - dockBoxPx * BAR_ICON_SHARE) / 2 - density).roundToInt().coerceAtLeast(0)
 
     // The dock's band over the navigation bar.
     fun dockBandPx(dockBoxPx: Int, dockLabelsDp: Float, lift: Int, density: Float): Int {
@@ -113,7 +123,11 @@ internal object CellGeometry {
         val fit = params.fit
         val box = params.fitIconPx.takeIf { it > 0 } ?: fit?.boxPx ?: 0
         val scale = if (fit == null || fit.boxPx <= 0) 1f else box / fit.boxPx.toFloat()
-        val label = if (fit?.labelPx == 0) 0f else BLOCK_EXTRA_DP * density * scale
+        val label = when (val room = fit?.labelPx) {
+            null -> BLOCK_EXTRA_DP * density * scale
+            0 -> 0f
+            else -> (room * LABEL_SHARE + LABEL_EXTRA_DP * density) * scale
+        }
         val centred = (height.toFloat() / params.rows - box - label) / 2
         return if (scale < 1f) maxOf(0f, centred) else centred
     }

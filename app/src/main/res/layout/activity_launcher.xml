@@ -136,6 +136,7 @@
             android:id="@+id/drawerSearchRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_md"
@@ -169,7 +170,7 @@
                 <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_ms"
+                    android:layout_marginStart="22dp"
                     android:layout_weight="1">
 
                     <TextView
@@ -180,7 +181,7 @@
                         android:maxLines="1"
                         android:padding="0dp"
                         android:singleLine="true"
-                        android:textSize="@dimen/text_body" />
+                        android:textSize="18sp" />
 
                     <!-- No saved state: a restored query re-runs the filter
                          watcher inside the view-state restore, and the
@@ -190,7 +191,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@null"
-                        android:hint="@string/drawer_search_hint"
+                        android:hint="@string/search_apps"
                         android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen"
                         android:importantForAutofill="no"
                         android:inputType="text"
@@ -198,7 +199,7 @@
                         android:padding="0dp"
                         android:saveEnabled="false"
                         android:singleLine="true"
-                        android:textSize="@dimen/text_body" />
+                        android:textSize="18sp" />
                 </FrameLayout>
             </LinearLayout>
         </LinearLayout>

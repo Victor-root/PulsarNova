@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 // Each bar's buttons until the user changes them: Assistant on the home
-// bar, Play Store in the drawer field, the date and Settings on the feed bar.
+// bar, none in the drawer field, the date and Settings on the feed bar.
 class SearchBarDefaultsTest {
 
     @Test
@@ -14,8 +14,8 @@ class SearchBarDefaultsTest {
     }
 
     @Test
-    fun theDrawerFieldStartsWithPlayStore() {
-        assertEquals(listOf(SearchBarChip.PLAY_STORE), SearchBarButtons.decode(LauncherPrefs().drawerActionButtons))
+    fun theDrawerFieldStartsWithNoButton() {
+        assertEquals(emptyList<SearchBarChip>(), SearchBarButtons.decode(LauncherPrefs().drawerActionButtons))
     }
 
     @Test

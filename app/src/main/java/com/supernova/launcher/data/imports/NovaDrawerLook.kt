@@ -85,7 +85,8 @@ internal object NovaDrawerLook {
         val style = NovaSearchBar.parse(nova["drawer_searchbar_style"])
         val drawer = (placed ?: bars.drawer).let { bar ->
             if (style == null) {
-                bar
+                val fresh = DrawerSearchBarConfig.FRESH
+                bar.copy(logo = fresh.logo, logoMonochrome = fresh.logoMonochrome)
             } else {
                 bar.copy(
                     filled = !style.wireframe,

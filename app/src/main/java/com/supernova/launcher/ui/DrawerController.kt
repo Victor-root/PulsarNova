@@ -2889,9 +2889,9 @@ class DrawerController(
         binding.drawerSearchGhost.typeface = binding.drawerSearch.typeface
         // The empty field's text can be turned off, as the home bar's; the
         // field keeps its name for TalkBack either way.
-        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.drawer_search_hint) else null
+        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.search_apps) else null
         binding.drawerSearch.contentDescription =
-            if (searchConfig.hint) null else context.getString(R.string.drawer_search_hint)
+            if (searchConfig.hint) null else context.getString(R.string.search_apps)
         binding.drawerSearch.setHintTextColor((0x8A shl 24) or (resolvedField.text and 0xFFFFFF))
         binding.drawerSearch.highlightColor =
             (0x40 shl 24) or (resolvedField.accent and 0xFFFFFF)
@@ -3537,7 +3537,7 @@ class DrawerController(
 
     private companion object {
         const val MAX_SHORTCUT_CHIPS = 8
-        const val SEARCH_SHADOW_DP = 4
+        const val SEARCH_SHADOW_DP = 1
         const val LOGO_DP = 20
         const val APPS_LOGO_DP = 30
         const val TOP_ROWS_RULE_ALPHA = 0x3C

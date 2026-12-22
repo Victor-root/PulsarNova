@@ -18,6 +18,21 @@ private const val DOCK_TONE_NIGHT = 30
 private fun TonalPalette.dockPlate(night: Boolean): Int =
     tone(PaletteRole.PRIMARY, if (night) DOCK_TONE_NIGHT else DOCK_TONE_DAY)
 
+// What the drawer, the folders, the menus, the search window and the search
+// bars wear unless picked: tones of the palette, by day and by night.
+private class DefaultColors(private val palette: TonalPalette, private val night: Boolean) {
+    val sheet = tone(PaletteRole.SECONDARY, day = 99, dark = 10)
+    val drawerBar = tone(PaletteRole.PRIMARY, day = 90, dark = 20)
+    val desktopBar = if (night) drawerBar else tone(PaletteRole.SECONDARY, day = 90, dark = 90)
+    val popup = if (night) drawerBar else sheet
+
+    // The drawer's and the folders', then the others'.
+    val sheetAccent = tone(PaletteRole.PRIMARY, day = 40, dark = 60)
+    val accent = tone(PaletteRole.PRIMARY, day = 40, dark = 70)
+
+    private fun tone(role: PaletteRole, day: Int, dark: Int): Int = palette.tone(role, if (night) dark else day)
+}
+
 // Final ints for one surface; the surface color carries its effective alpha.
 class ResolvedSurface(
     val surface: Int,
@@ -78,7 +93,6 @@ object Styles {
 
     // The Home surface's accent unless picked: the primary palette's tone 40.
     private const val ACCENT_TONE = 40
-    private const val DRAWER_FIELD_ALPHA = 0x24
     // The feed page's colours unless picked, as tones of the palette.
     private const val FEED_TONE = 10
     private const val FEED_PLATE_TONE = 20
@@ -125,10 +139,9 @@ object Styles {
 
         val palette = paletteFor(context, prefs, key)
         val config = withThemedBars(StyleConfig.decode(prefs.styleConfig).forMode(night), prefs, night)
-        val accent = ThemeEngine.accentColor(context, prefs.accentColor)
+        val colors = DefaultColors(palette, night)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
-        val themeSurface = context.getColor(R.color.surface)
 
         fun resolved(
             id: SurfaceId,
@@ -136,7 +149,7 @@ object Styles {
             defaultText: Int,
             // null keeps defaultSurface's own alpha channel.
             defaultAlpha: Float?,
-            defaultAccent: Int = accent,
+            defaultAccent: Int = colors.accent,
             // The default text for the surface's color and effective alpha,
             // in place of defaultText; null keeps defaultText.
             textFor: ((surfaceBase: Int, alpha: Float) -> Int)? = null
@@ -164,22 +177,20 @@ object Styles {
             )
         }
 
-        val drawerLegacy = LabelStyler.parseColor(prefs.drawerBgColor, context.getColor(R.color.drawerBackground))
+        val drawerLegacy = LabelStyler.parseColor(prefs.drawerBgColor, colors.sheet)
         // The FOLDER surface colors the folder *window*, so its default is the
-        // opaque theme surface; the translucent preview-plate default lives in
+        // opaque sheet's; the translucent preview-plate default lives in
         // the plate drawable itself (folderMatchWindowColor pulls this color in
         // explicitly).
-        val folderLegacy = LabelStyler.parseColor(
-            prefs.folderBgColor, themeSurface
-        )
+        val folderLegacy = LabelStyler.parseColor(prefs.folderBgColor, colors.sheet)
         val folderText = folderText(config.styleFor(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val drawer = resolved(
-            SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity,
+            SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity, colors.sheetAccent,
             textFor = readOff(onWallpaper)
         )
 
-        val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null, textFor = readable(themeText))
+        val popup = resolved(SurfaceId.POPUP, colors.popup, themeText, null, textFor = readable(themeText))
         // The feed page and its cards are dark whatever the theme.
         fun onFeed(id: SurfaceId, role: PaletteRole, tone: Int, alpha: Float? = null) = resolved(
             id, palette.tone(role, tone), onWallpaper, alpha, palette.tone(PaletteRole.PRIMARY, FEED_ACCENT_TONE),
@@ -189,27 +200,25 @@ object Styles {
         val styles = ResolvedStyles(
             mapOf(
                 SurfaceId.DRAWER to drawer,
-                // Unstyled, the drawer's field is a tint of the drawer's text.
                 SurfaceId.DRAWER_SEARCH_BAR to resolved(
-                    SurfaceId.DRAWER_SEARCH_BAR,
-                    (DRAWER_FIELD_ALPHA shl 24) or (drawer.text and 0x00FFFFFF),
-                    drawer.text, null, drawer.accent, textFor = readOff(onWallpaper)
+                    SurfaceId.DRAWER_SEARCH_BAR, colors.drawerBar, themeText, null, textFor = readOff(onWallpaper)
                 ),
                 SurfaceId.DOCK to resolved(SurfaceId.DOCK, palette.dockPlate(night), onWallpaper, prefs.dockBgOpacity),
-                SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
+                SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null, colors.sheetAccent),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to onFeed(SurfaceId.CARDS, PaletteRole.NEUTRAL, FEED_PLATE_TONE),
                 SurfaceId.FEED to onFeed(SurfaceId.FEED, PaletteRole.SECONDARY, FEED_TONE, FEED_ALPHA),
                 SurfaceId.FEED_SEARCH_BAR to
                     onFeed(SurfaceId.FEED_SEARCH_BAR, PaletteRole.SECONDARY, FEED_PLATE_TONE),
                 SurfaceId.SEARCH_WINDOW to resolved(
-                    SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null, drawer.accent
+                    SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null
                 ),
                 SurfaceId.SEARCH_BAR to resolved(
-                    SurfaceId.SEARCH_BAR, themeSurface, themeText, null, textFor = readOff(onWallpaper)
+                    SurfaceId.SEARCH_BAR, colors.desktopBar, themeText, null, textFor = readOff(onWallpaper)
                 ),
                 SurfaceId.SETTINGS to resolved(
-                    SurfaceId.SETTINGS, context.getColor(R.color.background), themeText, null
+                    SurfaceId.SETTINGS, context.getColor(R.color.background), themeText, null,
+                    ThemeEngine.accentColor(context, prefs.accentColor)
                 ),
                 SurfaceId.HOME to resolved(
                     SurfaceId.HOME, Color.TRANSPARENT, onWallpaper, null, palette.tone(PaletteRole.PRIMARY, ACCENT_TONE)

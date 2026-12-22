@@ -138,6 +138,10 @@ data class DrawerSearchBarConfig(
         // Half the field's height; a radius saved against the 52dp field
         // draws as the same pill.
         const val MAX_RADIUS = 24
+
+        // The field as a fresh install shows it: a shadow, and the app search
+        // logo in its own colours.
+        val FRESH = DrawerSearchBarConfig(shadow = true, logo = SearchBarLogo.APPS.name, logoMonochrome = false)
     }
 }
 

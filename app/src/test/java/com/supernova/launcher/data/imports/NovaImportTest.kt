@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupMenuStyle
@@ -24,6 +25,7 @@ import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.drawerSideDp
+import com.supernova.launcher.ui.labelShadowed
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -292,7 +294,7 @@ class NovaImportTest {
         assertTrue(prefs.folderMatchDesktop)
         val labels = LabelConfig.decode(prefs.labelConfig)
         assertEquals(true, labels.dock.singleLine)
-        assertEquals(false, labels.drawer.shadow)
+        assertFalse(labelShadowed(LabelContext.DRAWER, prefs))
         assertNull(labels.drawer.size)
         assertEquals(0, prefs.desktopPaddingH)
         assertEquals(0, prefs.desktopPaddingV)

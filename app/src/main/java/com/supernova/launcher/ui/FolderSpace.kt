@@ -46,14 +46,19 @@ internal class FolderSpace(private val top: Int, private val bottom: Int, val be
         return sides.takeIf { it.last - it.first >= cardWidth }
     }
 
-    // The centre of the home cell the anchor's icon sits in: the icon's box
-    // and the label's room under it, centred. An anchor without an icon is
-    // its own cell.
+    // The centre of the cell the anchor's icon sits in: a home page knows its
+    // own; elsewhere the icon's box and the label's room under it. An anchor
+    // without an icon is its own cell.
     private fun cellCenterY(anchor: View): Int {
+        fun topOf(view: View) = IntArray(2).also(view::getLocationOnScreen)[1]
+        val inPage = anchor.layoutParams as? WorkspaceCanvas.IconParams
+        val page = anchor.parent as? View
         val icon = anchor.findViewById<View>(R.id.icon)
-            ?: return IntArray(2).also(anchor::getLocationOnScreen)[1] + anchor.height / 2
-        val iconTop = IntArray(2).also(icon::getLocationOnScreen)[1]
-        return iconTop + (icon.height + anchor.context.dp(CellGeometry.BLOCK_EXTRA_DP).toInt()) / 2
+        return when {
+            inPage != null && page != null -> topOf(page) + (inPage.centerY * page.height).toInt()
+            icon == null -> topOf(anchor) + anchor.height / 2
+            else -> topOf(icon) + (icon.height + anchor.context.dp(CellGeometry.BLOCK_EXTRA_DP).toInt()) / 2
+        }
     }
 
     companion object {

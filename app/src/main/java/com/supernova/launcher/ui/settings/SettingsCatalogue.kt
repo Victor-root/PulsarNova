@@ -46,6 +46,7 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IndicatorStyle
+import com.supernova.launcher.ui.labelShadowed
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
@@ -2260,7 +2261,10 @@ object SettingsCatalogue {
                             !it.isEmpty() -> it.copy(off = false)
                             else -> {
                                 val p = viewModel.state.value.prefs
-                                LabelOverride(p.labelSize, p.labelFont.name, p.labelShadow, p.labelSingleLine)
+                                LabelOverride(
+                                    p.labelSize, p.labelFont.name,
+                                    labelShadowed(labelContext, p), p.labelSingleLine
+                                )
                             }
                         }
                     }
@@ -2287,7 +2291,7 @@ object SettingsCatalogue {
             ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
             SettingItem.Toggle(
                 R.string.label_shadow,
-                get = { override(it).shadow ?: it.labelShadow },
+                get = { labelShadowed(labelContext, it) },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(shadow = v) } }
             ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
             SettingItem.Toggle(
