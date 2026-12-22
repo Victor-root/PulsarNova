@@ -29,6 +29,14 @@ class NovaLookSwitchesTest {
     }
 
     @Test
+    fun smartFoldersStayOffBesideTheBackupsOwn() {
+        val on = mapOf("drawer_smart_folders" to "true")
+        assertFalse(NovaLook.applied(on, LauncherPrefs(smartFolders = false)).smartFolders)
+        assertTrue(NovaLook.applied(on, LauncherPrefs()).smartFolders)
+        assertFalse(NovaLook.applied(mapOf("drawer_smart_folders" to "false"), LauncherPrefs()).smartFolders)
+    }
+
+    @Test
     fun theIconPackComesOver() {
         fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
         val pack = applied("theme_icon_pack" to "Some Pack:NOVA:some.pack:false", "icon_theme_masking" to "false")

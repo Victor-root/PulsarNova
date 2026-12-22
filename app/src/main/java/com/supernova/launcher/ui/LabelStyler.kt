@@ -115,7 +115,7 @@ object LabelStyler {
         reserveLines(view, if (inGrid && evenRows(context, prefs)) targetMax else 0)
         if (inGrid) LabelFit.style(view)
         if (context == LabelContext.FOLDER) LabelFit.uncap(view)
-        if (context != LabelContext.DESKTOP) LabelFit.widen(view)
+        if (context == LabelContext.DOCK) LabelFit.widen(view)
     }
 
     // Whether a surface draws its labels on one line. The dock is a row of

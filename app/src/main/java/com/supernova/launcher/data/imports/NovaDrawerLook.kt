@@ -56,7 +56,8 @@ internal object NovaDrawerLook {
         drawerFrequentShortcuts = nova["drawer_predictive_shortcuts"]?.toBooleanStrictOrNull()
             ?: prefs.drawerFrequentShortcuts,
         drawerWorkTab = nova["drawer_work_tab"]?.toBooleanStrictOrNull() ?: prefs.drawerWorkTab,
-        smartFolders = nova["drawer_smart_folders"]?.toBooleanStrictOrNull() ?: prefs.smartFolders
+        // Off already where the backup's own folders came over (LayoutConverter).
+        smartFolders = prefs.smartFolders && nova["drawer_smart_folders"] != "false"
     )
 
     private fun search(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs = prefs.copy(
