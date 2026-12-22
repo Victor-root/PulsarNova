@@ -75,9 +75,25 @@ class SearchBarView @JvmOverloads constructor(
         hint.setText(R.string.search_hint)
         hint.textSizeOf(R.dimen.text_body)
         hint.maxLines = 1
-        addView(hint, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+        addView(hint, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(HINT_GAP_DP) })
 
     }
+
+    // A column down the side of a phone on its side: the logo at its top, the
+    // buttons at its foot and no words.
+    var upright = false
+        set(value) {
+            if (field == value) return
+            field = value
+            orientation = if (value) VERTICAL else HORIZONTAL
+            gravity = if (value) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+            hint.layoutParams = if (value) {
+                LayoutParams(0, 0, 1f)
+            } else {
+                LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(HINT_GAP_DP) }
+            }
+            applied = null
+        }
 
     // The feed's bar: taller, its text further in, and saying what it is for.
     fun wide(text: String) {
@@ -104,7 +120,9 @@ class SearchBarView @JvmOverloads constructor(
             if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke())
         }
         view.tag = CHIP_TAG
-        addView(view, chipIndex, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        val along = LayoutParams.WRAP_CONTENT
+        val across = LayoutParams.MATCH_PARENT
+        addView(view, chipIndex, if (upright) LayoutParams(across, dp(CHIP_DP)) else LayoutParams(along, across))
         if (chip == SearchBarChip.DATE) {
             dateChip = view
             dateStyle = look.date
@@ -182,7 +200,11 @@ class SearchBarView @JvmOverloads constructor(
     // The logo on the left: the magnifier, the Google mark or the app search
     // mark, in the text colour or in their own.
     private fun showLogo(logo: SearchBarLogo, resolved: ResolvedSurface, monochrome: Boolean) {
-        setPaddingRelative(dp(logoPad(logo)), 0, dp(END_PAD_DP), 0)
+        if (upright) {
+            setPadding(0, dp(UPRIGHT_LOGO_PAD_DP), 0, dp(UPRIGHT_END_PAD_DP))
+        } else {
+            setPaddingRelative(dp(logoPad(logo)), 0, dp(END_PAD_DP), 0)
+        }
         HomeBarButtons.showLogo(searchIcon, logo, resolved, monochrome)
     }
 
@@ -194,6 +216,9 @@ class SearchBarView @JvmOverloads constructor(
     }
 
     private companion object {
+        const val HINT_GAP_DP = 12
+        const val UPRIGHT_LOGO_PAD_DP = 16
+        const val UPRIGHT_END_PAD_DP = 10
         const val OPAQUE = 0xFF shl 24
         const val CHIP_TAG = "search-bar-chip"
         const val CHIP_DP = SearchBarButtons.BUTTON_DP

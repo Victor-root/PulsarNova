@@ -78,9 +78,9 @@ class DockBackgroundDrawable(
                 inset(inset.toFloat(), inset.toFloat())
                 if (underNav > 0) bottom = bounds.bottom
             }
-            val height = plate.height() - underNav
+            val side = minOf(plate.width(), plate.height() - underNav)
             val radii = FloatArray(CustomShapeSpec.CORNERS) {
-                if (underNav > 0 && it >= CornerPath.BR) 0f else spec.radiusAt(it) / PERCENT * height
+                if (underNav > 0 && it >= CornerPath.BR) 0f else spec.radiusAt(it) / PERCENT * side
             }
             val cuts = List(CustomShapeSpec.CORNERS, spec::cutAt)
             return Path().also { CornerPath.add(it, plate, radii, cuts, SQUIRCLE_HANDLE) }

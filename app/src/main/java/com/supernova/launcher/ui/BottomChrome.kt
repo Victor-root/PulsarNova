@@ -37,10 +37,7 @@ internal object BottomChrome {
         // a strip under the grid.
         val indicatorDots: Boolean = false,
         // The page padding under the grid's bottom row.
-        val pagePadding: Int,
-        // A phone in landscape: the bar and the dock share one row, side by
-        // side, so the grid loses one row's height to them instead of two.
-        val sideBySide: Boolean = false
+        val pagePadding: Int
     )
 
     class Result(
@@ -59,7 +56,7 @@ internal object BottomChrome {
         val iconTop = chrome.dockBottom + s.dockHeight - s.dockIconInset
         val overDock = iconTop + dp(PLATE_OVER_ICONS_DP) + s.dockLift
         return when {
-            s.slot != BarSlot.ABOVE_DOCK || s.sideBySide -> overDock
+            s.slot != BarSlot.ABOVE_DOCK -> overDock
             s.landscape -> chrome.barBottom + dp(SEARCH_BAR_HEIGHT_DP + PLATE_OVER_BAR_LAND_DP)
             else -> overDock + dp(BAR_BAND_DP.toFloat())
         }
@@ -81,9 +78,7 @@ internal object BottomChrome {
         val barMargin = if (s.landscape) dp(8) else (dp(BAR_BAND_DP) - dp(SEARCH_BAR_HEIGHT_DP)) / 2
         val barToDock = if (s.landscape) dp(6) else barMargin + dp(BAR_BAND_TO_DOCK_DP)
 
-        val sharedRow = s.sideBySide && slot != null
         val dockBottom = s.dockLift + when {
-            sharedRow -> dp(10) + s.navInset
             slot == BarSlot.BELOW_DOCK -> barMargin + dp(SEARCH_BAR_HEIGHT_DP) + barToDock + s.navInset
             else -> dp(10) + s.navInset
         }
@@ -95,10 +90,7 @@ internal object BottomChrome {
         // Every bottom margin carries the navigation bar on top of its design
         // value, except the above-dock bar's: it clears the dock, which
         // carries the inset already.
-        val barBottom = if (sharedRow) {
-            // Beside the dock, centred on its row.
-            dockBottom + (s.dockHeight - dp(SEARCH_BAR_HEIGHT_DP)) / 2
-        } else when (slot) {
+        val barBottom = when (slot) {
             // Over the dock, the band sits on the dock as the dock sits on it
             // below: the layout is the same two rows in either order.
             BarSlot.ABOVE_DOCK ->

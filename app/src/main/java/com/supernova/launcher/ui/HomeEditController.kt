@@ -247,14 +247,7 @@ class HomeEditController(
         val peek = (rootHeight * PEEK_FRACTION).toInt() + barInsets.bottom
         fitSheetHeight()
         behavior.show(binding.editWidgetSheet, peek, lockPanel.takeIf { locked })
-        val chips = ov.editChips
-        (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(CHIPS_GAP_DP)
-        chips.requestLayout()
-        chips.measure(
-            View.MeasureSpec.makeMeasureSpec(binding.root.width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        val chipHeight = chips.measuredHeight.takeIf { it > 0 } ?: activity.dp(100)
+        val chipsTop = EditChips.place(binding, ov.editChips, rootHeight - peek, barInsets.left)
         refreshMarker()
 
         val pager = binding.workspacePager
@@ -264,13 +257,13 @@ class HomeEditController(
         val markerCentre = (ov.editPageButtons.layoutParams as FrameLayout.LayoutParams).topMargin +
             ov.editHomeMarker.layoutParams.height / 2
         val shift = (markerCentre - pager.top).coerceAtLeast(0)
-        val chipsTop = rootHeight - peek - activity.dp(CHIPS_GAP_DP) - chipHeight
         val available = chipsTop - activity.dp(PAGE_CHIPS_GAP_DP) - (pager.top + shift)
         val scale = (available.toFloat() / pager.height.coerceAtLeast(1)).coerceIn(MIN_SCALE, MAX_SCALE)
 
         val prefs = viewModel.state.value.prefs
         val duration = Animations.duration(prefs, ZOOM_MS)
         pager.pivotX = pager.width / 2f
+        pager.clipBounds = EditChips.pagerClip(pager, ov.editChips, scale)
         pager.pivotY = 0f
         pager.animate().cancel()
         pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration)
@@ -345,6 +338,7 @@ class HomeEditController(
             overlay?.root?.let { root ->
                 root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
             }
+            binding.workspacePager.clipBounds = null
             binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f)
                 .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) binding.workspacePager.showNeighbours(false) }.start()
@@ -414,8 +408,7 @@ class HomeEditController(
         const val PEEK_FRACTION = 0.172f
         // How far up the sheet's pull the search takes the title's place.
         const val SEARCH_FROM = 0.5f
-        // The chips' room above the sheet, and the page's above the chips.
-        const val CHIPS_GAP_DP = 32
+        // The page's room above the chips.
         const val PAGE_CHIPS_GAP_DP = 8
         // The expanded sheet's gap under the status bar.
         const val SHEET_TOP_GAP_DP = 9

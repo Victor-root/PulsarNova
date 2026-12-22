@@ -145,6 +145,7 @@ import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.TopShade
 import com.supernova.launcher.ui.ScrollEffect
+import com.supernova.launcher.ui.SideChrome
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.theme.AccentColor
@@ -724,6 +725,15 @@ open class LauncherActivity :
         get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     override fun landscape(): Boolean = isLandscape
+
+    // A phone on its side has its dock and search bar in columns (SideChrome).
+    private val phoneOnSide: Boolean
+        get() = isLandscape && !com.supernova.launcher.data.DeviceProfile.isWide(this)
+
+    // The dock's column is where the bottom of the phone is.
+    private val dockAtRight: Boolean
+        get() = androidx.core.content.ContextCompat.getDisplayOrDefault(this).rotation !=
+            android.view.Surface.ROTATION_270
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -1404,17 +1414,25 @@ open class LauncherActivity :
         if (workspaceAdapter.realPage(binding.workspacePager.currentItem) != 0) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
         if (::editMode.isInitialized && editMode.isOpen) return false
-        val dockTop = if (binding.dockBar.visibility == View.VISIBLE) binding.dockBar.top else binding.root.height
-        return y >= binding.workspacePager.top && y < dockTop && x >= 0f
+        return y >= binding.workspacePager.top && x >= 0f && !fromDockOn(x, y)
+    }
+
+    // On the dock, or under one along the bottom.
+    private fun fromDockOn(x: Float, y: Float): Boolean =
+        binding.dockBar.isVisible && if (phoneOnSide) inDock(x, y) else y >= binding.dockBar.top
+
+    private fun inDock(x: Float, y: Float): Boolean {
+        val dock = binding.dockBar
+        return y >= dock.top && y <= dock.bottom && (!phoneOnSide || x >= dock.left && x <= dock.right)
     }
 
     private fun onDockTouchDown(ev: MotionEvent) {
-        val inDock = ev.y >= binding.dockBar.top && ev.y <= binding.dockBar.bottom
+        val inDock = inDock(ev.x, ev.y)
         // A flick across a paged dock turns its page; the home swipe
         // left/right bindings fired on the same lift and opened their apps
         // instead. The detector saw this down first and cleared its claims,
         // so this one stands for the gesture.
-        if (inDock) gestureDetector.suppressSwipe(up = false, down = false, sideways = true)
+        if (inDock) gestureDetector.suppressSwipe(up = phoneOnSide, down = phoneOnSide, sideways = true)
         dockTouchDownX = if (inDock) ev.x else Float.NaN
         dockTouchDownY = ev.y
         dockTouchDownAt = ev.eventTime
@@ -1431,9 +1449,12 @@ open class LauncherActivity :
                 val dy = ev.y - dockTouchDownY
                 dockTouchDownX = Float.NaN
                 val quick = ev.eventTime - dockTouchDownAt < 350
-                if (quick && kotlin.math.abs(dx) > dp(56) && kotlin.math.abs(dy) < dp(48)) {
-                    // A flick to the left brings in the page on the right.
-                    turnDockPage(prefs, toRight = dx < 0)
+                // A flick to the left brings in the page on the right, and in a
+                // column, whose first icon is the lowest, one down the page over it.
+                val along = if (phoneOnSide) -dy else dx
+                val across = if (phoneOnSide) dx else dy
+                if (quick && kotlin.math.abs(along) > dp(56) && kotlin.math.abs(across) < dp(48)) {
+                    turnDockPage(prefs, toRight = along < 0)
                 }
             }
         }
@@ -2331,32 +2352,18 @@ open class LauncherActivity :
         val dockByRank = viewModel.dockItems().associateBy { it.rank }
         val rankBase = dockPage * prefs.dockCount
         // What each icon column has to work with, so the icon can be sized to
-        // its slot rather than overflowing it. The dock's laid-out width is
-        // authoritative once there is one; before that the window minus the
-        // dock's own margins is the same number.
-        dockSlotWidthPx = dockContentWidth(prefs) / prefs.dockCount.coerceAtLeast(1)
+        // its slot rather than overflowing it.
+        dockSlotWidthPx = dockRoomPx(prefs) / prefs.dockCount.coerceAtLeast(1)
         // An empty dock still has to be a drop target, so it never collapses
         // below a bare icon column even with every slot empty.
         binding.dockBar.minimumHeight = dockIconBoxPx(prefs) +
             dp(DOCK_ITEM_PADDING_V_DP * 2 + DOCK_SLOT_PADDING_V_DP * 2)
 
-        repeat(prefs.dockCount) { slotIndex ->
+        // A column starts from the phone's own left, which is its foot.
+        val slots = if (phoneOnSide) (prefs.dockCount - 1 downTo 0) else (0 until prefs.dockCount)
+        for (slotIndex in slots) {
             val rank = rankBase + slotIndex
-            val slot = FrameLayout(this).apply {
-                // No horizontal inset: the LinearLayout already spaces the
-                // slots evenly, so padding here only narrowed the label - the
-                // reason "Chrome" used to render as "Chro".
-                setPadding(0, dp(DOCK_SLOT_PADDING_V_DP), 0, dp(DOCK_SLOT_PADDING_V_DP))
-                // A corner badge (#250) reaches past its tile.
-                clipChildren = false
-                clipToPadding = false
-                // An empty slot takes its own taps, so they don't fall
-                // through to whatever lies behind the dock.
-                isClickable = true
-                // The drag layer turns "the slot under the finger" into a rank.
-                setTag(R.id.tag_dock_rank, rank)
-            }
-
+            val slot = dockSlot(rank)
             dockByRank[rank]?.let { item ->
                 val itemView = viewForItem(item)
                 if (itemView.parent != null) {
@@ -2366,6 +2373,8 @@ open class LauncherActivity :
                 // drag-source hiding on a reused view - but an item whose
                 // drop is still settling stays hidden until it lands.
                 itemView.alpha = if (drag.isSettling(item.id)) 0f else 1f
+                // No room for a name between two icons of a column.
+                if (phoneOnSide) itemView.findViewById<View>(R.id.label)?.visibility = View.GONE
                 slot.addView(
                     itemView,
                     FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -2374,7 +2383,7 @@ open class LauncherActivity :
 
             binding.dockBar.addView(
                 slot,
-                android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                dockSlotParams()
             )
         }
         // The slots go in at MATCH_PARENT under a wrap_content dock, so they
@@ -2385,6 +2394,31 @@ open class LauncherActivity :
         leaving?.let { dockSlide.play(it, slide, Animations.duration(prefs, DOCK_SLIDE_MS)) }
     }
 
+    private fun dockSlot(rank: Int) = FrameLayout(this).apply {
+        // No horizontal inset: the LinearLayout already spaces the
+        // slots evenly, so padding here only narrowed the label - the
+        // reason "Chrome" used to render as "Chro".
+        val padV = if (phoneOnSide) 0 else dp(DOCK_SLOT_PADDING_V_DP)
+        setPadding(0, padV, 0, padV)
+        // A corner badge (#250) reaches past its tile.
+        clipChildren = false
+        clipToPadding = false
+        // An empty slot takes its own taps, so they don't fall
+        // through to whatever lies behind the dock.
+        isClickable = true
+        // The drag layer turns "the slot under the finger" into a rank.
+        setTag(R.id.tag_dock_rank, rank)
+    }
+
+    private fun dockSlotParams(): android.widget.LinearLayout.LayoutParams {
+        val across = ViewGroup.LayoutParams.MATCH_PARENT
+        return if (phoneOnSide) {
+            android.widget.LinearLayout.LayoutParams(across, 0, 1f)
+        } else {
+            android.widget.LinearLayout.LayoutParams(0, across, 1f)
+        }
+    }
+
     // Everything the dock draws from. renderDock tears the row down with
     // removeAllViews and rebuilds every slot, and it runs on every state
     // emission that gets past observeState's guard - so dragging an icon
@@ -2393,8 +2427,8 @@ open class LauncherActivity :
     // The whole prefs object goes in rather than a list of the dock-relevant
     // fields: a pref change is rare and user-driven, so rebuilding on all of
     // them costs nothing, while missing one would leave the dock stale. The
-    // laid-out width is in for the same reason - the icon box is sized from
-    // it, and the first render can happen before the row has been measured.
+    // insets are in for the same reason: the icon box is sized from the room
+    // they leave.
     private fun dockSignature(state: LauncherUiState): List<Any?> {
         val items = viewModel.dockItems().joinToString(";") { item ->
             "${item.id}:${item.rank}:${item.label}:${item.hideLabel}:${item.packageName}/${item.className}" +
@@ -2416,7 +2450,7 @@ open class LauncherActivity :
             dockPage,
             drag.settlingItemId,
             isLandscape,
-            binding.dockBar.width,
+            systemInsets,
             items
         )
     }
@@ -2433,80 +2467,17 @@ open class LauncherActivity :
         return if (cap in 1 until available) cap else 0
     }
 
-    // A phone (not a tablet) on its side with a dock: the dock and a search
-    // bar share one row, when the dock's icons fit beside a usable bar.
-    private fun phoneSideBySide(prefs: LauncherPrefs): Boolean =
-        isLandscape && !com.supernova.launcher.data.DeviceProfile.isWide(this) && prefs.dockShown
-
     // The dock's icon box before any slot squeezes it.
     private fun dockBoxPx(prefs: LauncherPrefs): Int =
         (dp(ICON_BASE_DP) * if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale).toInt()
 
-    // A dock slot's width: roomy, about a portrait dock's spacing, or as
-    // tight as an icon (and its label) still reads at.
-    private fun dockSlotPx(prefs: LauncherPrefs, tight: Boolean): Int {
-        val box = dockBoxPx(prefs)
-        return if (tight) {
-            maxOf(dp(DOCK_SLOT_TIGHT_DP), box + dp(DOCK_SLOT_TIGHT_EXTRA_DP))
-        } else {
-            maxOf(dp(DOCK_SLOT_ROOMY_DP), box + dp(DOCK_SLOT_ROOMY_EXTRA_DP))
-        }
-    }
-
-    private class SharedRow(val bar: Int, val dock: Int)
-
-    // The shared row's split: the dock as wide as its icons need at a roomy
-    // spacing (tighter only to leave the bar its minimum), the bar the rest.
-    // Splitting the row in half crammed a seven-icon dock and spread three
-    // icons far apart. Null when even tight slots leave the bar too short:
-    // the two stack instead.
-    private fun sharedRowPx(prefs: LauncherPrefs): SharedRow? {
-        val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right -
-            dp(SIDE_BY_SIDE_GAP_DP) * SIDE_BY_SIDE_GAPS
-        val padding = 2 * dp(prefs.dockPaddingH)
-        val count = prefs.dockCount.coerceAtLeast(1)
-        val slot = ((available - dp(SHARED_BAR_MIN_DP) - padding) / count)
-            .coerceAtMost(dockSlotPx(prefs, tight = false))
-        if (slot < dockSlotPx(prefs, tight = true)) return null
-        val dock = slot * count + padding
-        return SharedRow(available - dock, dock)
-    }
-
-    // A landscape dock on a row of its own: no wider than roomy slots need
-    // and no wider than the cap near its portrait width, so three icons
-    // don't spread across the screen; but never so narrow its icons lose
-    // their tight slots, up to the window.
-    // A tablet keeps the cap itself: its dock has room, and its bar matches.
-    private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int): Int {
-        if (com.supernova.launcher.data.DeviceProfile.isWide(this)) return cap
-        val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right
-        val padding = 2 * dp(prefs.dockPaddingH)
-        val roomy = prefs.dockCount * dockSlotPx(prefs, tight = false) + padding
-        val tight = prefs.dockCount * dockSlotPx(prefs, tight = true) + padding
-        return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
-    }
-
-    // Width the dock has for its slots: its laid-out width once it has one,
-    // else the window minus the margins applyDockChrome is about to give it.
-    private fun dockContentWidth(prefs: LauncherPrefs): Int {
-        val laidOut = binding.dockBar.width - binding.dockBar.paddingLeft - binding.dockBar.paddingRight
-        // A landscape dock's width follows its icon count and size, so the
-        // last layout's width is stale the moment one of those changes.
-        if (laidOut > 0 && !isLandscape) return laidOut
-        val sideMargins = 2 * dp(prefs.dockPaddingH) + systemInsets.left + systemInsets.right
-        val prefsBar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val barShown = SearchBarPlacement.fromName(prefsBar.placement).let {
-            it != SearchBarPlacement.NONE && it != SearchBarPlacement.WIDGET && it != SearchBarPlacement.TOP
-        }
-        val shared = if (barShown && phoneSideBySide(prefs)) sharedRowPx(prefs) else null
-        val content = if (shared != null) {
-            shared.dock - 2 * dp(prefs.dockPaddingH)
-        } else {
-            val window = landscapeChromeWidthPx().takeIf { it > 0 }
-                ?.let { stackedDockWidthPx(prefs, it) + systemInsets.left + systemInsets.right }
-                ?: resources.displayMetrics.widthPixels
-            window - sideMargins
-        }
+    // The length the dock has for its slots: the window's, less the margins it
+    // is given.
+    private fun dockRoomPx(prefs: LauncherPrefs): Int {
+        if (phoneOnSide) return resources.displayMetrics.heightPixels - systemInsets.top - systemInsets.bottom
+        val window = landscapeChromeWidthPx().takeIf { it > 0 }
+            ?: (resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right)
+        val content = window - 2 * dp(prefs.dockPaddingH)
         return content.coerceAtLeast(1)
     }
 
@@ -2563,7 +2534,8 @@ open class LauncherActivity :
         binding.dropTargetBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = systemInsets.top
         }
-        // applyDockChrome's guard key carries systemInsets, so this re-applies.
+        // Both guard keys carry systemInsets, so this re-applies.
+        if (renderedDock != null) renderDock(viewModel.state.value)
         applyDockChrome(viewModel.state.value.prefs)
     }
 
@@ -2580,7 +2552,7 @@ open class LauncherActivity :
             prefs.dockLabels, prefs.labelSize, prefs.labelSingleLine, prefs.labelConfig,
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.pageIndicatorStyle, prefs.desktopPaddingV,
-            systemInsets, dockHeightPx, isLandscape
+            systemInsets, dockHeightPx, isLandscape, dockAtRight
         )
         if (appliedDockChrome == key) return
         appliedDockChrome = key
@@ -2588,6 +2560,7 @@ open class LauncherActivity :
         binding.dockBar.visibility =
             if (prefs.dockShown) View.VISIBLE else View.GONE
         syncDockParts(prefs)
+        SideChrome.leave(binding)
         binding.topShade.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
         // Desktop search bar placement. DOCK_ABOVE/DOCK_BELOW only exist
         // relative to a visible dock; PERSISTENT degrades to the bare bottom
@@ -2614,6 +2587,7 @@ open class LauncherActivity :
             if (barWidget == null) View.GONE else View.VISIBLE
         binding.desktopSearchBar.visibility =
             if (slot == null || barWidget != null) View.GONE else View.VISIBLE
+        binding.desktopSearchBar.upright = phoneOnSide
         if (slot != null) {
             binding.desktopSearchBar.apply(
                 barConfig,
@@ -2621,11 +2595,13 @@ open class LauncherActivity :
                     .of(SurfaceId.SEARCH_BAR)
             )
         }
-        // A phone on its side shares one row between the bar (left) and the
-        // dock (right): stacked, the two took a third of the short window
-        // and the grid's icons shrank to half size to fit what was left.
-        val shared = if (slot != null && topBar == null && phoneSideBySide(prefs)) sharedRowPx(prefs) else null
-        val sideBySide = shared != null
+        // The Home surface: a color over the wallpaper, under everything on the
+        // home screen. Transparent until one is picked, so the wallpaper shows.
+        binding.root.setBackgroundColor(
+            com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+                .of(SurfaceId.HOME).surface
+        )
+        if (phoneOnSide) return placeSideChrome(prefs, slot)
         val density = resources.displayMetrics.density
         binding.dockBar.setPadding(dp(prefs.dockPaddingH), 0, dp(prefs.dockPaddingH), 0)
         val arrowWanted = swipeArrowWanted(prefs)
@@ -2651,8 +2627,7 @@ open class LauncherActivity :
             arrowHeight = arrow?.intrinsicHeight ?: 0,
             indicatorOn = prefs.pageIndicatorStyle != IndicatorStyle.NONE,
             indicatorDots = PageIndicatorView.isDots(prefs.pageIndicatorStyle),
-            pagePadding = pagePaddingBottomPx(prefs.desktopPaddingV, density, isLandscape),
-            sideBySide = sideBySide
+            pagePadding = pagePaddingBottomPx(prefs.desktopPaddingV, density, isLandscape)
         )
         val chrome = CellGeometry.layout(
             dockBoxPx(prefs),
@@ -2663,26 +2638,16 @@ open class LauncherActivity :
         dockParams.bottomMargin = chrome.dockBottom
         dockParams.leftMargin = systemInsets.left
         dockParams.rightMargin = systemInsets.right
-        // Landscape: the slots share the bar's width by weight, so a bar that
-        // spans a window twice as wide leaves the same icons stranded a
-        // half-screen apart. Cap the bar near its portrait width and centre
+        // A tablet on its side: the slots share the bar's width by weight, so a
+        // bar that spans a window twice as wide leaves the same icons stranded
+        // a half-screen apart. Cap the bar near its portrait width and centre
         // it, so the dock reads as one row rather than a scattered line.
         val dockCap = landscapeChromeWidthPx()
-        if (shared != null) {
-            dockParams.width = shared.dock
-            // The bar's 16dp, mirrored at the other edge.
-            dockParams.rightMargin = dp(SIDE_BY_SIDE_GAP_DP) + systemInsets.right
-            (dockParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
-                ?.gravity = Gravity.BOTTOM or Gravity.END
-        } else if (dockCap > 0) {
-            dockParams.width = stackedDockWidthPx(prefs, dockCap)
-            (dockParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
-                ?.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-        } else {
-            dockParams.width = ViewGroup.LayoutParams.MATCH_PARENT
-            (dockParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
-                ?.gravity = Gravity.BOTTOM
-        }
+        dockParams.topMargin = 0
+        dockParams.width = if (dockCap > 0) dockCap else ViewGroup.LayoutParams.MATCH_PARENT
+        dockParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        (dockParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
+            ?.gravity = if (dockCap > 0) Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL else Gravity.BOTTOM
         binding.dockBar.layoutParams = dockParams
 
         val barParams = binding.desktopSearchBar.layoutParams as ViewGroup.MarginLayoutParams
@@ -2692,18 +2657,9 @@ open class LauncherActivity :
         barParams.rightMargin = dp(16) + systemInsets.right
         // Same landscape cap the dock takes: a search field running the full
         // width of a landscape window is a very long, very empty box.
-        // Side by side it takes what the dock leaves of the row, at the start.
-        val barWidth = when {
-            shared != null -> shared.bar
-            dockCap > 0 -> dockCap
-            else -> ViewGroup.LayoutParams.MATCH_PARENT
-        }
+        val barWidth = if (dockCap > 0) dockCap else ViewGroup.LayoutParams.MATCH_PARENT
         val barEdge = if (topBar != null) Gravity.TOP else Gravity.BOTTOM
-        val barGravity = when {
-            shared != null -> barEdge or Gravity.START
-            dockCap > 0 -> barEdge or Gravity.CENTER_HORIZONTAL
-            else -> barEdge
-        }
+        val barGravity = if (dockCap > 0) barEdge or Gravity.CENTER_HORIZONTAL else barEdge
         barParams.width = barWidth
         (barParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
             ?.gravity = barGravity
@@ -2715,6 +2671,7 @@ open class LauncherActivity :
                 leftMargin = barParams.leftMargin
                 rightMargin = barParams.rightMargin
                 width = barWidth
+                height = barParams.height
                 (this as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
                     ?.gravity = barGravity
             }
@@ -2739,13 +2696,34 @@ open class LauncherActivity :
         indicatorParams.rightMargin = systemInsets.right
         binding.pageIndicator.layoutParams = indicatorParams
 
-        // The Home surface: a color over the wallpaper, under everything on the
-        // home screen. Transparent until one is picked, so the wallpaper shows.
-        binding.root.setBackgroundColor(
-            com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(SurfaceId.HOME).surface
-        )
         if (prefs.dockBgStyle != DockBgStyle.NONE) placeDockPlate(prefs, BottomChrome.plateTop(chromeSpec, chrome))
+    }
+
+    private fun placeSideChrome(prefs: LauncherPrefs, slot: BarSlot?) {
+        val density = resources.displayMetrics.density
+        val band = CellGeometry.dockBandPx(
+            dockBoxPx(prefs),
+            com.supernova.launcher.ui.LabelFit.dockLinesDp(prefs, resources.configuration.fontScale),
+            dp(prefs.dockPaddingV) - dp(DOCK_MARGIN_DEFAULT_DP),
+            density
+        )
+        val chrome = SideChrome.layout(
+            SideChrome.Spec(
+                density = density,
+                nearInset = if (dockAtRight) systemInsets.right else systemInsets.left,
+                farInset = if (dockAtRight) systemInsets.left else systemInsets.right,
+                dockBand = band.takeIf { prefs.dockShown },
+                dockOverlay = prefs.dockOverlay,
+                slot = slot
+            )
+        )
+        val insets = android.graphics.Rect(0, systemInsets.top, 0, systemInsets.bottom)
+        SideChrome.place(
+            binding,
+            SideChrome.Placement(chrome, insets, dockAtRight, slot == BarSlot.TOP)
+        )
+        val surface = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs).of(SurfaceId.DOCK).surface
+        binding.dockPlate.background = DockBackgroundDrawable.of(prefs, surface, density, underNav = 0)
     }
 
     // The dock's background, behind the dock and a search bar stacked with it:
@@ -2758,6 +2736,9 @@ open class LauncherActivity :
             height = (top - bottomMargin).coerceAtLeast(0)
             leftMargin = if (underNav > 0) 0 else systemInsets.left
             rightMargin = if (underNav > 0) 0 else systemInsets.right
+            topMargin = 0
+            width = ViewGroup.LayoutParams.MATCH_PARENT
+            (this as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)?.gravity = Gravity.BOTTOM
         }
         val surface = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs).of(SurfaceId.DOCK).surface
         binding.dockPlate.background =
@@ -4022,7 +4003,7 @@ open class LauncherActivity :
                 viewModel.reorderFolder(folderId, manual)
                 refresh?.invoke(sorted)
             }
-        if (host === binding.root && binding.dockBar.isVisible) bar.anchorView = binding.dockBar
+        if (host === binding.root && binding.dockBar.isVisible && !phoneOnSide) bar.anchorView = binding.dockBar
         bar.show()
     }
 
@@ -4116,7 +4097,7 @@ open class LauncherActivity :
             // In edit mode, over the peeking Widgets sheet rather than under it.
             when {
                 ::editMode.isInitialized && editMode.isOpen -> snackbar.anchorView = binding.editWidgetSheet
-                binding.dockBar.isVisible -> snackbar.anchorView = binding.dockBar
+                binding.dockBar.isVisible && !phoneOnSide -> snackbar.anchorView = binding.dockBar
             }
             snackbar.addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
@@ -4138,7 +4119,7 @@ open class LauncherActivity :
         }
         val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)
             .setAction(R.string.undo) { viewModel.undoFolderMove(move) }
-        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar
+        if (binding.dockBar.isVisible && !phoneOnSide) snackbar.anchorView = binding.dockBar
         val page = move.items.firstNotNullOfOrNull { it.desktopPage() }
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
@@ -4956,7 +4937,7 @@ open class LauncherActivity :
     // screen stays above: none with the dock hidden or the drawer over it.
     private fun dockTopOnScreen(): Int? {
         val dock = binding.dockBar
-        if (!dock.isShown || dock.height == 0 || drawerExpanded) return null
+        if (phoneOnSide || !dock.isShown || drawerExpanded) return null
         return IntArray(2).also(dock::getLocationOnScreen)[1]
     }
 
@@ -5726,16 +5707,6 @@ open class LauncherActivity :
         // the display's short edge: wide enough to use the extra room, narrow
         // enough that five dock icons still read as a row.
         private const val LANDSCAPE_CHROME_WIDTH = 1.35f
-        private const val SIDE_BY_SIDE_GAP_DP = 16
-        // Start, middle and end.
-        private const val SIDE_BY_SIDE_GAPS = 3
-        // The shortest bar the shared row keeps; a dock that leaves less stacks.
-        private const val SHARED_BAR_MIN_DP = 200
-        // Dock slots in landscape: a roomy one, and the tightest kept.
-        private const val DOCK_SLOT_ROOMY_DP = 72
-        private const val DOCK_SLOT_ROOMY_EXTRA_DP = 24
-        private const val DOCK_SLOT_TIGHT_DP = 56
-        private const val DOCK_SLOT_TIGHT_EXTRA_DP = 8
 
         private const val WALLPAPER_ZOOM_MS = 250L
     }

@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.PopupWindow
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
@@ -1196,16 +1197,19 @@ class LiveDragController(
         binding.workspacePager.currentWorkspaceCanvas()?.let { canvas ->
             val page = canvas.getTag(R.id.tag_page) as? Int ?: return@let
             val rect = canvas.screenRect().apply { offset(-pageSlideX(canvas), 0) }
-            // With no dock under the grid, what is below it - the page
+            // With no dock under the grid (none, or one beside it), what is below it - the page
             // indicator, the navigation bar - is the grid's: an icon carried
             // down into the bottom row has its finger under it, and a finger
             // let go there was a drop on nothing, so the icon flew back
             // (#492). The drop point is held to the grid (workspacePlacement).
-            if (!binding.dockBar.isVisible) rect.bottom = Int.MAX_VALUE
+            if (!binding.dockBar.isVisible || dockUpright) rect.bottom = Int.MAX_VALUE
             if (rect.contains(x, y)) return DragTarget.Workspace(canvas, page)
         }
         return DragTarget.None
     }
+
+    // A phone on its side has its dock in a column (SideChrome).
+    private val dockUpright get() = binding.dockBar.orientation == LinearLayout.VERTICAL
 
     // Whether a drop here is aimed at the dock. Two things count: the picture
     // the finger is carrying - the icon as the user sees it, which is what
@@ -1226,8 +1230,9 @@ class LiveDragController(
     // slot boxes inside it: the bar's vertical padding is a setting, and at
     // its widest it leaves those boxes a few pixels tall in the middle of a
     // dock that still looks its full size, so drops aimed straight at it were
-    // refused with nothing said (#382). Which slot is then a question of x
-    // alone - the nearest one when the aim falls in the bar's side padding.
+    // refused with nothing said (#382). Which slot is then a question of the
+    // place along the bar alone - the nearest one when the aim falls in its
+    // padding.
     private fun dockHit(fingerX: Int, fingerY: Int): DragTarget.Dock? {
         if (!aimedAtDock(fingerX, fingerY)) return null
         val bar = binding.dockBar
@@ -1235,11 +1240,10 @@ class LiveDragController(
         // has; it is only when the drop was aimed by the picture that the
         // picture picks the column too.
         val visual = dragLayer.visualRect()
-        val aimX = if (visual != null && !bar.screenRect().contains(fingerX, fingerY)) {
-            visual.centerX().toInt()
-        } else {
-            fingerX
-        }
+        val byPicture = visual != null && !bar.screenRect().contains(fingerX, fingerY)
+        val aimX = if (byPicture) visual.centerX().toInt() else fingerX
+        val aimY = if (byPicture) visual.centerY().toInt() else fingerY
+        val aim = if (dockUpright) aimY else aimX
         var nearest: DragTarget.Dock? = null
         var nearestGap = Int.MAX_VALUE
         for (i in 0 until bar.childCount) {
@@ -1248,11 +1252,8 @@ class LiveDragController(
             val box = slot.screenRect()
             // Zero for the column the aim is in, so it wins outright; the
             // rest compete on how far outside it they are.
-            val gap = if (aimX >= box.left && aimX < box.right) {
-                0
-            } else {
-                minOf(abs(aimX - box.left), abs(aimX - box.right))
-            }
+            val span = if (dockUpright) box.top until box.bottom else box.left until box.right
+            val gap = if (aim in span) 0 else minOf(abs(aim - span.first), abs(aim - span.last - 1))
             if (gap < nearestGap) {
                 nearestGap = gap
                 nearest = DragTarget.Dock(slot, rank)
@@ -1352,6 +1353,8 @@ class LiveDragController(
         val edge = context.dp(EDGE_FLIP_DP)
         val direction = when {
             rawY < pagerRect.top || rawY > pagerRect.bottom -> 0
+            // A dock beside the pages is past their edge.
+            dockUpright && binding.dockBar.screenRect().contains(rawX.toInt(), rawY.toInt()) -> 0
             rawX <= pagerRect.left + edge -> -1
             rawX >= pagerRect.right - edge -> 1
             else -> 0

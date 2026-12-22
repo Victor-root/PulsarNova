@@ -43,9 +43,15 @@ internal object CellGeometry {
     // has it, and the grid runs under it.
     fun layout(dockBoxPx: Int, dockLabelsDp: Float, s: BottomChrome.Spec): BottomChrome.Result {
         val chrome = BottomChrome.layout(s)
-        if (!s.dockEnabled || s.landscape || s.sideBySide) return chrome
+        if (!s.dockEnabled || s.landscape) return chrome
         val band = onTheBand(chrome, dockBoxPx, dockLabelsDp, s)
         return if (s.dockOverlay) band.withFloor(chrome.pagerBottom) else band
+    }
+
+    // The dock's band over the navigation bar.
+    fun dockBandPx(dockBoxPx: Int, dockLabelsDp: Float, lift: Int, density: Float): Int {
+        val extra = if (dockLabelsDp > 0) BAND_EXTRA_DP + dockLabelsDp else BAND_EXTRA_BARE_DP
+        return dockBoxPx + (extra * density).roundToInt() + bandRise(lift)
     }
 
     private fun BottomChrome.Result.withFloor(floor: Int) =
@@ -57,9 +63,8 @@ internal object CellGeometry {
         dockLabelsDp: Float,
         s: BottomChrome.Spec
     ): BottomChrome.Result {
-        val bandExtra = if (dockLabelsDp > 0) BAND_EXTRA_DP + dockLabelsDp else BAND_EXTRA_BARE_DP
         val lift = s.dockLift
-        val bandTop = s.navInset + dockBoxPx + (bandExtra * s.density).roundToInt() + bandRise(lift)
+        val bandTop = s.navInset + dockBandPx(dockBoxPx, dockLabelsDp, lift, s.density)
         val dockTop = bandTop - dockTopPx(s.density, lift) + s.dockIconInset
         val indicatorHalf = (PageIndicatorView.HEIGHT_DP * s.density / 2).roundToInt()
         if (s.slot != null) return underBar(chrome, s, bandTop, dockTop - s.dockHeight, indicatorHalf)
