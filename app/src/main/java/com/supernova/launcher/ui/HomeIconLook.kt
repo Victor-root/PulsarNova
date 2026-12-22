@@ -1,11 +1,11 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.widget.TextView
-import androidx.core.view.isGone
+import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppCatalog
@@ -16,6 +16,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ItemIconBinding
+import kotlin.math.roundToInt
 
 // How a home screen or dock item's icon and label are sized and styled: the
 // home screen itself and the Home screen page's preview both draw them here.
@@ -88,37 +89,40 @@ internal class HomeIconLook(private val context: Context, private val catalog: A
     }
 
     // How a desktop icon shrinks into a cell smaller than it needs, which the
-    // page's canvas decides: icon, label and padding by the same scale, and
-    // the label on one line, so icons in a dense grid stay clear of their
-    // neighbours. Scale 1 puts it back as bound.
+    // page's canvas decides: icon, label and the gap between them by the same
+    // scale. Scale 1 puts it back as bound.
     private fun desktopFit(view: ItemIconBinding, prefs: LauncherPrefs): WorkspaceCanvas.IconFit {
         val textPx = view.label.textSize
-        val linePx = view.label.lineHeight
-        val lines = view.label.maxLines
         val gap = context.resources.getDimensionPixelSize(R.dimen.icon_label_gap)
-        val box = desktopBoxPx(prefs)
-        return WorkspaceCanvas.IconFit(box, view.root.paddingTop) { size, cellIcon, room ->
+        val label = homeLabelRoomPx(context, prefs)
+        return WorkspaceCanvas.IconFit(desktopBoxPx(prefs), label, view.root.paddingTop) { size, scale ->
             view.icon.updateLayoutParams {
                 width = size
                 height = size
             }
             CellGeometry.insetIcon(view.icon, prefs, catalog)
-            val scale = (cellIcon / box.toFloat()).coerceAtMost(1f)
-            val labelRoom = CellGeometry.labelRoom((room - gap).coerceAtLeast(0), linePx * lines)
-            fitLabel(view.label, textPx * scale, linePx, lines, labelRoom)
+            view.label.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = (gap * scale).roundToInt() }
+            if (view.label.textSize != textPx * scale) {
+                view.label.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx * scale)
+            }
         }
     }
-
-    // The label under a fitted desktop icon. The icon has taken its size
-    // from the Icon size bar alone (#383), and the label keeps its own size
-    // beside it (`sizePx`), shrunk only by the scale a cell too small for the
-    // icon shrank the grid's icons by. Squeezed into what the icon left of a
-    // short cell, it went down to 60% under big icons (#494). It wraps only
-    // where two lines fit.
-    private fun fitLabel(label: TextView, sizePx: Float, linePx: Int, lines: Int, roomPx: Int) {
-        if (label.isGone || linePx <= 0) return
-        if (label.textSize != sizePx) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx)
-        val wanted = if (roomPx >= linePx * 2) lines else 1
-        if (label.maxLines != wanted) label.maxLines = wanted
-    }
 }
+
+// The room a home screen label takes under its icon, all its lines counted,
+// as measured on the reference; 0 with the labels off.
+internal fun homeLabelRoomPx(context: Context, prefs: LauncherPrefs): Int {
+    if (!prefs.showLabels) return 0
+    val metrics = context.resources.displayMetrics
+    val sp = LabelStyler.sizeFor(LabelContext.DESKTOP, prefs).toFloat()
+    val paint = TextPaint().apply {
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+        typeface = LabelStyler.typefaceFor(prefs.labelFont)
+    }
+    val lines = if (LabelStyler.singleLineFor(LabelContext.DESKTOP, prefs)) 1 else LABEL_LINES
+    return lines * paint.getFontMetricsInt(null) - (LINES_SLACK_DP * metrics.density).roundToInt()
+}
+
+// As item_icon has it.
+private const val LABEL_LINES = 2
+private const val LINES_SLACK_DP = 1.4f

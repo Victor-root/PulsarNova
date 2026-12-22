@@ -4,12 +4,9 @@ package com.supernova.launcher.ui
 // surface draws an icon at.
 //
 // An icon is the size its Icon size bar asks for - BASE_DP at that
-// percentage - on the home screen, in the dock and in the app drawer alike,
-// and labels never enter that arithmetic: turning them on or off, or
-// changing their size, moves the label, not the icon. The only thing that
-// shrinks an icon is a cell too small to hold it inside PADDING_DP, and then
-// every surface that follows the desktop's size shrinks with it
-// (LauncherActivity.desktopDrawnIconBoxPx), so the three stay equal (#383).
+// percentage. Only the home screen shrinks one, into a cell too small for it
+// and its label (fittedIconPx); a surface that follows the desktop's size
+// follows the bar.
 //
 // Settings runs in this process but can't measure the home screen or the
 // drawer itself, so the Icon size rows read the room from here; 0 = not laid
@@ -32,29 +29,10 @@ object IconFitRoom {
     // The drawer grid's list height, px, without its padding.
     @Volatile var drawerHeightPx = 0
 
-    // How far a desktop icon `boxPx` square, keeping `paddingPx` to its
-    // cell's edges, shrinks into a `cellW` x `cellH` cell (cellSize): 1
-    // where it fits. The label is not in it - it takes the room the icon
-    // leaves instead.
-    fun desktopFitScale(cellW: Int, cellH: Int, boxPx: Int, paddingPx: Int): Float =
-        if (boxPx <= 0) 1f else fittedIconPx(cellW, cellH, boxPx, paddingPx) / boxPx.toFloat()
-
-    fun desktopFitted(cellW: Int, cellH: Int, boxPx: Int, paddingPx: Int): Boolean =
-        desktopFitScale(cellW, cellH, boxPx, paddingPx) < 1f
-
-    // The box a desktop icon is drawn at in the cell a `cols` x `rows` grid
-    // has in the room the desktop last laid out in: the one size every
-    // surface that follows the desktop draws, so all of them agree. The box
-    // asked for while the desktop has no room yet, and wherever it fits.
-    fun desktopDrawnBoxPx(cols: Int, rows: Int, boxPx: Int, paddingPx: Int): Int {
-        val cell = desktopCell(cols, rows) ?: return boxPx
-        return fittedIconPx(cell.first, cell.second, boxPx, paddingPx)
-    }
-
-    // The same as a scale of the box asked for, for surfaces that size
-    // themselves from a scale rather than a box.
-    fun desktopFit(cols: Int, rows: Int, boxPx: Int, paddingPx: Int): Float =
-        if (boxPx <= 0) 1f else desktopDrawnBoxPx(cols, rows, boxPx, paddingPx) / boxPx.toFloat()
+    // Whether a desktop icon `boxPx` square with `labelPx` of label under it is
+    // held below its size by a `cellW` x `cellH` cell (cellSize).
+    fun desktopFitted(cellW: Int, cellH: Int, boxPx: Int, labelPx: Int): Boolean =
+        fittedIconPx(cellW, cellH, boxPx, labelPx) < boxPx
 
     // A desktop cell of a `cols` x `rows` grid as the launcher last laid its
     // pages out, or null before it has.

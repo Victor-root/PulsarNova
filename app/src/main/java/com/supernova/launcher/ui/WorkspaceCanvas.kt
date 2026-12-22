@@ -44,16 +44,13 @@ internal fun widgetSize(span: Float, count: Int, extent: Int, inset: Int): Int =
 // One of the `count` whole-pixel cells across `extent`.
 internal fun cellSize(extent: Int, count: Int): Int = max(1, extent / max(1, count))
 
-// The box an icon `boxPx` square is drawn at in a `cellW` x `cellH` cell it
-// keeps `padPx` of to every edge: its own size wherever that fits, and the
-// cell less that padding where it does not, because a dense grid's cells
-// are smaller than an icon and neighbours drew over each other. The label
-// is not in it and nor is the padding scaled: one icon size is one icon
-// size on the home screen, in the dock and in the drawer, labels or no
-// labels (#383).
-internal fun fittedIconPx(cellW: Int, cellH: Int, boxPx: Int, padPx: Int): Int {
+// The box an icon `boxPx` square is drawn at in a `cellW` x `cellH` cell, with
+// `labelPx` of label under it: its own size wherever both fit, else both by
+// the one scale that makes them fit, as measured on the reference.
+internal fun fittedIconPx(cellW: Int, cellH: Int, boxPx: Int, labelPx: Int): Int {
     if (min(cellW, cellH) <= 0 || boxPx <= 0) return boxPx
-    return minOf(boxPx, cellW - padPx * 2, cellH - padPx * 2).coerceAtLeast(1)
+    val scale = minOf(1f, cellW.toFloat() / boxPx, cellH.toFloat() / (boxPx + labelPx))
+    return (boxPx * scale).roundToInt().coerceAtLeast(1)
 }
 
 // A large icon's box, `span` cells a side: it fills its block rather than
@@ -120,33 +117,29 @@ class WorkspaceCanvas @JvmOverloads constructor(
     // whether the tap goes to the wallpaper at all.
     var onPageTap: (MotionEvent) -> Unit = {}
 
-    // The canvas has a new size, so the cell its icons are fitted into has
-    // one too. Surfaces drawn at the size the desktop's icons end up at -
-    // a dock that matches the desktop size (#383) - are told, since nothing
-    // in the prefs changed. Posted from the measure that found the new size,
-    // so a listener can lay views out. Set by the activity when the page
-    // binds, so a recycled canvas keeps one listener, not one per bind.
-    var onRoomChanged: () -> Unit = {}
-
     // False for a page drawn only to be looked at (the Home screen page's
     // preview): the room it has says nothing about the home screen's.
     var recordsRoom = true
 
-    private var roomWidth = 0
-    private var roomHeight = 0
-
-    // A one-cell icon's box at the size its bar asks for, the padding it
-    // keeps to its cell, and how it sets its parts: the icon to `iconPx`
-    // (its own size unless the cell is too small for it) and the label by
-    // `cellIconPx`, the grid's one-cell icon in this cell, into
-    // `labelRoomPx`, what the icon leaves of the cell. A large icon shrinks
-    // as the grid's one-cell icons do and grows its icon to fill its block
-    // (largeIconBoxPx).
+    // A one-cell icon's box at the size its bar asks for, the room its label
+    // takes under it, the padding of its item, and how it sets its parts: the
+    // icon to `iconPx`, and what goes with it (the label, the gap) by `scale`,
+    // the grid's one-cell icons' in this cell. A large icon's label shrinks as
+    // theirs do and its icon grows to fill its block (largeIconBoxPx).
     class IconFit(
         val boxPx: Int,
+        val labelPx: Int,
         val padPx: Int,
-        val apply: (iconPx: Int, cellIconPx: Int, labelRoomPx: Int) -> Unit
-    )
+        private val apply: (iconPx: Int, scale: Float) -> Unit
+    ) {
+        // The box it is drawn at in a cell, set on its parts.
+        fun fit(span: Int, cellW: Int, cellH: Int): Int {
+            val fitted = fittedIconPx(cellW, cellH, boxPx, labelPx)
+            val iconPx = largeIconBoxPx(span, cellW, cellH, fitted, padPx)
+            apply(iconPx, fitted / boxPx.toFloat())
+            return iconPx
+        }
+    }
 
     // `cols` x `rows` is the grid, which sets the cell an icon widens to and,
     // with a `fit`, shrinks into; 0 leaves it at its own size. A large
@@ -159,10 +152,9 @@ class WorkspaceCanvas @JvmOverloads constructor(
         val fit: IconFit? = null,
         val span: Int = 1
     ) : FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT) {
-        // The size the icon was last drawn at, and the room that left the
-        // label.
+        // The size the icon was last drawn at, and in which cell.
         var fitIconPx = -1
-        var fitLabelRoomPx = -1
+        var fitCell = 0 to 0
     }
 
     // `spanX` x `spanY` cells of the `cols` x `rows` grid from (`cellX`,
@@ -208,17 +200,24 @@ class WorkspaceCanvas @JvmOverloads constructor(
             val params = child.layoutParams as? IconParams ?: continue
             if (params.cols <= 0 || child.visibility == GONE) continue
             val cell = cellSize(width, params.cols) * params.span
-            if (child.measuredWidth >= cell) continue
+            // Again, though it may have come out this wide: measured to its
+            // content, the label had the height of its unwrapped name.
+            val room = blockRoom(params, height) + child.paddingTop + child.paddingBottom
             child.measure(
                 MeasureSpec.makeMeasureSpec(cell, MeasureSpec.EXACTLY),
-                getChildMeasureSpec(heightMeasureSpec, paddingTop + paddingBottom, params.height)
+                MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST)
             )
         }
     }
 
-    // A size this canvas has not had before, told to whoever draws at the
-    // size the icons end up at (onRoomChanged). Posted, since this runs in
-    // the middle of the measure that found it.
+    // How tall a one-cell icon and its label may be: a cell's height, less
+    // what is over the icon. A label too long for that is cut.
+    private fun blockRoom(params: IconParams, height: Int): Int {
+        if (params.span != 1 || params.rows <= 0) return height
+        val over = CellGeometry.inCell(params, height, resources.displayMetrics.density).coerceAtLeast(0f)
+        return (height.toFloat() / params.rows - over).roundToInt()
+    }
+
     private fun recordRoom(width: Int, height: Int) {
         IconFitRoom.desktopWidthPx = width
         IconFitRoom.desktopHeightPx = height
@@ -226,10 +225,6 @@ class WorkspaceCanvas @JvmOverloads constructor(
             IconFitRoom.pageWidthPx = width + margins.leftMargin + margins.rightMargin
             IconFitRoom.pageHeightPx = height + margins.topMargin + margins.bottomMargin
         }
-        if (width == roomWidth && height == roomHeight) return
-        roomWidth = width
-        roomHeight = height
-        post { onRoomChanged() }
     }
 
     // Before the children are measured, so they are measured as they will
@@ -244,18 +239,12 @@ class WorkspaceCanvas @JvmOverloads constructor(
         }
     }
 
-    // One icon into its cell: the icon and its padding by the cell's own
-    // scale, and the label into what they leave of the block. Nothing when
-    // the icon already has that size and that much room.
+    // One icon into its cell. Nothing when it is already fitted to it.
     private fun fitIcon(params: IconParams, cellW: Int, cellH: Int) {
         val fit = params.fit ?: return
-        val fitted = fittedIconPx(cellW, cellH, fit.boxPx, fit.padPx)
-        val iconPx = largeIconBoxPx(params.span, cellW, cellH, fitted, fit.padPx)
-        val labelRoom = (cellH * params.span - iconPx - fit.padPx * 2).coerceAtLeast(0)
-        if (iconPx == params.fitIconPx && labelRoom == params.fitLabelRoomPx) return
-        params.fitIconPx = iconPx
-        params.fitLabelRoomPx = labelRoom
-        fit.apply(iconPx, fitted, labelRoom)
+        if (params.fitCell == cellW to cellH) return
+        params.fitCell = cellW to cellH
+        params.fitIconPx = fit.fit(params.span, cellW, cellH)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

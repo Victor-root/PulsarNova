@@ -1491,13 +1491,22 @@ class LiveDragController(
         val iconCellW = cellSize(canvas.width, prefs.gridCols)
         val iconCellH = cellSize(canvas.height, prefs.gridRows)
         val padPx = context.dp(ICON_ITEM_PADDING_DP)
-        val fitted = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
+        val labelPx = homeLabelRoomPx(context, prefs)
+        val fitted = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), labelPx)
         val box = largeIconBoxPx(span, iconCellW, iconCellH, fitted, padPx)
-        val item = desktopItemFrame(prefs, box)
         val centerX = cells?.let { (it.left + it.right) / 2f / prefs.gridCols } ?: p[2]
         val centerY = cells?.let { (it.top + it.bottom) / 2f / prefs.gridRows } ?: p[3]
-        val left = iconOrigin(centerX, canvas.width, item.width) + item.iconLeft
-        val top = iconOrigin(centerY, canvas.height, item.height, item.anchor) + item.iconTop
+        val (left, top) = if (span == 1) {
+            val fit = WorkspaceCanvas.IconFit(host.desktopIconBoxPx(prefs), labelPx, padPx) { _, _ -> }
+            val params = WorkspaceCanvas.IconParams(centerX, centerY, prefs.gridCols, prefs.gridRows, fit)
+            params.fitIconPx = box
+            (centerX * canvas.width - box / 2f).roundToInt() to
+                CellGeometry.iconTop(params, canvas.height, 0, context.resources.displayMetrics.density)
+        } else {
+            val item = desktopItemFrame(prefs, box)
+            iconOrigin(centerX, canvas.width, item.width) + item.iconLeft to
+                iconOrigin(centerY, canvas.height, item.height, item.anchor) + item.iconTop
+        }
         return RectF(left.toFloat(), top.toFloat(), (left + box).toFloat(), (top + box).toFloat())
     }
 

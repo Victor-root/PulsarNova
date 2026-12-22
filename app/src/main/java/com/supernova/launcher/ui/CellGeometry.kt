@@ -135,15 +135,21 @@ internal object CellGeometry {
         )
     }
 
-    // The room a label has under its icon: it keeps all its lines, `linesPx`
-    // tall, whatever its cell leaves.
-    fun labelRoom(room: Int, linesPx: Int): Int = maxOf(room, linesPx)
+    // Where an icon's box starts under its cell's top, on a canvas `height`
+    // tall: the box and its label centred in the cell, by the cell's own scale;
+    // shrunk to a short cell, they start at its top.
+    fun inCell(params: WorkspaceCanvas.IconParams, height: Int, density: Float): Float {
+        val fit = params.fit
+        val box = params.fitIconPx.takeIf { it > 0 } ?: fit?.boxPx ?: 0
+        val scale = if (fit == null || fit.boxPx <= 0) 1f else box / fit.boxPx.toFloat()
+        val label = if (fit?.labelPx == 0) 0f else BLOCK_EXTRA_DP * density * scale
+        val centred = (height.toFloat() / params.rows - box - label) / 2
+        return if (scale < 1f) maxOf(0f, centred) else centred
+    }
 
-    // The top of an icon's tile, `padTop` over its box, on a canvas `height` tall.
+    // The top of an icon's tile, `padTop` over its box.
     fun iconTop(params: WorkspaceCanvas.IconParams, height: Int, padTop: Int, density: Float): Int {
-        val box = params.fitIconPx.takeIf { it > 0 } ?: params.fit?.boxPx ?: 0
-        val cell = height.toFloat() / params.rows
-        val block = box + BLOCK_EXTRA_DP * density
-        return (params.centerY * height - cell / 2 + (cell - block) / 2).roundToInt() - padTop
+        val cellTop = params.centerY * height - height.toFloat() / params.rows / 2
+        return (cellTop + inCell(params, height, density)).roundToInt() - padTop
     }
 }

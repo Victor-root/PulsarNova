@@ -51,7 +51,7 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
 
     // The row around an app in the drawer.
     fun around(app: LaunchableApp): EditRow {
-        val scale = if (prefs.drawerMatchDesktop) prefs.iconScale * desktopFit() else prefs.drawerIconScale
+        val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
         val list = prefs.drawerStyle == DrawerStyle.VERTICAL_LIST
         val width = resources.displayMetrics.widthPixels
         val columns = when {
@@ -100,11 +100,7 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
         return EditRow(entries, rowPx, rowPx / cols * span, prefs.showLabels) { view, each ->
             look.apply(view, each, viewModel.overrideFor(each), prefs)
             val fit = view.root.getTag(R.id.tag_icon_fit) as? WorkspaceCanvas.IconFit
-            if (cell != null && fit != null) {
-                val fitted = fittedIconPx(cell.first, cell.second, fit.boxPx, fit.padPx)
-                val icon = largeIconBoxPx(span, cell.first, cell.second, fitted, fit.padPx)
-                fit.apply(icon, fitted, (cell.second * span - icon - fit.padPx * 2).coerceAtLeast(0))
-            }
+            if (cell != null) fit?.fit(span, cell.first, cell.second)
         }
     }
 
@@ -117,7 +113,7 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
         val background =
             if (prefs.dockBgStyle == DockBgStyle.NONE) null else backgroundOf(SurfaceId.DOCK, prefs.dockBgOpacity)
         val look = HomeIconLook(context, viewModel.appCatalog())
-        val scale = if (prefs.dockMatchDesktop) prefs.iconScale * desktopFit() else prefs.dockIconScale
+        val scale = if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale
         val slot = rowPx / count
         val box = boxPx(scale).coerceAtMost(slot)
         val entries = row.map { EditRow.Entry(it, slotCenter(it.rank % count, count), it.id == item.id) }
@@ -144,12 +140,6 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
     }
 
     private fun boxPx(scale: Float): Int = (context.dp(IconFitRoom.BASE_DP) * scale).toInt()
-
-    // A cell too small for the icon size shrinks every surface that follows
-    // the desktop's (IconFitRoom).
-    private fun desktopFit(): Float = IconFitRoom.desktopFit(
-        prefs.gridCols, prefs.gridRows, boxPx(prefs.iconScale), context.dp(IconFitRoom.PADDING_DP)
-    )
 
     // The place's own background over the wallpaper.
     private fun backgroundOf(surface: SurfaceId, opacity: Float? = null): Int {

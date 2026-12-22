@@ -425,8 +425,6 @@ open class LauncherActivity :
     private var lastRenderedState: LauncherUiState? = null
     // What the dock currently shows; see dockSignature. Null forces a rebuild.
     private var renderedDock: List<Any?>? = null
-    // The icon box the dock last drew at (#383).
-    private var drawnDockIconBox = 0
     // The badge state the icons were last drawn from, so a replay of the same
     // state - which arrives on every return to the home screen - does nothing.
     private var renderedBadges: com.supernova.launcher.notification.BadgeState? = null
@@ -2193,7 +2191,7 @@ open class LauncherActivity :
             if (prefs.transparentStatus) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
         // Same contrast scrim story as the nav bar below, on the other edge.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isStatusBarContrastEnforced = !prefs.transparentStatus
+            window.isStatusBarContrastEnforced = false
         }
         window.navigationBarColor =
             if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
@@ -2202,7 +2200,7 @@ open class LauncherActivity :
         // strip instead of true wallpaper.
         // Contrast scrim control is Android 10+; Android 9 keeps its default.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = !prefs.transparentNav
+            window.isNavigationBarContrastEnforced = false
         }
         // From targetSdk 35 the window colours above are ignored (the bars
         // are always transparent), so the opaque choice is drawn by hand.
@@ -2327,10 +2325,9 @@ open class LauncherActivity :
         // authoritative once there is one; before that the window minus the
         // dock's own margins is the same number.
         dockSlotWidthPx = dockContentWidth(prefs) / prefs.dockCount.coerceAtLeast(1)
-        drawnDockIconBox = dockIconBoxPx(prefs)
         // An empty dock still has to be a drop target, so it never collapses
         // below a bare icon column even with every slot empty.
-        binding.dockBar.minimumHeight = drawnDockIconBox +
+        binding.dockBar.minimumHeight = dockIconBoxPx(prefs) +
             dp(DOCK_ITEM_PADDING_V_DP * 2 + DOCK_SLOT_PADDING_V_DP * 2)
 
         repeat(prefs.dockCount) { slotIndex ->
@@ -2410,10 +2407,6 @@ open class LauncherActivity :
             drag.settlingItemId,
             isLandscape,
             binding.dockBar.width,
-            // A matched dock draws the desktop's drawn icon, which the home
-            // screen's cell decides (#383): the box changes while the prefs
-            // do not, and a page resize ticks this signature.
-            dockIconBoxPx(state.prefs),
             items
         )
     }
@@ -2513,25 +2506,13 @@ open class LauncherActivity :
     // than the 42dp base, and an oversized icon used to be clipped to them.
     override fun dockIconBoxPx(prefs: LauncherPrefs): Int {
         val box = if (prefs.dockMatchDesktop) {
-            desktopDrawnIconBoxPx(prefs)
+            desktopIconBoxPx(prefs)
         } else {
             (dp(ICON_BASE_DP) * prefs.dockIconScale).toInt()
         }
         val slotLimit = dockSlotWidthPx - dp(DOCK_ITEM_PADDING_H_DP * 2)
         return if (slotLimit > 0) minOf(box, slotLimit) else box
     }
-
-    // The desktop icon as the home screen actually draws it: a cell too small
-    // for the icon size shrinks it into the cell (WorkspaceCanvas.IconFit),
-    // and "Match desktop size" means the drawn size, not the size the bar
-    // asks for - a matched dock kept the full size beside shrunken home icons
-    // and looked a size larger (#383). The same arithmetic as the canvas, so
-    // the two land on the same pixel. Before the home screen has been laid
-    // out there is no cell to fit into; renderDock runs again once there is
-    // (onCanvasRoomChanged).
-    fun desktopDrawnIconBoxPx(prefs: LauncherPrefs): Int = IconFitRoom.desktopDrawnBoxPx(
-        prefs.gridCols, prefs.gridRows, desktopIconBoxPx(prefs), dp(ICON_ITEM_PADDING_DP)
-    )
 
     override fun desktopIconBoxPx(prefs: LauncherPrefs): Int = homeIconLook.desktopBoxPx(prefs)
 
@@ -5591,24 +5572,6 @@ open class LauncherActivity :
 
     override fun onSearchBarWidgetLongPress(anchor: View) = showSearchBarMenu(anchor)
 
-    // A page's canvas has a new size, so the cell a desktop icon is fitted
-    // into has one too. A dock that matches the desktop size draws that
-    // fitted icon (#383), so it is built again at the new size; its
-    // signature drops the rebuild when the box is unchanged, which also
-    // settles the round trip through the dock's own height.
-    private fun onCanvasRoomChanged() {
-        if (isFinishing || isDestroyed) return
-        val state = viewModel.state.value
-        // A shorter dock leaves the page taller, which can make the fitted
-        // icon a pixel larger again: rounding could otherwise leave the two
-        // swapping that pixel back and forth for as long as the home screen
-        // is up. A pixel of growth is dropped, so the swap settles on the
-        // smaller icon and the dock is never the row that looks a size up.
-        val grew = dockIconBoxPx(state.prefs) - drawnDockIconBox
-        if (state.prefs.dockMatchDesktop && (grew < 0 || grew > 1)) renderDock(state)
-        if (::drawer.isInitialized) drawer.onDesktopRoomChanged()
-    }
-
     override fun onPageBound(canvas: ViewGroup) {
         // In edit mode icons, folders and widgets neither launch, open nor
         // scroll: a tap anywhere on a page closes edit mode, a long-press
@@ -5616,7 +5579,6 @@ open class LauncherActivity :
         (canvas as? com.supernova.launcher.ui.WorkspaceCanvas)?.let { page ->
             page.itemsInert = { ::editMode.isInitialized && editMode.isOpen }
             page.onPageTap = { event -> sendWallpaperTap(page, event) }
-            page.onRoomChanged = { onCanvasRoomChanged() }
         }
         widgets.onPageBound(canvas)
     }
@@ -5714,10 +5676,7 @@ open class LauncherActivity :
         // height, and a drop's settle works out where a desktop item's icon
         // will sit from them.
         private const val ICON_BASE_DP = IconFitRoom.BASE_DP
-        // item_icon's padding, all round. The dock keeps the same padding
-        // around its icons, so one icon size leaves the same gap between
-        // neighbours on the home screen and in the dock (#383).
-        private const val ICON_ITEM_PADDING_DP = IconFitRoom.PADDING_DP
+        // item_icon's padding, all round.
         private const val DOCK_ITEM_PADDING_H_DP = IconFitRoom.PADDING_DP
         private const val DOCK_ITEM_PADDING_V_DP = IconFitRoom.PADDING_DP
         private const val DOCK_SLOT_PADDING_V_DP = 2

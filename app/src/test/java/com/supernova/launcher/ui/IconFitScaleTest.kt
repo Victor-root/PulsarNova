@@ -3,49 +3,48 @@ package com.supernova.launcher.ui
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// An icon is the size its bar asks for until the cell cannot hold it with
-// its padding, and it never grows. A label is never part of that (#383).
+// A home screen icon and its label shrink together into a cell too small for
+// them, as measured on the reference: a 187px box over two 13sp lines (87px),
+// on grids of 6 to 12 rows and 5 to 10 columns.
 class IconFitScaleTest {
 
-    // 48dp at 117% and 4dp padding on the Galaxy: a 157px icon keeping 11px.
-    private val box = 157
-    private val pad = 11
+    private val box = 187
+    private val label = 87
+
+    // What the reference draws, as a share of the full size.
+    private fun assertShare(share: Float, cellW: Int, cellH: Int) =
+        assertEquals(share, fittedIconPx(cellW, cellH, box, label) / box.toFloat(), 0.015f)
 
     @Test
     fun aRoomyCellKeepsTheIconsOwnSize() {
-        // The Galaxy's 5 x 6 grid: 216 x 243px cells.
-        assertEquals(box, fittedIconPx(216, 243, box, pad))
+        assertEquals(box, fittedIconPx(216, 307, box, label))
+        // Wide page margins: the icon still keeps its size.
+        assertEquals(box, fittedIconPx(196, 299, box, label))
     }
 
     @Test
-    fun aNarrowCellShrinksTheIconToItsWidth() {
-        // 12 columns: 90px cells, less the padding either side.
-        assertEquals(68, fittedIconPx(90, 400, box, pad))
+    fun shortRowsShrinkIconAndLabel() {
+        assertShare(0.965f, 216, 263)
+        assertShare(0.841f, 216, 230)
+        assertShare(0.747f, 216, 205)
+        assertShare(0.676f, 216, 184)
+        assertShare(0.559f, 216, 153)
     }
 
     @Test
-    fun aShortCellShrinksTheIconToItsHeight() {
-        assertEquals(79, fittedIconPx(300, 101, box, pad))
+    fun narrowColumnsShrinkIconAndLabel() {
+        assertShare(0.953f, 180, 307)
+        assertShare(0.812f, 154, 307)
+        assertShare(0.712f, 135, 307)
+        assertShare(0.571f, 108, 307)
     }
 
     @Test
-    fun theTighterSideWins() {
-        assertEquals(68, fittedIconPx(90, 121, box, pad))
-    }
-
-    @Test
-    fun labelsNeverChangeIt() {
-        // Whatever the labels do, the same cell draws the same icon: the
-        // label takes what the icon leaves.
-        assertEquals(fittedIconPx(216, 243, box, pad), fittedIconPx(216, 243, box, pad))
-        assertEquals(box, fittedIconPx(216, 400, box, pad))
-        // A cell 194px wide inside its padding caps a bigger icon there.
-        assertEquals(194, fittedIconPx(216, 243, 202, pad))
-    }
+    fun withoutLabelsAShortRowHoldsTheIcon() = assertEquals(box, fittedIconPx(216, 205, box, 0))
 
     @Test
     fun noSizeYetLeavesTheIconAlone() {
-        assertEquals(box, fittedIconPx(0, 0, box, pad))
-        assertEquals(0, fittedIconPx(90, 120, 0, pad))
+        assertEquals(box, fittedIconPx(0, 0, box, label))
+        assertEquals(0, fittedIconPx(90, 120, 0, label))
     }
 }

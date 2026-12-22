@@ -287,22 +287,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
         }
         sizeIcons(
-            if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
+            if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale
         )
         // The dock's own switch alone, as on the real dock, and its colour:
         // the background's text, else the wallpaper's light default.
         styleLabels(prefs, visible = prefs.dockLabels, onWallpaper = true, context = LabelContext.DOCK)
-    }
-
-    // Every surface that follows the desktop size draws the desktop's DRAWN
-    // icon, which a cell too small for the icon size has shrunk
-    // (LauncherActivity.desktopDrawnIconBoxPx, #383), so those previews
-    // shrink by the same scale. 1 before the home screen has been laid out.
-    private fun desktopDrawnFit(prefs: LauncherPrefs): Float {
-        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows) ?: return 1f
-        return IconFitRoom.desktopFitScale(
-            cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(HOME_ITEM_PADDING_DP)
-        )
     }
 
     private fun tickFolder(prefs: LauncherPrefs) {
@@ -349,11 +338,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
             surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity)
         )
-        val scale = if (prefs.drawerMatchDesktop) {
-            prefs.iconScale * desktopDrawnFit(prefs)
-        } else {
-            prefs.drawerIconScale
-        }
+        val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
         applyDrawerPadding(prefs, scale)
         styleDrawerField(prefs)
     }
@@ -1703,8 +1688,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DOCK_PADDING_MAX_DP = 48
         const val OPAQUE = 255
         const val MAX_PILL_RADIUS_DP = com.supernova.launcher.ui.DesktopSearchBarConfig.MAX_RADIUS
-        // A desktop icon's padding (item_icon.xml).
-        const val HOME_ITEM_PADDING_DP = 4
         const val SEARCH_DEMO_QUERY = "cal"
         // The Home strip's edge scrims and page indicator, and the pages
         // the indicator counts.
