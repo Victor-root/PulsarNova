@@ -4788,6 +4788,7 @@ open class LauncherActivity :
             cardBackground = prefs.folderCardBackground,
             alignBottom = prefs.folderAlignBottom,
             rows = prefs.folderRows,
+            hideBehind = binding.drawerSheet.children.toList(),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             onRename = { newName -> groupName = viewModel.renameGroup(group, newName) },
