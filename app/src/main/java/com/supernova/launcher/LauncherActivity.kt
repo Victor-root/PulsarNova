@@ -352,7 +352,6 @@ open class LauncherActivity :
         com.supernova.launcher.ui.WorkspaceDrops(
             this, viewModel,
             object : com.supernova.launcher.ui.WorkspaceDrops.Host {
-                override fun forEachWorkspaceIcon(action: (Int, View) -> Unit) = drag.forEachWorkspaceIcon(action)
                 override fun shortcutItem(shortcut: DragPayload.DrawerShortcut) =
                     this@LauncherActivity.shortcutItem(shortcut)
                 override fun bindWidget(
@@ -4973,6 +4972,8 @@ open class LauncherActivity :
     override fun desktopIconBasePx(): Int = dp(ICON_BASE_DP)
 
     override fun isSettling(itemId: String): Boolean = drag.isSettling(itemId)
+
+    override fun folderPlate(): android.graphics.drawable.Drawable = itemIcons.composedFolderIcon(emptyList())
 
     // False when the drop can't be taken: the picture then flies back.
     override fun canMergeIntoDock(payload: DragPayload, rank: Int): Boolean =

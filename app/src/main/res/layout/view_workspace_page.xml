@@ -11,20 +11,18 @@
     android:layout_height="match_parent"
     android:clipChildren="false">
 
-    <com.supernova.launcher.ui.DragGridView
+    <com.supernova.launcher.ui.DragSparklesView
         android:id="@+id/dragSparkles"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:gridLayer="sparkles" />
+        android:layout_height="match_parent" />
 
     <com.supernova.launcher.ui.WorkspaceCanvas
         android:id="@+id/workspaceCanvas"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <com.supernova.launcher.ui.DragGridView
+    <com.supernova.launcher.ui.DragOutlineView
         android:id="@+id/dragOutline"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:gridLayer="outline" />
+        android:layout_height="match_parent" />
 </FrameLayout>

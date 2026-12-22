@@ -379,8 +379,7 @@ class WidgetController(
 
     // The grid on the page under the framed widget, around its canvas's
     // cells: the sparkles brightest at the finger, the outline on the cells
-    // the frame has snapped to. Both slide to each snap in the same time, so
-    // the outline and the frame standing on it move as one.
+    // the frame has snapped to.
     private fun showResizeGrid(frame: WidgetResizeFrame, ev: MotionEvent) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
         resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY)

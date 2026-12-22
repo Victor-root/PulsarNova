@@ -127,6 +127,14 @@ object Styles {
         wallpaperGeneration, SystemColors.sample(context)
     )
 
+    // One tone of the launcher's palette, for what is no surface's own.
+    @Synchronized
+    fun toned(asker: Context, prefs: LauncherPrefs, tone: PaletteTone): Int {
+        val night = ThemeEngine.isNight(asker, prefs)
+        val context = inMode(asker, night)
+        return tone.of(paletteFor(context, prefs, keyFor(context, prefs, night)))
+    }
+
     @Synchronized
     fun resolve(asker: Context, prefs: LauncherPrefs): ResolvedStyles {
         val night = ThemeEngine.isNight(asker, prefs)

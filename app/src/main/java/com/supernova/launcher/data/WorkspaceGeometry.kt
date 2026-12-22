@@ -164,7 +164,7 @@ object WorkspaceGeometry {
         }
     }
 
-    private fun overlaps(a: CellRect, b: CellRect): Boolean =
+    internal fun overlaps(a: CellRect, b: CellRect): Boolean =
         a.left + EPSILON < b.right - EPSILON &&
             b.left + EPSILON < a.right - EPSILON &&
             a.top + EPSILON < b.bottom - EPSILON &&

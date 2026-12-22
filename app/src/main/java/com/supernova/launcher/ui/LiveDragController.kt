@@ -10,6 +10,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
@@ -88,7 +89,7 @@ class LiveDragController(
             cellY: Int,
             rawCellX: Float,
             rawCellY: Float
-        )
+        ): Hover
 
         fun cancelReorderPreview(animate: Boolean)
 
@@ -104,6 +105,10 @@ class LiveDragController(
             rawCellY: Float
         ): Boolean
     }
+
+    // What a hover over a page shows: the cells to outline, or the icon image
+    // a drop there would make a folder with.
+    class Hover(val target: WorkspaceGeometry.CellRect?, val joins: View?)
 
     interface Host {
         val workspaceAdapter: WorkspacePagerAdapter
@@ -146,6 +151,9 @@ class LiveDragController(
 
         // Whether the payload could go into a folder with the dock slot's item.
         fun canMergeIntoDock(payload: DragPayload, rank: Int): Boolean
+
+        // An empty folder's icon: the plate alone.
+        fun folderPlate(): Drawable
 
     }
 
@@ -1038,44 +1046,45 @@ class LiveDragController(
             leaveDragTarget(dragTarget)
             dragTarget = target
         }
-        if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
-        showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
+        when (target) {
+            is DragTarget.Workspace -> hoverWorkspace(target, rawX, rawY)
+            is DragTarget.Dock -> join.show(dockJoin(target))
+            is DragTarget.Zone, DragTarget.None -> Unit
+        }
         trackEdgeFlip(rawX, rawY)
     }
 
-    // A dock icon the picture's centre sits in the middle of: a drop there
-    // makes a folder with it (or joins its folder). The same centre rule
-    // the pages use, measured against the slot's width.
-    private fun dockMerge(target: DragTarget.Dock): Boolean {
+    // The icon a drop here makes a folder with, or goes into the folder of.
+    private val join = FolderJoin(
+        plate = { host.folderPlate() },
+        durationMs = { Animations.duration(viewModel.state.value.prefs, FolderJoin.SWELL_MS) }
+    )
+
+    // The dock icon image the picture is close enough to for that.
+    private fun dockJoin(target: DragTarget.Dock): View? {
         val payload = activeDragPayload
         val visual = dragLayer.visualRect()
-        val icon = dockIconRect(target.slot, viewModel.state.value.prefs)
-        val zone = target.slot.width * DOCK_MERGE_ZONE
-        return payload != null && visual != null && host.canMergeIntoDock(payload, target.rank) &&
-            abs(visual.centerX() - icon.centerX()) <= zone && abs(visual.centerY() - icon.centerY()) <= zone
-    }
-
-    // The icon a dock drop would merge with grows a little until the hover
-    // leaves it.
-    private var dockMergeSlot: View? = null
-
-    private fun showDockMerge(slot: View?) {
-        if (slot === dockMergeSlot) return
-        dockMergeSlot?.let { scaleDockIcon(it, 1f) }
-        dockMergeSlot = slot
-        slot?.let { scaleDockIcon(it, DOCK_MERGE_SCALE) }
-    }
-
-    private fun scaleDockIcon(slot: View, scale: Float) {
-        val icon = (slot as? ViewGroup)?.getChildAt(0) ?: return
-        val prefs = viewModel.state.value.prefs
-        icon.animate().cancel()
-        if (Animations.enabled(prefs)) {
-            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()
-        } else {
-            icon.scaleX = scale
-            icon.scaleY = scale
+        if (payload == null || visual == null || !host.canMergeIntoDock(payload, target.rank)) return null
+        val rect = dockIconRect(target.slot, viewModel.state.value.prefs)
+        return target.slot.findViewById<View>(R.id.icon)?.takeIf {
+            FolderJoin.reaches(visual.centerX() - rect.centerX(), visual.centerY() - rect.centerY(), rect.width())
         }
+    }
+
+    // Where a joining icon flies: its place among the folder's in the
+    // preview, or the folder's middle past those it shows.
+    private fun joinRect(icon: View): RectF {
+        val state = viewModel.state.value
+        val tile = generateSequence<View>(icon) { it.parent as? View }.firstOrNull { it.getTag(R.id.tag_item_id) != null }
+        val item = (tile?.getTag(R.id.tag_item_id) as? String)?.let(::itemById)
+        val count = 1 + if (item?.itemType == ItemType.FOLDER) viewModel.folderMembers(item.id).size else 1
+        val slot = FolderPreviewLayout.slots(state.prefs.folderPreviewStyle, count).firstOrNull { it.app == count - 1 }
+            ?: FolderPreviewLayout.Slot(app = 0, x = 0f, y = 0f, size = JOIN_HIDDEN_SIZE)
+        val plate = onPageAtRest(icon, RectF(icon.contentRect()))
+        val half = plate.width() * slot.size * IconShrink.inPreview(state.prefs, viewModel.appCatalog()) / 2f
+        val x = plate.centerX() + slot.x * plate.width()
+        val y = plate.centerY() + slot.y * plate.width()
+        return RectF(x - half, y - half, x + half, y + half)
     }
 
     private fun findDragTarget(rawX: Float, rawY: Float): DragTarget {
@@ -1177,6 +1186,7 @@ class LiveDragController(
     }
 
     private fun leaveDragTarget(target: DragTarget) {
+        join.show(null)
         if (target is DragTarget.Workspace) {
             drops.cancelReorderPreview(animate = true)
             dragGrid.hide(animate = true)
@@ -1215,15 +1225,14 @@ class LiveDragController(
         target.canvas.getLocationOnScreen(hoveredPageLocation)
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
-        dragGrid.show(
-            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY
-        )
-        drops.onDragOverWorkspace(
+        val hover = drops.onDragOverWorkspace(
             payload, target.page, target.canvas,
             max(1, target.canvas.width / max(1, prefs.gridCols)),
             max(1, target.canvas.height / max(1, prefs.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
         )
+        join.show(hover.joins)
+        dragGrid.show(target.canvas, hover.target, rawX, rawY, outlined = hover.joins == null)
     }
 
     // Edge hover: a finger held in the band along either side of the
@@ -1293,6 +1302,7 @@ class LiveDragController(
         val wraps = page + direction !in 0 until adapter.realPageCount
         if (!wraps && next in 0 until adapter.itemCount && !adapter.isAddPage(next)) {
             drops.cancelReorderPreview(animate = false)
+            join.show(null)
             dragGrid.hide(animate = true)
             pager.setCurrentItem(next, Animations.scrollPages(viewModel.state.value.prefs))
             pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
@@ -1327,8 +1337,8 @@ class LiveDragController(
         val prefs = viewModel.state.value.prefs
         val settleSpeed = Animations.factor(prefs)
         val consumeMs = Animations.duration(prefs, DRAG_CONSUME_MS)
-        val merge = target is DragTarget.Dock && dockMerge(target)
-        showDockMerge(null)
+        val joined = join.target
+        join.show(null)
         // Leaving a workspace target here would wipe the reorder preview the
         // drop is about to commit; onDropToWorkspace clears it itself.
         dragTarget = DragTarget.None
@@ -1347,10 +1357,11 @@ class LiveDragController(
             // Widgets never dock; findDragTarget already keeps them off it.
             is DragTarget.Dock -> if (dockable(payload) && !desktopLocked) {
                 drops.cancelReorderPreview(animate = false)
-                if (host.handleDropToDock(payload, target.rank, merge)) {
+                if (host.handleDropToDock(payload, target.rank, joined != null)) {
                     dropHaptic(landed = true)
                     markSettling(payload)
-                    dragLayer.settle(dockIconRect(target.slot, prefs), settleSpeed) { finishDrag(accepted = true) }
+                    val landing = joined?.let(::joinRect) ?: dockIconRect(target.slot, prefs)
+                    dragLayer.settle(landing, settleSpeed) { finishDrag(accepted = true) }
                     return
                 }
             }
@@ -1364,7 +1375,8 @@ class LiveDragController(
                     if (accepted) {
                         dropHaptic(landed = true)
                         markSettling(payload)
-                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleSpeed) {
+                        val landing = joined?.let(::joinRect) ?: workspaceSettleRect(target.canvas, payload, p, prefs)
+                        dragLayer.settle(landing, settleSpeed) {
                             finishDrag(accepted = true)
                         }
                         return
@@ -1419,8 +1431,14 @@ class LiveDragController(
                 else -> anchor.findViewById<View>(R.id.icon)?.contentRect() ?: anchor.screenRect()
             }
         )
+        return onPageAtRest(anchor, rect)
+    }
+
+    // The rect of something on a page as it will be once the page's drag zoom
+    // is back; anything else's as it is.
+    private fun onPageAtRest(view: View, rect: RectF): RectF {
         val pager = binding.workspacePager
-        return if (generateSequence(anchor.parent) { it.parent }.any { it === pager }) pager.atRest(rect) else rect
+        return if (generateSequence(view.parent) { it.parent }.any { it === pager }) pager.atRest(rect) else rect
     }
 
     private fun markSettling(payload: DragPayload) {
@@ -1609,7 +1627,7 @@ class LiveDragController(
         // A card the drag came from, invisible since the pickup, would stand
         // over everything, taking every touch.
         releaseDragWindow()
-        showDockMerge(null)
+        join.show(null)
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()
@@ -1835,10 +1853,8 @@ class LiveDragController(
         private const val DRAG_ZOOM_SCALE = 0.8f
         private const val DRAG_ZOOM_MS = 170L
         private const val DRAG_ZOOM_PIVOT_DP = 74
-        // Half-width of a dock icon's merge zone, as a share of its slot.
-        private const val DOCK_MERGE_ZONE = 0.3f
-        private const val DOCK_MERGE_SCALE = 1.15f
-        private const val DOCK_MERGE_MS = 120L
+        // An icon going into a folder that doesn't show it, by the plate.
+        private const val JOIN_HIDDEN_SIZE = 0.265f
         // How far a second finger travels sideways to turn the page.
         private const val FLIP_SWIPE_DP = 48
         private const val EDGE_FLIP_DP = 22

@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
 import android.widget.Toast
+import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
@@ -18,7 +19,6 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // A drawer shortcut as the item it becomes on the home screen: the app it
@@ -37,8 +37,6 @@ class WorkspaceDrops(
 ) : LiveDragController.DropTarget {
 
     interface Host {
-        fun forEachWorkspaceIcon(action: (Int, View) -> Unit)
-
         // Pinned to this launcher on the way.
         fun shortcutItem(shortcut: DragPayload.DrawerShortcut): ShortcutItem
 
@@ -67,9 +65,13 @@ class WorkspaceDrops(
         val canvas: ViewGroup,
         val page: Int,
         val targetLeft: Float,
-        val targetTop: Float,
-        val folder: Boolean
+        val targetTop: Float
     )
+
+    // The item a drop here would go into a folder with, and the last cells
+    // the hover could take, where the outline waits while it is over an icon.
+    private var joining: String? = null
+    private var lastFree: WorkspaceGeometry.CellRect? = null
 
     // Commits a drop; false means nothing was written (the picture flies
     // back instead of settling).
@@ -83,6 +85,7 @@ class WorkspaceDrops(
         rawCellX: Float,
         rawCellY: Float
     ): Boolean {
+        val mergeTarget = joining
         cancelReorderPreview(animate = false)
         if (viewModel.state.value.prefs.desktopLocked) return false
         val model = viewModel.state.value.model
@@ -91,18 +94,15 @@ class WorkspaceDrops(
             is DragPayload.ExistingItem -> {
                 val movingItem = model.items.firstOrNull { it.id == payload.itemId } ?: return false
                 val widget = movingItem.itemType == ItemType.WIDGET
-                if (folderHover(payload, page, rawCellX, rawCellY)) {
-                    // Centre-of-icon drop: the classic merge path, with the
-                    // icon the hover showed, not whatever is stored at the
-                    // drop cell.
-                    val mergeTarget = folderTargetId(page, rawCellX, rawCellY, movingItem.id)
+                if (mergeTarget != null) {
+                    // On an icon's middle: the merge path, with the icon the
+                    // hover showed, not whatever is stored at the drop cell.
                     // A folder's app dropped back on its folder stays where
                     // it was, and flies back in.
-                    if (mergeTarget != null && mergeTarget == movingItem.folderId) return false
+                    if (mergeTarget == movingItem.folderId) return false
                     viewModel.moveItemToWorkspace(
                         payload.itemId, page, cellX, cellY, workspaceX, workspaceY, mergeTargetId = mergeTarget
                     )
-                    pulseFolderTarget(page, rawCellX, rawCellY, movingItem.id)
                     return true
                 }
                 val large = movingItem.isLargeIcon
@@ -141,24 +141,21 @@ class WorkspaceDrops(
                 if (payload is DragPayload.DrawerFolder && !viewModel.drawerFolderHasContent(payload.group)) {
                     return false
                 }
-                // Only an app or a shortcut merges; folderHover is false for
-                // a folder.
-                if (folderHover(payload, page, rawCellX, rawCellY)) {
-                    val mergeTargetId = folderTargetId(page, rawCellX, rawCellY, excludeId = null)
+                // Only an app or a shortcut merges (joinTarget).
+                if (mergeTarget != null) {
                     when (payload) {
                         is DragPayload.DrawerApp -> viewModel.addAppToWorkspace(
-                            payload.app, page, cellX, cellY, workspaceX, workspaceY, mergeTargetId = mergeTargetId
+                            payload.app, page, cellX, cellY, workspaceX, workspaceY, mergeTargetId = mergeTarget
                         )
                         is DragPayload.DrawerShortcut -> {
                             val item = host.shortcutItem(payload)
                             viewModel.addShortcutToWorkspace(
                                 item.owner, payload.shortcutId, payload.label, page, cellX, cellY,
-                                workspaceX, workspaceY, item.iconBase64, mergeTargetId = mergeTargetId
+                                workspaceX, workspaceY, item.iconBase64, mergeTargetId = mergeTarget
                             )
                         }
                         else -> return false
                     }
-                    pulseFolderTarget(page, rawCellX, rawCellY, excludeId = null)
                     return true
                 }
                 val target = iconRectAt(workspaceX, workspaceY, prefs.gridCols, prefs.gridRows)
@@ -268,22 +265,6 @@ class WorkspaceDrops(
         ) != null
     }
 
-    // Folder merge feedback: the icon the drop landed on swells for a beat.
-    private fun pulseFolderTarget(page: Int, rawCellX: Float, rawCellY: Float, excludeId: String?) {
-        val prefs = viewModel.state.value.prefs
-        if (!Animations.enabled(prefs)) return
-        val targetId = folderTargetId(page, rawCellX, rawCellY, excludeId) ?: return
-        host.forEachWorkspaceIcon { _, view ->
-            if (view.getTag(R.id.tag_item_id) != targetId) return@forEachWorkspaceIcon
-            val duration = Animations.duration(prefs, FOLDER_PULSE_MS)
-            view.animate().scaleX(FOLDER_PULSE_SCALE).scaleY(FOLDER_PULSE_SCALE).setDuration(duration)
-                .withEndAction {
-                    view.animate().scaleX(1f).scaleY(1f).setDuration(duration).start()
-                }
-                .start()
-        }
-    }
-
     // The whole cells a large icon dropped here takes: the square of its
     // span nearest the picture's centre (`rawCellX`, `rawCellY`), inside the
     // grid. Whole cells, subgrid or not, as a large icon is made on them.
@@ -302,51 +283,44 @@ class WorkspaceDrops(
         return WorkspaceGeometry.CellRect(cx - HALF_CELL, cy - HALF_CELL, cx + HALF_CELL, cy + HALF_CELL)
     }
 
-    // The centre-zone rule: hovering the middle of a folder-eligible item
-    // still means "merge into a folder"; anywhere else means "make space".
-    private fun folderHover(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): Boolean {
-        val excludeId: String?
-        when (payload) {
-            is DragPayload.DrawerApp, is DragPayload.DrawerShortcut -> excludeId = null
-            // A drawer folder makes a new home folder where it lands.
-            is DragPayload.DrawerFolder -> return false
-            is DragPayload.ExistingItem -> {
-                val item = viewModel.state.value.model.items.firstOrNull { it.id == payload.itemId } ?: return false
-                // A folder goes into another folder (#369), and makes none
-                // with an icon.
-                if (item.itemType != ItemType.APP && item.itemType != ItemType.SHORTCUT &&
-                    item.itemType != ItemType.FOLDER
-                ) {
-                    return false
-                }
-                // A large icon makes room where it lands rather than a folder.
-                if (item.isLargeIcon) return false
-                excludeId = item.id
-            }
-            // Nor does a sheet's widget or shortcut row, still to be made.
-            is DragPayload.NewWidget, is DragPayload.NewShortcut -> return false
-        }
-        return folderTargetId(page, rawCellX, rawCellY, excludeId) != null
-    }
-
-    // The item whose centre zone the hover is in, if the dragged one (by
-    // excludeId) can go into a folder with it: any icon for an app or a
-    // shortcut, a folder that isn't inside it for a folder.
-    private fun folderTargetId(page: Int, rawCellX: Float, rawCellY: Float, excludeId: String?): String? {
-        val prefs = viewModel.state.value.prefs
+    // The icon the picture's centre (`x`, `y` on the canvas) is close enough
+    // to for a folder with it: any icon for an app or a shortcut, a folder
+    // that isn't inside it for a folder (#369). A large icon, a drawer folder
+    // and what the add sheet hands out make room where they land instead.
+    private fun joinTarget(payload: DragPayload, page: Int, canvas: ViewGroup, x: Float, y: Float): View? {
         val items = viewModel.state.value.model.items
-        val moving = excludeId?.let { id -> items.firstOrNull { it.id == id } }
+        val moving = (payload as? DragPayload.ExistingItem)?.let { dragged ->
+            items.firstOrNull { it.id == dragged.itemId }?.takeIf { it.itemType in FOLDER_TARGETS && !it.isLargeIcon }
+        }
+        if (moving == null && payload !is DragPayload.DrawerApp && payload !is DragPayload.DrawerShortcut) return null
         fun joinable(other: LauncherItem) = moving?.itemType != ItemType.FOLDER ||
             other.itemType == ItemType.FOLDER && NestedFolders.canHold(items, other.id, moving)
-        return items.firstOrNull { other ->
-            other.container == ContainerType.WORKSPACE && other.page == page && other.id != excludeId &&
-                other.itemType in FOLDER_TARGETS && joinable(other) &&
-                run {
-                    val r = WorkspaceGeometry.itemRect(other, prefs.gridCols, prefs.gridRows)
-                    abs((r.left + r.right) / 2f - rawCellX) <= FOLDER_CENTER_ZONE &&
-                        abs((r.top + r.bottom) / 2f - rawCellY) <= FOLDER_CENTER_ZONE
-                }
-        }?.id
+        val ids = items.filter {
+            it.container == ContainerType.WORKSPACE && it.page == page && it.id != moving?.id &&
+                it.itemType in FOLDER_TARGETS && joinable(it)
+        }.mapTo(HashSet()) { it.id }
+        return canvas.children.firstOrNull { tile ->
+            val icon = tile.takeIf { it.getTag(R.id.tag_item_id) in ids }?.findViewById<View>(R.id.icon)
+            icon != null && FolderJoin.reaches(
+                x - tile.left - icon.left - icon.width / 2f, y - tile.top - icon.top - icon.height / 2f,
+                (icon.width - icon.paddingLeft - icon.paddingRight).toFloat()
+            )
+        }
+    }
+
+    // An icon over cells other icons hold: they stay put, and only the drop
+    // makes the room. A widget there steps aside as the hover rests on it.
+    private fun overIcons(payload: DragPayload, page: Int, target: WorkspaceGeometry.CellRect): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val items = viewModel.state.value.model.items
+        val moving = (payload as? DragPayload.ExistingItem)?.let { dragged -> items.firstOrNull { it.id == dragged.itemId } }
+        val single = payload !is DragPayload.NewWidget && moving?.itemType != ItemType.WIDGET && moving?.isLargeIcon != true
+        if (!single || WorkspaceGeometry.allowPlacementOverlap) return false
+        val taken = items.filter {
+            it.container == ContainerType.WORKSPACE && it.page == page && it.id != moving?.id &&
+                WorkspaceGeometry.overlaps(WorkspaceGeometry.itemRect(it, prefs.gridCols, prefs.gridRows), target)
+        }
+        return taken.isNotEmpty() && taken.none { it.itemType == ItemType.WIDGET }
     }
 
     // The rect a drop at this hover position would occupy, plus the dragged
@@ -400,27 +374,50 @@ class WorkspaceDrops(
         cellY: Int,
         rawCellX: Float,
         rawCellY: Float
+    ): LiveDragController.Hover {
+        val (target, exclude) = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY)
+            ?: return LiveDragController.Hover(null, null)
+        if (viewModel.state.value.prefs.desktopLocked) return LiveDragController.Hover(target, null)
+        if (reorderCanvas !== canvas) lastFree = null
+        val join = joinTarget(payload, page, canvas, rawCellX * cellWidth, rawCellY * cellHeight)
+        joining = join?.getTag(R.id.tag_item_id) as? String
+        if (join != null || overIcons(payload, page, target)) {
+            holdStill(canvas)
+        } else {
+            lastFree = target
+            makeRoom(ReorderHoverKey(canvas, page, target.left, target.top), target, exclude, cellWidth, cellHeight)
+        }
+        return LiveDragController.Hover(lastFree, join?.findViewById(R.id.icon))
+    }
+
+    // Nothing moves aside while the hover is here.
+    private fun holdStill(canvas: ViewGroup) {
+        pendingReorder?.let(reorderHandler::removeCallbacks)
+        pendingReorder = null
+        reorderHoverKey = null
+        previewReorder(emptyMap())
+        reorderCanvas = canvas
+    }
+
+    private fun makeRoom(
+        key: ReorderHoverKey,
+        target: WorkspaceGeometry.CellRect,
+        exclude: Set<String>,
+        cellWidth: Int,
+        cellHeight: Int
     ) {
-        if (viewModel.state.value.prefs.desktopLocked) return
-        val (target, exclude) = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY) ?: return
-        val folder = folderHover(payload, page, rawCellX, rawCellY)
-        val key = ReorderHoverKey(canvas, page, target.left, target.top, folder)
         if (key == reorderHoverKey) return
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
-        if (reorderCanvas !== canvas) previewReorder(emptyMap())
+        if (reorderCanvas !== key.canvas) previewReorder(emptyMap())
         reorderHoverKey = key
-        reorderCanvas = canvas
+        reorderCanvas = key.canvas
         reorderCellW = cellWidth
         reorderCellH = cellHeight
-        if (folder) {
-            previewReorder(emptyMap())
-            return
-        }
         val run = Runnable {
             val prefs = viewModel.state.value.prefs
             val moves = WorkspaceGeometry.solveReorder(
-                viewModel.state.value.model, page, target, prefs.gridCols, prefs.gridRows, exclude
+                viewModel.state.value.model, key.page, target, prefs.gridCols, prefs.gridRows, exclude
             )
             previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
         }
@@ -432,6 +429,8 @@ class WorkspaceDrops(
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
         reorderHoverKey = null
+        joining = null
+        lastFree = null
         previewReorder(emptyMap(), animate)
         reorderCanvas = null
     }
@@ -473,13 +472,9 @@ class WorkspaceDrops(
 
     private companion object {
         // Reorder: how long a drag must hover one spot before items move
-        // aside, how fast they slide, and how large the folder-merge centre
-        // zone of an icon is (in cells, each side of the centre).
+        // aside, and how fast they slide.
         const val REORDER_HOVER_DELAY_MS = 250L
         const val REORDER_ANIM_MS = 180L
-        const val FOLDER_CENTER_ZONE = 0.35f
-        const val FOLDER_PULSE_SCALE = 1.18f
-        const val FOLDER_PULSE_MS = 90L
 
         // An icon's point is its centre, half a cell in from its cell's edge.
         const val HALF_CELL = 0.5f
