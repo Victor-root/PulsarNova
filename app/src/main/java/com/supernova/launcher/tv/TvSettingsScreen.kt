@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -71,7 +70,6 @@ internal fun TvSettingsScreen(state: TvHomeState) {
         Box(
             Modifier.at(LIST_X, LIST_Y)
                 .size((TvLayout.STAGE_W - 2 * LIST_X).dp, (TvLayout.STAGE_H - LIST_Y - LIST_BOTTOM).dp)
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
                 .fadeEdges(top = FADE_TOP, bottom = FADE_BOTTOM)
                 .padding(horizontal = LIST_PAD.dp)
         ) {

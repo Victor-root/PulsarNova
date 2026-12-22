@@ -17,10 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -75,7 +71,6 @@ internal fun TvRailHome(
         Box(
             Modifier.at(0, TvLayout.RAIL_VIEW_TOP)
                 .size(TvLayout.STAGE_W.dp, (TvLayout.STAGE_H - TvLayout.RAIL_VIEW_TOP).dp)
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
                 .fadeEdges(top = if (state.row >= 1) FADE_TOP else 0, bottom = FADE_BOTTOM)
         ) {
             Box(Modifier.graphicsLayer { translationY = scroll * density; translationX = aside * density }) {
@@ -134,7 +129,7 @@ private fun RailRow(
         Box(
             Modifier.at(left, y - CLIP_ABOVE)
                 .size((TvLayout.STAGE_W - left).dp, (height + CLIP_ABOVE + CLIP_BELOW).dp)
-                .then(if (slid) Modifier.fadeLeft(CLIP_FADE).clipToBounds() else Modifier)
+                .then(if (slid) Modifier.fadeEdges(left = CLIP_FADE) else Modifier)
         ) {
             Box(Modifier.at(-left, CLIP_ABOVE)) {
                 RowCards(state, posters, index, row, height, glow, widths, xs, shift, slide, add = true, onFocusBounds)
@@ -142,18 +137,6 @@ private fun RailRow(
         }
     }
 }
-
-// Masks the content so it fades in over [width] dp from its left edge.
-private fun Modifier.fadeLeft(width: Int): Modifier = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        val stop = width.dp.toPx() / size.width
-        drawRect(
-            Brush.horizontalGradient(0f to Color.Transparent, stop to Color.Black, 1f to Color.Black),
-            blendMode = BlendMode.DstIn
-        )
-    }
 
 @Composable
 private fun RailTopBar(state: TvHomeState, now: Long) {

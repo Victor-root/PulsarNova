@@ -23,13 +23,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -60,8 +56,7 @@ internal fun TvAppsScreen(state: TvHomeState, glow: Color, onFocusBounds: (andro
         val height = TvLayout.STAGE_H - TvLayout.GRID_TOP
         Box(
             Modifier.at(0, TvLayout.GRID_TOP).size(TvLayout.STAGE_W.dp, height.dp)
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
-                .fadeEdges(top = 0, bottom = GRID_FADE)
+                .fadeEdges(bottom = GRID_FADE)
         ) {
             Box(Modifier.graphicsLayer { translationY = scroll * density }) {
                 grid.bannerTitleY?.let {
@@ -107,24 +102,6 @@ internal fun subtitle(state: TvHomeState): String {
     val hidden = state.hiddenCount
     return if (hidden == 0) shown
     else shown + " · " + pluralStringResource(R.plurals.tv_hidden_count, hidden, hidden)
-}
-
-// Masks the content so it fades out over [bottom] dp at the bottom (and
-// [top] dp at the top). Needs an offscreen layer underneath.
-internal fun Modifier.fadeEdges(top: Int, bottom: Int): Modifier = drawWithContent {
-    drawContent()
-    val h = size.height
-    val topStop = top.dp.toPx() / h
-    val bottomStop = 1f - bottom.dp.toPx() / h
-    drawRect(
-        Brush.verticalGradient(
-            0f to (if (top > 0) Color.Transparent else Color.Black),
-            topStop to Color.Black,
-            bottomStop to Color.Black,
-            1f to Color.Transparent
-        ),
-        blendMode = BlendMode.DstIn
-    )
 }
 
 @Composable

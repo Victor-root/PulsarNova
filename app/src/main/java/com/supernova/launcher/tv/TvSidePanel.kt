@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
@@ -65,7 +64,6 @@ internal fun TvPanelList(fadeTop: Int = 0, content: @Composable BoxScope.() -> U
     Box(
         Modifier.at(0, TvLayout.PANEL_TOP)
             .size(TvLayout.PANEL_W.dp, (TvLayout.STAGE_H - TvLayout.PANEL_TOP).dp)
-            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
             .fadeEdges(top = fadeTop, bottom = FADE_BOTTOM),
         content = content
     )
