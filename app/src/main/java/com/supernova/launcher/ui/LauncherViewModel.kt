@@ -1797,7 +1797,8 @@ class LauncherViewModel(
     }
 
     // Back to what a fresh install on this screen starts with: its grid and
-    // the default search bar, over an empty home screen.
+    // the default search bar, over an empty home screen the first-run setup
+    // then fills.
     suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
         repository.resetToDefaults(
             DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(

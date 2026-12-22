@@ -956,7 +956,7 @@ class LauncherRepository(private val context: Context) {
     }
 
     fun autoBackups(): List<File> =
-        autoBackupDir.listFiles { file -> file.isFile && AUTO_BACKUP_NAME.matches(file.name) }
+        autoBackupDir.listFiles { file -> file.isFile && AutoBackupName.matches(file) }
             ?.sortedByDescending { it.name.removeSuffix(".json") }.orEmpty()
 
     suspend fun exportBackup(scope: ExportScope): String = withContext(Dispatchers.IO) {
@@ -1191,8 +1191,9 @@ class LauncherRepository(private val context: Context) {
     // Settings > Reset to default. The auto-backup snapshot goes first so the
     // reset itself is recoverable from Automatic backups; then one atomic edit
     // replaces the model document and every LauncherPrefs key. Device-local
-    // keys (launch counts, onboarding/home-prompt flags, dock page state,
-    // search recents) are deliberately untouched. Host widget ids of the
+    // keys (launch counts, dock page state, search recents) are deliberately
+    // untouched, but for the first-run flags: the setup starts over, and
+    // plants the starting layout again. Host widget ids of the
     // removed widgets are deleted by the caller, which can reach the host by
     // id; the next launcher create's sweepOrphanWidgetIds would reclaim them
     // regardless.
@@ -1202,6 +1203,9 @@ class LauncherRepository(private val context: Context) {
                 snapshotBeforeReplace(target)
                 target[StoreKeys.model] = json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION))
                 LauncherPreferences.writeAll(target, fresh)
+                target.remove(StoreKeys.onboardingDone)
+                target.remove(StoreKeys.homePromptShown)
+                target.remove(StoreKeys.defaultLayoutSeeded)
             }
         }
     }
@@ -1743,7 +1747,6 @@ class LauncherRepository(private val context: Context) {
         }
 
         private const val AUTO_BACKUP_KEEP = 5
-        private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
         // Shared with the surfaces that offer an add-page control. The
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.

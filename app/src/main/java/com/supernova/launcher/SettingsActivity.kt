@@ -30,6 +30,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.supernova.launcher.data.AutoBackupName
 import com.supernova.launcher.data.CornerCut
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
@@ -2066,8 +2067,7 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
         val labels = backups.map { file ->
-            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
-            if (stamp != null) AppFormat.dateTime(this, stamp) else file.name
+            AutoBackupName.time(file)?.let { AppFormat.dateTime(this, it) } ?: file.name
         }.toTypedArray()
 
         showChoice(R.string.auto_backups, labels, -1) { which ->
@@ -2287,6 +2287,13 @@ class SettingsActivity : AppCompatActivity() {
                                 widgetIds.forEach(host::deleteAppWidgetId)
                             }
                             Toast.makeText(this@SettingsActivity, R.string.reset_done, Toast.LENGTH_SHORT).show()
+                            startActivity(
+                                Intent(
+                                    this@SettingsActivity,
+                                    com.supernova.launcher.onboarding.OnboardingActivity::class.java
+                                )
+                            )
+                            finish()
                         }
                         .onFailure {
                             Toast.makeText(
