@@ -653,6 +653,8 @@
     <string name="widget_overlap">Elemente über Widgets platzieren</string>
     <string name="widget_padding">Widget-Abstand</string>
     <string name="desktop_locked_toast">Das Layout ist gesperrt</string>
+    <string name="edit_home_locked">Startbildschirm ist gesperrt</string>
+    <string name="edit_unlock">Entsperren (gedrückt halten)</string>
     <string name="page_indicator">Seitenanzeige</string>
     <string name="page_indicator_auto_hide">Seitenanzeige automatisch ausblenden</string>
     <string name="page_indicator_auto_hide_summary">Wird nur beim Seitenwechsel angezeigt</string>

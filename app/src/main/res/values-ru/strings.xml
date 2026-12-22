@@ -691,6 +691,8 @@
     <string name="widget_overlap">Разрешить размещать элементы поверх виджетов</string>
     <string name="widget_padding">Отступы виджетов</string>
     <string name="desktop_locked_toast">Макет заблокирован</string>
+    <string name="edit_home_locked">Главный экран заблокирован</string>
+    <string name="edit_unlock">Разблокировать (удерживайте)</string>
     <string name="page_indicator">Индикатор страниц</string>
     <string name="page_indicator_auto_hide">Автоскрытие индикатора страниц</string>
     <string name="page_indicator_auto_hide_summary">Показывать только при перелистывании страниц</string>

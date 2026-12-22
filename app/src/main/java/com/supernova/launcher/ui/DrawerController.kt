@@ -3021,7 +3021,7 @@ class DrawerController(
         // track the drawer text at Launcher3's 30/255.
         binding.drawerFastScroller.setColors(
             thumb = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
-            track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
+            text = resolvedDrawer.text,
             bubbleText = context.getColor(R.color.onAccent)
         )
         sheetBackground.setColors(
@@ -3534,7 +3534,6 @@ class DrawerController(
         const val KEYBOARD_CHECK_MS = 400L
         const val KEYBOARD_CHECKS = 2
         // Launcher3's MAX_TRACK_ALPHA.
-        const val FAST_SCROLL_TRACK_ALPHA = 30
         const val OPAQUE_ALPHA = 255f
         // Narrowest a drawer cell is allowed to get when the column count is
         // derived from the width rather than set, and the ceiling on the

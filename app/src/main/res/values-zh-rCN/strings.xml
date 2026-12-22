@@ -634,6 +634,8 @@
     <string name="widget_overlap">允许将项目放在微件上</string>
     <string name="widget_padding">微件边距</string>
     <string name="desktop_locked_toast">布局已锁定</string>
+    <string name="edit_home_locked">主屏幕已锁定</string>
+    <string name="edit_unlock">解锁（长按）</string>
     <string name="page_indicator">页面指示器</string>
     <string name="page_indicator_auto_hide">自动隐藏页面指示器</string>
     <string name="page_indicator_auto_hide_summary">仅在切换页面时显示</string>

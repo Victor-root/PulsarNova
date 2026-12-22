@@ -672,6 +672,8 @@
     <string name="widget_overlap">Consenti elementi sopra i widget</string>
     <string name="widget_padding">Spaziatura dei widget</string>
     <string name="desktop_locked_toast">Il layout è bloccato</string>
+    <string name="edit_home_locked">La schermata Home è bloccata</string>
+    <string name="edit_unlock">Sblocca (tenere premuto)</string>
     <string name="page_indicator">Indicatore di pagina</string>
     <string name="page_indicator_auto_hide">Nascondi indicatore automaticamente</string>
     <string name="page_indicator_auto_hide_summary">Viene mostrato solo mentre cambi pagina</string>

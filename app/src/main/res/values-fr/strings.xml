@@ -690,6 +690,8 @@
     <string name="widget_overlap">Autoriser les éléments au-dessus des widgets</string>
     <string name="widget_padding">Marge des widgets</string>
     <string name="desktop_locked_toast">La disposition est verrouillée</string>
+    <string name="edit_home_locked">L’écran d’accueil est verrouillé</string>
+    <string name="edit_unlock">Déverrouiller (appui long)</string>
     <string name="page_indicator">Indicateur de page</string>
     <string name="page_indicator_auto_hide">Masquer automatiquement l’indicateur de page</string>
     <string name="page_indicator_auto_hide_summary">L’afficher uniquement pendant le changement de page</string>

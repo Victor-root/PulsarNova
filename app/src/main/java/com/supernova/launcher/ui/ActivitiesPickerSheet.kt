@@ -69,7 +69,7 @@ class ActivitiesPickerSheet private constructor(
         val text = sheet.context.getColor(R.color.textPrimary)
         binding.activitiesFastScroller.setColors(
             thumb = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent),
-            track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (text and 0xFFFFFF),
+            text = text,
             bubbleText = sheet.context.getColor(R.color.onAccent)
         )
         sheet.setContentView(binding.root)
@@ -285,8 +285,6 @@ class ActivitiesPickerSheet private constructor(
         // list keeps.
         private const val KEYBOARD_GAP_DP = 24
         private const val MIN_TYPING_LIST_DP = 120
-        // The drawer's track: its text colour at Launcher3's 30/255.
-        private const val FAST_SCROLL_TRACK_ALPHA = 30
 
         // One background thread for the picker's icons, in the order the
         // rows asked for them.

@@ -3200,36 +3200,33 @@ open class LauncherActivity :
         menu.makeModal()
     }
 
-    private fun addWidgetItemRows(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View, locked: Boolean) {
+    private fun addWidgetItemRows(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View) {
         val widgetLabel = item.appWidgetId?.let(widgets::label)
         addExportPngRow(menu, anchor, widgetLabel ?: item.label)
-        if (!locked) {
-            menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
-                widgets.showResizeFrame(item, anchor)
-            }
-            menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
-                widgets.showPaddingDialog(item, anchor)
-            }
-            // The quickmenu pair, for a widget that overlaps other
-            // items: which of them draws on top and takes the touch.
-            // Each row is offered only when it would change something.
-            val stacking = viewModel.stacking(item)
-            if (stacking.above) {
-                menu.addRow(getString(R.string.bring_to_front), R.drawable.ic_menu_to_front) {
-                    viewModel.restackItem(item.id, toFront = true)
-                }
-            }
-            if (stacking.below) {
-                menu.addRow(getString(R.string.send_to_back), R.drawable.ic_menu_to_back) {
-                    viewModel.restackItem(item.id, toFront = false)
-                }
-            }
-            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
-                removeItemWithUndo(item)
+        menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+            widgets.showResizeFrame(item, anchor)
+        }
+        menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
+            widgets.showPaddingDialog(item, anchor)
+        }
+        // The quickmenu pair, for a widget that overlaps other
+        // items: which of them draws on top and takes the touch.
+        // Each row is offered only when it would change something.
+        val stacking = viewModel.stacking(item)
+        if (stacking.above) {
+            menu.addRow(getString(R.string.bring_to_front), R.drawable.ic_menu_to_front) {
+                viewModel.restackItem(item.id, toFront = true)
             }
         }
-        // The widget menu has the provider's App info, locked or not,
-        // as an app's menu does.
+        if (stacking.below) {
+            menu.addRow(getString(R.string.send_to_back), R.drawable.ic_menu_to_back) {
+                viewModel.restackItem(item.id, toFront = false)
+            }
+        }
+        menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
+            removeItemWithUndo(item)
+        }
+        // The widget menu has the provider's App info, as an app's menu does.
         item.widgetProvider?.let(ComponentName::unflattenFromString)?.let { provider ->
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
                 // The provider names the package and, through the
@@ -3248,13 +3245,11 @@ open class LauncherActivity :
 
     // The search bar on a page: its size and place are the item's, its looks
     // the desktop bar's.
-    private fun addSearchBarItemRows(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View, locked: Boolean) {
-        if (!locked) {
-            menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
-                widgets.showResizeFrame(item, anchor)
-            }
-            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) { removeItemWithUndo(item) }
+    private fun addSearchBarItemRows(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View) {
+        menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+            widgets.showResizeFrame(item, anchor)
         }
+        menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) { removeItemWithUndo(item) }
         menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) { openSearchBarSettings() }
     }
 
@@ -3533,12 +3528,16 @@ open class LauncherActivity :
     ): SupernovaPopupMenu {
         val menu = newItemPopup(forItem = true, over = SurfaceId.DRAWER)
         addNotificationRows(menu, app.packageName, app.userSerial)
-        val extras = PopupRows.decode(
-            viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults
-        )
+        // A locked desktop leaves the menu its App info, as on the home screen.
+        val locked = desktopLocked
+        val extras = if (locked) {
+            emptySet()
+        } else {
+            PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        }
 
         // Nothing of a private space app goes home (longPressNewApp).
-        val homeClosed = desktopLocked || app.privateSpace
+        val homeClosed = locked || app.privateSpace
         if (PopupExtraRow.ADD_TO_HOME in extras && !homeClosed) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
                 placeTapped(viewModel.state.value.currentPage) { spot ->
@@ -3553,23 +3552,7 @@ open class LauncherActivity :
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
         }
-        // A hidden app only gets here through search or Show hidden apps,
-        // whatever the row setting.
-        if (viewModel.isAppHidden(app)) {
-            menu.addRow(getString(R.string.unhide_app), R.drawable.ic_menu_show) {
-                viewModel.setAppHidden(app, false)
-                source?.dismiss()
-            }
-        } else if (PopupExtraRow.HIDE in extras) {
-            menu.addRow(getString(R.string.hide_app), R.drawable.ic_menu_hide) {
-                source?.dismiss()
-                hideWithUndo(app)
-            }
-        }
-        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-            source?.dismiss()
-            AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
-        }
+        if (!locked) addDrawerEditRows(menu, app, extras, source)
 
         // A tapped shortcut opens, as from a home icon's menu (#452: it used
         // to be put on the home screen); held, it drags out onto the home
@@ -3588,6 +3571,32 @@ open class LauncherActivity :
         }
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    // Hide or Unhide, and Edit.
+    private fun addDrawerEditRows(
+        menu: SupernovaPopupMenu,
+        app: LaunchableApp,
+        extras: Set<PopupExtraRow>,
+        source: android.widget.PopupWindow?
+    ) {
+        // A hidden app only gets here through search or Show hidden apps,
+        // whatever the row setting.
+        if (viewModel.isAppHidden(app)) {
+            menu.addRow(getString(R.string.unhide_app), R.drawable.ic_menu_show) {
+                viewModel.setAppHidden(app, false)
+                source?.dismiss()
+            }
+        } else if (PopupExtraRow.HIDE in extras) {
+            menu.addRow(getString(R.string.hide_app), R.drawable.ic_menu_hide) {
+                source?.dismiss()
+                hideWithUndo(app)
+            }
+        }
+        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+            source?.dismiss()
+            AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
+        }
     }
 
     // Where it went, and the way back. The bar is raised over the drawer and
@@ -3734,80 +3743,20 @@ open class LauncherActivity :
         val appShortcuts = appItem?.packageName?.let {
             viewModel.appCatalog().appShortcuts(it, appItem.userSerial).take(MENU_SHORTCUTS)
         }.orEmpty()
-        // Always a bar of icons in a swipe-to-open folder's menu.
-        if (item.itemType == ItemType.FOLDER && item.swipeToOpen) menu.actionIcons = true
+        // Always a bar of icons in a swipe-to-open folder's menu, but for
+        // the one row of a locked desktop's.
+        if (item.itemType == ItemType.FOLDER && item.swipeToOpen && !locked) menu.actionIcons = true
         menu.aimsAtMiddle = item.itemType == ItemType.WIDGET
         if (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) {
             addNotificationRows(menu, item.packageName, item.userSerial)
         }
 
-        when (item.itemType) {
-            ItemType.FOLDER -> {
-                // Remove, the first app's Widgets and App info for a
-                // swipe-to-open folder, Select apps, Sort, Edit. The icon is
-                // changed in Edit, as an app's is.
-                if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
-                        removeItemWithUndo(item)
-                    }
-                    addWidgetsRow(menu, appItem?.takeIf { it.itemType == ItemType.APP }?.packageName)
-                }
-                addAppInfoRow(menu, appItem)
-                if (!locked) {
-                    menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
-                        showFolderChecklist(item)
-                    }
-                    menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
-                        sortFolderWithUndo(item.id)
-                    }
-                    addIconSizeRow(menu, item)
-                }
-                addMoveToDrawerRow(menu, item)
-                addExportPngRow(menu, anchor, item.label)
-                // Folder Edit: name, icon, Swipe to open folder and the swipe
-                // actions in one sheet, as an app's Edit holds its label, icon
-                // and swipes - and like an app's, it keeps the name and icon
-                // on a locked desktop.
-                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                    FolderEditSheet.show(
-                        this, lifecycleScope, viewModel, item, ::pickPhoto,
-                        onEditSwipe = { down, onPicked -> showSwipeActionPicker(item, down) { onPicked(it) } }
-                    )
-                }
-            }
-            ItemType.WIDGET ->
-                if (item.isSearchBar) {
-                    addSearchBarItemRows(menu, item, anchor, locked)
-                } else {
-                    addWidgetItemRows(menu, item, anchor, locked)
-                }
-            ItemType.APP,
-            ItemType.SHORTCUT -> {
-                // Remove, Widgets, App info, Edit. Everything configurable
-                // (swipe gestures, label, icon) lives in Edit; the per-context
-                // "extra" rows are opt-in through settings.
-                item.toLaunchableApp()?.let { app ->
-                    addExtraRows(
-                        menu,
-                        PopupRows.decode(
-                            viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults
-                        ),
-                        app
-                    )
-                }
-                if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
-                        removeItemWithUndo(item)
-                    }
-                    addWidgetsRow(menu, item.takeIf { it.itemType == ItemType.APP }?.packageName)
-                }
-                addAppInfoRow(menu, item)
-                if (!locked) addIconSizeRow(menu, item)
-                addExportPngRow(menu, anchor, item.label)
-                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                    showItemEditSheet(item, allowSwipe = !locked)
-                }
-            }
+        if (locked) {
+            // A locked desktop leaves an icon its App info, and a folder or
+            // a widget no menu.
+            addAppInfoRow(menu, appItem)
+        } else {
+            addWorkspaceItemRows(menu, item, appItem, anchor)
         }
         // Workspace semantics: tapping a shortcut launches it.
         appItem?.packageName?.let { pkg ->
@@ -3827,6 +3776,75 @@ open class LauncherActivity :
 
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    private fun addWorkspaceItemRows(
+        menu: SupernovaPopupMenu,
+        item: LauncherItem,
+        appItem: LauncherItem?,
+        anchor: View
+    ) {
+        when (item.itemType) {
+            ItemType.FOLDER -> {
+                // Remove, the first app's Widgets and App info for a
+                // swipe-to-open folder, Select apps, Sort, Edit. The icon is
+                // changed in Edit, as an app's is.
+                menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
+                    removeItemWithUndo(item)
+                }
+                addWidgetsRow(menu, appItem?.takeIf { it.itemType == ItemType.APP }?.packageName)
+                addAppInfoRow(menu, appItem)
+                menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
+                    showFolderChecklist(item)
+                }
+                menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
+                    sortFolderWithUndo(item.id)
+                }
+                addIconSizeRow(menu, item)
+                addMoveToDrawerRow(menu, item)
+                addExportPngRow(menu, anchor, item.label)
+                // Folder Edit: name, icon, Swipe to open folder and the swipe
+                // actions in one sheet, as an app's Edit holds its label, icon
+                // and swipes.
+                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+                    FolderEditSheet.show(
+                        this, lifecycleScope, viewModel, item, ::pickPhoto,
+                        onEditSwipe = { down, onPicked -> showSwipeActionPicker(item, down) { onPicked(it) } }
+                    )
+                }
+            }
+            ItemType.WIDGET ->
+                if (item.isSearchBar) {
+                    addSearchBarItemRows(menu, item, anchor)
+                } else {
+                    addWidgetItemRows(menu, item, anchor)
+                }
+            ItemType.APP,
+            ItemType.SHORTCUT -> {
+                // Remove, Widgets, App info, Edit. Everything configurable
+                // (swipe gestures, label, icon) lives in Edit; the per-context
+                // "extra" rows are opt-in through settings.
+                item.toLaunchableApp()?.let { app ->
+                    addExtraRows(
+                        menu,
+                        PopupRows.decode(
+                            viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults
+                        ),
+                        app
+                    )
+                }
+                menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
+                    removeItemWithUndo(item)
+                }
+                addWidgetsRow(menu, item.takeIf { it.itemType == ItemType.APP }?.packageName)
+                addAppInfoRow(menu, item)
+                addIconSizeRow(menu, item)
+                addExportPngRow(menu, anchor, item.label)
+                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+                    showItemEditSheet(item)
+                }
+            }
+        }
     }
 
     // The app a swipe-to-open folder's icon launches, when it is one with a
@@ -3873,7 +3891,7 @@ open class LauncherActivity :
 
     // Edit for a placed workspace item: the app-level fields (label, icon)
     // plus per-item swipe gestures, so the popup menu stays minimal.
-    private fun showItemEditSheet(item: LauncherItem, allowSwipe: Boolean) {
+    private fun showItemEditSheet(item: LauncherItem) {
         // A launcher action has a name and an icon of its own, as a folder has.
         if (com.supernova.launcher.gesture.ActionShortcut.decode(item.intentUri) != null) {
             com.supernova.launcher.ui.FolderEditSheet.show(
@@ -3881,11 +3899,11 @@ open class LauncherActivity :
                 onEditSwipe = { down, onPicked -> showSwipeActionPicker(item, down) { onPicked(it) } }
             )
         } else {
-            showAppEditSheet(item, allowSwipe)
+            showAppEditSheet(item)
         }
     }
 
-    private fun showAppEditSheet(item: LauncherItem, allowSwipe: Boolean) {
+    private fun showAppEditSheet(item: LauncherItem) {
         val app = item.toLaunchableApp()
         // Anything but an app icon edits its own name, label and icon, not
         // its app's.
@@ -3904,10 +3922,6 @@ open class LauncherActivity :
         if (app == null && shortcut == null) return
         // An app icon's Edit is this copy's own, not the drawer's.
         val placed = item.takeIf { shortcut == null }
-        if (!allowSwipe) {
-            AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed)
-            return
-        }
         AppEditSheet.show(
             this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed,
             // Read live so a re-open (or a just-committed pick) shows the
@@ -4323,43 +4337,10 @@ open class LauncherActivity :
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true, over = SurfaceId.FOLDER)
         addNotificationRows(menu, member.packageName, member.userSerial)
-        member.toLaunchableApp()?.let { app ->
-            addExtraRows(
-                menu,
-                PopupRows.decode(viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults),
-                app
-            )
-        }
-        if (!locked) {
-            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
-                val before = viewModel.state.value.model
-                // The folder's last app takes the folder with it, and one of
-                // two leaves the other in its place (#345).
-                val left = viewModel.folderMembers(folder.id).size
-                // A member's Undo bar shows in the folder's own window, as
-                // Sort's does; when the folder goes, the folder closes and
-                // the bar shows on the home screen.
-                if (left <= 1) {
-                    removeItemWithUndo(folder)
-                } else if (left == 2) {
-                    removeItemWithUndo(member)
-                } else {
-                    removeItemWithUndo(member, memberView, applied)
-                }
-                applied(before)
-            }
-        }
-        if (!locked) {
-            addWidgetsRow(menu, member.takeIf { it.itemType == ItemType.APP }?.packageName, first = closeFolder)
-        }
-        addAppInfoRow(menu, member)
-        if (!locked) addMoveToHomeRow(menu, folder, member, applied)
-        addExportPngRow(menu, memberView, member.label)
-        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-            // The folder closes first: as a focusable window it
-            // would keep the keyboard from the sheet's name field.
-            closeFolder()
-            editFolderMember(member, allowSwipe = !locked)
+        if (locked) {
+            addAppInfoRow(menu, member)
+        } else {
+            menu.addFolderMemberRows(folder, member, memberView, closeFolder, applied)
         }
         member.packageName?.let { pkg ->
             viewModel.appCatalog().appShortcuts(pkg, member.userSerial).take(4).forEach { shortcut ->
@@ -4378,15 +4359,58 @@ open class LauncherActivity :
         return menu
     }
 
+    private fun SupernovaPopupMenu.addFolderMemberRows(
+        folder: LauncherItem,
+        member: LauncherItem,
+        memberView: View,
+        closeFolder: () -> Unit,
+        applied: (com.supernova.launcher.data.LauncherModel) -> Unit
+    ) {
+        member.toLaunchableApp()?.let { app ->
+            addExtraRows(
+                this,
+                PopupRows.decode(viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults),
+                app
+            )
+        }
+        addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
+            val before = viewModel.state.value.model
+            // The folder's last app takes the folder with it, and one of
+            // two leaves the other in its place (#345).
+            val left = viewModel.folderMembers(folder.id).size
+            // A member's Undo bar shows in the folder's own window, as
+            // Sort's does; when the folder goes, the folder closes and
+            // the bar shows on the home screen.
+            if (left <= 1) {
+                removeItemWithUndo(folder)
+            } else if (left == 2) {
+                removeItemWithUndo(member)
+            } else {
+                removeItemWithUndo(member, memberView, applied)
+            }
+            applied(before)
+        }
+        addWidgetsRow(this, member.takeIf { it.itemType == ItemType.APP }?.packageName, first = closeFolder)
+        addAppInfoRow(this, member)
+        addMoveToHomeRow(this, folder, member, applied)
+        addExportPngRow(this, memberView, member.label)
+        addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+            // The folder closes first: as a focusable window it
+            // would keep the keyboard from the sheet's name field.
+            closeFolder()
+            editFolderMember(member)
+        }
+    }
+
     // A folder inside a folder (#369) gets a folder's Edit sheet.
-    private fun editFolderMember(member: LauncherItem, allowSwipe: Boolean) {
+    private fun editFolderMember(member: LauncherItem) {
         if (member.itemType == ItemType.FOLDER) {
             FolderEditSheet.show(
                 this, lifecycleScope, viewModel, member, ::pickPhoto,
                 onEditSwipe = { down, onPicked -> showSwipeActionPicker(member, down) { onPicked(it) } }
             )
         } else {
-            showItemEditSheet(member, allowSwipe)
+            showItemEditSheet(member)
         }
     }
 

@@ -90,12 +90,9 @@ object FolderEditSheet {
             binding.swipeUpRow.alpha = if (swipeToOpen) DISABLED_ALPHA else 1f
             binding.swipeDownValue.text = downLabel ?: none
         }
-        // A locked desktop keeps the name and icon editable but hides the
-        // swipe rows, as an app's Edit does.
-        val swipeRows = if (viewModel.state.value.prefs.desktopLocked) View.GONE else View.VISIBLE
-        binding.swipeToOpenRow.visibility = if (isFolder) swipeRows else View.GONE
-        binding.swipeUpRow.visibility = swipeRows
-        binding.swipeDownRow.visibility = swipeRows
+        binding.swipeToOpenRow.visibility = if (isFolder) View.VISIBLE else View.GONE
+        binding.swipeUpRow.visibility = View.VISIBLE
+        binding.swipeDownRow.visibility = View.VISIBLE
         binding.swipeToOpenSwitch.isChecked = swipeToOpen
         renderSwipes()
         binding.swipeToOpenRow.setOnClickListener { binding.swipeToOpenSwitch.toggle() }

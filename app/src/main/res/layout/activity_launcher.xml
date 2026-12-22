@@ -497,7 +497,7 @@
             android:id="@+id/editWidgetHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="1dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="32dp"
@@ -519,7 +519,7 @@
                 android:layout_marginStart="@dimen/space_sm"
                 android:text="@string/edit_widgets_title"
                 android:textColor="@color/textSecondary"
-                android:textSize="@dimen/widget_sheet_title" />
+                android:textSize="@dimen/text_body" />
         </LinearLayout>
 
         <!-- No saved state, as with drawerSearch. -->
@@ -529,6 +529,7 @@
             android:layout_height="48dp"
             android:layout_marginHorizontal="@dimen/space_md"
             android:layout_marginTop="@dimen/space_lg"
+            android:layout_marginBottom="@dimen/space_sm"
             android:background="@drawable/bg_widget_search"
             android:drawableStart="@drawable/ic_search"
             android:drawableTint="@color/textPrimary"
@@ -555,15 +556,27 @@
             android:textSize="@dimen/text_body"
             android:visibility="gone" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/editWidgetRecycler"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingTop="14dp"
-            android:paddingBottom="@dimen/space_lg"
-            android:scrollbars="vertical" />
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/editWidgetRecycler"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_lg" />
+
+            <com.supernova.launcher.ui.FastScrollerView
+                android:id="@+id/editWidgetFastScroller"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:paddingTop="27dp"
+                android:paddingBottom="@dimen/space_lg" />
+        </FrameLayout>
     </LinearLayout>
 
     <!-- Behind the floating search window (the WINDOW search style): the

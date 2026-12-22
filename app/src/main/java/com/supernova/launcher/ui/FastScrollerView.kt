@@ -12,6 +12,7 @@ import android.view.ViewConfiguration
 import android.view.ViewTreeObserver
 import android.widget.TextView
 import androidx.core.animation.doOnEnd
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -76,7 +77,8 @@ class FastScrollerView @JvmOverloads constructor(
     private var dragSections: List<FastScrollMath.Section> = emptyList()
     private var bubbleShown = false
 
-    fun attach(recycler: RecyclerView, letterBubble: TextView) {
+    // letterBubble: null for a list with no letters to show.
+    fun attach(recycler: RecyclerView, letterBubble: TextView?) {
         list = recycler
         bubble = letterBubble
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -92,9 +94,10 @@ class FastScrollerView @JvmOverloads constructor(
         )
     }
 
-    fun setColors(thumb: Int, track: Int, bubbleText: Int) {
+    // The track is the text colour, faint.
+    fun setColors(thumb: Int, text: Int, bubbleText: Int) {
         thumbPaint.color = thumb
-        trackPaint.color = track
+        trackPaint.color = ColorUtils.setAlphaComponent(text, TRACK_ALPHA)
         bubble?.backgroundTintList = ColorStateList.valueOf(thumb)
         bubble?.setTextColor(bubbleText)
         invalidate()
@@ -294,5 +297,7 @@ class FastScrollerView @JvmOverloads constructor(
         const val FADE_MS = 150L
         const val SETTLE_MS = 150L
         const val BUBBLE_RISE = 1.5f
+        // Launcher3's 30/255.
+        const val TRACK_ALPHA = 30
     }
 }

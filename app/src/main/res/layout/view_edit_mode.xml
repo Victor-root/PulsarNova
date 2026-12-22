@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Edit-mode overlay: the home-page marker above the zoomed page (with
      Remove page beside it on an empty page) and the Wallpapers/Themes/
-     Settings chips above the peeking add sheet, each 112 dp wide and centred as a row. The root is not clickable so page
+     Settings chips above the peeking add sheet, each 120 dp wide and centred as a row. The root is not clickable so page
      swipes still reach the workspace underneath. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -25,10 +25,8 @@
             android:id="@+id/editHomeMarker"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            android:background="@drawable/bg_add_page_button"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/edit_home_page"
-            android:elevation="6dp"
-            android:padding="6dp"
             android:src="@drawable/ic_edit_home" />
 
         <ImageView
@@ -55,7 +53,7 @@
 
         <LinearLayout
             android:id="@+id/editChipWallpapers"
-            android:layout_width="112dp"
+            android:layout_width="120dp"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -66,23 +64,24 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_wallpaper"
-                app:tint="@android:color/white" />
+                android:src="@drawable/ic_edit_wallpapers" />
 
             <TextView
+                android:id="@+id/editLabelWallpapers"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginTop="@dimen/space_xs"
+                android:maxLines="1"
                 android:shadowColor="#80000000"
                 android:shadowRadius="6"
                 android:text="@string/home_action_wallpaper"
                 android:textColor="@android:color/white"
-                android:textSize="@dimen/text_caption" />
+                android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/editChipThemes"
-            android:layout_width="112dp"
+            android:layout_width="120dp"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -93,23 +92,24 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_themes"
-                app:tint="@android:color/white" />
+                android:src="@drawable/ic_edit_themes" />
 
             <TextView
+                android:id="@+id/editLabelThemes"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginTop="@dimen/space_xs"
+                android:maxLines="1"
                 android:shadowColor="#80000000"
                 android:shadowRadius="6"
                 android:text="@string/themes"
                 android:textColor="@android:color/white"
-                android:textSize="@dimen/text_caption" />
+                android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/editChipSettings"
-            android:layout_width="112dp"
+            android:layout_width="120dp"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -120,18 +120,63 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_tab_settings"
-                app:tint="@android:color/white" />
+                android:src="@drawable/ic_edit_settings" />
 
             <TextView
+                android:id="@+id/editLabelSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginTop="@dimen/space_xs"
+                android:maxLines="1"
                 android:shadowColor="#80000000"
                 android:shadowRadius="6"
                 android:text="@string/home_action_settings"
                 android:textColor="@android:color/white"
-                android:textSize="@dimen/text_caption" />
+                android:textSize="14sp" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- In place of the widgets sheet while the layout is locked; its height
+         is set with the sheet's. Clickable so that a touch on it doesn't
+         reach the page. -->
+    <LinearLayout
+        android:id="@+id/editLockPanel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom"
+        android:background="@color/widgetSheet"
+        android:clickable="true"
+        android:elevation="14dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/space_md"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="24dp"
+            android:layout_height="4dp"
+            android:background="@drawable/bg_widget_sheet_handle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/space_md"
+            android:text="@string/edit_home_locked"
+            android:textColor="@android:color/white"
+            android:textSize="24sp" />
+
+        <ImageView
+            android:id="@+id/editUnlock"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/edit_unlock"
+            android:padding="@dimen/space_sm"
+            android:src="@drawable/ic_lock_closed" />
     </LinearLayout>
 </FrameLayout>

@@ -691,6 +691,8 @@
     <string name="widget_overlap">Zezwalaj na nakładanie elementów na widżety</string>
     <string name="widget_padding">Marginesy widżetu</string>
     <string name="desktop_locked_toast">Układ jest zablokowany</string>
+    <string name="edit_home_locked">Ekran główny jest zablokowany</string>
+    <string name="edit_unlock">Odblokuj (przytrzymaj)</string>
     <string name="page_indicator">Wskaźnik stron</string>
     <string name="page_indicator_auto_hide">Automatyczne ukrywanie wskaźnika stron</string>
     <string name="page_indicator_auto_hide_summary">Pokazuj go tylko podczas zmiany stron</string>

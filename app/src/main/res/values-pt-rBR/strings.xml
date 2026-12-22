@@ -672,6 +672,8 @@
     <string name="widget_overlap">Permitir itens sobre widgets</string>
     <string name="widget_padding">Margem dos widgets</string>
     <string name="desktop_locked_toast">O layout está bloqueado</string>
+    <string name="edit_home_locked">A tela inicial está bloqueada</string>
+    <string name="edit_unlock">Desbloquear (manter pressionado)</string>
     <string name="page_indicator">Indicador de página</string>
     <string name="page_indicator_auto_hide">Ocultar indicador automaticamente</string>
     <string name="page_indicator_auto_hide_summary">Aparece somente durante a mudança de página</string>

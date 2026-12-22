@@ -50,7 +50,6 @@
     <dimen name="picker_card_radius">28dp</dimen>
     <dimen name="picker_card_inner_radius">4dp</dimen>
     <dimen name="picker_card_gap">1dp</dimen>
-    <dimen name="widget_sheet_title">13sp</dimen>
     <dimen name="divider_thin">1dp</dimen>
     <dimen name="widget_preview_max_height">128dp</dimen>
     <dimen name="widget_preview_icon">48dp</dimen>

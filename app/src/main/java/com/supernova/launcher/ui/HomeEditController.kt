@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Build
 import android.view.View
-import android.view.animation.AccelerateInterpolator
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -13,8 +13,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewEditModeBinding
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +71,7 @@ class HomeEditController(
 
     // Inflated on first use; the overlay carries the marker and the chips.
     private var overlay: ViewEditModeBinding? = null
+    private var lockPanel: EditLockPanel? = null
 
     // Resting, the sheet is collapsed to nothing and invisible: it shows by
     // taking its peek in one frame, and leaves by sliding down (hideSheet).
@@ -118,6 +122,7 @@ class HomeEditController(
         binding.editWidgetRecycler.layoutManager = LinearLayoutManager(activity)
         binding.editWidgetRecycler.adapter = adapter
         binding.editWidgetRecycler.itemAnimator = null
+        binding.editWidgetFastScroller.attach(binding.editWidgetRecycler, letterBubble = null)
         binding.editWidgetSearch.doAfterTextChanged { adapter.filter(it?.toString().orEmpty()) }
         adapter.onNoMatches = { none ->
             binding.editWidgetNoMatches.text = activity.getString(
@@ -192,6 +197,15 @@ class HomeEditController(
                 inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
+            lockPanel = EditLockPanel(inflated) { panel ->
+                viewModel.set(Pref.desktopLocked, false)
+                refreshMarker()
+                val ms = Animations.duration(viewModel.state.value.prefs, SHEET_OUT_MS)
+                panel.view.slideOut(panel.view.height, ms) {
+                    panel.hide()
+                    behavior.rise(binding.editWidgetSheet, panel.sheetPeek, ms)
+                }
+            }
             inflated.editHomeMarker.onTapWhen(::isOpen) {
                 // The slot isn't a page to make home.
                 if (host.onAddPage()) return@onTapWhen
@@ -199,12 +213,11 @@ class HomeEditController(
                 host.setDefaultPage(host.currentPage())
                 it.announceForAccessibility(activity.getString(R.string.edit_home_page_set))
                 // Saved in the background, so the stored home page is still
-                // the old one here: the marker lights for the page just set,
-                // where before it stayed dim until a swipe away and back.
+                // the old one here: the marker fills in for the page just set,
+                // where before it stayed a ring until a swipe away and back.
                 showMarker(isDefault = true)
             }
             inflated.editRemovePage.onTapWhen(::isOpen) {
-                if (DesktopLock.refused(activity, viewModel)) return@onTapWhen
                 if (!host.onAddPage() && host.canRemoveCurrentPage()) host.removeCurrentPage()
             }
             inflated.editChipWallpapers.onTapWhen(::isOpen) {
@@ -221,6 +234,9 @@ class HomeEditController(
             }
         }
         applyOverlayInsets(ov)
+        // Named as the icons on the page are.
+        val font = LabelStyler.typefaceFor(viewModel.state.value.prefs.labelFont)
+        listOf(ov.editLabelWallpapers, ov.editLabelThemes, ov.editLabelSettings).forEach { it.typeface = font }
         // It fades in from where it is: clear, or part way through fading out.
         ov.root.visibility = View.VISIBLE
         host.onOpenChanged(true)
@@ -232,7 +248,7 @@ class HomeEditController(
         // added: what shows above it is the same on gesture and 3-button nav.
         val peek = (rootHeight * PEEK_FRACTION).toInt() + barInsets.bottom
         fitSheetHeight()
-        behavior.show(binding.editWidgetSheet, peek)
+        behavior.show(binding.editWidgetSheet, peek, lockPanel.takeIf { locked })
         val chips = ov.editChips
         (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(CHIPS_GAP_DP)
         chips.requestLayout()
@@ -244,6 +260,7 @@ class HomeEditController(
         refreshMarker()
 
         val pager = binding.workspacePager
+        pager.showNeighbours(true)
         // The page's top edge sits level with the marker's centre; its bottom
         // must clear the chips, which fixes the scale.
         val markerCentre = (ov.editPageButtons.layoutParams as FrameLayout.LayoutParams).topMargin +
@@ -326,11 +343,13 @@ class HomeEditController(
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fun zoomBack() {
             behavior.rest(sheet)
+            lockPanel?.hide()
             overlay?.root?.let { root ->
                 root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
             }
             binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f)
-                .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT).start()
+                .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT)
+                .withEndAction { if (!isOpen) binding.workspacePager.showNeighbours(false) }.start()
             fadeHomeChrome(1f, fadeMs)
             // Mirror applySystemChrome's resting nav-bar state.
             activity.window.navigationBarColor =
@@ -345,9 +364,9 @@ class HomeEditController(
         }
         val sheetMs = if (animate) Animations.duration(prefs, SHEET_OUT_MS) else 0L
         // Swiped away, the sheet is gone already.
-        if (sheetMs > 0 && sheet.isShown && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
-            sheet.animate().translationY((binding.root.height - sheet.top).toFloat()).setDuration(sheetMs)
-                .setInterpolator(AccelerateInterpolator()).withEndAction(::zoomBack).start()
+        val leaving = behavior.standing(sheet, lockPanel)
+        if (sheetMs > 0 && leaving != null) {
+            leaving.slideOut(binding.root.height - leaving.top, sheetMs, ::zoomBack)
         } else {
             zoomBack()
         }
@@ -358,7 +377,8 @@ class HomeEditController(
     fun pressOnChrome(ev: android.view.MotionEvent): Boolean {
         if (ev.actionMasked != android.view.MotionEvent.ACTION_DOWN) return false
         val chrome = listOfNotNull(
-            binding.editWidgetSheet, overlay?.editChips, overlay?.editHomeMarker, overlay?.editRemovePage
+            binding.editWidgetSheet, overlay?.editLockPanel, overlay?.editChips, overlay?.editHomeMarker,
+            overlay?.editRemovePage
         )
         return chrome.any { view ->
             view.isShown && view.getGlobalVisibleRect(chromeRect) &&
@@ -371,17 +391,19 @@ class HomeEditController(
         if (isOpen) refreshMarker()
     }
 
+    private val locked: Boolean
+        get() = viewModel.state.value.prefs.desktopLocked
+
     private fun refreshMarker() {
         showMarker(!host.onAddPage() && host.currentPage() == host.defaultPage())
         overlay?.editRemovePage?.visibility =
-            if (!host.onAddPage() && host.canRemoveCurrentPage()) View.VISIBLE else View.GONE
+            if (!locked && !host.onAddPage() && host.canRemoveCurrentPage()) View.VISIBLE else View.GONE
     }
 
     private fun showMarker(isDefault: Boolean) {
         val marker = overlay?.editHomeMarker ?: return
         marker.isActivated = isDefault
-        marker.alpha = if (isDefault) 1f else 0.55f
-        // Said as well as shown: dim and lit sound the same to a screen reader.
+        // Said as well as shown: a ring and a disc sound the same to a screen reader.
         marker.contentDescription = activity.getString(
             if (isDefault) R.string.edit_home_page else R.string.edit_make_home_page
         )
@@ -407,13 +429,30 @@ class HomeEditController(
 }
 
 // The sheet appears at its peek in one frame: it rests collapsed to nothing,
-// and only shows when given a peek.
-private fun BottomSheetBehavior<*>.show(sheet: View, peek: Int) {
+// and only shows when given a peek. lockPanel: what stands in its place on a
+// locked layout.
+private fun BottomSheetBehavior<*>.show(sheet: View, peek: Int, lockPanel: EditLockPanel? = null) {
+    if (lockPanel != null) {
+        lockPanel.show(peek)
+        return
+    }
     if (state != BottomSheetBehavior.STATE_COLLAPSED) state = BottomSheetBehavior.STATE_COLLAPSED
     setPeekHeight(peek, false)
     sheet.translationY = 0f
     sheet.visibility = View.VISIBLE
 }
+
+// The same, up from under the screen's edge.
+private fun BottomSheetBehavior<*>.rise(sheet: View, peek: Int, durationMs: Long) {
+    show(sheet, peek)
+    sheet.translationY = peek.toFloat()
+    sheet.animate().translationY(0f).setDuration(durationMs).setInterpolator(Motion.OUT).start()
+}
+
+// The panel or the sheet, whichever is there to slide away.
+private fun BottomSheetBehavior<*>.standing(sheet: View, lockPanel: EditLockPanel?): View? =
+    lockPanel?.view?.takeIf { it.isShown }
+        ?: sheet.takeIf { it.isShown && state != BottomSheetBehavior.STATE_HIDDEN }
 
 private fun BottomSheetBehavior<*>.rest(sheet: View) {
     sheet.animate().cancel()
@@ -427,6 +466,12 @@ private fun BottomSheetBehavior<*>.rest(sheet: View) {
 private fun ActivityLauncherBinding.showWidgetSearch(search: Boolean) {
     editWidgetHeader.visibility = if (search) View.GONE else View.VISIBLE
     editWidgetSearch.visibility = if (search) View.VISIBLE else View.GONE
+}
+
+// Zoomed out, the pages on either side show at the screen's edges.
+private fun ViewPager2.showNeighbours(shown: Boolean) {
+    clipChildren = !shown
+    (getChildAt(0) as? ViewGroup)?.clipChildren = !shown
 }
 
 // What comes and goes eases out, quicker than the page's zoom, which moves
@@ -454,11 +499,16 @@ private fun paintWidgetSheetInk(binding: ActivityLauncherBinding, adapter: Widge
     val primary = ink.getColor(R.color.textPrimary)
     val secondary = ink.getColor(R.color.textSecondary)
     androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(primary))
-    binding.editWidgetTitle.setTextColor(primary)
+    binding.editWidgetTitle.setTextColor(secondary)
+    binding.editWidgetFastScroller.setColors(
+        thumb = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent),
+        text = primary,
+        bubbleText = primary
+    )
     binding.editWidgetSearch.setTextColor(primary)
     binding.editWidgetSearch.setHintTextColor(secondary)
     androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
-        binding.editWidgetSearch, ColorStateList.valueOf(secondary)
+        binding.editWidgetSearch, ColorStateList.valueOf(primary)
     )
     binding.editWidgetNoMatches.setTextColor(secondary)
     val uiMode = ink.resources.configuration.uiMode
