@@ -309,7 +309,7 @@ class SearchResultsAdapter(
                 maxLines = 1
                 setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)
             }) as FlowLayout)
-            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)
+            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(ProviderMarksView(parent.context).also(::fullWidth))
             TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)
             else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))
         }
@@ -573,7 +573,7 @@ class SearchResultsAdapter(
                     if (isFolder) R.drawable.focus_icon else R.drawable.ripple_icon
                 )
             }
-            SearchMarks.resetIcon(binding)
+            SearchMarks.resetRow(binding)
             ImageViewCompat.setImageTintList(binding.resultIcon, null)
             binding.resultLabel.setTextColor(textColor)
             binding.resultApp.visibility = View.GONE
@@ -756,14 +756,13 @@ class SearchResultsAdapter(
     // Brand marks for the configured providers, the web engine first so a web
     // search stays reachable even when Google is not one of the chips.
     private inner class ProviderIconsHolder(
-        private val view: FrequentAppsRowView
+        private val view: ProviderMarksView
     ) : RecyclerView.ViewHolder(view) {
         fun bind(query: String) {
             view.bind(
                 SearchMarks.entries(view.context, prefs, renderer(view.context), accentColor) { chip ->
                     callbacks.onChip(chip, query)
-                },
-                SearchMarks.MARK_DP
+                }
             )
         }
     }

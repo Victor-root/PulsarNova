@@ -66,6 +66,9 @@
     <dimen name="move_folder_icon">40dp</dimen>
     <!-- The drag drop-target strip under the status bar, and its labels. -->
     <dimen name="drop_bar_height">68dp</dimen>
+    <!-- Search's top card; its gear sits in the corner, over the padding. -->
+    <dimen name="search_card_pad">19dp</dimen>
+    <dimen name="search_card_gear_top">-19dp</dimen>
     <dimen name="drop_target_text">15.5sp</dimen>
     <!-- Above and below each feed card. -->
     <dimen name="feed_card_gap">10dp</dimen>

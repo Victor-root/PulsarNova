@@ -61,7 +61,7 @@
                 android:background="@android:color/transparent"
                 android:gravity="center_vertical"
                 android:hint="@string/search_hint"
-                android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+                android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
@@ -100,6 +100,7 @@
         android:id="@+id/searchTabs"
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:layout_marginTop="@dimen/space_xs"
         android:visibility="gone" />
 
     <com.supernova.launcher.ui.BoundedRecyclerView

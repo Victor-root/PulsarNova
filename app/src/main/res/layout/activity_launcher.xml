@@ -191,7 +191,7 @@
                         android:layout_height="wrap_content"
                         android:background="@null"
                         android:hint="@string/drawer_search_hint"
-                        android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+                        android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen"
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:maxLines="1"

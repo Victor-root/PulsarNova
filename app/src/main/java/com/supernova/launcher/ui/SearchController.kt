@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
@@ -404,7 +405,7 @@ class SearchController(
             onQueryChanged(surface, query)
         }
         ui.searchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+            if (actionId == EditorInfo.IME_ACTION_GO) {
                 onSearchAction(surface)
                 true
             } else {
@@ -511,7 +512,9 @@ class SearchController(
         val plate = styles.of(if (surface === overlaySurface) SurfaceId.SEARCH_WINDOW else SurfaceId.DRAWER)
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
-        surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
+        surface.adapter.setAppearance(
+            plate.accent, plate.text, ColorUtils.blendARGB(plate.surface, plate.text, CARD_TINT), plate.text
+        )
         surface.cards?.setAppearance(cards.surface, cards.text, cards.accent)
     }
 
@@ -810,7 +813,7 @@ class SearchController(
     // (a phone in landscape): the live results stay in view while typing.
     private fun applyImeOptions(ui: ViewSearchOverlayBinding) {
         val privateKeyboard = viewModel.state.value.prefs.searchPrivateKeyboard
-        val target = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+        val target = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
             EditorInfo.IME_FLAG_NO_FULLSCREEN or
             (if (privateKeyboard) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
         if (ui.searchInput.imeOptions != target) {
@@ -831,6 +834,8 @@ class SearchController(
         const val WINDOW_ROW_DP = 107.67f
         const val WINDOW_BAR_ALONE_DP = 43
         const val TOP_HIT_MIN_CHARS = 3
+        // How far a card's color goes from the window's toward its text's.
+        const val CARD_TINT = 0.094f
         const val COMPLETION_JOINER = " - "
     }
 }

@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.LinearLayout
@@ -87,6 +88,7 @@ class SearchHeaderStyle(private val root: View) {
 
     private fun paintFields(ui: ViewSearchOverlayBinding, text: Int, hintAlpha: Int) {
         ui.searchInput.setTextColor(text)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ui.searchInput.textCursorDrawable?.mutate()?.setTint(text)
         ui.searchInput.setHintTextColor((hintAlpha shl ALPHA_SHIFT) or (text and RGB))
         ui.searchGhost.setTextColor((GHOST_ALPHA shl ALPHA_SHIFT) or (text and RGB))
         ui.searchGhost.typeface = ui.searchInput.typeface
@@ -124,7 +126,7 @@ class SearchHeaderStyle(private val root: View) {
 
     companion object {
         // The window's header, as measured on the reference.
-        const val WINDOW_BAR_DP = 52
+        const val WINDOW_BAR_DP = 48
         private const val WINDOW_ICON_DP = 30
         private const val WINDOW_ICON_GAP_DP = 18
         private const val WINDOW_PAD_START_DP = 16

@@ -1207,7 +1207,7 @@ class DrawerController(
             }
         })
         binding.drawerSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+            if (actionId == EditorInfo.IME_ACTION_GO) {
                 externalSearch?.submit() ?: adapter.firstVisibleApp()?.let { onAppClick(null, it) }
                 true
             } else {
@@ -1983,7 +1983,7 @@ class DrawerController(
     // connection starts. Never the keyboard's full-screen text box (a
     // phone in landscape): it would cover the results that filter live.
     private fun applyImeOptions(prefs: LauncherPrefs) {
-        val target = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+        val target = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
             EditorInfo.IME_FLAG_NO_FULLSCREEN or
             (if (prefs.searchPrivateKeyboard) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
         if (binding.drawerSearch.imeOptions != target) binding.drawerSearch.imeOptions = target

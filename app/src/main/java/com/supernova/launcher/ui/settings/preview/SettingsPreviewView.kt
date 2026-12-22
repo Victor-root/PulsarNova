@@ -1072,12 +1072,11 @@ class SettingsPreviewView @JvmOverloads constructor(
     // line holds.
     private fun searchMarks(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View? {
         if (SearchMarks.chipsFor(prefs).size <= SearchMarks.LINE_MAX) return null
-        val marks = com.supernova.launcher.ui.FrequentAppsRowView(context)
+        val marks = com.supernova.launcher.ui.ProviderMarksView(context)
         marks.bind(
             SearchMarks.entries(
                 context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent
-            ) {},
-            SearchMarks.MARK_DP
+            ) {}
         )
         return marks
     }

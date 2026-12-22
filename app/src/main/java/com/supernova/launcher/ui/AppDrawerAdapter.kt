@@ -490,7 +490,7 @@ class AppDrawerAdapter(
                     )
                 }
             )
-            TYPE_WEB -> MarksHolder(FrequentAppsRowView(parent.context).apply {
+            TYPE_WEB -> MarksHolder(ProviderMarksView(parent.context).apply {
                 layoutParams = RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                 )
@@ -777,14 +777,13 @@ class AppDrawerAdapter(
     }
 
     inner class MarksHolder(
-        private val view: FrequentAppsRowView
+        private val view: ProviderMarksView
     ) : RecyclerView.ViewHolder(view) {
         fun bind() {
             view.bind(
                 SearchMarks.entries(view.context, labelPrefs, renderer(view.context), accent(view.context)) { chip ->
                     onChip(chip, query)
-                },
-                SearchMarks.MARK_DP
+                }
             )
         }
     }
