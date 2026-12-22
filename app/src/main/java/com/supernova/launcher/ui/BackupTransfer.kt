@@ -8,12 +8,34 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.data.ExportScope
 import com.supernova.launcher.data.imports.PickedBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+
+private val ExportScope.exportedText: Int
+    get() = when (this) {
+        ExportScope.EVERYTHING -> R.string.backup_exported
+        ExportScope.LAYOUT -> R.string.layout_exported
+        ExportScope.SETTINGS -> R.string.settings_exported
+    }
+
+private val ExportScope.questionText: Int
+    get() = when (this) {
+        ExportScope.EVERYTHING -> R.string.restore_backup_q
+        ExportScope.LAYOUT -> R.string.import_layout_q
+        ExportScope.SETTINGS -> R.string.import_settings_q
+    }
+
+private val ExportScope.effectText: Int
+    get() = when (this) {
+        ExportScope.EVERYTHING -> R.string.import_confirm_own
+        ExportScope.LAYOUT -> R.string.import_confirm_layout
+        ExportScope.SETTINGS -> R.string.import_confirm_settings
+    }
 
 // Backup export and import through the system file picker, for every screen
 // that offers them (Settings, the first-run wizard). A field of the activity,
@@ -30,40 +52,44 @@ class BackupTransfer(
     // After a backup has been restored, with the activity still alive.
     private val onImported: () -> Unit = {}
 ) {
-    private val exportLauncher =
+    // One for each scope, so the answer knows its own after a recreation.
+    private val exportLaunchers = ExportScope.entries.associateWith { scope ->
         activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-            if (uri != null) export(uri)
+            if (uri != null) export(uri, scope)
         }
+    }
 
     private val importLauncher =
         activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) import(uri)
         }
 
-    fun pickExportFile() = exportLauncher.launch(exportFileName())
+    fun pickExportFile(scope: ExportScope) = exportLaunchers.getValue(scope).launch(exportFileName(scope))
 
     // PulsarNova_v0.2.5_2026-11-20_19-05-42.json: the version that wrote it
     // and a readable local time, where it ended in a raw millisecond count
-    // (#296). No colons: some file providers refuse them.
-    private fun exportFileName(): String {
+    // (#296). No colons: some file providers refuse them. A file of one half
+    // says which, "PulsarNova_layout_...".
+    private fun exportFileName(scope: ExportScope): String {
         val version = runCatching {
             activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
         }.getOrNull().orEmpty()
         val stamp = java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", java.util.Locale.ROOT)
             .format(java.util.Date())
-        return if (version.isEmpty()) "PulsarNova_$stamp.json" else "PulsarNova_${version}_$stamp.json"
+        val part = if (scope == ExportScope.EVERYTHING) "" else scope.name.lowercase(java.util.Locale.ROOT)
+        return listOf("PulsarNova", part, version, stamp).filter { it.isNotEmpty() }.joinToString("_") + ".json"
     }
 
     // Any file: another launcher's backup has an extension of its own, which
     // the picker knows no type for.
     fun pickImportFile() = importLauncher.launch(arrayOf("*/*"))
 
-    private fun export(uri: Uri) {
+    private fun export(uri: Uri, scope: ExportScope) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
             val outcome = withContext(NonCancellable) {
                 runCatching {
-                    val payload = viewModel().exportBackup()
+                    val payload = viewModel().exportBackup(scope)
                     withContext(Dispatchers.IO) {
                         val stream = checkNotNull(app.contentResolver.openOutputStream(uri)) { "can't open the file" }
                         stream.bufferedWriter().use { it.write(payload) }
@@ -71,7 +97,7 @@ class BackupTransfer(
                 }
             }
             outcome.onSuccess {
-                Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, scope.exportedText, Toast.LENGTH_SHORT).show()
             }.onFailure {
                 Toast.makeText(
                     app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
@@ -98,7 +124,7 @@ class BackupTransfer(
                 com.supernova.launcher.runLogged("preview backup") {
                     val (picked, name) = read()
                     val result = viewModel().importPicked(picked, preview = true)
-                    Triple(picked, name, result.summary(app.resources, preview = true))
+                    Triple(picked, name, result)
                 }
             }
             preview.onFailure {
@@ -106,16 +132,18 @@ class BackupTransfer(
                     app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
                 ).show()
             }
-            val (picked, name, summary) = preview.getOrNull() ?: return@launch
+            val (picked, name, result) = preview.getOrNull() ?: return@launch
             if (activity.isFinishing || activity.isDestroyed) return@launch
             val effect = activity.getString(
-                if (picked is PickedBackup.Own) R.string.import_confirm_own else R.string.import_confirm_other
+                if (picked is PickedBackup.Own) result.scope.effectText else R.string.import_confirm_other
             )
+            val summary = result.summary(app.resources, preview = true)
             val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
+            val action = if (result.scope == ExportScope.EVERYTHING) R.string.restore else R.string.import_portable
             MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.restore_backup_q)
+                .setTitle(result.scope.questionText)
                 .setMessage(message)
-                .setPositiveButton(R.string.restore) { _, _ -> restore(picked) }
+                .setPositiveButton(action) { _, _ -> restore(picked) }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }

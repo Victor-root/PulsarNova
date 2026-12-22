@@ -58,7 +58,28 @@
     <string name="widget_finish_setup">Appuyez pour terminer la configuration</string>
     <string name="export_backup">Exporter la sauvegarde</string>
     <string name="import_backup">Importer une sauvegarde</string>
-    <string name="import_backup_subtitle">Une sauvegarde PulsarNova ou un fichier de sauvegarde d’un autre lanceur</string>
+    <string name="import_backup_subtitle">Une sauvegarde, une disposition ou des paramètres PulsarNova, ou un fichier de sauvegarde d’un autre lanceur</string>
+    <string name="export_layout">Exporter la disposition de l’accueil</string>
+    <string name="export_layout_subtitle">Applications, dossiers et leurs positions. Les widgets et les raccourcis restent sur cet appareil.</string>
+    <string name="export_settings">Exporter les paramètres</string>
+    <string name="export_settings_subtitle">Tous les paramètres, sauf les grilles de l’accueil et du dock</string>
+    <string name="layout_exported">Disposition exportée</string>
+    <string name="settings_exported">Paramètres exportés</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">%1$d paramètre sera modifié.</item>
+        <item quantity="many">%1$d paramètres seront modifiés.</item>
+        <item quantity="other">%1$d paramètres seront modifiés.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">%1$d paramètre modifié.</item>
+        <item quantity="many">%1$d paramètres modifiés.</item>
+        <item quantity="other">%1$d paramètres modifiés.</item>
+    </plurals>
+    <string name="import_layout_q">Importer cette disposition ?</string>
+    <string name="import_settings_q">Importer ces paramètres ?</string>
+    <string name="import_portable">Importer</string>
+    <string name="import_confirm_layout">L’écran d’accueil et le dock, widgets compris, seront remplacés par ceux du fichier. Les paramètres ne changent pas. La configuration actuelle est d’abord enregistrée dans les sauvegardes automatiques.</string>
+    <string name="import_confirm_settings">Les paramètres seront remplacés par ceux du fichier. L’écran d’accueil ne change pas. La configuration actuelle est d’abord enregistrée dans les sauvegardes automatiques.</string>
     <string name="backup_exported">Sauvegarde exportée</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d élément restauré.</item>

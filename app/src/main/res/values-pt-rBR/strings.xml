@@ -58,7 +58,28 @@
     <string name="widget_finish_setup">Toque para concluir a configuração</string>
     <string name="export_backup">Exportar backup</string>
     <string name="import_backup">Importar backup</string>
-    <string name="import_backup_subtitle">Um backup do PulsarNova ou um arquivo de backup de outro launcher</string>
+    <string name="import_backup_subtitle">Um arquivo de backup, layout ou configurações do PulsarNova, ou um arquivo de backup de outro launcher</string>
+    <string name="export_layout">Exportar layout da tela inicial</string>
+    <string name="export_layout_subtitle">Apps, pastas e suas posições. Widgets e atalhos ficam neste dispositivo.</string>
+    <string name="export_settings">Exportar configurações</string>
+    <string name="export_settings_subtitle">Todas as configurações, exceto as grades da tela inicial e do dock</string>
+    <string name="layout_exported">Layout exportado</string>
+    <string name="settings_exported">Configurações exportadas</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">%1$d configuração será alterada.</item>
+        <item quantity="many">%1$d configurações serão alteradas.</item>
+        <item quantity="other">%1$d configurações serão alteradas.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">%1$d configuração alterada.</item>
+        <item quantity="many">%1$d configurações alteradas.</item>
+        <item quantity="other">%1$d configurações alteradas.</item>
+    </plurals>
+    <string name="import_layout_q">Importar este layout?</string>
+    <string name="import_settings_q">Importar estas configurações?</string>
+    <string name="import_portable">Importar</string>
+    <string name="import_confirm_layout">A tela inicial e o dock, incluindo os widgets, serão substituídos pelos do arquivo. As configurações não mudam. Antes disso, a configuração atual será salva em Backups automáticos.</string>
+    <string name="import_confirm_settings">As configurações serão substituídas pelas do arquivo. A tela inicial não muda. Antes disso, a configuração atual será salva em Backups automáticos.</string>
     <string name="backup_exported">Backup exportado</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d item restaurado.</item>

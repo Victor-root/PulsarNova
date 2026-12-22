@@ -59,7 +59,30 @@
     <string name="widget_finish_setup">Нажмите, чтобы завершить настройку</string>
     <string name="export_backup">Экспорт резервной копии</string>
     <string name="import_backup">Импорт резервной копии</string>
-    <string name="import_backup_subtitle">Копия PulsarNova или файл резервной копии другого лаунчера</string>
+    <string name="import_backup_subtitle">Копия, макет или настройки PulsarNova либо файл резервной копии другого лаунчера</string>
+    <string name="export_layout">Экспорт макета главного экрана</string>
+    <string name="export_layout_subtitle">Приложения, папки и их расположение. Виджеты и ярлыки остаются на этом устройстве.</string>
+    <string name="export_settings">Экспорт настроек</string>
+    <string name="export_settings_subtitle">Все настройки, кроме сеток главного экрана и дока</string>
+    <string name="layout_exported">Макет экспортирован</string>
+    <string name="settings_exported">Настройки экспортированы</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">Изменится %1$d настройка.</item>
+        <item quantity="few">Изменятся %1$d настройки.</item>
+        <item quantity="many">Изменятся %1$d настроек.</item>
+        <item quantity="other">Изменится %1$d настройки.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">Изменена %1$d настройка.</item>
+        <item quantity="few">Изменены %1$d настройки.</item>
+        <item quantity="many">Изменено %1$d настроек.</item>
+        <item quantity="other">Изменено %1$d настройки.</item>
+    </plurals>
+    <string name="import_layout_q">Импортировать этот макет?</string>
+    <string name="import_settings_q">Импортировать эти настройки?</string>
+    <string name="import_portable">Импортировать</string>
+    <string name="import_confirm_layout">Главный экран и док вместе с виджетами будут заменены теми, что есть в файле. Настройки не изменятся. Сначала текущая конфигурация будет сохранена в автоматических копиях.</string>
+    <string name="import_confirm_settings">Настройки будут заменены теми, что есть в файле. Главный экран не изменится. Сначала текущая конфигурация будет сохранена в автоматических копиях.</string>
     <string name="backup_exported">Резервная копия экспортирована</string>
     <plurals name="backup_imported_count">
         <item quantity="one">Восстановлен %1$d элемент.</item>

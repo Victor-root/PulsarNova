@@ -65,7 +65,26 @@
     <string name="widget_finish_setup">Tap to finish setup</string>
     <string name="export_backup">Export backup</string>
     <string name="import_backup">Import backup</string>
-    <string name="import_backup_subtitle">A PulsarNova backup, or a backup file from another launcher</string>
+    <string name="import_backup_subtitle">A PulsarNova backup, layout or settings file, or a backup file from another launcher</string>
+    <string name="export_layout">Export home layout</string>
+    <string name="export_layout_subtitle">Apps, folders and their positions. Widgets and shortcuts stay on this device.</string>
+    <string name="export_settings">Export settings</string>
+    <string name="export_settings_subtitle">Every setting except the home screen and dock grids</string>
+    <string name="layout_exported">Layout exported</string>
+    <string name="settings_exported">Settings exported</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">%1$d setting will change.</item>
+        <item quantity="other">%1$d settings will change.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">%1$d setting changed.</item>
+        <item quantity="other">%1$d settings changed.</item>
+    </plurals>
+    <string name="import_layout_q">Import this layout?</string>
+    <string name="import_settings_q">Import these settings?</string>
+    <string name="import_portable">Import</string>
+    <string name="import_confirm_layout">This replaces the home screen and dock, widgets included, with the ones in the file. Settings stay as they are. The current setup is saved under Automatic backups first.</string>
+    <string name="import_confirm_settings">This replaces the settings with the ones in the file. The home screen stays as it is. The current setup is saved under Automatic backups first.</string>
     <string name="backup_exported">Backup exported</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">

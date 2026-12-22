@@ -972,12 +972,25 @@ class LauncherRepository(private val context: Context) {
         autoBackupDir.listFiles { file -> file.isFile && AUTO_BACKUP_NAME.matches(file.name) }
             ?.sortedByDescending { it.name.removeSuffix(".json") }.orEmpty()
 
-    suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
-        encodeBackup(context.supernovaStore.data.first())
+    suspend fun exportBackup(scope: ExportScope): String = withContext(Dispatchers.IO) {
+        val values = context.supernovaStore.data.first()
+        val now = System.currentTimeMillis()
+        when (scope) {
+            ExportScope.EVERYTHING -> encodeBackup(values)
+            ExportScope.LAYOUT -> json.encodeToString(
+                PortableFile.layoutOf(currentModel(values), LauncherPreferences.decode(values), now)
+            )
+            ExportScope.SETTINGS -> json.encodeToString(
+                PortableFile.settingsOf(LauncherPreferences.decode(values), now)
+            )
+        }
     }
 
+    private fun currentModel(values: Preferences): LauncherModel =
+        checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
+
     private fun encodeBackup(values: Preferences): String {
-        val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
+        val model = currentModel(values)
         val payload = BackupPayload(
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
@@ -1016,12 +1029,19 @@ class LauncherRepository(private val context: Context) {
         val droppedMissingApps: Int,
         val widgetsNeedingRebind: Int,
         // Another launcher's items Supernova has no place for.
-        val leftOut: Int = 0
+        val leftOut: Int = 0,
+        val scope: ExportScope = ExportScope.EVERYTHING,
+        // Counted for a file of settings alone.
+        val settingsChanged: Int = 0
     ) {
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
         // confirmed, the first says what it will restore.
         fun summary(res: Resources, preview: Boolean = false): String {
+            if (scope == ExportScope.SETTINGS) {
+                val text = if (preview) R.plurals.settings_preview_count else R.plurals.settings_imported_count
+                return res.getQuantityString(text, settingsChanged, settingsChanged)
+            }
             val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
             return listOf(
                 total to restored,
@@ -1045,9 +1065,31 @@ class LauncherRepository(private val context: Context) {
         preview: Boolean = false
     ): ImportResult {
         val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
-            throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
+            val portable = PortableFile.decode(json, raw)
+                ?: throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
+            return importPortable(portable, isInstalled, preview)
         }
         return restore(withRetiredFolderSort(raw, payload), isInstalled, widgetBound, snapshotFirst, preview)
+    }
+
+    // A file of the layout alone or of the settings alone: the other half of
+    // the current setup stays as it is.
+    private suspend fun importPortable(
+        file: PortableFile,
+        isInstalled: (packageName: String, userSerial: Long) -> Boolean,
+        preview: Boolean
+    ): ImportResult {
+        val values = context.supernovaStore.data.first()
+        val prefs = LauncherPreferences.decode(values)
+        val payload = file.over(currentModel(values), prefs)
+        if (file.scope == ExportScope.LAYOUT) {
+            return restore(payload, isInstalled, { _, _ -> true }, preview = preview).copy(scope = file.scope)
+        }
+        if (!preview) applyRestore(payload.model, payload.prefs, snapshotFirst = true)
+        return ImportResult(
+            restored = 0, droppedMissingApps = 0, widgetsNeedingRebind = 0,
+            scope = file.scope, settingsChanged = PortableFile.changes(prefs, payload.prefs)
+        )
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it

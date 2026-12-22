@@ -56,7 +56,24 @@
     <string name="widget_finish_setup">点按以完成设置</string>
     <string name="export_backup">导出备份</string>
     <string name="import_backup">导入备份</string>
-    <string name="import_backup_subtitle">PulsarNova 备份，或其他启动器的备份文件</string>
+    <string name="import_backup_subtitle">PulsarNova 的备份、布局或设置文件，或其他启动器的备份文件</string>
+    <string name="export_layout">导出主屏幕布局</string>
+    <string name="export_layout_subtitle">应用、文件夹及其位置。小部件和快捷方式保留在此设备上。</string>
+    <string name="export_settings">导出设置</string>
+    <string name="export_settings_subtitle">除主屏幕和 Dock 网格之外的所有设置</string>
+    <string name="layout_exported">布局已导出</string>
+    <string name="settings_exported">设置已导出</string>
+    <plurals name="settings_preview_count">
+        <item quantity="other">将更改 %1$d 项设置。</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="other">已更改 %1$d 项设置。</item>
+    </plurals>
+    <string name="import_layout_q">导入此布局？</string>
+    <string name="import_settings_q">导入这些设置？</string>
+    <string name="import_portable">导入</string>
+    <string name="import_confirm_layout">主屏幕和 Dock（包括小部件）将替换为文件中的内容。设置保持不变。当前配置会先保存到“自动备份”中。</string>
+    <string name="import_confirm_settings">设置将替换为文件中的内容。主屏幕保持不变。当前配置会先保存到“自动备份”中。</string>
     <string name="backup_exported">已导出备份</string>
     <plurals name="backup_imported_count">
         <item quantity="other">已恢复 %1$d 个项目。</item>

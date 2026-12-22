@@ -4,6 +4,7 @@ import androidx.core.graphics.toColorInt
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaApp
+import com.supernova.launcher.data.ExportScope
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
@@ -102,7 +103,7 @@ object SettingsCatalogue {
         val openPaletteDialog: () -> Unit = {},
         val openStylePicker: (SurfaceId) -> Unit = {},
         val showAutoBackups: () -> Unit = {},
-        val exportBackup: () -> Unit = {},
+        val exportBackup: (ExportScope) -> Unit = {},
         val importBackup: () -> Unit = {},
         // Phase 8 backup extras: ACTION_SEND a fresh export, factory-reset
         // the layout and prefs, re-run the onboarding wizard, and the
@@ -1990,13 +1991,23 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_backup,
             listOf(
-                SettingItem.Row(R.string.export_backup, onClick = actions.exportBackup),
+                SettingItem.Row(R.string.export_backup, onClick = { actions.exportBackup(ExportScope.EVERYTHING) }),
                 SettingItem.Row(
                     R.string.import_backup,
                     subtitle = { context.getString(R.string.import_backup_subtitle) },
                     onClick = actions.importBackup
                 ).describedBy(R.string.import_backup_subtitle),
                 SettingItem.Row(R.string.share_backup, onClick = actions.shareBackup),
+                SettingItem.Row(
+                    R.string.export_layout,
+                    subtitle = { context.getString(R.string.export_layout_subtitle) },
+                    onClick = { actions.exportBackup(ExportScope.LAYOUT) }
+                ).describedBy(R.string.export_layout_subtitle),
+                SettingItem.Row(
+                    R.string.export_settings,
+                    subtitle = { context.getString(R.string.export_settings_subtitle) },
+                    onClick = { actions.exportBackup(ExportScope.SETTINGS) }
+                ).describedBy(R.string.export_settings_subtitle),
                 SettingItem.Row(
                     R.string.auto_backups,
                     // The newest one's date, as the list names them.

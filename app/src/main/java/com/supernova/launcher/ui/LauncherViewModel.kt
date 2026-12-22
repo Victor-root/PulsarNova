@@ -45,6 +45,7 @@ import com.supernova.launcher.data.PrivateSpace
 import com.supernova.launcher.data.SearchBarItem
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.ExportScope
 import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.widgetInsetDp
 import com.supernova.launcher.data.imports.LayoutConverter
@@ -1805,7 +1806,7 @@ class LauncherViewModel(
         )
     }
 
-    suspend fun exportBackup(): String = repository.exportBackup()
+    suspend fun exportBackup(scope: ExportScope = ExportScope.EVERYTHING): String = repository.exportBackup(scope)
 
     fun autoBackups(): List<java.io.File> = repository.autoBackups()
 

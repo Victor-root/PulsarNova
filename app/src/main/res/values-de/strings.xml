@@ -57,7 +57,26 @@
     <string name="widget_finish_setup">Zum Abschließen der Einrichtung tippen</string>
     <string name="export_backup">Sicherung exportieren</string>
     <string name="import_backup">Sicherung importieren</string>
-    <string name="import_backup_subtitle">Eine PulsarNova-Sicherung oder die Sicherungsdatei eines anderen Launchers</string>
+    <string name="import_backup_subtitle">Eine Sicherungs-, Layout- oder Einstellungsdatei von PulsarNova oder die Sicherungsdatei eines anderen Launchers</string>
+    <string name="export_layout">Startbildschirm-Layout exportieren</string>
+    <string name="export_layout_subtitle">Apps, Ordner und ihre Positionen. Widgets und Verknüpfungen bleiben auf diesem Gerät.</string>
+    <string name="export_settings">Einstellungen exportieren</string>
+    <string name="export_settings_subtitle">Alle Einstellungen außer den Rastern von Startbildschirm und Dock</string>
+    <string name="layout_exported">Layout exportiert</string>
+    <string name="settings_exported">Einstellungen exportiert</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">%1$d Einstellung wird geändert.</item>
+        <item quantity="other">%1$d Einstellungen werden geändert.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">%1$d Einstellung geändert.</item>
+        <item quantity="other">%1$d Einstellungen geändert.</item>
+    </plurals>
+    <string name="import_layout_q">Dieses Layout importieren?</string>
+    <string name="import_settings_q">Diese Einstellungen importieren?</string>
+    <string name="import_portable">Importieren</string>
+    <string name="import_confirm_layout">Startbildschirm und Dock samt Widgets werden durch die aus der Datei ersetzt. Die Einstellungen bleiben unverändert. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert.</string>
+    <string name="import_confirm_settings">Die Einstellungen werden durch die aus der Datei ersetzt. Der Startbildschirm bleibt unverändert. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert.</string>
     <string name="backup_exported">Sicherung exportiert</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d Element wiederhergestellt.</item>

@@ -59,7 +59,30 @@
     <string name="widget_finish_setup">Dotknij, aby dokończyć konfigurację</string>
     <string name="export_backup">Eksportuj kopię zapasową</string>
     <string name="import_backup">Importuj kopię zapasową</string>
-    <string name="import_backup_subtitle">Kopia zapasowa z aplikacji PulsarNova lub plik kopii z innego launchera</string>
+    <string name="import_backup_subtitle">Plik kopii zapasowej, układu lub ustawień z aplikacji PulsarNova albo plik kopii z innego launchera</string>
+    <string name="export_layout">Eksportuj układ ekranu głównego</string>
+    <string name="export_layout_subtitle">Aplikacje, foldery i ich położenie. Widżety i skróty pozostają na tym urządzeniu.</string>
+    <string name="export_settings">Eksportuj ustawienia</string>
+    <string name="export_settings_subtitle">Wszystkie ustawienia oprócz siatek ekranu głównego i doku</string>
+    <string name="layout_exported">Wyeksportowano układ</string>
+    <string name="settings_exported">Wyeksportowano ustawienia</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">Zmieni się %1$d ustawienie.</item>
+        <item quantity="few">Zmienią się %1$d ustawienia.</item>
+        <item quantity="many">Zmieni się %1$d ustawień.</item>
+        <item quantity="other">Zmieni się %1$d ustawienia.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">Zmieniono %1$d ustawienie.</item>
+        <item quantity="few">Zmieniono %1$d ustawienia.</item>
+        <item quantity="many">Zmieniono %1$d ustawień.</item>
+        <item quantity="other">Zmieniono %1$d ustawienia.</item>
+    </plurals>
+    <string name="import_layout_q">Zaimportować ten układ?</string>
+    <string name="import_settings_q">Zaimportować te ustawienia?</string>
+    <string name="import_portable">Importuj</string>
+    <string name="import_confirm_layout">Ekran główny i dok, wraz z widżetami, zostaną zastąpione tymi z pliku. Ustawienia pozostaną bez zmian. Najpierw obecna konfiguracja zostanie zapisana w automatycznych kopiach zapasowych.</string>
+    <string name="import_confirm_settings">Ustawienia zostaną zastąpione tymi z pliku. Ekran główny pozostanie bez zmian. Najpierw obecna konfiguracja zostanie zapisana w automatycznych kopiach zapasowych.</string>
     <string name="backup_exported">Kopia zapasowa została wyeksportowana</string>
     <plurals name="backup_imported_count">
         <item quantity="one">Przywrócono %1$d element.</item>

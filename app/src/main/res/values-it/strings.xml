@@ -58,7 +58,28 @@
     <string name="widget_finish_setup">Tocca per completare la configurazione</string>
     <string name="export_backup">Esporta backup</string>
     <string name="import_backup">Importa backup</string>
-    <string name="import_backup_subtitle">Un backup di PulsarNova o un file di backup di un altro launcher</string>
+    <string name="import_backup_subtitle">Un file di backup, layout o impostazioni di PulsarNova, o un file di backup di un altro launcher</string>
+    <string name="export_layout">Esporta layout della schermata Home</string>
+    <string name="export_layout_subtitle">App, cartelle e relative posizioni. Widget e scorciatoie restano su questo dispositivo.</string>
+    <string name="export_settings">Esporta impostazioni</string>
+    <string name="export_settings_subtitle">Tutte le impostazioni, tranne le griglie di schermata Home e dock</string>
+    <string name="layout_exported">Layout esportato</string>
+    <string name="settings_exported">Impostazioni esportate</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">Verrà modificata %1$d impostazione.</item>
+        <item quantity="many">Verranno modificate %1$d impostazioni.</item>
+        <item quantity="other">Verranno modificate %1$d impostazioni.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">%1$d impostazione modificata.</item>
+        <item quantity="many">%1$d impostazioni modificate.</item>
+        <item quantity="other">%1$d impostazioni modificate.</item>
+    </plurals>
+    <string name="import_layout_q">Importare questo layout?</string>
+    <string name="import_settings_q">Importare queste impostazioni?</string>
+    <string name="import_portable">Importa</string>
+    <string name="import_confirm_layout">La schermata Home e il dock, widget compresi, verranno sostituiti con quelli del file. Le impostazioni non cambiano. Prima, la configurazione attuale verrà salvata in “Backup automatici”.</string>
+    <string name="import_confirm_settings">Le impostazioni verranno sostituite con quelle del file. La schermata Home non cambia. Prima, la configurazione attuale verrà salvata in “Backup automatici”.</string>
     <string name="backup_exported">Backup esportato</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d elemento ripristinato.</item>

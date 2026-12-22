@@ -58,7 +58,28 @@
     <string name="widget_finish_setup">Toca para terminar la configuración</string>
     <string name="export_backup">Exportar copia de seguridad</string>
     <string name="import_backup">Importar copia de seguridad</string>
-    <string name="import_backup_subtitle">Una copia de PulsarNova o un archivo de copia de otro launcher</string>
+    <string name="import_backup_subtitle">Una copia, un diseño o unos ajustes de PulsarNova, o un archivo de copia de otro launcher</string>
+    <string name="export_layout">Exportar el diseño de inicio</string>
+    <string name="export_layout_subtitle">Apps, carpetas y sus posiciones. Los widgets y accesos directos se quedan en este dispositivo.</string>
+    <string name="export_settings">Exportar los ajustes</string>
+    <string name="export_settings_subtitle">Todos los ajustes, excepto las cuadrículas de inicio y del dock</string>
+    <string name="layout_exported">Diseño exportado</string>
+    <string name="settings_exported">Ajustes exportados</string>
+    <plurals name="settings_preview_count">
+        <item quantity="one">Cambiará %1$d ajuste.</item>
+        <item quantity="many">Cambiarán %1$d ajustes.</item>
+        <item quantity="other">Cambiarán %1$d ajustes.</item>
+    </plurals>
+    <plurals name="settings_imported_count">
+        <item quantity="one">%1$d ajuste cambiado.</item>
+        <item quantity="many">%1$d ajustes cambiados.</item>
+        <item quantity="other">%1$d ajustes cambiados.</item>
+    </plurals>
+    <string name="import_layout_q">¿Importar este diseño?</string>
+    <string name="import_settings_q">¿Importar estos ajustes?</string>
+    <string name="import_portable">Importar</string>
+    <string name="import_confirm_layout">La pantalla de inicio y el dock, widgets incluidos, se reemplazarán por los del archivo. Los ajustes no cambian. Antes, la configuración actual se guardará en Copias de seguridad automáticas.</string>
+    <string name="import_confirm_settings">Los ajustes se reemplazarán por los del archivo. La pantalla de inicio no cambia. Antes, la configuración actual se guardará en Copias de seguridad automáticas.</string>
     <string name="backup_exported">Copia de seguridad exportada</string>
     <plurals name="backup_imported_count">
         <item quantity="one">Se restauró %1$d elemento.</item>
