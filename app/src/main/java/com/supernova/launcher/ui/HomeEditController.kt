@@ -302,8 +302,10 @@ class HomeEditController(
 
     // The home screen's own chrome, which makes way for edit mode's.
     private fun fadeHomeChrome(alpha: Float, durationMs: Long) =
-        listOf(binding.dockBar, binding.dockSwipeIndicator, binding.desktopSearchBar, binding.pageIndicator)
-            .forEach { it.fade(alpha, durationMs) }
+        listOf(
+            binding.dockPlate, binding.dockBar, binding.dockSwipeIndicator, binding.desktopSearchBar,
+            binding.pageIndicator
+        ).forEach { it.fade(alpha, durationMs) }
 
     // The sheet slides away first, then the page zooms back with the home
     // chrome. animate = false: all at once, for a reset nobody sees.

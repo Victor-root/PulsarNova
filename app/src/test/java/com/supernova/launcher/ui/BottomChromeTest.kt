@@ -12,10 +12,8 @@ class BottomChromeTest {
         landscape: Boolean = false,
         dockEnabled: Boolean = true,
         dockOverlay: Boolean = false,
-        dockBehindNav: Boolean = false,
         dockHeight: Int = 80,
         dockIconInset: Int = 6,
-        dockBare: Boolean = true,
         slot: BarSlot? = BarSlot.BELOW_DOCK,
         arrowWanted: Boolean = false,
         indicatorOn: Boolean = false,
@@ -28,11 +26,8 @@ class BottomChromeTest {
             navInset = NAV,
             dockEnabled = dockEnabled,
             dockOverlay = dockOverlay,
-            dockBehindNav = dockBehindNav,
-            dockFullBleed = false,
             dockHeight = dockHeight,
             dockIconInset = dockIconInset,
-            dockBare = dockBare,
             slot = slot,
             arrowWanted = arrowWanted,
             arrowHeight = ARROW,
@@ -70,7 +65,7 @@ class BottomChromeTest {
     }
 
     @Test
-    fun anIndicatorGoes12OverABareDocksIcons() {
+    fun anIndicatorGoes12OverTheDocksIcons() {
         val chrome = layout(indicatorOn = true)
         val dockTop = chrome.dockBottom + 80
         assertEquals(dockTop - 6 + 12, chrome.indicatorCenter())
@@ -79,21 +74,11 @@ class BottomChromeTest {
     }
 
     @Test
-    fun aPaddedBareDockHoldsTheIndicatorInItsPadding() {
+    fun aPaddedDockHoldsTheIndicatorInItsPadding() {
         val chrome = layout(indicatorOn = true, dockHeight = 132, dockIconInset = 32)
         val dockTop = chrome.dockBottom + 132
         assertEquals(dockTop - 32 + 12, chrome.indicatorCenter())
         assertEquals(dockTop, chrome.pagerBottom)
-    }
-
-    @Test
-    fun aDockBackgroundKeepsTheIndicatorClearOfIt() {
-        val chrome = layout(indicatorOn = true, dockBare = false)
-        val dockTop = chrome.dockBottom + 80
-        // 4 clear of the edge, plus half the tallest mark.
-        assertEquals(dockTop + 10, chrome.indicatorCenter())
-        // The indicator's top is 16 up; 12 of page padding leaves 4 to find.
-        assertEquals(dockTop + 4, chrome.pagerBottom)
     }
 
     @Test
@@ -189,13 +174,6 @@ class BottomChromeTest {
         assertEquals(above.barBottom + 44, above.pagerBottom)
         val bottom = layout(landscape = true, dockEnabled = false, slot = BarSlot.BOTTOM)
         assertEquals(16 + NAV, bottom.barBottom)
-    }
-
-    @Test
-    fun aBehindNavDockRestsOnTheWindowEdge() {
-        val chrome = layout(dockBehindNav = true, dockBare = false, slot = BarSlot.ABOVE_DOCK)
-        assertEquals(0, chrome.dockBottom)
-        assertEquals(80 + 6 + 23, chrome.barBottom)
     }
 
     private companion object {

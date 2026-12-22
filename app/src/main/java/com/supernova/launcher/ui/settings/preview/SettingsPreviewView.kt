@@ -273,8 +273,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         (surfaceBg as? DockBackgroundDrawable)?.setSpec(DockBackgroundDrawable.spec(prefs))
         dockBar?.let { bar ->
-            val side = dp(prefs.dockPaddingH)
-            if (bar.paddingLeft != side) bar.setPadding(side, bar.paddingTop, side, bar.paddingBottom)
+            padDock(bar, prefs)
             val lp = bar.layoutParams as MarginLayoutParams
             val bottom = dockBottom(prefs)
             if (lp.bottomMargin != bottom) {
@@ -644,16 +643,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
         surfaceRgb = resolved.surface and 0xFFFFFF
 
-        val bg = prefs.dockBgStyle != DockBgStyle.NONE
-        val behindNav = bg && prefs.dockBgBehindNav
-        val nav = navBarInset()
-        dockUnderNav = if (behindNav) nav else 0
+        dockUnderNav = if (prefs.dockBgStyle != DockBgStyle.NONE && prefs.dockBgBehindNav) navBarInset() else 0
         val bar = newRow()
-        val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
-        bar.setPadding(
-            dp(prefs.dockPaddingH), bgPadV,
-            dp(prefs.dockPaddingH), bgPadV + if (behindNav) nav else 0
-        )
+        padDock(bar, prefs)
         dockBackground(prefs, resolved)?.let { drawable ->
             surfaceBg = drawable
             bar.background = drawable
@@ -679,21 +671,37 @@ class SettingsPreviewView @JvmOverloads constructor(
         addDockContent(bar, dockTop(prefs), dockBottom(prefs))
     }
 
+    // The dock's height margin over its default, signed.
+    private fun dockLift(prefs: LauncherPrefs): Int = dp(prefs.dockPaddingV) - dp(DOCK_MARGIN_DEFAULT_DP)
+
+    // A background's room over the icons and under them, as on the home screen
+    // (BottomChrome.plateTop); none without one.
+    private fun padDock(bar: View, prefs: LauncherPrefs) {
+        val side = dp(prefs.dockPaddingH)
+        val plate = prefs.dockBgStyle != DockBgStyle.NONE
+        val lift = dockLift(prefs)
+        val top = if (plate) (dp(DOCK_PLATE_TOP_DP) + lift).coerceAtLeast(0) else 0
+        val bottom = if (plate) dp(DOCK_SIDE_MARGIN_DP) + lift + dockUnderNav else 0
+        if (listOf(side, top, bottom) != listOf(bar.paddingLeft, bar.paddingTop, bar.paddingBottom)) {
+            bar.setPadding(side, top, side, bottom)
+        }
+    }
+
     // The wallpaper over the dock's bar: what its highest place needs, so the
-    // bar rises without moving the list under the finger.
+    // bar rises without moving the list under the finger. A background grows
+    // at both ends.
     private fun dockTop(prefs: LauncherPrefs): Int {
-        val rises = prefs.dockBgStyle == DockBgStyle.NONE || !prefs.dockBgBehindNav
-        return dp(DOCK_WALLPAPER_ABOVE_DP + if (rises) DOCK_PADDING_MAX_DP - prefs.dockPaddingV else 0)
+        val rise = dp(DOCK_PADDING_MAX_DP - prefs.dockPaddingV)
+        if (prefs.dockBgStyle == DockBgStyle.NONE) return dp(DOCK_WALLPAPER_ABOVE_DP) + rise
+        val cut = (dp(DOCK_PLATE_TOP_DP) + dockLift(prefs)).coerceAtMost(0)
+        return dp(DOCK_WALLPAPER_ABOVE_DP) + 2 * rise + cut
     }
 
     // The room under the dock's bar.
-    private fun dockBottom(prefs: LauncherPrefs): Int {
-        val margin = dp(prefs.dockPaddingV) - dp(DOCK_MARGIN_DEFAULT_DP)
-        return when {
-            prefs.dockBgStyle == DockBgStyle.NONE -> navBarInset() + dp(DOCK_SIDE_MARGIN_DP) + margin
-            prefs.dockBgBehindNav -> 0
-            else -> navBarInset() + margin
-        }
+    private fun dockBottom(prefs: LauncherPrefs): Int = when {
+        prefs.dockBgStyle == DockBgStyle.NONE -> navBarInset() + dp(DOCK_SIDE_MARGIN_DP) + dockLift(prefs)
+        prefs.dockBgBehindNav -> 0
+        else -> navBarInset()
     }
 
     // The first dock page's items by slot, drawn as the dock draws them;
@@ -1698,7 +1706,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // its margin from the sides and the navigation bar
         // (LauncherActivity, BottomChrome); a navigation bar to stand in
         // before there are insets.
-        const val DOCK_BG_PADDING_V_DP = 8
+        const val DOCK_PLATE_TOP_DP = 2
         const val DOCK_ITEM_PADDING_V_DP = 4
         const val DOCK_SLOT_PADDING_V_DP = 2
         const val DOCK_SIDE_MARGIN_DP = 10

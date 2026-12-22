@@ -86,7 +86,7 @@ class DockBackgroundDrawable(
             return Path().also { CornerPath.add(it, plate, radii, cuts, SQUIRCLE_HANDLE) }
         }
 
-        private const val INSET_DP = 8
+        private const val INSET_DP = 1
 
         private const val PERCENT = 100f
     }

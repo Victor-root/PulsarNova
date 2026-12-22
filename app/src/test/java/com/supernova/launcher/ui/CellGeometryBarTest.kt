@@ -4,7 +4,7 @@ import com.supernova.launcher.ui.BottomChrome.BarSlot
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// A bare dock keeps its band under a search bar; the bar takes a band of its
+// A dock keeps its band under a search bar; the bar takes a band of its
 // own. At density 1 a dp is a pixel.
 class CellGeometryBarTest {
 
@@ -13,19 +13,19 @@ class CellGeometryBarTest {
         dockLabelsDp = 0f,
         s = BottomChrome.Spec(
             density = 1f, landscape = false, navInset = NAV, dockEnabled = true, dockOverlay = false,
-            dockBehindNav = false, dockFullBleed = false, dockHeight = 80, dockIconInset = 6, dockBare = true,
-            slot = slot, arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 12
+            dockHeight = 80, dockIconInset = 6, slot = slot,
+            arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 12
         )
     )
 
     private val bandTop = NAV + BOX + 16
 
     @Test
-    fun aBarOverTheDockLeavesItsBandAndTheGridEnds83OverTheDocksBand() {
+    fun aBarOverTheDockLeavesItsBandAndTheGridEndsABandOverTheDocks() {
         val none = layout(null)
         val above = layout(BarSlot.ABOVE_DOCK)
         assertEquals(none.dockBottom, above.dockBottom)
-        assertEquals(bandTop + 83, above.pagerBottom)
+        assertEquals(bandTop + BottomChrome.BAR_BAND_DP, above.pagerBottom)
         assertEquals(bandTop + 23, above.barBottom)
     }
 
@@ -40,15 +40,6 @@ class CellGeometryBarTest {
     @Test
     fun aBarOnTopLetsTheGridRun5LowerThanTheBandStarts() {
         assertEquals(bandTop - 5, layout(BarSlot.TOP).pagerBottom)
-    }
-
-    @Test
-    fun theGridStarts7LowerWithABarAtTheBottomOnly() {
-        assertEquals(7, BottomChrome.gridTopOffset(BarSlot.ABOVE_DOCK, landscape = false, density = 1f))
-        assertEquals(7, BottomChrome.gridTopOffset(BarSlot.BELOW_DOCK, landscape = false, density = 1f))
-        assertEquals(0, BottomChrome.gridTopOffset(BarSlot.TOP, landscape = false, density = 1f))
-        assertEquals(0, BottomChrome.gridTopOffset(null, landscape = false, density = 1f))
-        assertEquals(0, BottomChrome.gridTopOffset(BarSlot.BELOW_DOCK, landscape = true, density = 1f))
     }
 
     private companion object {

@@ -22,11 +22,9 @@ internal object CellGeometry {
     private const val BAND_RISE_ABOVE_DEFAULT = 1.8f
 
     // With a bar, as measured on the reference: the bar's band is
-    // BottomChrome.BAR_BAND_DP; the grid ends 83dp over the dock's band, 7dp
-    // under the top of the bar's, and a bar above the dock has its bottom 23dp
-    // over the dock's band. Under a bar on top the grid runs 5dp lower than
-    // the dock's band starts.
-    private const val GRID_OVER_BAR_BAND_DP = 83f
+    // BottomChrome.BAR_BAND_DP, on top of the dock's; a bar above the dock has
+    // its bottom 23dp over the dock's band. Under a bar on top the grid runs
+    // 5dp lower than the dock's band starts.
     private const val ABOVE_BAR_OVER_BAND_DP = 23f
     private const val GRID_OVER_TOP_BAR_DP = -5f
 
@@ -54,51 +52,38 @@ internal object CellGeometry {
 
     // Where the box of a dock icon starts under the band's top: the margin
     // raises the icons by it, and the band as bandRise says.
-    fun dockTopPx(density: Float, lift: Int): Int =
+    private fun dockTopPx(density: Float, lift: Int): Int =
         (DOCK_TOP_DP * density).roundToInt() + bandRise(lift) - lift
 
-    // Whether the dock has a band of its own: a dock of its own row in
-    // portrait with no search bar.
-    fun onBand(
-        dockEnabled: Boolean,
-        dockOverlay: Boolean,
-        slot: BottomChrome.BarSlot?,
-        landscape: Boolean,
-        sideBySide: Boolean
-    ): Boolean = dockEnabled && !dockOverlay && slot == null && !landscape && !sideBySide
-
-    // The bottom chrome: the band for a dock that has one, BottomChrome's for
-    // anything else. A dock with a background is held to its band, from the
-    // top of the band to where it rests. A bare dock keeps its band under a
-    // search bar too: the bar takes a band of its own above the band (over the
-    // dock) or under the dock, and the grid ends a little under that.
+    // The bottom chrome: the band for a dock of its own row in portrait,
+    // BottomChrome's for anything else. The dock keeps its band under a search
+    // bar too: the bar takes a band of its own above it or under the dock, and
+    // the grid ends over both. An overlay dock stands where the band
+    // has it, and the grid runs under it.
     fun layout(dockBoxPx: Int, dockLabelsDp: Float, s: BottomChrome.Spec): BottomChrome.Result {
         val chrome = BottomChrome.layout(s)
-        val barred = s.slot != null && s.dockBare &&
-            onBand(s.dockEnabled, s.dockOverlay, null, s.landscape, s.sideBySide)
-        return if (barred || onBand(s.dockEnabled, s.dockOverlay, s.slot, s.landscape, s.sideBySide)) {
-            onTheBand(chrome, dockBoxPx, dockLabelsDp, s, barred)
-        } else {
-            chrome
-        }
+        if (!s.dockEnabled || s.landscape || s.sideBySide) return chrome
+        val band = onTheBand(chrome, dockBoxPx, dockLabelsDp, s)
+        return if (s.dockOverlay) band.withFloor(chrome.pagerBottom) else band
     }
+
+    private fun BottomChrome.Result.withFloor(floor: Int) =
+        BottomChrome.Result(dockBottom, barBottom, arrowBottom, indicatorBottom, floor)
 
     private fun onTheBand(
         chrome: BottomChrome.Result,
         dockBoxPx: Int,
         dockLabelsDp: Float,
-        s: BottomChrome.Spec,
-        barred: Boolean
+        s: BottomChrome.Spec
     ): BottomChrome.Result {
         val bandExtra = if (dockLabelsDp > 0) BAND_EXTRA_DP + dockLabelsDp else BAND_EXTRA_BARE_DP
-        val lift = s.lift
+        val lift = s.dockLift
         val bandTop = s.navInset + dockBoxPx + (bandExtra * s.density).roundToInt() + bandRise(lift)
         val dockTop = bandTop - dockTopPx(s.density, lift) + s.dockIconInset
         val indicatorHalf = (PageIndicatorView.HEIGHT_DP * s.density / 2).roundToInt()
-        if (barred) return underBar(chrome, s, bandTop, dockTop - s.dockHeight, indicatorHalf)
+        if (s.slot != null) return underBar(chrome, s, bandTop, dockTop - s.dockHeight, indicatorHalf)
         return BottomChrome.Result(
-            dockBottom = if (s.dockBare) dockTop - s.dockHeight else chrome.dockBottom,
-            dockHeight = if (s.dockBare) 0 else dockTop - chrome.dockBottom,
+            dockBottom = dockTop - s.dockHeight,
             barBottom = chrome.barBottom,
             arrowBottom = chrome.arrowBottom,
             indicatorBottom = bandTop - indicatorHalf,
@@ -106,7 +91,7 @@ internal object CellGeometry {
         )
     }
 
-    // A bare dock on its band with a bar: the bar's band is added over the
+    // A dock on its band with a bar: the bar's band is added over the
     // dock's, or under the dock, which rises by it.
     private fun underBar(
         chrome: BottomChrome.Result,
@@ -119,7 +104,7 @@ internal object CellGeometry {
         val pagerBottom = bandTop + dp(
             when (s.slot) {
                 BottomChrome.BarSlot.TOP -> GRID_OVER_TOP_BAR_DP
-                else -> GRID_OVER_BAR_BAND_DP
+                else -> BottomChrome.BAR_BAND_DP.toFloat()
             }
         )
         val below = s.slot == BottomChrome.BarSlot.BELOW_DOCK

@@ -35,6 +35,16 @@
         android:layout_height="match_parent"
         android:layout_marginBottom="94dp" />
 
+    <!-- The dock's background, behind the dock and a search bar stacked with
+         it (LauncherActivity.placeDockPlate). -->
+    <View
+        android:id="@+id/dockPlate"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <!-- Height is wrap_content, not a constant: an icon column is an icon box
          at the dock's scale plus however many label lines it needs, and a
          fixed height clipped both. setupDock reads the laid-out height back,
