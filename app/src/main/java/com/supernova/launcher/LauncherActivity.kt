@@ -3181,7 +3181,7 @@ open class LauncherActivity :
     private fun showSearchBarMenu(anchor: View) {
         val menu = newItemPopup()
         drag.activeItemPopup = menu
-        menu.addRow(getString(R.string.search_bar_replace), R.drawable.ic_menu_resize) {
+        menu.addRow(getString(R.string.search_bar_replace), R.drawable.ic_menu_widgets) {
             widgets.showSearchWidgetPicker()
         }
         if (viewModel.state.value.prefs.searchBarWidgetId != 0) {

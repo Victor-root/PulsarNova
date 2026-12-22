@@ -479,15 +479,18 @@ class WidgetController(
         return view
     }
 
-    // Only widgets that declare themselves search boxes are listed;
-    // anything else in that slot would be the wrong shape.
+    // Search boxes are listed, and the wide widgets one row tall: anything
+    // else would be the wrong shape for the bar's place.
     fun showSearchWidgetPicker() {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
             filter = { info ->
-                info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0
+                val (spanX, spanY) =
+                    WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+                info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0 ||
+                    spanY == 1 && spanX >= MIN_BAR_SPAN
             },
             onPicked = { info -> bind(info, Target.SearchBar) },
             icons = WidgetPickerIcons.of(viewModel)
@@ -1068,6 +1071,7 @@ class WidgetController(
     }
 
     companion object {
+        private const val MIN_BAR_SPAN = 3
         private var listening: java.lang.ref.WeakReference<WidgetController>? = null
         private const val REQUEST_CONFIGURE_WIDGET = 4001
         private const val REQUEST_RECONFIGURE_WIDGET = 4002

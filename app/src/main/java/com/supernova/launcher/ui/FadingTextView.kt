@@ -62,7 +62,23 @@ class FadingTextView @JvmOverloads constructor(
         super.setEllipsize(where.takeIf { LabelFit.on(this) })
     }
 
+    // The lines asked for; a tile too short for them keeps those that fit
+    // whole (onMeasure), rather than the top half of the last.
+    private var askedLines = maxLines
+
+    override fun setMaxLines(lines: Int) {
+        askedLines = lines
+        super.setMaxLines(lines)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (askedLines > 1 && LabelFit.on(this)) {
+            val room = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom
+            val whole = ((room + textSize * LINE_SLACK_EMS) / lineHeight).toInt()
+            val bounded = MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED
+            val lines = if (bounded) whole.coerceIn(1, askedLines) else askedLines
+            if (maxLines != lines) super.setMaxLines(lines)
+        }
         LabelFit.fit(this, widthMeasureSpec)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
@@ -222,5 +238,8 @@ class FadingTextView @JvmOverloads constructor(
         // own size, and never more than a quarter of its room.
         const val FADE_EMS = 1.2f
         const val FADE_MAX_SHARE = 0.25f
+
+        // How much of a line's own spacing, below its letters, can be missing.
+        const val LINE_SLACK_EMS = 0.2f
     }
 }
