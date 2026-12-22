@@ -204,7 +204,7 @@ class HomePreviewView @JvmOverloads constructor(
         if (icon != null) {
             image.setImageDrawable(icon)
         } else {
-            // A folder, or an app this phone can't draw: a plain plate.
+            // Not drawn yet, or nothing to draw: a plain plate.
             image.setImageDrawable(GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(PLACEHOLDER)

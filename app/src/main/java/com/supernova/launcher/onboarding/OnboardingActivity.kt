@@ -197,7 +197,7 @@ class OnboardingActivity : AppCompatActivity() {
                             binding.root.removeCallbacks(clearPending)
                         }
                         refreshChoices(prefs)
-                        val icons = withContext(Dispatchers.Default) { iconsFor(model) }
+                        val icons = iconsFor(model)
                         lastPreview = Triple(prefs, model, icons)
                         binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
                         if (prefetchStep != step) startPrefetch()
@@ -309,18 +309,33 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    // Each item's icon on the preview's page and in the dock, copies of the
+    private val placedIcons by lazy { PlacedIcons(this, viewModel) }
+
+    // Icons land one by one: the preview is drawn again once for them all.
+    private val drawPlacedIcons = Runnable {
+        val (_, model, icons) = lastPreview ?: return@Runnable
+        lastPreview = Triple(prefs, model, icons + placedIcons.of(model, ::placedIconsLanded))
+        rebindPreview()
+    }
+
+    private fun placedIconsLanded() {
+        binding.root.removeCallbacks(drawPlacedIcons)
+        binding.root.post(drawPlacedIcons)
+    }
+
+    private suspend fun iconsFor(model: LauncherModel): Map<String, Drawable> =
+        withContext(Dispatchers.Default) { appIcons(model) } + placedIcons.of(model, ::placedIconsLanded)
+
+    // Each app's icon on the preview's page and in the dock, copies of the
     // launcher's own so the home screen's views keep theirs.
-    private fun iconsFor(model: LauncherModel): Map<String, Drawable> {
+    private fun appIcons(model: LauncherModel): Map<String, Drawable> {
         val catalog = viewModel.appCatalog()
         val components = HashMap<String, String>()
-        val icons = model.items
-            .filter { it.container == ContainerType.DOCK || it.container == ContainerType.WORKSPACE && it.page == 0 }
-            .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
+        val icons = model.previewed()
+            .filter { it.isPlainApp() }
             .mapNotNull { item ->
                 val pkg = item.packageName ?: return@mapNotNull null
-                val cls = item.className.takeIf { item.itemType == ItemType.APP }
-                val app = catalog.mainActivityFor(pkg, item.userSerial, cls)
+                val app = catalog.mainActivityFor(pkg, item.userSerial, item.className)
                     ?: catalog.mainActivityFor(pkg, item.userSerial)
                     ?: return@mapNotNull null
                 // An icon edited in Settings is the launcher's to draw.
