@@ -28,7 +28,6 @@ import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.HomeBarButtons
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarLogo
@@ -408,6 +407,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f, prefs = prefs
         )
         menu.actionIcons = prefs.popupActionIcons
+        menu.anchored = true
         if (prefs.popupNotifications) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
@@ -417,8 +417,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.addShortcut(
             context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied(resources)
         ) {}
-        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {}
-        menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {}
+        menu.addRow(context.getString(R.string.remove), R.drawable.ic_menu_remove) {}
+        menu.addRow(context.getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {}
+        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info) {}
         menu.addRow(context.getString(R.string.edit), R.drawable.ic_menu_edit) {}
         return menu.previewView().apply {
             isClickable = false

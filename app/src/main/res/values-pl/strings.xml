@@ -11,7 +11,6 @@
     <string name="add_to_home">Dodaj do ekranu głównego</string>
     <string name="app_info">O aplikacji</string>
     <string name="uninstall">Odinstaluj</string>
-    <string name="uninstall_system_app">Aplikacji systemowych nie można odinstalować</string>
     <string name="remove">Usuń</string>
     <string name="save">Zapisz</string>
     <string name="cancel">Anuluj</string>
@@ -288,7 +287,7 @@
     <string name="private_space_missing">Na tym telefonie nie ma przestrzeni prywatnej</string>
     <string name="group_name">Nazwa grupy</string>
     <string name="edit_group_apps">Wybierz aplikacje</string>
-    <string name="hide_app">Ukryj w menu aplikacji</string>
+    <string name="hide_app">Ukryj</string>
     <string name="unhide_app">Przywróć widoczność</string>
     <string name="set_swipe_up_action">Ustaw akcję przesunięcia w górę</string>
     <string name="swipe_none">Brak działania</string>

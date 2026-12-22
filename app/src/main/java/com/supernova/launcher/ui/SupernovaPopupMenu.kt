@@ -3,9 +3,11 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -24,9 +26,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
-import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -38,6 +38,7 @@ import kotlin.math.abs
 // The optional extra rows an item popup can carry, configured per surface by
 // the popupItemsHome / popupItemsDrawer prefs.
 enum class PopupExtraRow {
+    ADD_TO_HOME,
     HIDE,
     UNINSTALL,
     PLAY_STORE,
@@ -58,14 +59,12 @@ enum class PopupExtraRow {
 object PopupRows {
     const val NONE_TOKEN = "NONE"
 
-    // HIDE only makes sense in the drawer (the workspace has Remove).
+    // ADD_TO_HOME and HIDE only make sense in the drawer (the workspace has Remove).
     val homeChoices = listOf(
-        PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
+        PopupExtraRow.UNINSTALL, PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
         PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK
     )
-    // UNINSTALL is drawer-only too: the workspace menu removes the item, it
-    // never uninstalls the app.
-    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL) + homeChoices
+    val drawerChoices = listOf(PopupExtraRow.ADD_TO_HOME, PopupExtraRow.HIDE) + homeChoices
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
     // the workspace menu had no extras.
@@ -119,11 +118,6 @@ enum class PopupMenuStyle {
     }
 }
 
-// Where an action goes among a menu's actions, whatever order they are
-// added in: what takes the item away (Remove, Uninstall) always ends them,
-// with App info right before it.
-enum class MenuPlace { ACTION, APP_INFO, REMOVE }
-
 class SupernovaPopupMenu(
     private val context: Context,
     surface: ResolvedSurface,
@@ -136,7 +130,9 @@ class SupernovaPopupMenu(
     // own, newTileGroup) and popupCornerRadius (the slab's outer corners in
     // the classic layout, the bubbles' and the icon bar's in the bubble one;
     // the others keep their own).
-    prefs: LauncherPrefs
+    prefs: LauncherPrefs,
+    // The colour of what it opens over: bubbles keep apart from it (PopupTones).
+    behind: Int = Color.BLACK
 ) {
 
     private val style = prefs.popupStyle
@@ -149,20 +145,27 @@ class SupernovaPopupMenu(
     private val cardBackground = sheet || (prefs.popupCardBg && style.canGroup)
     private val cornerRadiusDp = prefs.popupCornerRadius
 
-    // popupActionIcons, or a menu that always has them: addRow's rows go
-    // into a bar of icons instead. Set before any row is added.
+    // popupActionIcons, or a menu that always has them: the actions are a bar
+    // of icons. An anchored menu has the bar by itself beside shortcuts, or
+    // with more actions than rows are good for. Set before show.
     var actionIcons: Boolean = false
 
-    // An item's menu on the home screen: it points at the icon it opens from
-    // and opens above it when it fits. What is nearest the icon is its
+    private val barShown: Boolean
+        get() = actionIcons || (anchored && (shortcutCount > 0 || actions.count { !it.extra } > MOST_ROWS))
+
+    // An item's menu: it points at the icon it opens from and opens above it
+    // when it fits. What is nearest the icon is its
     // shortcuts and, among the rows, the last one added, so the rows are
     // added in the order they read when the menu is above, and shown the
     // other way round when it is below. Set before show.
     var anchored: Boolean = false
 
+    // An anchored menu that points at the middle of its anchor, not at an icon in it.
+    var aimsAtMiddle: Boolean = false
+
     private val grouped = prefs.popupGroupShortcuts && style.canGroup
 
-    private val surfaceColor = surface.surface
+    private val surfaceColor = if (bubbles) PopupTones.bubble(surface.surface, behind) else surface.surface
 
     private enum class Group { NOTIFICATION, MAIN, SHORTCUT }
 
@@ -170,16 +173,13 @@ class SupernovaPopupMenu(
     private val textColor = surface.text
     private val subTextColor = (0xB3 shl 24) or (surface.text and 0xFFFFFF)
     private val dividerColor = (DIVIDER_ALPHA shl 24) or (surface.text and 0xFFFFFF)
-    // The icon bar stands out from the surface by a faint wash of the text,
-    // fainter on a slab than between bubbles, and none beside a card, which is
-    // what stands out there.
-    private val barColor = washed(
-        when {
-            bubbles -> BAR_WASH_ALPHA
-            cardBackground -> 0
-            else -> SLAB_WASH_ALPHA
-        }
-    )
+    // The icon bar stands out from a slab by a faint wash of the text, and not
+    // at all beside a card, which is what stands out there.
+    private val barColor = when {
+        bubbles -> PopupTones.bar(surfaceColor, behind)
+        cardBackground -> surfaceColor
+        else -> washed(SLAB_WASH_ALPHA)
+    }
     // The sheet stands on a dimmed screen, not on a shadow.
     private val elevation = (if (sheet) 0 else if (bubbles) BUBBLE_ELEVATION_DP else ELEVATION_DP) * density
 
@@ -200,7 +200,7 @@ class SupernovaPopupMenu(
         // classic slab runs its rows edge to edge, top to bottom.
         if (!bubbles) {
             background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                surface.surface,
+                surfaceColor,
                 if (sheet) SheetParts.cornerRadii(context) else null,
                 context.dp(cornerRadiusDp).toFloat()
             )
@@ -307,6 +307,7 @@ class SupernovaPopupMenu(
 
     private var lastGroup: Group? = null
     private var rowCount = 0
+    private var shortcutCount = 0
 
     val hasRows: Boolean get() = rowCount > 0
 
@@ -331,53 +332,36 @@ class SupernovaPopupMenu(
         rowCount++
     }
 
-    // An action, a row or an icon, and where it goes among the others.
-    private class Action(val view: View, val place: MenuPlace)
+    // An action, whose view is a row, an icon or a tile as the menu turns out.
+    private class Action(
+        val label: CharSequence,
+        @DrawableRes val icon: Int,
+        val extra: Boolean,
+        val onClick: () -> Unit
+    )
 
     private val actions = mutableListOf<Action>()
 
-    // dimmed: greyed, for an action this item can't have. It still takes a
-    // tap, for onClick to say why.
+    // extra: one that does not count towards the icon bar.
     fun addRow(
         label: CharSequence,
         @DrawableRes icon: Int,
-        place: MenuPlace = MenuPlace.ACTION,
-        dimmed: Boolean = false,
+        extra: Boolean = false,
         onClick: () -> Unit
     ) {
         beginGroup(Group.MAIN)
-        val view = if (sheet) {
-            SheetParts.tile(context, label, icon, textColor) {
-                dismiss()
-                onClick()
-            }.also { if (dimmed) dim(it, it.children.toList()) }
-        } else if (actionIcons) {
-            addActionIcon(label, icon, onClick).also { if (dimmed) dim(it, listOf(it)) }
-        } else {
-            buildRow(label, MenuIcon.Glyph(icon, solid = anchored), sub = false, onClick).also {
-                if (dimmed) dim(it, it.children.toList())
-            }
-        }
-        actions += Action(view, place)
+        actions += Action(label, icon, extra, onClick)
         rowCount++
     }
 
-    // Only what the action draws fades, not its pill; a screen reader says
-    // it is disabled.
-    private fun dim(action: View, drawn: List<View>) {
-        drawn.forEach { it.alpha = DIMMED_ALPHA }
-        ViewCompat.setAccessibilityDelegate(action, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                info.isEnabled = false
-            }
-        })
+    private fun viewOf(action: Action): View = when {
+        sheet -> SheetParts.tile(context, action.label, action.icon, textColor) {
+            dismiss()
+            action.onClick()
+        }
+        barShown -> actionIcon(action.label, action.icon, action.onClick)
+        else -> buildRow(action.label, MenuIcon.Glyph(action.icon, solid = anchored), sub = false, action.onClick)
     }
-
-    // The actions in the order they are shown: the order they were added in
-    // for an anchored menu, else what takes the item away at the end.
-    private fun orderedActions(): List<Action> =
-        if (anchored) actions else actions.sortedBy { it.place }
 
     // The icons as a bar: rows of ACTION_ICON_COLUMNS, five when there are no
     // more than five of them, the last row full and the first the one that
@@ -388,8 +372,6 @@ class SupernovaPopupMenu(
         } else {
             ACTION_ICON_COLUMNS
         }
-        // They come out of the bar of an earlier assembly.
-        buttons.forEach { (it.parent as? ViewGroup)?.removeView(it) }
         val rows = buttons.asReversed().chunked(columns).map { it.asReversed() }.asReversed()
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -416,7 +398,7 @@ class SupernovaPopupMenu(
 
     // An action as an icon alone: its name is its tooltip (held) and what a
     // screen reader says.
-    private fun addActionIcon(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit): View =
+    private fun actionIcon(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit): View =
         ImageView(context).apply {
             setImageResource(icon)
             scaleType = ImageView.ScaleType.CENTER
@@ -465,6 +447,7 @@ class SupernovaPopupMenu(
         if (onFlatCard() && parent.childCount > 0) parent.addView(rowDivider())
         addGroupRow(row, parent)
         rowCount++
+        shortcutCount++
     }
 
     // The menu's window, for a drag taken out of it: its touches can be handed
@@ -574,7 +557,7 @@ class SupernovaPopupMenu(
         val shown = content.children.filter { it in sections.values }
         val group = sections.entries.first { it.value === if (above) shown.last() else shown.first() }.key
         return when {
-            group == Group.MAIN -> if (actionIcons) barColor else surfaceColor
+            group == Group.MAIN -> if (barShown) barColor else surfaceColor
             grouped -> washed(TILE_WASH_ALPHA)
             cardBackground && group == Group.SHORTCUT -> washed(SLAB_WASH_ALPHA)
             else -> surfaceColor
@@ -585,12 +568,11 @@ class SupernovaPopupMenu(
     private fun fillActions(above: Boolean) {
         val main = sections.getValue(Group.MAIN)
         main.removeAllViews()
-        val ordered = orderedActions().map { it.view }
-        if (actionIcons) {
-            if (ordered.isNotEmpty()) main.addView(actionBar(ordered))
+        if (barShown) {
+            if (actions.isNotEmpty()) main.addView(actionBar(actions.map(::viewOf)))
             return
         }
-        (if (anchored && !above) ordered.asReversed() else ordered).forEach {
+        (if (anchored && !above) actions.asReversed() else actions).map(::viewOf).forEach {
             if (bubbles) setBubbleGap(it, main)
             main.addView(it)
         }
@@ -609,12 +591,12 @@ class SupernovaPopupMenu(
 
     // A card has no line between its shortcuts and the icon bar: the bar has its own tone.
     private fun againstBar(before: Group, after: Group) =
-        style == PopupMenuStyle.BLOCK && actionIcons && (before == Group.MAIN || after == Group.MAIN)
+        style == PopupMenuStyle.BLOCK && barShown && (before == Group.MAIN || after == Group.MAIN)
 
     // The menu as built, never shown: the Icons & labels preview draws it
     // beside its icons.
     fun previewView(): View {
-        if (sheet) assembleSheet(navInset = 0) else assemble(above = false)
+        if (sheet) assembleSheet(navInset = 0) else assemble(above = true)
         return shadowRoom
     }
 
@@ -637,8 +619,11 @@ class SupernovaPopupMenu(
         // slides a too-tall popup, it doesn't flip it, so an anchor near the
         // screen bottom pushes rows under the nav bar - and its offsets mirror
         // themselves under a right-to-left layout, where one measured from a
-        // touch must not.
-        val window = anchor.rootView
+        // touch must not. It opens in the application's window, never the
+        // anchor's own: a folder card is itself a panel window, and the
+        // window manager refuses a panel whose parent is another panel
+        // (BadTokenException on a member long-press).
+        val window = appWindow(anchor)
         val pad = context.dp(SHADOW_PAD_DP)
         val root = popup.contentView
         root.measure(
@@ -652,13 +637,7 @@ class SupernovaPopupMenu(
 
         // The icon the menu points at, when it is anchored: the picture, not
         // the cell with its label.
-        val target = if (anchored) anchor.findViewById<View>(R.id.icon) ?: anchor else anchor
-        val location = IntArray(2)
-        target.getLocationInWindow(location)
-        // Centred on the cell, as its label and badge are, not on the icon view.
-        val cell = IntArray(2)
-        anchor.getLocationInWindow(cell)
-        val anchorX = cell[0] + anchor.width / 2f
+        val target = if (anchored) targetOf(anchor) else anchor.boundsInApp()
         // Positions are the popup window's, and the window is the menu plus
         // its shadow gutter on every side - so what is clamped to the screen is
         // the menu, and the offsets handed to the window are the menu's minus
@@ -671,45 +650,72 @@ class SupernovaPopupMenu(
         // The window runs under the navigation bar, whose buttons draw over
         // anything there: a menu reaching into it (one off the drawer's
         // bottom tab bar) had its last row under them.
-        val insets = androidx.core.view.ViewCompat.getRootWindowInsets(anchor)
+        val insets = ViewCompat.getRootWindowInsets(window)
         val navBar = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         val statusBar = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
-        val originX = if (anchored) anchorX else touchX ?: (location[0] + target.width / 2f)
+        val originX = if (anchored) target.exactCenterX() else touchX ?: target.exactCenterX()
         val cardLeft: Int
         val cardTop: Int
         val above: Boolean
         if (anchored) {
-            val gap = context.dp(ANCHOR_GAP_DP)
-            above = location[1] - gap - cardHeight >= statusBar + edge
-            cardTop = (if (above) location[1] - gap - cardHeight else location[1] + target.height + gap)
+            val gapAbove = gapAbove()
+            above = target.top - gapAbove - cardHeight >= statusBar + edge
+            cardTop = (if (above) target.top - gapAbove - cardHeight else target.bottom + context.dp(GAP_BELOW_DP))
                 .coerceIn(edge, maxOf(edge, window.height - navBar - cardHeight - edge))
             cardLeft = anchoredLeft(originX, cardWidth, window.width)
         } else {
-            val spaceBelow = window.height - navBar - (location[1] + target.height)
+            val spaceBelow = window.height - navBar - target.bottom
             val gap = context.dp(2)
             above = spaceBelow < cardHeight + gap
-            cardTop = (if (above) location[1] - cardHeight - gap else location[1] + target.height + gap)
+            cardTop = (if (above) target.top - cardHeight - gap else target.bottom + gap)
                 .coerceAtLeast(edge)
-            cardLeft = (touchX?.toInt() ?: location[0])
+            cardLeft = (touchX?.toInt() ?: target.left)
                 .coerceIn(edge, maxOf(edge, window.width - cardWidth - edge))
         }
         if (anchored) {
             assemble(above)
             showArrow(originX - cardLeft, above)
         }
-        // The application window's token, never the anchor's own: a folder
-        // card is itself a panel window, and the window manager refuses a
-        // panel whose parent is another panel (BadTokenException on a member
-        // long-press). The card fills the window, so its coordinates are the
-        // window's too.
-        val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
         // Out of the touch, or the anchor's middle, along the edge it faces.
         val pivotX = pad + (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())
         val pivotY = pad + if (above) cardHeight.toFloat() else 0f
         MenuMotion.show(popup, MenuMotion.Origin(pivotX, pivotY), speed, folds = true) {
-            popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
+            popup.showAtLocation(window, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
         return this
+    }
+
+    // What an anchored menu points at: the anchor's icon, centred on the cell
+    // its label and badge are centred on unless it leads a row; the middle of
+    // a widget.
+    private fun targetOf(anchor: View): Rect {
+        val cell = anchor.boundsInApp()
+        val icon = (anchor.findViewById<View>(R.id.icon) ?: anchor.findViewById(R.id.appIcon))?.boundsInApp()
+        val half = context.dp(MIDDLE_TARGET_DP)
+        return when {
+            aimsAtMiddle -> cell.run { Rect(centerX() - half, centerY() - half, centerX() + half, centerY() + half) }
+            icon == null -> cell
+            abs(icon.centerX() - cell.centerX()) > icon.width() / 2 -> icon
+            else -> icon.apply { offset(cell.centerX() - centerX(), 0) }
+        }
+    }
+
+    // Above its icon a menu of bubbles stands further off the more of them it
+    // has, its shortcuts counting as one.
+    private fun gapAbove(): Int {
+        val rows = if (barShown) 1 else actions.size
+        val blocks = rows + if (shortcutCount > 0) 1 else 0
+        return context.dp(GAP_ABOVE_DP) + if (bubbles) rowGap * (blocks - 1).coerceAtLeast(0) else 0
+    }
+
+    private fun appWindow(anchor: View): View =
+        (context as? android.app.Activity)?.window?.decorView ?: anchor.rootView
+
+    // Where a view is in the application's window, which need not be its own.
+    private fun View.boundsInApp(): Rect {
+        val at = IntArray(2).also(::getLocationOnScreen)
+        val origin = IntArray(2).also(appWindow(this)::getLocationOnScreen)
+        return Rect(0, 0, width, height).apply { offset(at[0] - origin[0], at[1] - origin[1]) }
     }
 
     // The sheet: notifications, then the actions as tiles, then the shortcuts,
@@ -725,7 +731,7 @@ class SupernovaPopupMenu(
             headerView?.let(::addView)
         }
         content.addView(sheetTop)
-        val tiles = orderedActions().map { it.view }
+        val tiles = actions.map(::viewOf)
         val blocks = listOfNotNull(
             sections.getValue(Group.NOTIFICATION),
             tiles.takeIf { it.isNotEmpty() }?.let { SheetParts.grid(context, it) },
@@ -757,7 +763,7 @@ class SupernovaPopupMenu(
         // The activity's window, never the anchor's own: an app in a folder is
         // pressed in the folder card's smaller window, and a sheet sized to it
         // would stop short of the screen's bottom.
-        val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor.rootView
+        val appWindow = appWindow(anchor)
         val navBar = ViewCompat.getRootWindowInsets(appWindow)
             ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         headerView = sheetHeader(anchor)
@@ -1037,10 +1043,11 @@ class SupernovaPopupMenu(
         private const val ACTION_ICON_DP = 48
         private const val ACTION_ICON_COLUMNS = 4
         private const val ACTION_ICONS_IN_ONE_ROW = 5
+        // An anchored menu with more actions than this has them as icons.
+        private const val MOST_ROWS = 4
         private const val ACTION_BAR_PAD_DP = 4
         private const val ACTION_ICON_CENTER_DP = 28
         private const val ACTION_ROW_MIN_WIDTH_DP = 216
-        private const val BAR_WASH_ALPHA = 0x22
         private const val SLAB_WASH_ALPHA = 0x14
         private const val TILE_WASH_ALPHA = 0x1F
         private const val DIVIDER_ALPHA = 0x1C
@@ -1048,7 +1055,6 @@ class SupernovaPopupMenu(
         private const val ROW_DIVIDER_DP = 0.67f
         private const val ROW_DIVIDER_START_DP = 42
         private const val NOTIFICATION_ICON_DP = 18
-        private const val DIMMED_ALPHA = 0.38f
         // The corners of the sheet's shortcut card, and the room between two
         // blocks of the sheet.
         private const val SHEET_CARD_CORNER_DP = 12
@@ -1057,7 +1063,9 @@ class SupernovaPopupMenu(
         // it, how far the arrow sits from the menu's edge when the icon is not in
         // the screen's middle (MIDDLE_DP either side), and the margin the menu
         // keeps from the screen's.
-        private const val ANCHOR_GAP_DP = 16
+        private const val GAP_ABOVE_DP = 15
+        private const val GAP_BELOW_DP = 11
+        private const val MIDDLE_TARGET_DP = 17
         private const val ARROW_WIDTH_DP = 11
         private const val ARROW_HEIGHT_DP = 7
         private const val ARROW_ROUNDING_DP = 2

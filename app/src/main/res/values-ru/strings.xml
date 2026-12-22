@@ -11,7 +11,6 @@
     <string name="add_to_home">Добавить на главный экран</string>
     <string name="app_info">О приложении</string>
     <string name="uninstall">Удалить</string>
-    <string name="uninstall_system_app">Системные приложения нельзя удалить</string>
     <string name="remove">Убрать</string>
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
@@ -288,7 +287,7 @@
     <string name="private_space_missing">На этом телефоне нет частного пространства</string>
     <string name="group_name">Название группы</string>
     <string name="edit_group_apps">Выбрать приложения</string>
-    <string name="hide_app">Скрыть из меню приложений</string>
+    <string name="hide_app">Скрыть</string>
     <string name="unhide_app">Больше не скрывать</string>
     <string name="set_swipe_up_action">Назначить действие свайпу вверх</string>
     <string name="swipe_none">Нет действия</string>

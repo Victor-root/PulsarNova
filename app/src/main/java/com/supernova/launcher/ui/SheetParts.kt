@@ -61,6 +61,7 @@ internal object SheetParts {
         R.drawable.ic_menu_remove_item to R.drawable.ic_sheet_remove_item,
         R.drawable.ic_menu_sort to R.drawable.ic_sheet_sort,
         R.drawable.ic_menu_resize to R.drawable.ic_sheet_resize,
+        R.drawable.ic_menu_large_icon to R.drawable.ic_sheet_large_icon,
         R.drawable.ic_menu_uninstall to R.drawable.ic_sheet_uninstall,
         R.drawable.ic_menu_hide to R.drawable.ic_sheet_hide,
         R.drawable.ic_menu_show to R.drawable.ic_sheet_show,

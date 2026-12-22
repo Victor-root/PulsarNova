@@ -11,7 +11,6 @@
     <string name="add_to_home">添加到主屏幕</string>
     <string name="app_info">应用信息</string>
     <string name="uninstall">卸载</string>
-    <string name="uninstall_system_app">系统应用无法卸载</string>
     <string name="remove">移除</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>
@@ -252,7 +251,7 @@
     <string name="private_space_missing">这部手机上没有私密空间</string>
     <string name="group_name">分组名称</string>
     <string name="edit_group_apps">选择应用</string>
-    <string name="hide_app">在抽屉中隐藏</string>
+    <string name="hide_app">隐藏</string>
     <string name="unhide_app">取消隐藏</string>
     <string name="set_swipe_up_action">设置上滑操作</string>
     <string name="swipe_none">无操作</string>

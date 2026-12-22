@@ -122,6 +122,7 @@ object EnumLabels {
 
     @StringRes
     fun of(row: PopupExtraRow): Int = when (row) {
+        PopupExtraRow.ADD_TO_HOME -> R.string.add_to_home
         PopupExtraRow.HIDE -> R.string.hide_app
         PopupExtraRow.UNINSTALL -> R.string.uninstall
         PopupExtraRow.PLAY_STORE -> R.string.popup_row_store

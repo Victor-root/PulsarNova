@@ -11,7 +11,6 @@
     <string name="add_to_home">Añadir a inicio</string>
     <string name="app_info">Información de la app</string>
     <string name="uninstall">Desinstalar</string>
-    <string name="uninstall_system_app">Las aplicaciones del sistema no se pueden desinstalar</string>
     <string name="remove">Quitar</string>
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
@@ -276,7 +275,7 @@
     <string name="private_space_missing">Este teléfono no tiene un espacio privado</string>
     <string name="group_name">Nombre del grupo</string>
     <string name="edit_group_apps">Seleccionar apps</string>
-    <string name="hide_app">Ocultar del cajón</string>
+    <string name="hide_app">Ocultar</string>
     <string name="unhide_app">Dejar de ocultar</string>
     <string name="set_swipe_up_action">Acción al deslizar hacia arriba</string>
     <string name="swipe_none">Nada</string>

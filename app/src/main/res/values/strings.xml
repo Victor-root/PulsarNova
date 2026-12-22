@@ -15,7 +15,6 @@
     <string name="add_to_home">Add to Home</string>
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
-    <string name="uninstall_system_app">System apps can\'t be uninstalled</string>
     <string name="remove">Remove</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
@@ -297,7 +296,7 @@
     <string name="group_name">Group name</string>
     <string name="tab_name">Tab name</string>
     <string name="edit_group_apps">Select apps</string>
-    <string name="hide_app">Hide from drawer</string>
+    <string name="hide_app">Hide</string>
     <string name="unhide_app">Unhide</string>
     <string name="set_swipe_up_action">Set swipe up action</string>
     <!-- What a swipe on an icon does: nothing. -->

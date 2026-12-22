@@ -17,7 +17,6 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.LaunchAnimation
-import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.SearchBarConfig
@@ -59,7 +58,7 @@ internal object NovaLook {
         val surfaces = listOf(LabelContext.DOCK to dock, LabelContext.DRAWER to drawer, LabelContext.FOLDER to folder)
         out = out.copy(labelConfig = labels(out, desktop, surfaces))
         out = NovaInteraction.applied(dock(NovaIconShape.applied(icons(out, nova), nova), nova), nova)
-        out = popup(out, nova)
+        out = NovaPopup.applied(nova, out)
         out = NovaBadges.applied(
             nova, home(folders(NovaSearch.applied(NovaDrawerLook.applied(out, nova), nova), nova), nova)
         )
@@ -100,20 +99,6 @@ internal object NovaLook {
             config = config.with(context, override)
         }
         return config.encode()
-    }
-
-    // The popup menu: "card:group shortcuts:corner radius:...". Without its
-    // card, the menu is a bubble to each row. The colours are the popup
-    // surface's, imported with the others.
-    private fun popup(prefs: LauncherPrefs, nova: Map<String, String>): LauncherPrefs {
-        val config = nova["popup_menu_style_config"]?.split(':') ?: return prefs
-        val card = config.getOrNull(POPUP_CARD)?.toBooleanStrictOrNull()
-        val radius = config.getOrNull(POPUP_RADIUS)?.toIntOrNull()
-        return prefs.copy(
-            popupStyle = card?.let { if (it) PopupMenuStyle.BLOCK else PopupMenuStyle.PILLS } ?: prefs.popupStyle,
-            popupGroupShortcuts = config.getOrNull(POPUP_GROUP)?.toBooleanStrictOrNull() ?: prefs.popupGroupShortcuts,
-            popupCornerRadius = radius?.let(Pref.popupCornerRadius::clamped) ?: prefs.popupCornerRadius
-        )
     }
 
     // The window: "mode:alpha:color:radius:shadow:name:rows:columns:scroll:...";
@@ -288,9 +273,6 @@ internal object NovaLook {
 
     private const val MARGIN_STEP_DP = 4
     private const val XLARGE_STEPS = 6
-    private const val POPUP_CARD = 0
-    private const val POPUP_GROUP = 1
-    private const val POPUP_RADIUS = 2
     private const val WINDOW_RADIUS = 3
     private const val WINDOW_SHADOW = 4
     private const val WINDOW_NAME = 5

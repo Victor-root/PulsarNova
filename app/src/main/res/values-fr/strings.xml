@@ -11,7 +11,6 @@
     <string name="add_to_home">Ajouter à l’accueil</string>
     <string name="app_info">Infos sur l’appli</string>
     <string name="uninstall">Désinstaller</string>
-    <string name="uninstall_system_app">Les applis système ne peuvent pas être désinstallées</string>
     <string name="remove">Retirer</string>
     <string name="save">Enregistrer</string>
     <string name="cancel">Annuler</string>
@@ -282,7 +281,7 @@
     <string name="group_name">Nom du groupe</string>
     <string name="tab_name">Nom de l\'onglet</string>
     <string name="edit_group_apps">Sélectionner des applis</string>
-    <string name="hide_app">Masquer du tiroir</string>
+    <string name="hide_app">Masquer</string>
     <string name="unhide_app">Réafficher</string>
     <string name="set_swipe_up_action">Définir l’action du balayage vers le haut</string>
     <string name="swipe_none">Rien</string>
