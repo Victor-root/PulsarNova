@@ -39,11 +39,6 @@ enum class IconShape {
         // The platform is a folder's: an app's icon would be cut to it.
         val forApps: List<IconShape> = entries - PLATFORM
 
-        // The handle of a custom shape's squircle corner, as a share of the
-        // way from a curve's end to the corner it rounds. 0.55 is a circle's;
-        // at 0.92 the outline reaches about 1.19 of the radius on the
-        // diagonal, where a circle reaches 1.0 and a square 1.41.
-        private const val SQUIRCLE_HANDLE = 0.92f
 
         private const val PLATFORM_INSET = 0.131f
         private const val PLATFORM_TOP = 0.464f
@@ -137,7 +132,7 @@ enum class IconShape {
             path, RectF(0f, 0f, size, size),
             FloatArray(CustomShapeSpec.CORNERS) { cut },
             List(CustomShapeSpec.CORNERS) { CornerCut.CUT },
-            SQUIRCLE_HANDLE
+            FloatArray(CustomShapeSpec.CORNERS)
         )
     }
 
@@ -151,14 +146,17 @@ enum class IconShape {
     }
 
     // The CUSTOM shape: each corner applies its own radius (percent of the
-    // half-size) and curve style (CornerPath).
+    // half-size) and curve style (CornerPath). A Squircle corner always spans
+    // half a side, its percent being how far it is pulled in from the corner.
     private fun addCustom(path: Path, size: Float, spec: CustomShapeSpec) {
         val half = size * 0.5f
+        val shares = FloatArray(CustomShapeSpec.CORNERS) { spec.radiusAt(it) / 100f }
+        val cuts = List(CustomShapeSpec.CORNERS, spec::cutAt)
         CornerPath.add(
             path, RectF(0f, 0f, size, size),
-            FloatArray(CustomShapeSpec.CORNERS) { spec.radiusAt(it) / 100f * half },
-            List(CustomShapeSpec.CORNERS, spec::cutAt),
-            SQUIRCLE_HANDLE
+            FloatArray(shares.size) { if (cuts[it] == CornerCut.SQUIRCLE) half else shares[it] * half },
+            cuts,
+            FloatArray(shares.size) { 1f - shares[it] * 0.5f }
         )
     }
 }

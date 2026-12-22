@@ -72,6 +72,7 @@ class DockBackgroundDrawable(
 
         // Where a Squircle corner pulls its curve's handles.
         private const val SQUIRCLE_HANDLE = 0.8f
+        private val squircleHandles = FloatArray(CustomShapeSpec.CORNERS) { SQUIRCLE_HANDLE }
 
         fun shape(spec: CustomShapeSpec, bounds: RectF, inset: Int = 0, underNav: Int = 0): Path {
             val plate = RectF(bounds).apply {
@@ -83,7 +84,7 @@ class DockBackgroundDrawable(
                 if (underNav > 0 && it >= CornerPath.BR) 0f else spec.radiusAt(it) / PERCENT * side
             }
             val cuts = List(CustomShapeSpec.CORNERS, spec::cutAt)
-            return Path().also { CornerPath.add(it, plate, radii, cuts, SQUIRCLE_HANDLE) }
+            return Path().also { CornerPath.add(it, plate, radii, cuts, squircleHandles) }
         }
 
         private const val INSET_DP = 1

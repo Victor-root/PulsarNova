@@ -42,7 +42,7 @@ data class CustomShapeSpec(
 
     companion object {
         const val CORNERS = 4
-        const val DEFAULT_RADIUS = 25
+        const val DEFAULT_RADIUS = 100
 
         private val json = Json {
             ignoreUnknownKeys = true
@@ -52,7 +52,7 @@ data class CustomShapeSpec(
         val SQUARE = CustomShapeSpec(radii = List(CORNERS) { 0 })
 
         // Tolerant decode: blank or junk input yields the fallback (by default
-        // 25% rounded corners) rather than an error.
+        // a full round) rather than an error.
         fun decode(raw: String, fallback: CustomShapeSpec = CustomShapeSpec()): CustomShapeSpec {
             if (raw.isBlank()) return fallback
             return runLogged("read custom icon shape") { json.decodeFromString(serializer(), raw).sanitized() }

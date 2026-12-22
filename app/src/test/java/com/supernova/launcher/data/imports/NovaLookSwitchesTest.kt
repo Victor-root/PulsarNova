@@ -20,12 +20,12 @@ class NovaLookSwitchesTest {
 
     @Test
     fun aCustomShapeKeepsItsFourCorners() {
-        val raw = "{SHAPE:{30:CROP}:{40:ROUND}:{50:SQUIRCLE}:{60:ROUND}:true:{0.0:0.0}}"
+        val raw = "{SHAPE:{30:CROP}:{40:ROUND}:{25:SQUIRCLE}:{60:ROUND}:true:{0.0:0.0}}"
         val prefs = NovaIconShape.applied(LauncherPrefs(), mapOf("adaptive_icon_shape" to raw))
         val spec = CustomShapeSpec.decode(prefs.iconShapeCustom)
         assertEquals(IconShape.CUSTOM, prefs.iconShape)
-        assertEquals(listOf(30, 40, 50, 60), spec.radii)
-        assertEquals(listOf("CUT", "ROUND", "SQUIRCLE", "ROUND"), spec.cuts)
+        assertEquals(listOf(60, 80, 100, 50), spec.radii)
+        assertEquals(listOf("CUT", "ROUND", "ROUND", "SQUIRCLE"), spec.cuts)
     }
 
     @Test

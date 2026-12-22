@@ -23,7 +23,7 @@ class CustomShapeSpecTest {
 
     @Test
     fun defaultIsQuarterRound() {
-        assertEquals(listOf(25, 25, 25, 25), default.radii)
+        assertEquals(listOf(100, 100, 100, 100), default.radii)
         assertEquals(List(4) { "ROUND" }, default.cuts)
     }
 
@@ -39,7 +39,7 @@ class CustomShapeSpecTest {
     @Test
     fun shortArraysArePadded() {
         val decoded = CustomShapeSpec.decode("""{"radii":[10],"cuts":["CUT"]}""")
-        assertEquals(listOf(10, 25, 25, 25), decoded.radii)
+        assertEquals(listOf(10, 100, 100, 100), decoded.radii)
         assertEquals(listOf("CUT", "ROUND", "ROUND", "ROUND"), decoded.cuts)
     }
 
