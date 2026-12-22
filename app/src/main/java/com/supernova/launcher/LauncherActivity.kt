@@ -370,6 +370,7 @@ open class LauncherActivity :
     // The open folder card, if any. A PopupWindow outlives a home press on its
     // own, so onNewIntent has to close it like every other overlay.
     private var activeFolderPopup: android.widget.PopupWindow? = null
+    private var activeFolderDrag: FolderReorderDrag? = null
     // The open folder's members, so a badge moving redraws them too.
     private var activeFolderAdapter: FolderMemberAdapter? = null
     // A home folder's card, or the private space's, closed by the press the
@@ -4471,7 +4472,9 @@ open class LauncherActivity :
     private fun onFolderTouched(folder: LauncherItem, down: Boolean) =
         folderPopup.onFolderTouched(if (down) viewModel.folderMembers(folder.id).size else 0, down)
 
-    private fun showFolderPopup(anchor: View, folder: LauncherItem) {
+    // carried: an item held over the folder until it opened, shown among its
+    // members as the empty place it may be let go in.
+    private fun showFolderPopup(anchor: View, folder: LauncherItem, carried: LauncherItem? = null) {
         var folderAdapter: FolderMemberAdapter? = null
         var popup: android.widget.PopupWindow? = null
         // Moving an app inside the card, before it is taken out past the
@@ -4533,6 +4536,7 @@ open class LauncherActivity :
             bindOpenFolderAction(tile, member, openInPlace)
         }
         folderAdapter = adapter
+        adapter.hiddenItemId = carried?.id
 
         zoomForFolder(open = true)
         val prefs = viewModel.state.value.prefs
@@ -4541,7 +4545,7 @@ open class LauncherActivity :
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
-            members = viewModel.folderMembers(folder.id),
+            members = membersWith(folder, carried),
             adapter = adapter,
             columnsOverride = prefs.folderColumns,
             mode = prefs.folderMode,
@@ -4626,9 +4630,11 @@ open class LauncherActivity :
         }
         reorder = (popup?.contentView as? ViewGroup)?.let { content ->
             FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }) { order ->
-                viewModel.reorderFolder(folder.id, order)
+                if (carried == null) viewModel.reorderFolder(folder.id, order)
+                else viewModel.placeInFolder(carried, folder.id, order)
             }
         }
+        activeFolderDrag = reorder
         activeFolderPopup = popup
         activeFolderAdapter = adapter
     }
@@ -4972,6 +4978,25 @@ open class LauncherActivity :
     override fun desktopIconBasePx(): Int = dp(ICON_BASE_DP)
 
     override fun isSettling(itemId: String): Boolean = drag.isSettling(itemId)
+
+    override fun openFolderUnder(payload: DragPayload, icon: View): LiveDragController.FolderVisit? {
+        val folderId = generateSequence(icon) { it.parent as? View }
+            .firstNotNullOfOrNull { it.getTag(R.id.tag_item_id) as? String }
+        val folder = viewModel.state.value.model.items
+            .firstOrNull { it.id == folderId && it.itemType == ItemType.FOLDER }
+        // An app shortcut from search is only pinned once it is let go.
+        val carried = if (payload is DragPayload.DrawerShortcut) null else dockMergeItem(payload, preview = true)
+        if (folder == null || carried == null || desktopLocked) return null
+        showFolderPopup(icon, folder, carried)
+        return activeFolderPopup?.let { card ->
+            activeFolderDrag?.let { LiveDragController.FolderVisit(card, it, carried.id) }
+        }
+    }
+
+    private fun membersWith(folder: LauncherItem, carried: LauncherItem?): List<LauncherItem> {
+        val members = viewModel.folderMembers(folder.id)
+        return if (carried == null || members.any { it.id == carried.id }) members else members + carried
+    }
 
     override fun folderPlate(): android.graphics.drawable.Drawable = itemIcons.composedFolderIcon(emptyList())
 

@@ -93,7 +93,7 @@
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun setupSearch()</ID>
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showDrawerFolderPopup(anchor: View, group: DrawerGroup, members: List&lt;LaunchableApp&gt;)</ID>
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showDrawerItemMenu( anchor: View, app: LaunchableApp, source: android.widget.PopupWindow? = null ): SupernovaPopupMenu</ID>
-    <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showFolderPopup(anchor: View, folder: LauncherItem)</ID>
+    <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showFolderPopup(anchor: View, folder: LauncherItem, carried: LauncherItem? = null)</ID>
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): SupernovaPopupMenu</ID>
     <ID>LongMethod:LiveDragController.kt$LiveDragController$fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean</ID>
     <ID>LongMethod:LiveDragController.kt$LiveDragController$private fun onLiveDragRelease(rawX: Float, rawY: Float)</ID>

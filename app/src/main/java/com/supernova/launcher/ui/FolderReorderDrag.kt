@@ -76,6 +76,18 @@ class FolderReorderDrag(
         return true
     }
 
+    // Takes over an item carried in from the home screen (LiveDragController),
+    // already among the members, its tile empty. The picture is held as it was.
+    internal fun adopt(id: String, picture: DragPicture, rawX: Float, rawY: Float) {
+        layer.begin(picture, rawX, rawY, growMs = 0L)
+        itemId = id
+        // Its own place is a new one: any drop is saved.
+        pickedUpOrder = adapter.members.map { it.id } - id
+        target = -1
+        grid.addOnScrollListener(reaim)
+        move(rawX, rawY)
+    }
+
     override fun move(rawX: Float, rawY: Float): Boolean {
         lastX = rawX
         lastY = rawY
@@ -110,7 +122,7 @@ class FolderReorderDrag(
         reveal()
     }
 
-    override fun pictureRect(): RectF? = layer.visualRect()
+    override val pictureRect: RectF? get() = layer.visualRect()
 
     // The home drag has taken over, with a picture of its own; the card
     // goes with it, so the tiles stay as they are.

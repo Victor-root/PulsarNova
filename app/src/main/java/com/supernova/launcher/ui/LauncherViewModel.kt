@@ -960,6 +960,9 @@ class LauncherViewModel(
 
     fun moveIntoFolder(itemId: String, folderId: String) = persist { repository.moveItemIntoFolder(itemId, folderId) }
 
+    fun placeInFolder(item: LauncherItem, folderId: String, orderedIds: List<String>) =
+        persist { repository.placeInFolder(item, folderId, orderedIds) }
+
     fun applyFolderChecklist(folderId: String, added: List<LaunchableApp>, removedIds: Set<String>) =
         persist { repository.applyFolderChecklist(folderId, added, removedIds) }
 

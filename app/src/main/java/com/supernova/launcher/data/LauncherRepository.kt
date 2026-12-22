@@ -414,6 +414,21 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // An item let go inside an open folder, at its place among the members
+    // shown. One from the drawer comes in new.
+    suspend fun placeInFolder(item: LauncherItem, folderId: String, orderedIds: List<String>) {
+        mutate { current ->
+            val placed = current.items.firstOrNull { it.id == item.id }
+            val moving = placed ?: item
+            if (!NestedFolders.canHold(current.items, folderId, moving)) return@mutate current
+            val known = if (placed == null) current.copy(items = current.items + item) else current
+            val left = placed?.folderId?.takeIf { it != folderId }
+            FolderSort.reordered(
+                withSparseFolderDissolved(moveIntoFolderModel(known, moving, folderId), left), folderId, orderedIds
+            )
+        }
+    }
+
     // Select apps' result, in one change: the ticked apps come in as new items
     // (drawer copies), the unticked ones go, and a folder left too small gives
     // way.

@@ -106,6 +106,10 @@ class LiveDragController(
         ): Boolean
     }
 
+    // The drag inside a folder that opened under it: its card's window, the
+    // drag that moves the item about in there, and the item.
+    class FolderVisit(val window: PopupWindow, val drag: FolderReorderDrag, val itemId: String)
+
     // What a hover over a page shows: the cells to outline, or the icon image
     // a drop there would make a folder with.
     class Hover(val target: WorkspaceGeometry.CellRect?, val joins: View?)
@@ -152,6 +156,10 @@ class LiveDragController(
         // Whether the payload could go into a folder with the dock slot's item.
         fun canMergeIntoDock(payload: DragPayload, rank: Int): Boolean
 
+        // Opens the folder behind this icon with the dragged item among its
+        // members; null when the icon is no folder's, or can't take it.
+        fun openFolderUnder(payload: DragPayload, icon: View): FolderVisit?
+
         // An empty folder's icon: the plate alone.
         fun folderPlate(): Drawable
 
@@ -180,7 +188,7 @@ class LiveDragController(
 
         // Where the window's picture is seen on screen, for the home drag's
         // to take over from; then handOff, which drops it.
-        fun pictureRect(): RectF?
+        val pictureRect: RectF?
         fun handOff()
     }
 
@@ -198,6 +206,7 @@ class LiveDragController(
     // it (a home press, Back, a rotation): the rest of that gesture would
     // only ever have come through that window, so it ends here.
     fun onWindowDismissed(window: PopupWindow?) {
+        if (visit?.window === window) leaveFolder()
         if (pendingDragWindow === window) {
             pendingDrag = null
             pendingDragWindow = null
@@ -402,6 +411,7 @@ class LiveDragController(
             // the same for every pointer.
             val rawX = ev.getX(index) + (ev.rawX - ev.x)
             val rawY = ev.getY(index) + (ev.rawY - ev.y)
+            if (visit?.let { visitFolder(it, ev, rawX, rawY) } == true) return true
             when (ev.actionMasked) {
                 MotionEvent.ACTION_MOVE -> {
                     trackFlipFinger(ev)
@@ -602,7 +612,7 @@ class LiveDragController(
         val event = ev ?: windowDragEvent?.let { MotionEvent.obtain(it) }
         endWindowDrag()
         if (event == null) return state.drag.cancel()
-        val seen = state.drag.pictureRect()
+        val seen = state.drag.pictureRect
         if (beginLiveDrag(state.anchor, state.payload, event, state.window, seen)) {
             state.drag.handOff()
         } else {
@@ -656,7 +666,7 @@ class LiveDragController(
     // only then, so taps on its rows stay its own.
     fun ownsGestureIn(window: android.widget.PopupWindow): Boolean =
         (pendingDrag != null && pendingDragWindow === window) || (dragLayer.isDragging && dragWindow === window) ||
-            windowDrag?.window === window
+            windowDrag?.window === window || visit?.window === window
 
     // Menu first: show the menu now (non-touch-modal - see the popup), arm
     // the gesture, and let dispatchTouchEvent start the real drag only when
@@ -1023,7 +1033,7 @@ class LiveDragController(
     // the finger moved again. Each frame, a page that moved is re-hovered.
     private val dragPageWatch = ViewTreeObserver.OnPreDrawListener {
         val target = dragTarget as? DragTarget.Workspace
-        if (target != null && dragLayer.isDragging) {
+        if (target != null && dragLayer.isDragging && visit == null) {
             target.canvas.getLocationOnScreen(pageLocationNow)
             if (!pageLocationNow.contentEquals(hoveredPageLocation)) onLiveDragMove(lastDragRawX, lastDragRawY)
         }
@@ -1048,7 +1058,7 @@ class LiveDragController(
         }
         when (target) {
             is DragTarget.Workspace -> hoverWorkspace(target, rawX, rawY)
-            is DragTarget.Dock -> join.show(dockJoin(target))
+            is DragTarget.Dock -> showJoin(dockJoin(target))
             is DragTarget.Zone, DragTarget.None -> Unit
         }
         trackEdgeFlip(rawX, rawY)
@@ -1059,6 +1069,86 @@ class LiveDragController(
         plate = { host.folderPlate() },
         durationMs = { Animations.duration(viewModel.state.value.prefs, FolderJoin.SWELL_MS) }
     )
+
+    private fun showJoin(icon: View?) {
+        if (icon === join.target) return
+        join.show(icon)
+        edgeFlipHandler.removeCallbacks(openJoined)
+        if (icon != null) edgeFlipHandler.postDelayed(openJoined, FOLDER_OPEN_MS)
+    }
+
+    // A folder the drag has rested on opens, and the item goes on inside it.
+    private var visit: FolderVisit? = null
+    private val openJoined = Runnable { openJoinedFolder() }
+    private val folderExit = Runnable { leaveFolder() }
+    private var folderExitPending = false
+
+    private fun openJoinedFolder() {
+        val seen = dragLayer.visualRect()?.let(::roundedRect)
+        val picture = activeDragPayload?.let { payload -> dragSourceView?.let { dragPicture(it, payload) } }
+        if (seen == null || picture == null) return
+        val opened = join.target?.let { icon -> activeDragPayload?.let { host.openFolderUnder(it, icon) } } ?: return
+        leaveDragTarget(dragTarget)
+        dragTarget = DragTarget.None
+        cancelEdgeFlip()
+        dragLayer.visibility = View.INVISIBLE
+        visit = opened
+        opened.drag.adopt(opened.itemId, picture.over(seen), lastDragRawX, lastDragRawY)
+    }
+
+    // The drag's touches while it is in an open folder. False once it has
+    // been let go outside the card, for the home screen to take.
+    private fun visitFolder(open: FolderVisit, ev: MotionEvent, rawX: Float, rawY: Float): Boolean {
+        val lifted = ev.actionMasked == MotionEvent.ACTION_UP ||
+            ev.actionMasked == MotionEvent.ACTION_POINTER_UP && ev.getPointerId(ev.actionIndex) == dragPointerId
+        lastDragRawX = rawX
+        lastDragRawY = rawY
+        dragLayer.moveTo(rawX, rawY)
+        val inside = open.drag.move(rawX, rawY)
+        when {
+            ev.actionMasked == MotionEvent.ACTION_CANCEL || lifted && !inside -> {
+                leaveFolder()
+                return false
+            }
+            lifted -> dropInFolder(open)
+            inside -> keepInFolder()
+            !folderExitPending -> {
+                folderExitPending = true
+                edgeFlipHandler.postDelayed(folderExit, WINDOW_EXIT_DELAY_MS)
+            }
+        }
+        return true
+    }
+
+    private fun keepInFolder() {
+        edgeFlipHandler.removeCallbacks(folderExit)
+        folderExitPending = false
+    }
+
+    // Back over the home screen, the card closed behind it.
+    private fun leaveFolder() {
+        val open = visit ?: return
+        visit = null
+        keepInFolder()
+        open.drag.handOff()
+        dragLayer.visibility = View.VISIBLE
+        open.window.dismiss()
+        if (dragLayer.isDragging) onLiveDragMove(lastDragRawX, lastDragRawY)
+    }
+
+    // Let go in the folder, which stays open: its own picture settles there.
+    private fun dropInFolder(open: FolderVisit) {
+        visit = null
+        keepInFolder()
+        watchDragPage(false)
+        hideDropTargetBar()
+        zoomPageBack()
+        dropHaptic(landed = true)
+        open.drag.drop()
+        dragLayer.cancel()
+        dragLayer.visibility = View.VISIBLE
+        finishDrag(accepted = true)
+    }
 
     // The dock icon image the picture is close enough to for that.
     private fun dockJoin(target: DragTarget.Dock): View? {
@@ -1187,7 +1277,7 @@ class LiveDragController(
     }
 
     private fun leaveDragTarget(target: DragTarget) {
-        join.show(null)
+        showJoin(null)
         if (target is DragTarget.Workspace) {
             drops.cancelReorderPreview(animate = true)
             dragGrid.hide(animate = true)
@@ -1232,7 +1322,7 @@ class LiveDragController(
             max(1, target.canvas.height / max(1, prefs.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
         )
-        join.show(hover.joins)
+        showJoin(hover.joins)
         dragGrid.show(target.canvas, hover.target, rawX, rawY, outlined = hover.joins == null)
     }
 
@@ -1303,7 +1393,7 @@ class LiveDragController(
         val wraps = page + direction !in 0 until adapter.realPageCount
         if (!wraps && next in 0 until adapter.itemCount && !adapter.isAddPage(next)) {
             drops.cancelReorderPreview(animate = false)
-            join.show(null)
+            showJoin(null)
             dragGrid.hide(animate = true)
             pager.setCurrentItem(next, Animations.scrollPages(viewModel.state.value.prefs))
             pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
@@ -1339,7 +1429,7 @@ class LiveDragController(
         val settleSpeed = Animations.factor(prefs)
         val consumeMs = Animations.duration(prefs, DRAG_CONSUME_MS)
         val joined = join.target
-        join.show(null)
+        showJoin(null)
         // Leaving a workspace target here would wipe the reorder preview the
         // drop is about to commit; onDropToWorkspace clears it itself.
         dragTarget = DragTarget.None
@@ -1624,11 +1714,12 @@ class LiveDragController(
     // source comes back where it was.
     fun cancel() {
         dropHeld()
+        leaveFolder()
         windowDrag?.let(::callOffWindowDrag)
         // A card the drag came from, invisible since the pickup, would stand
         // over everything, taking every touch.
         releaseDragWindow()
-        join.show(null)
+        showJoin(null)
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()
@@ -1854,6 +1945,8 @@ class LiveDragController(
         private const val DRAG_ZOOM_SCALE = 0.8f
         private const val DRAG_ZOOM_MS = 170L
         private const val DRAG_ZOOM_PIVOT_DP = 74
+        // How long an item rests on a folder before it opens.
+        private const val FOLDER_OPEN_MS = 800L
         // An icon going into a folder that doesn't show it, by the plate.
         private const val JOIN_HIDDEN_SIZE = 0.265f
         // How far a second finger travels sideways to turn the page.
