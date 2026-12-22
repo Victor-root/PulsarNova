@@ -10,6 +10,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.SearchWindowTab
 import kotlin.math.roundToInt
@@ -659,7 +660,9 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.dock_enabled,
                     get = { it.dockEnabled },
-                    set = { viewModel.set(Pref.dockEnabled, it) }
+                    set = { on ->
+                        viewModel.setAll(listOf(PrefWrite(Pref.dockEnabled, on), PrefWrite(Pref.dockClosed, false)))
+                    }
                 ),
                 SettingItem.Slider(
                     R.string.dock_count,
@@ -779,7 +782,9 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.dock_auto_close,
                     get = { it.dockAutoClose },
-                    set = { viewModel.set(Pref.dockAutoClose, it) }
+                    set = { on ->
+                        viewModel.setAll(listOf(PrefWrite(Pref.dockAutoClose, on), PrefWrite(Pref.dockClosed, false)))
+                    }
                 ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested()
             )

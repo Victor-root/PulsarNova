@@ -193,6 +193,7 @@ internal object NovaLook {
             dockEnabled = nova["dock_enable"]?.toBooleanStrictOrNull() ?: prefs.dockEnabled,
             dockPages = maxOf(prefs.dockPages, pages),
             dockInfiniteScroll = nova["dock_infinite_scroll"]?.toBooleanStrictOrNull() ?: prefs.dockInfiniteScroll,
+            dockClosed = false,
             dockOverlay = nova["dock_overlay"]?.toBooleanStrictOrNull() ?: prefs.dockOverlay,
             dockAutoClose = nova["dock_autoclose"]?.toBooleanStrictOrNull() ?: prefs.dockAutoClose,
             dockRememberPosition = nova["dock_remember_position"]?.toBooleanStrictOrNull()

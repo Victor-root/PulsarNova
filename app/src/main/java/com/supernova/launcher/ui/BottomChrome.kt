@@ -33,6 +33,9 @@ internal object BottomChrome {
         val arrowWanted: Boolean,
         val arrowHeight: Int,
         val indicatorOn: Boolean,
+        // Its dots, taller than the line: with nothing at the bottom they get
+        // a strip under the grid.
+        val indicatorDots: Boolean = false,
         // The page padding under the grid's bottom row.
         val pagePadding: Int,
         // A phone in landscape: the bar and the dock share one row, side by
@@ -173,10 +176,11 @@ internal object BottomChrome {
         // dock's own made the gap between them far too wide. Over an
         // overlay dock it stays put: the workspace runs under that dock.
         // With nothing at the bottom the grid runs down to the navigation
-        // bar: a 10dp band kept over it put the bottom row out of reach of a
-        // drop there (#492).
-        val pagerFloor = if (chromeTop > 0) chromeTop + arrowStrip else s.navInset
-        val pagerBottom = if (s.indicatorOn && !overlayDock) {
+        // bar: a band kept over it put the bottom row out of reach of a drop
+        // there (#492).
+        val dotStrip = if (s.indicatorDots && !overlayDock) (PageIndicatorView.HEIGHT_DP * s.density).toInt() else 0
+        val pagerFloor = if (chromeTop > 0) chromeTop + arrowStrip else s.navInset + dotStrip
+        val pagerBottom = if (s.indicatorOn && chromeTop > 0) {
             maxOf(pagerFloor, indicatorCenter + markHalf - s.pagePadding)
         } else {
             pagerFloor

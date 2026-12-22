@@ -215,6 +215,8 @@ data class LauncherPrefs(
     val desktopPaddingV: Int = 0,
     val desktopLocked: Boolean = false,
     val dockEnabled: Boolean = true,
+    // Hidden by its toggle action, or behind an opened app (dockAutoClose).
+    val dockClosed: Boolean = false,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
     val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
@@ -616,7 +618,10 @@ data class LauncherPrefs(
     val labsExportPng: Boolean = false,
     // The grid pickers offer GridLimits' big sizes.
     val labsBigGrid: Boolean = false
-)
+) {
+    // A dock its toggle closed is as good as off: the pages take its room.
+    val dockShown: Boolean get() = dockEnabled && !dockClosed
+}
 
 object BadgeLimits {
     // badgeCornerRadius at its roundest: a circle, the look before the

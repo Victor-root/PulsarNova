@@ -410,9 +410,6 @@ open class LauncherActivity :
     // A removal's Undo is waiting: empty pages stay until it goes, so the
     // item it would put back still has its page to go back to.
     private var undoSnackbar: Snackbar? = null
-    // Transient dock hide from the TOGGLE_DOCK action; mirrors dockAutoClosed
-    // (visibility only, reserved margins stay), never persisted.
-    private var dockToggledOff = false
 
     // Guard so system-chrome window calls run only when the prefs change.
     private var appliedSystemChrome: List<Any>? = null
@@ -472,8 +469,8 @@ open class LauncherActivity :
     private var dockTouchDownX = Float.NaN
     private var dockTouchDownY = Float.NaN
     private var dockTouchDownAt = 0L
-    // Overlay auto-close: hidden after a launch until home is re-entered.
-    private var dockAutoClosed = false
+    // Automatically close: an app was opened, and the dock closes behind it.
+    private var dockClosesOnLeave = false
 
     // Wallpaper zoom-out while the drawer or a folder is open (API 30+).
     private var wallpaperZoomAnimator: android.animation.ValueAnimator? = null
@@ -1045,6 +1042,7 @@ open class LauncherActivity :
         launchPrelude.clear()
         if (::drag.isInitialized) drag.cancel()
         if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
+        closeDockBehindLaunch()
         widgets.stopListening()
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
@@ -1058,7 +1056,6 @@ open class LauncherActivity :
         // The launcher is what the user is looking at again, so a drawer still
         // open is one they came back to, not one parked behind an app.
         drawerKeptBehindLaunch = false
-        reopenDockIfAutoClosed()
         // The bars' tints again, set or not: the wallpaper may have changed
         // with nothing announced while an app was in front, and the window
         // may not have kept what was set before it was shown (#502). Edit
@@ -1513,7 +1510,6 @@ open class LauncherActivity :
             }
 
             override fun onPageScrollStateChanged(state: Int) {
-                binding.pageIndicator.onScrollStateChanged(state)
                 val idle = state == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE
                 // The page effects scale, fade and rotate whole pages; a
                 // hardware layer per page while they move draws each page
@@ -2436,7 +2432,7 @@ open class LauncherActivity :
     // A phone (not a tablet) on its side with a dock: the dock and a search
     // bar share one row, when the dock's icons fit beside a usable bar.
     private fun phoneSideBySide(prefs: LauncherPrefs): Boolean =
-        isLandscape && !com.supernova.launcher.data.DeviceProfile.isWide(this) && prefs.dockEnabled
+        isLandscape && !com.supernova.launcher.data.DeviceProfile.isWide(this) && prefs.dockShown
 
     // The dock's icon box before any slot squeezes it.
     private fun dockBoxPx(prefs: LauncherPrefs): Int =
@@ -2569,7 +2565,7 @@ open class LauncherActivity :
 
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
-            prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgCorners,
+            prefs.dockEnabled, prefs.dockClosed, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgCorners,
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId,
@@ -2586,7 +2582,7 @@ open class LauncherActivity :
         appliedDockChrome = key
 
         binding.dockBar.visibility =
-            if (prefs.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
+            if (prefs.dockShown) View.VISIBLE else View.GONE
         syncDockParts(prefs)
         binding.topShade.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
         // Desktop search bar placement. DOCK_ABOVE/DOCK_BELOW only exist
@@ -2596,10 +2592,10 @@ open class LauncherActivity :
         val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val slot = when (SearchBarPlacement.fromName(barConfig.placement)) {
             SearchBarPlacement.NONE, SearchBarPlacement.WIDGET -> null
-            SearchBarPlacement.DOCK_ABOVE -> if (prefs.dockEnabled) BarSlot.ABOVE_DOCK else null
-            SearchBarPlacement.DOCK_BELOW -> if (prefs.dockEnabled) BarSlot.BELOW_DOCK else null
+            SearchBarPlacement.DOCK_ABOVE -> if (prefs.dockShown) BarSlot.ABOVE_DOCK else null
+            SearchBarPlacement.DOCK_BELOW -> if (prefs.dockShown) BarSlot.BELOW_DOCK else null
             SearchBarPlacement.PERSISTENT ->
-                if (prefs.dockEnabled) BarSlot.BELOW_DOCK else BarSlot.BOTTOM
+                if (prefs.dockShown) BarSlot.BELOW_DOCK else BarSlot.BOTTOM
             SearchBarPlacement.TOP -> BarSlot.TOP
         }
         val topBar = if (slot == BarSlot.TOP) {
@@ -2641,7 +2637,7 @@ open class LauncherActivity :
             density = density,
             landscape = isLandscape,
             navInset = systemInsets.bottom,
-            dockEnabled = prefs.dockEnabled,
+            dockEnabled = prefs.dockShown,
             dockOverlay = prefs.dockOverlay,
             dockHeight = dockHeightPx.takeIf { it > 0 } ?: dp(72),
             dockLift = dp(prefs.dockPaddingV) - dp(DOCK_MARGIN_DEFAULT_DP),
@@ -2650,6 +2646,7 @@ open class LauncherActivity :
             arrowWanted = arrowWanted,
             arrowHeight = arrow?.intrinsicHeight ?: 0,
             indicatorOn = prefs.pageIndicatorStyle != IndicatorStyle.NONE,
+            indicatorDots = PageIndicatorView.isDots(prefs.pageIndicatorStyle),
             pagePadding = pagePaddingBottomPx(prefs.desktopPaddingV, density, isLandscape),
             sideBySide = sideBySide
         )
@@ -2732,7 +2729,8 @@ open class LauncherActivity :
         binding.workspacePager.layoutParams = pagerParams
         val indicatorParams = binding.pageIndicator.layoutParams as ViewGroup.MarginLayoutParams
         indicatorParams.bottomMargin =
-            chrome.indicatorBottom + PageIndicatorView.lift(prefs.pageIndicatorStyle, density)
+            chrome.indicatorBottom +
+            if (prefs.dockShown) PageIndicatorView.lift(prefs.pageIndicatorStyle, density) else 0
         indicatorParams.leftMargin = systemInsets.left
         indicatorParams.rightMargin = systemInsets.right
         binding.pageIndicator.layoutParams = indicatorParams
@@ -2892,7 +2890,6 @@ open class LauncherActivity :
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
-        reopenDockIfAutoClosed()
         if (::feed.isInitialized && feed.isOpen) {
             feed.close()
             closed = true
@@ -3034,44 +3031,31 @@ open class LauncherActivity :
         }
     }
 
-    // Overlay-only auto-close: the dock hides after a launch and reappears
-    // when home is re-entered (onNewIntent/onResume).
     private fun maybeAutoCloseDock() {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.dockEnabled || !prefs.dockOverlay || !prefs.dockAutoClose) return
-        dockAutoClosed = true
-        binding.dockBar.visibility = View.GONE
-        syncDockParts(prefs)
+        dockClosesOnLeave = prefs.dockShown && prefs.dockOverlay && prefs.dockAutoClose
     }
 
-    private fun reopenDockIfAutoClosed() {
-        if (!dockAutoClosed) return
-        dockAutoClosed = false
-        if (viewModel.state.value.prefs.dockEnabled && !dockToggledOff) {
-            binding.dockBar.visibility = View.VISIBLE
-        }
-        syncDockParts(viewModel.state.value.prefs)
+    // Once home is out of sight, not while the app grows out of its icon. The
+    // dock then stays closed until the action that shows it.
+    private fun closeDockBehindLaunch() {
+        if (!dockClosesOnLeave) return
+        dockClosesOnLeave = false
+        viewModel.set(Pref.dockClosed, true)
     }
 
-    // TOGGLE_DOCK action: transient visibility flip, mirroring the overlay
-    // auto-close behavior (reserved margins stay, so no workspace relayout).
     private fun toggleDock() {
-        if (!viewModel.state.value.prefs.dockEnabled) return
-        dockToggledOff = !dockToggledOff
-        binding.dockBar.visibility =
-            if (dockToggledOff || dockAutoClosed) View.GONE else View.VISIBLE
-        syncDockParts(viewModel.state.value.prefs)
+        val prefs = viewModel.state.value.prefs
+        if (prefs.dockEnabled) viewModel.set(Pref.dockClosed, !prefs.dockClosed)
     }
 
     // The swipe indicator belongs to a swipe up that opens the drawer, and
     // points at the dock: it is only wanted with both.
     private fun swipeArrowWanted(prefs: LauncherPrefs): Boolean =
-        prefs.drawerSwipeIndicator && prefs.dockEnabled &&
+        prefs.drawerSwipeIndicator && prefs.dockShown &&
             GestureDefaults.swipeUpOpensDrawer(prefs.gestureBindings)
 
-    // It hides and comes back with the dock (auto-close, the dock toggle),
-    // keeping its strip as the dock keeps its margins; the dock's background
-    // does too.
+    // It hides and comes back with the dock, and the dock's background too.
     private fun syncDockParts(prefs: LauncherPrefs) {
         binding.dockSwipeIndicator.visibility =
             if (swipeArrowWanted(prefs) && binding.dockBar.visibility == View.VISIBLE) View.VISIBLE else View.GONE

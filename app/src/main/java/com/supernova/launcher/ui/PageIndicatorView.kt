@@ -9,7 +9,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.animation.doOnEnd
-import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.Styles
@@ -45,10 +44,10 @@ enum class IndicatorStyle {
 // A tap on a dot goes to its page (#453, IndicatorTaps).
 //
 // With auto-hide it is out of sight at rest: it fades in as a page starts to
-// move and out again 300ms after the pager comes to rest. The fade goes
-// through the paint and never the view's alpha, which the drawer, the feed
-// and edit mode use to fade the home screen away - a page moving under them
-// must not bring the indicator back.
+// move and out again 300ms after it last moved, held under a finger or not.
+// The fade goes through the paint and never the view's alpha, which the
+// drawer, the feed and edit mode use to fade the home screen away - a page
+// moving under them must not bring the indicator back.
 class PageIndicatorView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -76,7 +75,6 @@ class PageIndicatorView @JvmOverloads constructor(
     private var shown = 1f
     private var shownTarget = 1f
     private var fade: ValueAnimator? = null
-    private var dragging = false
     private val hide = Runnable { fadeTo(0f, FADE_OUT_MS) }
 
     fun configure(style: IndicatorStyle, pageCount: Int, autoHide: Boolean, color: Int, motion: Float) {
@@ -126,19 +124,12 @@ class PageIndicatorView @JvmOverloads constructor(
         if (!jump && alpha > 0f && visibility == VISIBLE) show()
     }
 
-    // Straight from the pager's onPageScrollStateChanged: held under a finger
-    // it stays in sight, however still the page is.
-    fun onScrollStateChanged(state: Int) {
-        dragging = state == ViewPager2.SCROLL_STATE_DRAGGING
-        if (dragging) removeCallbacks(hide) else scheduleHide()
-    }
-
     // The page whose dot is under a point in this view's coordinates, or -1:
     // only the dot styles take taps, and only while in sight. A dot's target is
     // its slot in the row, the full spacing wide, and as tall as the strip
     // plus TAP_SLOP_DP above and below.
     fun pageAt(x: Float, y: Float): Int {
-        val inSight = (style == IndicatorStyle.DOTS || style == IndicatorStyle.CIRCLE) && isShown &&
+        val inSight = isDots(style) && isShown &&
             alpha > 0f && shown > 0f && pageCount > 1
         if (!inSight || y < -dp(TAP_SLOP_DP) || y > height + dp(TAP_SLOP_DP)) return -1
         val (_, firstX, spacing) = PageIndicatorMath.dotRow(pageCount, width.toFloat(), density)
@@ -148,7 +139,7 @@ class PageIndicatorView @JvmOverloads constructor(
 
     private fun show() {
         fadeTo(1f, FADE_IN_MS)
-        if (dragging) removeCallbacks(hide) else scheduleHide()
+        scheduleHide()
     }
 
     private fun scheduleHide() {
@@ -241,7 +232,10 @@ class PageIndicatorView @JvmOverloads constructor(
 
         // How far the style's marks sit over the strip's resting line, in px.
         fun lift(style: IndicatorStyle, density: Float): Int =
-            if (style == IndicatorStyle.DOTS || style == IndicatorStyle.CIRCLE) (DOT_LIFT_DP * density).toInt() else 0
+            if (isDots(style)) (DOT_LIFT_DP * density).toInt() else 0
+
+        fun isDots(style: IndicatorStyle): Boolean =
+            style == IndicatorStyle.DOTS || style == IndicatorStyle.CIRCLE
 
         // The indicator's height: the strip the marks centre in.
         const val HEIGHT_DP = 24f

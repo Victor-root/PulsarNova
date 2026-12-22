@@ -17,6 +17,7 @@ class BottomChromeTest {
         slot: BarSlot? = BarSlot.BELOW_DOCK,
         arrowWanted: Boolean = false,
         indicatorOn: Boolean = false,
+        indicatorDots: Boolean = false,
         pagePadding: Int = 12,
         sideBySide: Boolean = false
     ) = BottomChrome.layout(
@@ -32,6 +33,7 @@ class BottomChromeTest {
             arrowWanted = arrowWanted,
             arrowHeight = ARROW,
             indicatorOn = indicatorOn,
+            indicatorDots = indicatorDots,
             pagePadding = pagePadding,
             sideBySide = sideBySide
         )
@@ -129,13 +131,13 @@ class BottomChromeTest {
     fun withNothingAtTheBottomTheGridRunsDownToTheNavigationBar() {
         val chrome = layout(dockEnabled = false, slot = null)
         assertEquals(NAV, chrome.pagerBottom)
-        // The indicator rests on the bar and the grid clears its tallest
-        // mark, less the page padding under the bottom row (#492).
+        // The indicator rests on the bar; its line takes no room from the
+        // grid (#492), its dots a strip.
         val withIndicator = layout(dockEnabled = false, slot = null, indicatorOn = true)
         assertEquals(NAV, withIndicator.indicatorBottom)
-        assertEquals(12 + NAV + 6 - 12, withIndicator.pagerBottom)
-        val unpadded = layout(dockEnabled = false, slot = null, indicatorOn = true, pagePadding = 0)
-        assertEquals(NAV + 18, unpadded.pagerBottom)
+        assertEquals(NAV, withIndicator.pagerBottom)
+        val dotted = layout(dockEnabled = false, slot = null, indicatorOn = true, indicatorDots = true)
+        assertEquals(NAV + 24, dotted.pagerBottom)
     }
 
     @Test
