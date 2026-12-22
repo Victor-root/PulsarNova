@@ -15,7 +15,9 @@
     <color name="settingsPageHighlight">@color/rippleHighlight</color>
 
     <!-- The add-widgets sheet: one dark blue-grey set in both themes. -->
-    <color name="widgetSheet">#374248</color>
+    <color name="widgetSheet">#121212</color>
+    <!-- Over the wallpaper while the home screen is edited. -->
+    <color name="editShade">#4D1B1B21</color>
     <color name="widgetSheetCard">#263238</color>
     <color name="widgetSheetField">#3C494F</color>
 

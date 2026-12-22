@@ -19,6 +19,14 @@
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
+    <View
+        android:id="@+id/editShade"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@color/editShade"
+        android:importantForAccessibility="no" />
+
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/workspacePager"
         android:layout_width="match_parent"

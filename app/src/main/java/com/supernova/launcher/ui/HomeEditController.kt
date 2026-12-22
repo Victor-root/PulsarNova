@@ -270,6 +270,7 @@ class HomeEditController(
             .setInterpolator(Motion.OUT).start()
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fadeHomeChrome(0f, fadeMs)
+        binding.editShade.fade(1f, fadeMs)
         ov.root.fade(1f, fadeMs)
 
         // The nav bar takes the sheet's color so the sheet reads as running
@@ -343,6 +344,7 @@ class HomeEditController(
                 .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) binding.workspacePager.showNeighbours(false) }.start()
             fadeHomeChrome(1f, fadeMs)
+            binding.editShade.fade(0f, fadeMs)
             // Mirror applySystemChrome's resting nav-bar state.
             activity.window.navigationBarColor =
                 if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
