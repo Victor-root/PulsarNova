@@ -28,15 +28,13 @@ class SearchHeaderStyle(private val root: View) {
         ui.searchPill.setPaddingRelative(root.dp(WINDOW_PAD_START_DP), 0, root.dp(WINDOW_PAD_END_DP), 0)
         ui.searchPill.background = null
         ui.searchPill.elevation = 0f
-        ui.searchIcon.setImageDrawable(
-            LayerDrawable(
-                arrayOf(
-                    part(R.drawable.ic_search_apps_dots, resolved.text),
-                    part(R.drawable.ic_search_apps_lens, resolved.accent)
-                )
-            )
-        )
+        val logo = LayerDrawable(arrayOf(part(R.drawable.ic_search_apps_dots), part(R.drawable.ic_search_apps_lens)))
         ImageViewCompat.setImageTintList(ui.searchIcon, null)
+        ui.searchIcon.setImageDrawable(logo)
+        // Tinted once in place: a view whose own tint is cleared clears its
+        // drawable's too, and may swap the layers for copies.
+        logo.getDrawable(0).setTint(resolved.text)
+        logo.getDrawable(1).setTint(resolved.accent)
         ImageViewCompat.setImageTintList(ui.searchPlay, ColorStateList.valueOf(resolved.text))
         ImageViewCompat.setImageTintList(ui.searchClear, ColorStateList.valueOf(resolved.text))
         ui.searchInput.hint = if (hint) root.context.getString(R.string.search_window_hint) else null
@@ -67,8 +65,8 @@ class SearchHeaderStyle(private val root: View) {
         val textSp: Float
     )
 
-    private fun part(@DrawableRes id: Int, tint: Int): Drawable =
-        checkNotNull(ContextCompat.getDrawable(root.context, id)).mutate().apply { setTint(tint) }
+    private fun part(@DrawableRes id: Int): Drawable =
+        checkNotNull(ContextCompat.getDrawable(root.context, id)).mutate()
 
     private fun shape(ui: ViewSearchOverlayBinding, room: Room) {
         (ui.searchPill.layoutParams as LinearLayout.LayoutParams).let { params ->
