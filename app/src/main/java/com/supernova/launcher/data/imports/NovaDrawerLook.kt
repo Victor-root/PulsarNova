@@ -108,8 +108,8 @@ internal object NovaDrawerLook {
 
     private val DRAWER_STYLES = mapOf(
         "VERTICAL" to DrawerStyle.VERTICAL_GRID,
-        "HORIZONTAL" to DrawerStyle.PAGED_GRID,
-        "LIST" to DrawerStyle.VERTICAL_LIST
+        "HORIZONTAL_PAGINATED" to DrawerStyle.PAGED_GRID,
+        "VERTICAL_LIST" to DrawerStyle.VERTICAL_LIST
     )
     private val DRAWER_TRANSITIONS = mapOf(
         "SLIDE" to DrawerTransition.SLIDE_UP,

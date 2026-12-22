@@ -9,6 +9,7 @@ import com.supernova.launcher.data.SearchWindowTab
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTransition
@@ -193,6 +194,14 @@ class NovaImportTest {
             )
         )
         assertEquals(listOf(0, null), result.items.sortedBy { it.cellY }.map { it.widgetPadding })
+    }
+
+    @Test
+    fun theDrawerStylesComeOver() {
+        fun style(stored: String) = NovaLook.applied(mapOf("drawer_style" to stored), LauncherPrefs()).drawerStyle
+        assertEquals(DrawerStyle.PAGED_GRID, style("HORIZONTAL_PAGINATED"))
+        assertEquals(DrawerStyle.VERTICAL_LIST, style("VERTICAL_LIST"))
+        assertEquals(DrawerStyle.VERTICAL_GRID, style("VERTICAL"))
     }
 
     @Test
