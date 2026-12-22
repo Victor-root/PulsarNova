@@ -102,3 +102,11 @@ class SearchWindowTabs @JvmOverloads constructor(
         const val RGB = 0xFFFFFF
     }
 }
+
+// What a tab says while it has no app to show; null: it is never empty for long.
+val SearchWindowTab.emptyText: Int?
+    get() = when (this) {
+        SearchWindowTab.FREQUENT -> R.string.search_tab_frequent_empty
+        SearchWindowTab.RECENT -> R.string.search_tab_recent_empty
+        SearchWindowTab.NEW_UPDATED -> null
+    }

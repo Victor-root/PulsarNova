@@ -597,6 +597,8 @@
     <string name="search_tab_frequent">Fréquent</string>
     <string name="search_tab_recent">Récent</string>
     <string name="search_tab_new_updated">Nouveau/Mis à jour</string>
+    <string name="search_tab_frequent_empty">Les applications les plus ouvertes apparaîtront ici</string>
+    <string name="search_tab_recent_empty">Les dernières applications ouvertes apparaîtront ici</string>
     <string name="search_window_hint">Rechercher…</string>
     <string name="search_clear">Effacer la recherche</string>
     <string name="search_play_store">Rechercher sur le Play Store</string>

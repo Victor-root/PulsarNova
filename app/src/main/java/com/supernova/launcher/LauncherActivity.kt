@@ -983,6 +983,8 @@ open class LauncherActivity :
         // showing; its media and calendar listeners are registered with the
         // system and would keep this activity alive for good.
         if (::feed.isInitialized) feed.release()
+        // The next instance may take this window over, an open menu with it.
+        if (::drag.isInitialized) drag.activeItemPopup?.dismiss()
         WallpaperManager.getInstance(this).removeOnColorsChangedListener(wallpaperColorsListener)
         runCatching { unregisterReceiver(screenOffReceiver) }
         // It takes itself off once the dock has settled; a destroy can come

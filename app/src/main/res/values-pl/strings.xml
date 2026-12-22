@@ -614,6 +614,8 @@
     <string name="search_tab_frequent">Częste</string>
     <string name="search_tab_recent">Ostatnie</string>
     <string name="search_tab_new_updated">Nowe/Zaktualizowane</string>
+    <string name="search_tab_frequent_empty">Tutaj pojawią się najczęściej otwierane aplikacje</string>
+    <string name="search_tab_recent_empty">Tutaj pojawią się ostatnio otwierane aplikacje</string>
     <string name="search_window_hint">Szukaj aplikacji</string>
     <string name="search_clear">Wyczyść wyszukiwanie</string>
     <string name="search_play_store">Szukaj w Sklepie Play</string>

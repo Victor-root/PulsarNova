@@ -563,6 +563,8 @@
     <string name="search_tab_frequent">常用</string>
     <string name="search_tab_recent">最近</string>
     <string name="search_tab_new_updated">新增/已更新</string>
+    <string name="search_tab_frequent_empty">最常打开的应用将显示在此处</string>
+    <string name="search_tab_recent_empty">最近打开的应用将显示在此处</string>
     <string name="search_window_hint">搜索应用</string>
     <string name="search_clear">清除搜索</string>
     <string name="search_play_store">在 Play 商店中搜索</string>

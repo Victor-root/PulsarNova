@@ -88,6 +88,7 @@ class SearchController(
     private var tab = com.supernova.launcher.data.SearchWindowTab.RECENT
     private var windowCorner = 0f
     private val headerStyle = SearchHeaderStyle(binding.root)
+    private var emptyNote: EmptyListNote? = null
 
     // One place the results render. The drawer search is the search
     // window, so there are two: the overlay, and the app drawer's own field
@@ -375,6 +376,7 @@ class SearchController(
             cornerPx = { windowCorner },
             barPx = { binding.root.dp(WINDOW_BAR_ALONE_DP) }
         )
+        emptyNote = EmptyListNote(ui.searchResults)
         ui.searchTabs.onSelected = { selected ->
             tab = selected
             viewModel.set(com.supernova.launcher.data.Pref.searchWindowTab, selected)
@@ -706,20 +708,22 @@ class SearchController(
         styleSurface(surface)
         showTabs(true)
         overlay?.searchTabs?.select(tab)
-        when (tab) {
-            com.supernova.launcher.data.SearchWindowTab.FREQUENT ->
-                surface.adapter.submitWindowApps(prefs, viewModel.frequentApps(count))
-            com.supernova.launcher.data.SearchWindowTab.RECENT ->
-                surface.adapter.submitWindowApps(prefs, viewModel.recentApps(count))
-            com.supernova.launcher.data.SearchWindowTab.NEW_UPDATED -> {
-                surface.adapter.submitWindowApps(prefs, emptyList())
-                val shown = tab
-                scope.launch {
-                    val apps = viewModel.newestApps(count)
-                    if (isOpen && tab == shown && overlay?.searchInput?.text.isNullOrBlank()) {
-                        surface.adapter.submitWindowApps(prefs, apps)
-                    }
-                }
+        val opened = when (tab) {
+            com.supernova.launcher.data.SearchWindowTab.FREQUENT -> viewModel.frequentApps(count)
+            com.supernova.launcher.data.SearchWindowTab.RECENT -> viewModel.recentApps(count)
+            com.supernova.launcher.data.SearchWindowTab.NEW_UPDATED -> emptyList()
+        }
+        surface.adapter.submitWindowApps(prefs, opened)
+        emptyNote?.text = tab.emptyText?.takeIf { opened.isEmpty() }?.let(binding.root.context::getString)
+        if (tab == com.supernova.launcher.data.SearchWindowTab.NEW_UPDATED) showNewestApps(surface, count)
+    }
+
+    private fun showNewestApps(surface: Surface, count: Int) {
+        val shown = tab
+        scope.launch {
+            val apps = viewModel.newestApps(count)
+            if (isOpen && tab == shown && overlay?.searchInput?.text.isNullOrBlank()) {
+                surface.adapter.submitWindowApps(viewModel.state.value.prefs, apps)
             }
         }
     }
@@ -728,6 +732,7 @@ class SearchController(
     private fun showTabs(shown: Boolean) {
         val ui = overlay ?: return
         ui.searchTabs.visibility = if (shown) View.VISIBLE else View.GONE
+        if (!shown) emptyNote?.text = null
         ui.searchResults.minimumHeight = if (shown) (overlaySurface?.adapter?.tileLook?.rowPx ?: 0) * WINDOW_ROWS else 0
     }
 
@@ -795,6 +800,7 @@ class SearchController(
             )
             windowMotion?.attach()
             headerStyle.window(ui, resolved, prefs.searchWindowHint)
+            emptyNote?.setColor(resolved.text)
         } else {
             ui.root.setBackgroundColor(resolved.surface)
             windowMotion?.detach()

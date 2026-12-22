@@ -614,6 +614,8 @@
     <string name="search_tab_frequent">Частые</string>
     <string name="search_tab_recent">Недавние</string>
     <string name="search_tab_new_updated">Новые/Обновлённые</string>
+    <string name="search_tab_frequent_empty">Здесь появятся самые используемые приложения</string>
+    <string name="search_tab_recent_empty">Здесь появятся недавно открытые приложения</string>
     <string name="search_window_hint">Поиск приложений</string>
     <string name="search_clear">Очистить поиск</string>
     <string name="search_play_store">Искать в Google Play</string>
