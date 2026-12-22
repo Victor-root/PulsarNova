@@ -3,8 +3,7 @@ package com.supernova.launcher.tv
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.RectF
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -51,7 +50,10 @@ private const val OPAQUE = 255
 // smooth.
 @Composable
 internal fun PanelSurface(grain: Boolean) {
-    Box(Modifier.fillMaxSize().grained(grain).background(TvTheme.panel))
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(TvTheme.panel, colorFilter = grainFloor(grain))
+        if (grain) drawGrain()
+    }
 }
 
 // The shadow a panel casts on what it slides over: a gradient from nothing to

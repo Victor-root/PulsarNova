@@ -119,7 +119,14 @@ class TvActivity : ComponentActivity() {
     private fun Home() {
         val branded = state.screen in BRANDED
         val source = arts.source(state)
-        val art = arts.rememberArt(source, branded)
+        val art = arts.rememberArt(source)
+        val backdrop = arts.rememberArt(
+            when {
+                branded -> TvArts.BRAND
+                store.background == TvStore.Background.PLAIN -> TvArts.PLAIN
+                else -> source
+            }
+        )
         val glow = if (store.halos) (arts[source] ?: art)?.light ?: TvTheme.accent else Color.Transparent
         LaunchedEffect(Unit) {
             // The rows change under the focus (an app opened, hidden,
@@ -127,7 +134,7 @@ class TvActivity : ComponentActivity() {
             snapshotFlow { state.rows }.collect { state.follow() }
         }
         TvStage {
-            TvBackdrop(art, store.background == TvStore.Background.PLAIN && !branded, store.grain)
+            TvBackdrop(backdrop?.backdrop, store.grain)
             Screens(glow)
             TvMenu(state, posters)
             TvToastLine(state)

@@ -38,9 +38,9 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     // The background keeps the last art while the next one is made, or while
     // the focus is on something else than an app or a program.
     @Composable
-    fun rememberArt(source: Source?, branded: Boolean): TvArt? {
+    fun rememberArt(source: Source?): TvArt? {
         LaunchedEffect(source?.key) { source?.let(::prepare) }
-        val wanted = if (branded) TvArtMaker.brand else get(source)
+        val wanted = get(source)
         var art by remember { mutableStateOf<TvArt?>(null) }
         LaunchedEffect(wanted) { if (wanted != null) art = wanted }
         return art
@@ -52,14 +52,17 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     }
 
     // Arts of apps gone and of posters no program uses any more are let go.
-    fun keepApps(packages: Set<String>) = arts.keys.retainAll { it in packages || it.startsWith(POSTER) }
+    fun keepApps(packages: Set<String>) = arts.keys.retainAll { it in packages || ':' in it }
 
     fun keepPosters(uris: Set<Uri>) {
         val kept = uris.map { POSTER + it }.toSet()
         arts.keys.retainAll { !it.startsWith(POSTER) || it in kept }
     }
 
-    private companion object {
-        const val POSTER = "poster:"
+    companion object {
+        // What no package is named after: a colon.
+        private const val POSTER = "poster:"
+        val BRAND = Source("screen:brand", TvArtMaker::brand)
+        val PLAIN = Source("screen:plain", TvArtMaker::plain)
     }
 }
