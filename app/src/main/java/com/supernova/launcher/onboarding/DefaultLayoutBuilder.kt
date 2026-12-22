@@ -32,9 +32,8 @@ import java.util.UUID
 // chose.
 //
 // LauncherViewModel.seedDefaultLayout plants it once per install (see
-// StoreKeys.defaultLayoutSeeded), as the first-run wizard opens. The search
-// bar under the dock is a preference, not an item, so it is the view
-// model's to write.
+// StoreKeys.defaultLayoutSeeded), as the first-run wizard opens. The
+// settings it comes with are StartingSetup's.
 object DefaultLayoutBuilder {
 
     // The resolver activity, handed back when the user has no default for an

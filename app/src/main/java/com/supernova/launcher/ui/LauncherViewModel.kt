@@ -43,6 +43,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrivateSpace
 import com.supernova.launcher.data.SearchBarItem
+import com.supernova.launcher.data.StartingSetup
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.ExportScope
@@ -1766,11 +1767,12 @@ class LauncherViewModel(
 
     // The home screen a fresh install starts with (see
     // DefaultLayoutBuilder): on a phone, the device's phone, messages, maps,
-    // browser and camera apps in the dock with the search bar under them,
-    // and a few apps and Supernova Settings on the first page; on a tablet,
-    // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
-    // is still empty: an import brought its own arrangement. The drawer's
-    // first smart folders come with it.
+    // browser and camera apps in the dock, as many as it holds, and a few
+    // apps and Supernova Settings on the first page; on a tablet, the default
+    // tablet dock. The first-run wizard plants it as it opens. Planted once
+    // per install, and only over a layout that is still empty: an import
+    // brought its own arrangement. The drawer's first smart folders come with
+    // it where they are on.
     suspend fun seedDefaultLayout() {
         if (!preferences.claimDefaultLayoutSeed()) return
         if (repository.modelFlow.first().items.isNotEmpty()) return
@@ -1779,35 +1781,13 @@ class LauncherViewModel(
             DefaultLayoutBuilder.buildItems(getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount)
         }
         repository.seedDefaultLayout(items)
-        placeDefaultSearchBar()
         if (prefs.smartFolders) regenerateSmartFolders()
     }
 
-    // The default home-screen bar: the pill under the dock
-    // icons, in the fresh style (DesktopSearchBarConfig.FRESH). Never touches a
-    // bar the user has already placed. Reads the store rather than the state
-    // snapshot, which may not have loaded yet on the wizard's first frame.
-    suspend fun placeDefaultSearchBar() {
-        val config = SearchBarConfig.decode(preferences.snapshot().searchBarConfig)
-        if (SearchBarPlacement.fromName(config.desktop.placement) != SearchBarPlacement.NONE) return
-        val fresh = config.copy(
-            desktop = DesktopSearchBarConfig.FRESH,
-            drawer = config.drawer.takeUnless { it == DrawerSearchBarConfig() } ?: DrawerSearchBarConfig.FRESH
-        )
-        preferences.set(Pref.searchBarConfig, fresh.encode())
-    }
-
-    // Back to what a fresh install on this screen starts with: its grid and
-    // the default search bar, over an empty home screen the first-run setup
-    // then fills.
+    // Back to what a fresh install on this screen starts with, over an empty
+    // home screen the first-run setup then fills.
     suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
-        repository.resetToDefaults(
-            DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
-                searchBarConfig = SearchBarConfig(
-                    desktop = DesktopSearchBarConfig.FRESH, drawer = DrawerSearchBarConfig.FRESH
-                ).encode()
-            )
-        )
+        repository.resetToDefaults(StartingSetup.of(DeviceProfile.forDevice(getApplication())))
     }
 
     suspend fun exportBackup(scope: ExportScope = ExportScope.EVERYTHING): String = repository.exportBackup(scope)
@@ -1860,7 +1840,7 @@ class LauncherViewModel(
             )
             is PickedBackup.Other -> repository.importLayout(
                 picked.layout,
-                preferences.snapshot(),
+                importBase(),
                 LayoutConverter.Phone(
                     activityFor = catalog::launchActivity,
                     encodeIcon = { bytes ->
@@ -1874,6 +1854,13 @@ class LauncherViewModel(
                 widgetBoundCheck(),
                 preview = preview
             )
+        }
+
+    private suspend fun importBase(): LauncherPrefs =
+        if (onboardingDone()) {
+            preferences.snapshot()
+        } else {
+            StartingSetup.beforeImport(DeviceProfile.forDevice(getApplication()))
         }
 
     private fun importGroupNames(): com.supernova.launcher.data.imports.GroupNames {

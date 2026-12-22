@@ -333,14 +333,16 @@ class LauncherPreferences(private val context: Context) {
 
     suspend fun markHomePromptShown() = put(StoreKeys.homePromptShown, true)
 
-    // Writes the screen's starting grid into any grid key that has never
-    // been set, once per install. Keys the user (or a restored backup) has
+    // A new install gets its whole StartingSetup, once. A store from before
+    // gets the screen's starting grid in any grid key that has never
+    // been set. Keys the user (or a restored backup) has
     // already written are left alone, and a second call is a no-op, so an
     // upgrade on a phone changes nothing: the phone profile is the default
     // the store already fell back to.
     suspend fun applyDeviceProfileOnce(profile: DeviceProfile) {
         context.supernovaStore.edit { values ->
             if (values[StoreKeys.deviceProfileApplied] == true) return@edit
+            if (values.asMap().isEmpty()) writeAll(values, StartingSetup.of(profile))
             if (values[Pref.gridCols.key] == null) values[Pref.gridCols.key] = profile.gridCols
             if (values[Pref.gridRows.key] == null) values[Pref.gridRows.key] = profile.gridRows
             if (values[Pref.dockCount.key] == null) values[Pref.dockCount.key] = profile.dockCount

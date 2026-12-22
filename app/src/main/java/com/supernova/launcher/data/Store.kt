@@ -37,8 +37,8 @@ object StoreKeys {
     // onboards that device.
     val onboardingDone: Preferences.Key<Boolean> = booleanPreferencesKey("onboarding_done")
 
-    // Set once the fresh-install layout - the dock and first page's apps and
-    // the search bar under the dock - has been planted, or its one shot
+    // Set once the fresh-install layout - the dock and first page's apps -
+    // has been planted, or its one shot
     // spent on a layout that wasn't empty. Device-local like the onboarding
     // gate, so the starting layout is a property of this install and a
     // restored backup never brings it back. See DefaultLayoutBuilder.

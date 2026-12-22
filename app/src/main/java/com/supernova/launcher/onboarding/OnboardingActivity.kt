@@ -177,10 +177,6 @@ class OnboardingActivity : AppCompatActivity() {
             seedJob = lifecycleScope.launch {
                 withContext(NonCancellable) { viewModel.seedDefaultLayout() }
             }
-            // The first run starts on the wallpaper's colours, so that is the
-            // colour step's pick until another is tapped. Once per run: a
-            // rotation keeps whatever was picked since.
-            if (savedInstanceState == null) choose(OnboardingChoices.wallpaperWrites(wallpaperColors?.first, accents))
         }
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.

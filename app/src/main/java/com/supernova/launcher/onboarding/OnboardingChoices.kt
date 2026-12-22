@@ -127,8 +127,7 @@ internal object OnboardingChoices {
 
     // A starting point: one tap that sets every later step. None of them
     // moves the search bar or gives the dock a background: both stay as
-    // they are (on a fresh install, the bar under the dock and no
-    // background).
+    // they are (on a fresh install, no bar and no background).
     enum class Look(
         val labelRes: Int,
         val shape: IconShape,
