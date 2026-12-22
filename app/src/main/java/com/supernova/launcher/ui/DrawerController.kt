@@ -2411,7 +2411,7 @@ class DrawerController(
     ): FrequentAppsRowView.CellLook {
         val catalog = viewModel.appCatalog()
         return FrequentAppsRowView.CellLook(
-            iconPx, rowPx, paddingPx, styleIcon = { icon -> CellGeometry.insetIcon(icon, prefs, catalog) }
+            iconPx, rowPx, paddingPx, styleIcon = { icon -> IconShrink.insetIcon(icon, prefs, catalog) }
         ) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
             fitLabel(label)

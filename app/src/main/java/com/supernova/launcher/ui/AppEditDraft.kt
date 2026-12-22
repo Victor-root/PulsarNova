@@ -160,7 +160,7 @@ internal class AppEditDraft(
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
         val size = (SWATCH_DP * context.resources.displayMetrics.density).toInt()
         val gap = (SWATCH_GAP_DP * context.resources.displayMetrics.density).toInt()
-        (listOf<IconShape?>(null) + IconShape.entries).forEach { option ->
+        (listOf<IconShape?>(null) + IconShape.forApps).forEach { option ->
             val view = ShapeSwatchView(context).apply {
                 shape = option ?: prefs.iconShape
                 this.custom = custom

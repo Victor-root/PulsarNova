@@ -69,8 +69,7 @@ internal class ThemeScreens(
             ),
             shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
             customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
-            glass = FolderIconDrawable.glassFor(prefs),
-            shadow = prefs.iconShadow
+            glass = FolderIconDrawable.glassFor(prefs)
         )
     }
 

@@ -459,10 +459,10 @@
     <string name="shape_pebble">Ciottolo</string>
     <string name="shape_vessel">Vaso</string>
     <string name="shape_pentagon">Pentagono</string>
-    <string name="shape_hexagon_rounded">Esagono arrotondato</string>
+    <string name="shape_hexagon_rounded">Esagono, punta in alto</string>
     <string name="shape_heptagon">Ettagono</string>
     <string name="shape_octagon">Ottagono</string>
-    <string name="shape_crop">Ritaglio</string>
+    <string name="shape_crop">Angoli tagliati</string>
     <string name="shape_flower">Fiore</string>
     <string name="shape_platform">Piattaforma</string>
     <string name="shape_custom">Personalizzata</string>

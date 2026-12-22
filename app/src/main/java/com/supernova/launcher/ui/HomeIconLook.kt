@@ -65,7 +65,7 @@ internal class HomeIconLook(private val context: Context, private val catalog: A
                 height = box
             }
         }
-        CellGeometry.insetIcon(view.icon, prefs, catalog)
+        IconShrink.insetIcon(view.icon, prefs, catalog)
         view.label.text = override?.customLabel ?: item.shownLabel
         LabelStyler.apply(
             view.label, prefs, onWallpaper = true,
@@ -100,7 +100,7 @@ internal class HomeIconLook(private val context: Context, private val catalog: A
                 width = size
                 height = size
             }
-            CellGeometry.insetIcon(view.icon, prefs, catalog)
+            IconShrink.insetIcon(view.icon, prefs, catalog)
             view.label.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = (gap * scale).roundToInt() }
             if (view.label.textSize != textPx * scale) {
                 view.label.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx * scale)

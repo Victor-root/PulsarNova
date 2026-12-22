@@ -261,6 +261,17 @@ class NovaImportTest {
     }
 
     @Test
+    fun aFolderIconKeepsItsLayoutAndShape() {
+        val app = listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))
+        fun icon(config: String) = convert(app, "folder_icon_config" to config).prefs
+            .let { it.folderPreviewStyle to it.folderIconShape }
+
+        assertEquals(FolderPreviewStyle.RADIAL to "CIRCLE", icon("DEFAULT:RADIAL_5:true:#40302:255:true:false"))
+        assertEquals(FolderPreviewStyle.GRID_3X3 to "HEXAGON", icon("HEXAGON:GRID_9:true:#40302:255:true:false"))
+        assertEquals(FolderPreviewStyle.LINE to "PLATFORM", icon("FOLDER_PLATFORM:LINE:true:#40302:255:true:false"))
+    }
+
+    @Test
     fun lookComesOver() {
         val prefs = convert(listOf(row(1, 0, -100, "screen" to 3L, "intent" to app("a.a/.A")))).prefs
         assertEquals(1.3030567f, prefs.iconScale)

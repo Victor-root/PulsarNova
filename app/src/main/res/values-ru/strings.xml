@@ -473,10 +473,10 @@
     <string name="shape_pebble">Галька</string>
     <string name="shape_vessel">Сосуд</string>
     <string name="shape_pentagon">Пятиугольник</string>
-    <string name="shape_hexagon_rounded">Скруглённый шестиугольник</string>
+    <string name="shape_hexagon_rounded">Шестиугольник, вершиной вверх</string>
     <string name="shape_heptagon">Семиугольник</string>
     <string name="shape_octagon">Восьмиугольник</string>
-    <string name="shape_crop">Кадр</string>
+    <string name="shape_crop">Срезанные углы</string>
     <string name="shape_flower">Цветок</string>
     <string name="shape_platform">Платформа</string>
     <string name="shape_custom">Своя</string>

@@ -1636,7 +1636,7 @@ class SettingsActivity : AppCompatActivity() {
         val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         val corner = dp(SHAPE_TILE_CORNER_DP).toFloat()
-        IconShape.entries.forEach { shape ->
+        IconShape.forApps.forEach { shape ->
             val tile = ItemIconShapeBinding.inflate(layoutInflater, sheetBinding.shapeGrid, false)
             val selected = shape == current
             tile.shapeLabel.setText(EnumLabels.of(shape))
@@ -1963,9 +1963,10 @@ class SettingsActivity : AppCompatActivity() {
                     outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                     outlineWidthPx = 2f * resources.displayMetrics.density,
                     prioritizeFirst = prefs.folderPrioritizeFirst,
-                    glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
-                    shadow = prefs.iconShadow
-                )
+                    glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs)
+                ).apply {
+                    memberScale = com.supernova.launcher.ui.IconShrink.inPreview(prefs, viewModel.appCatalog())
+                }
             )
         }
 

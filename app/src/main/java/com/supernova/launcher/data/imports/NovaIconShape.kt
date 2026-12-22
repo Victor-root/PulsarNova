@@ -24,6 +24,14 @@ internal object NovaIconShape {
         return prefs.copy(iconShape = SHAPES[raw] ?: prefs.iconShape)
     }
 
+    // A folder icon's own background shape, in folderIconShape's terms: its
+    // default is round, whatever shape the icons have.
+    fun folderPlate(raw: String): String? = when (raw) {
+        DEFAULT, "CIRCLE" -> IconShape.CIRCLE.name
+        "FOLDER_PLATFORM" -> IconShape.PLATFORM.name
+        else -> SHAPES[raw]?.name
+    }
+
     private const val DEFAULT = "DEFAULT"
     private const val CUSTOM_PREFIX = "{SHAPE:"
     private val SHAPES = mapOf(
@@ -40,6 +48,6 @@ internal object NovaIconShape {
         "HEXAGON_90" to IconShape.HEXAGON_ROUNDED,
         "HEPTAGON" to IconShape.HEPTAGON,
         "OCTAGON" to IconShape.OCTAGON,
-        "CROP" to IconShape.CROP
+        "TAPERED" to IconShape.CROP
     )
 }

@@ -154,7 +154,7 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
             width = boxPx(scale)
             height = boxPx(scale)
         }
-        CellGeometry.insetIcon(view.icon, prefs, viewModel.appCatalog())
+        IconShrink.insetIcon(view.icon, prefs, viewModel.appCatalog())
         LabelStyler.apply(view.label, prefs, onWallpaper = false, context = labels)
     }
 

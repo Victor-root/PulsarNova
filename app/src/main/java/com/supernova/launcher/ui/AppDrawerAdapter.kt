@@ -577,7 +577,7 @@ class AppDrawerAdapter(
         val root = tile.root
         val box = iconBoxPx(baseIconPx, root.paddingLeft, root.paddingRight, keepInsideTile = true)
         DrawerTileFit.apply(tile, tileHeightPx, box, tileFit(root.resources.displayMetrics.density, box, tileHeightPx))
-        labelPrefs?.let { CellGeometry.insetIcon(tile.appIcon, it, appCatalog) }
+        labelPrefs?.let { IconShrink.insetIcon(tile.appIcon, it, appCatalog) }
     }
 
     // Hosts the drawer's header view; there is one such view, so a rebind
@@ -649,7 +649,7 @@ class AppDrawerAdapter(
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
-            labelPrefs?.let { CellGeometry.insetIcon(binding.appIcon, it, appCatalog) }
+            labelPrefs?.let { IconShrink.insetIcon(binding.appIcon, it, appCatalog) }
             bindIcon(binding.appIcon, app)
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
@@ -694,7 +694,7 @@ class AppDrawerAdapter(
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
-            labelPrefs?.let { CellGeometry.insetIcon(binding.appIcon, it, appCatalog) }
+            labelPrefs?.let { IconShrink.insetIcon(binding.appIcon, it, appCatalog) }
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
             binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }

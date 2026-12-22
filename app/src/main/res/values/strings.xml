@@ -484,7 +484,7 @@
     <string name="shape_pebble">Pebble</string>
     <string name="shape_vessel">Vessel</string>
     <string name="shape_pentagon">Pentagon</string>
-    <string name="shape_hexagon_rounded">Rounded hexagon</string>
+    <string name="shape_hexagon_rounded">Hexagon, point up</string>
     <string name="shape_heptagon">Heptagon</string>
     <string name="shape_octagon">Octagon</string>
     <string name="shape_crop">Crop</string>

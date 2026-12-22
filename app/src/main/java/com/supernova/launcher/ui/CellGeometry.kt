@@ -1,8 +1,5 @@
 package com.supernova.launcher.ui
 
-import android.view.View
-import com.supernova.launcher.data.AppCatalog
-import com.supernova.launcher.data.LauncherPrefs
 import kotlin.math.roundToInt
 
 // The home screen's lengths, measured beside the launcher this one is made
@@ -27,22 +24,6 @@ internal object CellGeometry {
     // 5dp lower than the dock's band starts.
     private const val ABOVE_BAR_OVER_BAND_DP = 23f
     private const val GRID_OVER_TOP_BAR_DP = -5f
-
-    // The shrink, by the shape it was worked out for.
-    private var shrink: Pair<String, Float>? = null
-
-    // The icon drawn inside its box: inset by the shrink.
-    fun insetIcon(icon: View, prefs: LauncherPrefs, catalog: AppCatalog) {
-        val side = icon.layoutParams?.width?.takeIf { it > 0 } ?: return
-        val inset = (side * (1f - shrinkOf(prefs, catalog)) / 2f).roundToInt()
-        if (icon.paddingLeft != inset || icon.paddingTop != inset) icon.setPadding(inset, inset, inset, inset)
-    }
-
-    private fun shrinkOf(prefs: LauncherPrefs, catalog: AppCatalog): Float {
-        val key = "${prefs.iconShape}|${prefs.iconShapeCustom}"
-        shrink?.let { (shape, value) -> if (shape == key) return value }
-        return catalog.adaptiveShrink().also { shrink = key to it }
-    }
 
     // How far the dock's height margin over its default (`lift`, signed) raises
     // the band's top, as measured: twice the margin below the default, 1.8

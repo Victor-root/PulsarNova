@@ -165,7 +165,7 @@ class FolderMemberAdapter(
             val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
             if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
             binding.icon.updateLayoutParams { width = box; height = box }
-            labelPrefs?.let { CellGeometry.insetIcon(binding.icon, it, appCatalog) }
+            labelPrefs?.let { IconShrink.insetIcon(binding.icon, it, appCatalog) }
             val top = (PICTURE_TOP_DP * binding.root.resources.displayMetrics.density).toInt()
             binding.icon.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = top - binding.icon.paddingTop

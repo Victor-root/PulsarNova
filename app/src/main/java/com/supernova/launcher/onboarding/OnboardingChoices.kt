@@ -28,7 +28,7 @@ internal object OnboardingChoices {
     // Crop (a square that only trims) and Custom (built in Settings).
     val SHAPES = listOf(
         IconShape.SYSTEM, IconShape.CIRCLE, IconShape.SQUIRCLE, IconShape.ROUNDED_SQUARE, IconShape.SQUARE,
-        IconShape.TEARDROP, IconShape.PEBBLE, IconShape.VESSEL, IconShape.FLOWER, IconShape.PLATFORM,
+        IconShape.TEARDROP, IconShape.PEBBLE, IconShape.VESSEL, IconShape.FLOWER,
         IconShape.HEXAGON, IconShape.HEXAGON_ROUNDED, IconShape.PENTAGON, IconShape.HEPTAGON, IconShape.OCTAGON
     )
 

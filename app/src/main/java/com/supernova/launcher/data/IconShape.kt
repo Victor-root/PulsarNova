@@ -1,9 +1,11 @@
 package com.supernova.launcher.data
 
+import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.RectF
+import androidx.core.graphics.PathParser
+import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
 
 @kotlinx.serialization.Serializable(with = IconShape.Names::class)
@@ -18,6 +20,8 @@ enum class IconShape {
     PEBBLE,
     VESSEL,
     PENTAGON,
+
+    // The hexagon standing on a corner; the name is the stored one.
     HEXAGON_ROUNDED,
     HEPTAGON,
     OCTAGON,
@@ -32,13 +36,50 @@ enum class IconShape {
     companion object {
         fun fromName(name: String): IconShape = Names.parse(name)
 
-        // A squircle's handle, as a share of the way from a curve's end
-        // to the corner it rounds. 0.55 - what both squircles used - is
-        // the circle's own constant, so Squircle drew a plain circle and a
-        // custom squircle corner matched a round one. At 0.92 the outline
-        // reaches about 1.19 of the radius on the diagonal, where a circle
-        // reaches 1.0 and a square 1.41.
+        // The platform is a folder's: an app's icon would be cut to it.
+        val forApps: List<IconShape> = entries - PLATFORM
+
+        // The handle of a custom shape's squircle corner, as a share of the
+        // way from a curve's end to the corner it rounds. 0.55 is a circle's;
+        // at 0.92 the outline reaches about 1.19 of the radius on the
+        // diagonal, where a circle reaches 1.0 and a square 1.41.
         private const val SQUIRCLE_HANDLE = 0.92f
+
+        private const val PLATFORM_INSET = 0.131f
+        private const val PLATFORM_TOP = 0.464f
+        private const val PLATFORM_BOTTOM = 0.95f
+
+        private const val PENTAGON_SIDES = 5
+        private const val HEXAGON_SIDES = 6
+        private const val HEPTAGON_SIDES = 7
+        private const val OCTAGON_SIDES = 8
+        private const val CROP_CUT = 0.2f
+
+        private const val STOCK_SIZE = 100f
+        private val STOCK_SHAPES = mapOf(
+            SQUIRCLE to
+                "M50,0 C10,0 0,10 0,50 0,90 10,100 50,100 90,100 100,90 100,50 100,10 90,0 50,0 Z",
+            ROUNDED_SQUARE to
+                "M50,0L70,0 A30,30,0,0 1 100,30 L100,70 A30,30,0,0 1 70,100 L30,100 A30,30,0,0 1 0,70 " +
+                "L0,30 A30,30,0,0 1 30,0 Z",
+            TEARDROP to
+                "M50,0A50,50,0,0 1 100 50 L100,85 A15,15,0,0 1 85 100 L50,100 A50,50,0,0 1 50,0z",
+            PEBBLE to
+                "M55,0 C25,0 0,25 0,50 0,78 28,100 55,100 85,100 100,85 100,58 100,30 86,0 55,0 Z",
+            VESSEL to
+                "M12.97,0 C8.41,0 4.14,2.55 2.21,6.68 -1.03,13.61 -0.71,21.78 3.16,28.46 4.89,31.46 " +
+                "4.89,35.2 3.16,38.2 -1.05,45.48 -1.05,54.52 3.16,61.8 4.89,64.8 4.89,68.54 " +
+                "3.16,71.54 -0.71,78.22 -1.03,86.39 2.21,93.32 4.14,97.45 8.41,100 12.97,100 " +
+                "21.38,100 78.62,100 87.03,100 91.59,100 95.85,97.45 97.79,93.32 101.02,86.39 " +
+                "100.71,78.22 96.84,71.54 95.1,68.54 95.1,64.8 96.84,61.8 101.05,54.52 101.05,45.48 " +
+                "96.84,38.2 95.1,35.2 95.1,31.46 96.84,28.46 100.71,21.78 101.02,13.61 97.79,6.68 " +
+                "95.85,2.55 91.59,0 87.03,0 78.62,0 21.38,0 12.97,0 Z",
+            FLOWER to
+                "M50,0 C60.6,0 69.9,5.3 75.6,13.5 78.5,17.8 82.3,21.5 86.6,24.5 94.7,30.1 100,39.4 " +
+                "100,50 100,60.6 94.7,69.9 86.5,75.6 82.2,78.5 78.5,82.3 75.5,86.6 69.9,94.7 60.6,100 " +
+                "50,100 39.4,100 30.1,94.7 24.4,86.5 21.5,82.2 17.7,78.5 13.4,75.5 5.3,69.9 0,60.6 " +
+                "0,50 0,39.4 5.3,30.1 13.5,24.4 17.8,21.5 21.5,17.7 24.5,13.4 30.1,5.3 39.4,0 50,0 Z"
+        )
     }
 
     // Path describing the mask for a size x size icon, or null for SYSTEM
@@ -50,21 +91,15 @@ enum class IconShape {
         val rect = RectF(0f, 0f, size, size)
         when (this) {
             CIRCLE -> path.addOval(rect, Path.Direction.CW)
-            SQUIRCLE -> addSquircle(path, size)
-            ROUNDED_SQUARE -> path.addRoundRect(rect, size * 0.22f, size * 0.22f, Path.Direction.CW)
+            SQUIRCLE, ROUNDED_SQUARE, TEARDROP, PEBBLE, VESSEL, FLOWER ->
+                path.addPath(stockShape(), Matrix().apply { setScale(size / STOCK_SIZE, size / STOCK_SIZE) })
             SQUARE -> path.addRect(rect, Path.Direction.CW)
-            TEARDROP -> addTeardrop(path, size)
-            HEXAGON -> addHexagon(path, size)
-            PEBBLE -> addPebble(path, size)
-            VESSEL -> addVessel(path, size)
-            PENTAGON -> addRegularPolygon(path, size, sides = 5, cornerFraction = 0.14f)
-            HEXAGON_ROUNDED -> addRegularPolygon(path, size, sides = 6, cornerFraction = 0.14f)
-            HEPTAGON -> addRegularPolygon(path, size, sides = 7, cornerFraction = 0.12f)
-            OCTAGON -> addRegularPolygon(
-                path, size, sides = 8, cornerFraction = 0.06f, rotationDeg = -67.5f
-            )
-            CROP -> path.addRoundRect(rect, size * 0.08f, size * 0.08f, Path.Direction.CW)
-            FLOWER -> addFlower(path, size)
+            PENTAGON -> addPolygon(path, size, PENTAGON_SIDES)
+            HEXAGON -> addPolygon(path, size, HEXAGON_SIDES, flatTop = true)
+            HEXAGON_ROUNDED -> addPolygon(path, size, HEXAGON_SIDES)
+            HEPTAGON -> addPolygon(path, size, HEPTAGON_SIDES)
+            OCTAGON -> addPolygon(path, size, OCTAGON_SIDES, flatTop = true)
+            CROP -> addCrop(path, size)
             PLATFORM -> addPlatform(path, size)
             CUSTOM -> addCustom(path, size, custom ?: CustomShapeSpec())
             SYSTEM -> return null
@@ -72,173 +107,47 @@ enum class IconShape {
         return path
     }
 
-    private fun addSquircle(path: Path, size: Float) {
-        // Superellipse-ish outline built from four cubic curves.
-        val c = size * 0.5f
-        val r = size * 0.5f
-        val k = r * SQUIRCLE_HANDLE
-        path.moveTo(c, c - r)
-        path.cubicTo(c + k, c - r, c + r, c - k, c + r, c)
-        path.cubicTo(c + r, c + k, c + k, c + r, c, c + r)
-        path.cubicTo(c - k, c + r, c - r, c + k, c - r, c)
-        path.cubicTo(c - r, c - k, c - k, c - r, c, c - r)
+    // Android's own mask of that name, drawn in a box of 100.
+    private fun stockShape(): Path = PathParser.createPathFromPathData(STOCK_SHAPES.getValue(this))
+
+    // A regular polygon, a corner at the top or a side, as wide or as tall as
+    // the icon and centred in it.
+    private fun addPolygon(path: Path, size: Float, sides: Int, flatTop: Boolean = false) {
+        val turn = 2 * PI / sides
+        val start = -PI / 2 + if (flatTop) turn / 2 else 0.0
+        val xs = FloatArray(sides) { cos(start + it * turn).toFloat() }
+        val ys = FloatArray(sides) { sin(start + it * turn).toFloat() }
+        val width = xs.max() - xs.min()
+        val height = ys.max() - ys.min()
+        val scale = size / maxOf(width, height)
+        val left = (size - width * scale) / 2f
+        val top = (size - height * scale) / 2f
+        for (i in 0 until sides) {
+            val x = left + (xs[i] - xs.min()) * scale
+            val y = top + (ys[i] - ys.min()) * scale
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
         path.close()
     }
 
-    private fun addTeardrop(path: Path, size: Float) {
-        val r = size * 0.5f
-        path.addRoundRect(
-            RectF(0f, 0f, size, size),
-            floatArrayOf(r, r, r, r, r, r, size * 0.12f, size * 0.12f),
-            Path.Direction.CW
+    // A square with its four corners cut straight.
+    private fun addCrop(path: Path, size: Float) {
+        val cut = size * CROP_CUT
+        CornerPath.add(
+            path, RectF(0f, 0f, size, size),
+            FloatArray(CustomShapeSpec.CORNERS) { cut },
+            List(CustomShapeSpec.CORNERS) { CornerCut.CUT },
+            SQUIRCLE_HANDLE
         )
     }
 
-    private fun addHexagon(path: Path, size: Float) {
-        val w = size
-        val h = size
-        path.moveTo(w * 0.5f, 0f)
-        path.lineTo(w, h * 0.25f)
-        path.lineTo(w, h * 0.75f)
-        path.lineTo(w * 0.5f, h)
-        path.lineTo(0f, h * 0.75f)
-        path.lineTo(0f, h * 0.25f)
-        path.close()
-    }
-
-    // Organic asymmetric superellipse: the squircle skeleton with slightly
-    // displaced anchors and a different handle length per quadrant.
-    private fun addPebble(path: Path, size: Float) {
-        val top = floatArrayOf(size * 0.53f, 0f)
-        val right = floatArrayOf(size, size * 0.47f)
-        val bottom = floatArrayOf(size * 0.47f, size)
-        val left = floatArrayOf(0f, size * 0.53f)
-        val r = size * 0.5f
-        val kTr = r * 0.62f
-        val kBr = r * 0.52f
-        val kBl = r * 0.64f
-        val kTl = r * 0.50f
-        path.moveTo(top[0], top[1])
-        path.cubicTo(top[0] + kTr, top[1], right[0], right[1] - kTr, right[0], right[1])
-        path.cubicTo(right[0], right[1] + kBr, bottom[0] + kBr, bottom[1], bottom[0], bottom[1])
-        path.cubicTo(bottom[0] - kBl, bottom[1], left[0], left[1] + kBl, left[0], left[1])
-        path.cubicTo(left[0], left[1] - kTl, top[0] - kTl, top[1], top[0], top[1])
-        path.close()
-    }
-
-    // Rounded square whose bottom corners curve much more heavily than the top.
-    private fun addVessel(path: Path, size: Float) {
-        val top = size * 0.22f
-        val bottom = size * 0.44f
-        path.addRoundRect(
-            RectF(0f, 0f, size, size),
-            floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom),
-            Path.Direction.CW
-        )
-    }
-
-    // Regular N-gon inscribed in the icon square, corners rounded with quads.
-    // The default rotation puts a vertex at the top, which leaves a flat edge
-    // (or edge-centered base) facing down for odd side counts.
-    private fun addRegularPolygon(
-        path: Path,
-        size: Float,
-        sides: Int,
-        cornerFraction: Float,
-        rotationDeg: Float = -90f
-    ) {
-        val raw = FloatArray(sides * 2)
-        for (i in 0 until sides) {
-            val angle = Math.toRadians(rotationDeg + i * 360.0 / sides)
-            raw[i * 2] = cos(angle).toFloat()
-            raw[i * 2 + 1] = sin(angle).toFloat()
-        }
-        // Stretch the polygon to fill the square, like the legacy HEXAGON.
-        var minX = Float.MAX_VALUE
-        var maxX = -Float.MAX_VALUE
-        var minY = Float.MAX_VALUE
-        var maxY = -Float.MAX_VALUE
-        for (i in 0 until sides) {
-            minX = minOf(minX, raw[i * 2]); maxX = maxOf(maxX, raw[i * 2])
-            minY = minOf(minY, raw[i * 2 + 1]); maxY = maxOf(maxY, raw[i * 2 + 1])
-        }
-        val points = FloatArray(sides * 2)
-        for (i in 0 until sides) {
-            points[i * 2] = (raw[i * 2] - minX) / (maxX - minX) * size
-            points[i * 2 + 1] = (raw[i * 2 + 1] - minY) / (maxY - minY) * size
-        }
-        addRoundedPolygon(path, points, size * cornerFraction)
-    }
-
-    // Rounds an arbitrary convex polygon: each vertex is entered and left at
-    // `cornerRadius` along its edges and bridged with a quad whose control
-    // point is the vertex itself. Pure path math, no arcs needed.
-    private fun addRoundedPolygon(path: Path, points: FloatArray, cornerRadius: Float) {
-        val n = points.size / 2
-        for (i in 0 until n) {
-            val prevX = points[((i - 1 + n) % n) * 2]
-            val prevY = points[((i - 1 + n) % n) * 2 + 1]
-            val curX = points[i * 2]
-            val curY = points[i * 2 + 1]
-            val nextX = points[((i + 1) % n) * 2]
-            val nextY = points[((i + 1) % n) * 2 + 1]
-
-            val inLen = hypot(curX - prevX, curY - prevY)
-            val outLen = hypot(nextX - curX, nextY - curY)
-            // Rounding never eats more than half of either adjacent edge.
-            val rIn = minOf(cornerRadius, inLen * 0.5f)
-            val rOut = minOf(cornerRadius, outLen * 0.5f)
-
-            val entryX = curX - (curX - prevX) / inLen * rIn
-            val entryY = curY - (curY - prevY) / inLen * rIn
-            val exitX = curX + (nextX - curX) / outLen * rOut
-            val exitY = curY + (nextY - curY) / outLen * rOut
-
-            if (i == 0) path.moveTo(entryX, entryY) else path.lineTo(entryX, entryY)
-            path.quadTo(curX, curY, exitX, exitY)
-        }
-        path.close()
-    }
-
-    // Eight-lobe scalloped circle: notch points on an inner radius joined by
-    // quads whose control points push each petal out to the icon edge.
-    private fun addFlower(path: Path, size: Float) {
-        val c = size * 0.5f
-        val lobes = 8
-        val notchRadius = size * 0.44f
-        val controlRadius = size * 0.59f
-        for (i in 0 until lobes) {
-            val notchAngle = Math.toRadians(-90.0 + i * 360.0 / lobes - 180.0 / lobes)
-            val midAngle = Math.toRadians(-90.0 + i * 360.0 / lobes)
-            val nextAngle = Math.toRadians(-90.0 + i * 360.0 / lobes + 180.0 / lobes)
-            val startX = c + notchRadius * cos(notchAngle).toFloat()
-            val startY = c + notchRadius * sin(notchAngle).toFloat()
-            val endX = c + notchRadius * cos(nextAngle).toFloat()
-            val endY = c + notchRadius * sin(nextAngle).toFloat()
-            if (i == 0) path.moveTo(startX, startY)
-            path.quadTo(
-                c + controlRadius * cos(midAngle).toFloat(),
-                c + controlRadius * sin(midAngle).toFloat(),
-                endX, endY
-            )
-        }
-        path.close()
-    }
-
-    // Plinth: a rounded square whose top edge is slightly narrower than its
-    // base, so the silhouette tapers wider toward the bottom.
+    // A shelf a folder's apps stand on: a flat trapezoid in the lower half.
     private fun addPlatform(path: Path, size: Float) {
-        val inset = size * 0.07f
-        addRoundedPolygon(
-            path,
-            floatArrayOf(
-                inset, 0f,
-                size - inset, 0f,
-                size, size,
-                0f, size
-            ),
-            size * 0.14f
-        )
+        path.moveTo(size * PLATFORM_INSET, size * PLATFORM_TOP)
+        path.lineTo(size * (1f - PLATFORM_INSET), size * PLATFORM_TOP)
+        path.lineTo(size, size * PLATFORM_BOTTOM)
+        path.lineTo(0f, size * PLATFORM_BOTTOM)
+        path.close()
     }
 
     // The CUSTOM shape: each corner applies its own radius (percent of the

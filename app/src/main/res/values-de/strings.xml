@@ -445,10 +445,10 @@
     <string name="shape_pebble">Kiesel</string>
     <string name="shape_vessel">Gefäß</string>
     <string name="shape_pentagon">Fünfeck</string>
-    <string name="shape_hexagon_rounded">Abgerundetes Sechseck</string>
+    <string name="shape_hexagon_rounded">Sechseck, Spitze oben</string>
     <string name="shape_heptagon">Siebeneck</string>
     <string name="shape_octagon">Achteck</string>
-    <string name="shape_crop">Zuschnitt</string>
+    <string name="shape_crop">Gekappte Ecken</string>
     <string name="shape_flower">Blüte</string>
     <string name="shape_platform">Plattform</string>
     <string name="shape_custom">Eigene</string>

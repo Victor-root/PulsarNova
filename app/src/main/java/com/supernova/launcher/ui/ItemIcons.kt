@@ -399,9 +399,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             outlineColor = if (prefs.folderIconOutline) resolvedFolder.accent else 0,
             outlineWidthPx = 2f * context.resources.displayMetrics.density,
             prioritizeFirst = prefs.folderPrioritizeFirst,
-            glass = FolderIconDrawable.glassFor(prefs),
-            shadow = prefs.iconShadow
-        )
+            glass = FolderIconDrawable.glassFor(prefs)
+        ).apply { memberScale = IconShrink.inPreview(prefs, viewModel.appCatalog()) }
     }
 
     // A shortcut's icon (intentItemIcon) for a bind on the main thread: from

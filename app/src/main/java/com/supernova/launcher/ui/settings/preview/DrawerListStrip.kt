@@ -11,12 +11,12 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AppDrawerAdapter
-import com.supernova.launcher.ui.CellGeometry
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerTileFit
 import com.supernova.launcher.ui.FrequentAppsRowView
 import com.supernova.launcher.ui.IconFitRoom
+import com.supernova.launcher.ui.IconShrink
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
@@ -127,7 +127,7 @@ internal class DrawerListStrip(
         }
         val look = FrequentAppsRowView.CellLook(
             box, tile?.rowPx ?: 0, tile?.fit?.paddingPx ?: 0,
-            styleIcon = { icon -> CellGeometry.insetIcon(icon, prefs, catalog) }
+            styleIcon = { icon -> IconShrink.insetIcon(icon, prefs, catalog) }
         ) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
             tile?.let { label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * it.fit.labelScale) }

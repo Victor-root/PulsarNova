@@ -18,6 +18,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
+import com.supernova.launcher.ui.IconShrink
 import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.autoDrawerColumns
 import com.supernova.launcher.ui.BottomChrome
@@ -836,9 +837,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 outlineColor = if (prefs.folderIconOutline) resolved.accent else 0,
                 outlineWidthPx = 2f * resources.displayMetrics.density,
                 prioritizeFirst = prefs.folderPrioritizeFirst,
-                glass = FolderIconDrawable.glassFor(prefs),
-                shadow = prefs.iconShadow
-            )
+                glass = FolderIconDrawable.glassFor(prefs)
+            ).apply { memberScale = IconShrink.inPreview(prefs, viewModel.appCatalog()) }
         // Badge folders: the members' count on the folder's icon.
         val first = sample.firstOrNull()?.first
         image.setImageDrawable(

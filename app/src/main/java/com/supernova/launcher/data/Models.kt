@@ -411,9 +411,8 @@ data class LauncherPrefs(
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,
-    // IconShape name clipping the folder preview plate; "" = the default
-    // rounded plate.
-    val folderIconShape: String = "",
+    // IconShape name of a folder icon's plate; "" = the icons' own shape.
+    val folderIconShape: String = "CIRCLE",
     // 2dp FOLDER-accent stroke around the plate.
     val folderIconOutline: Boolean = false,
     // Plate uses the resolved FOLDER window surface instead of the

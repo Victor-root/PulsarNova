@@ -459,10 +459,10 @@
     <string name="shape_pebble">Galet</string>
     <string name="shape_vessel">Vase</string>
     <string name="shape_pentagon">Pentagone</string>
-    <string name="shape_hexagon_rounded">Hexagone arrondi</string>
+    <string name="shape_hexagon_rounded">Hexagone, pointe en haut</string>
     <string name="shape_heptagon">Heptagone</string>
     <string name="shape_octagon">Octogone</string>
-    <string name="shape_crop">Recadrage</string>
+    <string name="shape_crop">Coins coupés</string>
     <string name="shape_flower">Fleur</string>
     <string name="shape_platform">Plateforme</string>
     <string name="shape_custom">Personnalisée</string>

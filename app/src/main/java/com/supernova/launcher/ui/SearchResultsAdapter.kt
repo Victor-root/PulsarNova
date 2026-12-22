@@ -484,7 +484,7 @@ class SearchResultsAdapter(
     }
 
     private fun insetIcon(tile: ItemDrawerAppBinding) {
-        prefs?.let { CellGeometry.insetIcon(tile.appIcon, it, appCatalog) }
+        prefs?.let { IconShrink.insetIcon(tile.appIcon, it, appCatalog) }
     }
 
     private inner class ShortcutsHolder(private val flow: FlowLayout) : RecyclerView.ViewHolder(flow) {
