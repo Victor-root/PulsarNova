@@ -78,16 +78,21 @@
                 <TextView
                     android:id="@+id/settingsTitle"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
                     android:layout_marginStart="@dimen/space_sm"
                     android:layout_marginEnd="@dimen/space_sm"
                     android:ellipsize="end"
+                    android:gravity="center_vertical|start"
                     android:layout_weight="1"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:text="@string/settings_title"
                     android:textColor="@color/settingsText"
                     android:textSize="@dimen/text_headline"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="@dimen/text_headline"
+                    app:autoSizeMinTextSize="16sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform" />
 
                 <!-- Section search: swapped in for the title while active. The
                      row's full height, so a tap anywhere on it brings the

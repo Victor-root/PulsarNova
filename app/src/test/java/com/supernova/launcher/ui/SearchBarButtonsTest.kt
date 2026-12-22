@@ -28,12 +28,16 @@ class SearchBarButtonsTest {
     }
 
     @Test
-    fun turningOnAppendsAndTurningOffRemoves() {
-        val start = listOf(SearchBarChip.SETTINGS)
-        val on = SearchBarButtons.toggled(start, SearchBarChip.DATE, on = true)
-        assertEquals(listOf(SearchBarChip.SETTINGS, SearchBarChip.DATE), on)
-        assertEquals("SETTINGS,DATE", SearchBarButtons.encode(on))
-        assertEquals(listOf(SearchBarChip.DATE), SearchBarButtons.toggled(on, SearchBarChip.SETTINGS, on = false))
+    fun aButtonTakesItsRowsPlace() {
+        val shown = { raw: String -> SearchBarButtons.decode(raw) }
+        val on = BarButtonRows.toggled("SETTINGS", SearchBarChip.DATE, on = true)
+        assertEquals(listOf(SearchBarChip.SETTINGS, SearchBarChip.DATE), shown(on))
+        val moved = BarButtonRows.ordered(on, listOf(SearchBarChip.DATE, SearchBarChip.VOICE, SearchBarChip.SETTINGS))
+        assertEquals(listOf(SearchBarChip.DATE, SearchBarChip.SETTINGS), shown(moved))
+        val between = BarButtonRows.toggled(moved, SearchBarChip.VOICE, on = true)
+        assertEquals(listOf(SearchBarChip.DATE, SearchBarChip.VOICE, SearchBarChip.SETTINGS), shown(between))
+        val off = BarButtonRows.toggled(between, SearchBarChip.DATE, on = false)
+        assertEquals(SearchBarChip.DATE, BarButtonRows.of(off).first().button)
     }
 
     @Test

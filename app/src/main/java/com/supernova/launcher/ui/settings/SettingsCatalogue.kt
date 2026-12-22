@@ -10,6 +10,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.SearchWindowTab
@@ -33,6 +34,7 @@ import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.allTabName
 import com.supernova.launcher.ui.FolderScroll
+import com.supernova.launcher.ui.BarButtonRows
 import com.supernova.launcher.ui.DesktopBarRows
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DrawerBarPlacement
@@ -1377,7 +1379,8 @@ object SettingsCatalogue {
                 ).waitsOnDrawerField(),
                 // The buttons inside the field, at its right end; gone with it.
                 SettingItem.Header(R.string.search_bar_chips),
-            ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
+            ) + barButtons(viewModel, Pref.drawerActionButtons) { it.drawerActionButtons }
+                .map { it.waitsOnDrawerField() }
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on
@@ -1407,7 +1410,13 @@ object SettingsCatalogue {
                 }
                 // The feed bar's own buttons; gone with the bar.
                 add(SettingItem.Header(R.string.search_bar_chips))
-                SearchBarButtons.ROWS.forEach { add(feedBarButton(viewModel, it)) }
+                // Gone with the feed's bar; greyed with the feed.
+                barButtons(viewModel, Pref.feedBarButtons) { it.feedBarButtons }.forEach { row ->
+                    add(
+                        row.hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }
+                            .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
+                    )
+                }
                 add(SettingItem.Header(R.string.settings_section_cards))
                 viewModel.feedCards().forEach { card ->
                     add(
@@ -2389,28 +2398,27 @@ private fun SettingItem.waitsOnDrawerField() = waitsOn(R.string.search_bar_place
 
 private fun SettingItem.waitsOnDesktopBar() = waitsOn(R.string.search_bar_placement, desktopBarOff)
 
-// One of the drawer field's buttons (drawerActionButtons), on and off. As on
-// the home bar, turning one on adds it after the others.
-private fun feedBarButton(viewModel: LauncherViewModel, button: SearchBarChip) = SettingItem.Toggle(
-    SearchBarButtons.label(button),
-    get = { button in SearchBarButtons.decode(it.feedBarButtons) },
-    set = { on ->
-        val now = SearchBarButtons.decode(viewModel.state.value.prefs.feedBarButtons)
-        viewModel.set(Pref.feedBarButtons, SearchBarButtons.encode(SearchBarButtons.toggled(now, button, on)))
-    },
-    // Gone with the feed's bar; greyed with the feed.
-).hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }
-    .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
-    .foundByOldName(button)
-
-private fun drawerButton(viewModel: LauncherViewModel, button: SearchBarChip) = SettingItem.Toggle(
-    SearchBarButtons.label(button),
-    get = { button in SearchBarButtons.decode(it.drawerActionButtons) },
-    set = { on ->
-        val now = SearchBarButtons.decode(viewModel.state.value.prefs.drawerActionButtons)
-        viewModel.set(Pref.drawerActionButtons, SearchBarButtons.encode(SearchBarButtons.toggled(now, button, on)))
+// The buttons a search bar offers, dragged by their handles into the order it
+// draws the ticked ones in: the drawer field's (drawerActionButtons), the
+// feed's (feedBarButtons).
+private fun barButtons(
+    viewModel: LauncherViewModel,
+    pref: PrefSpec<String>,
+    stored: (LauncherPrefs) -> String
+): List<SettingItem> {
+    fun change(edit: (String) -> String) = viewModel.set(pref, edit(stored(viewModel.state.value.prefs)))
+    val rows = SettingItem.ReorderGroup(
+        order = { prefs -> BarButtonRows.of(stored(prefs)).map { it.button.name } },
+        onMoved = { keys -> change { BarButtonRows.ordered(it, keys.mapNotNull(SearchBarChip::fromName)) } }
+    )
+    return SearchBarButtons.ROWS.map { button ->
+        SettingItem.Toggle(
+            SearchBarButtons.label(button),
+            get = { button in SearchBarButtons.decode(stored(it)) },
+            set = { on -> change { BarButtonRows.toggled(it, button, on) } }
+        ).reorderable(rows, button.name).foundByOldName(button)
     }
-).waitsOnDrawerField().foundByOldName(button)
+}
 
 // The store button was "Play Store" until #357; search still finds it so.
 internal fun SettingItem.foundByOldName(button: SearchBarChip): SettingItem =

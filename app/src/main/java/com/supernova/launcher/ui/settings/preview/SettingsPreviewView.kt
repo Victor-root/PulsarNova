@@ -470,8 +470,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The drawer's search field as the drawer draws it (DrawerController's
     // field styling), on a strip of the drawer's surface.
     private fun buildDrawerField(prefs: LauncherPrefs) {
-        val surface = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR)
-        setBackgroundColor(surface.surface)
+        val styles = Styles.resolve(context, prefs)
+        val surface = styles.of(SurfaceId.DRAWER_SEARCH_BAR)
+        // On the drawer's own background, as it sits there.
+        setBackgroundColor(styles.of(SurfaceId.DRAWER).surface or android.graphics.Color.BLACK)
         addView(
             newDrawerField(prefs, surface),
             LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP), Gravity.CENTER_VERTICAL).apply {

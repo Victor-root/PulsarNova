@@ -24,7 +24,7 @@ import com.supernova.launcher.runLogged
 // The buttons at a search bar's right end. The home bar and the drawer field
 // offer the same ones and draw them the same way; each keeps its own list
 // (the home bar's config chips, the drawer's drawerActionButtons pref), in
-// the order the buttons were turned on.
+// the order the user gave them (BarButtonRows, DesktopBarRows).
 object SearchBarButtons {
 
     // How both bars' settings pages list them.
@@ -75,12 +75,6 @@ object SearchBarButtons {
         raw.split(',').mapNotNull { SearchBarChip.fromName(it.trim()) }.distinct()
 
     fun encode(chips: List<SearchBarChip>): String = chips.joinToString(",") { it.name }
-
-    // A list with one button turned on (added at the end) or off.
-    fun toggled(chips: List<SearchBarChip>, chip: SearchBarChip, on: Boolean): List<SearchBarChip> {
-        val without = chips.filterNot { it == chip }
-        return if (on) without + chip else without
-    }
 
     // A button for a bar: an icon in [color], or the date as text in it.
     // With no onClick it is a picture only (the settings previews).
