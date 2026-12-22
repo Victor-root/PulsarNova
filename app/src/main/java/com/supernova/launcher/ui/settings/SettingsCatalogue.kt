@@ -1204,7 +1204,7 @@ object SettingsCatalogue {
                             SearchWindowTab.NEW_UPDATED -> R.string.search_tab_new_updated
                         }
                     },
-                    visibleIf = { it.searchWindowMode == SearchWindowMode.WINDOW }
+                    visibleIf = SearchBarConfig::searchesInWindow
                 ) { viewModel.set(Pref.searchWindowTab, it) },
                 SettingItem.Toggle(
                     R.string.search_apps_one_row,

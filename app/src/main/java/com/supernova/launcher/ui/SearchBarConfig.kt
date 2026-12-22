@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.AppFormat
+import com.supernova.launcher.data.SearchWindowMode
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -193,5 +195,14 @@ data class SearchBarConfig(
             else runLogged("read search bar settings") {
                 json.decodeFromString(serializer(), raw)
             }.getOrDefault(DEFAULT)
+
+        // Whether search opens its window rather than the drawer: in Window
+        // style, or where the drawer's field can't be typed in, being hidden
+        // or handing its taps to the window (#520).
+        fun searchesInWindow(prefs: LauncherPrefs): Boolean {
+            val drawer = decode(prefs.searchBarConfig).drawer
+            return prefs.searchWindowMode == SearchWindowMode.WINDOW || drawer.globalOnTap ||
+                DrawerBarPlacement.fromConfig(drawer) == DrawerBarPlacement.HIDDEN
+        }
     }
 }

@@ -33,7 +33,6 @@ import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PausedApps
-import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -149,6 +148,12 @@ class DrawerController(
     private var iconsStale = false
     // The field's Date button, if on; each open brings it up to today.
     private var dateButton: android.widget.TextView? = null
+    private val fieldEnd = DrawerFieldEnd(
+        binding.drawerSearchField, binding.drawerSearch, binding.drawerSearchClear
+    ) { view, button -> SearchBarButtons.run(view, button, viewModel.state.value.prefs) }
+
+    // Room between the field and the results under it.
+    private val underField get() = if (searchFieldVisible && !searchAtBottom) context.dp(RESULTS_GAP_DP) else 0
     private var suppressFilterEvents = false
     // Mirrors the IME inset so a drag-dismiss knows whether there was a
     // keyboard to take down with the sheet.
@@ -781,7 +786,9 @@ class DrawerController(
         // drops the keyboard never came and its last rows stayed under it
         // (#284). A field at the bottom already sits the sheet above it.
         val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
-        binding.drawerSearchResults.setPadding(0, barInsets.top - sheetTop, 0, context.dp(18) + resultsInset)
+        binding.drawerSearchResults.setPadding(
+            0, barInsets.top - sheetTop + underField, 0, context.dp(18) + resultsInset
+        )
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         placeHead(prefs, sidePad, topPad)
@@ -1087,12 +1094,16 @@ class DrawerController(
         }
         // ime() insets only report from API 30 on, so a focused field stands
         // in for them below that (the lift is a no-op from 30 on).
-        binding.drawerSearch.setOnFocusChangeListener { _, _ -> liftSearchRow() }
+        binding.drawerSearch.setOnFocusChangeListener { _, _ ->
+            liftSearchRow()
+            fieldEnd.update()
+        }
         binding.drawerSheet.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> positionSearchRow() }
         // The lifted row is drawn in the padding that makes room for it.
         binding.drawerSheet.clipToPadding = false
         binding.drawerSearchResults.addOnScrollListener(newScrollKeyboardHider())
         binding.drawerSearch.doAfterTextChanged { text ->
+            fieldEnd.update()
             if (suppressFilterEvents) return@doAfterTextChanged
             val query = text?.toString().orEmpty()
             val external = externalSearch
@@ -2837,7 +2848,7 @@ class DrawerController(
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
         if (!searchAtBottom) searchRowLifted = false
-        searchGlobalOnTap = searchConfig.globalOnTap || prefs.searchWindowMode == SearchWindowMode.WINDOW
+        searchGlobalOnTap = SearchBarConfig.searchesInWindow(prefs)
         binding.drawerSearchField.visibility = if (searchFieldVisible) View.VISIBLE else View.GONE
 
         // Placement: physically move the whole search row like the tab bar
@@ -2887,11 +2898,6 @@ class DrawerController(
         binding.drawerSearch.setTextColor(resolvedField.text)
         binding.drawerSearchGhost.setTextColor((0x80 shl 24) or (resolvedField.text and 0xFFFFFF))
         binding.drawerSearchGhost.typeface = binding.drawerSearch.typeface
-        // The empty field's text can be turned off, as the home bar's; the
-        // field keeps its name for TalkBack either way.
-        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.search_apps) else null
-        binding.drawerSearch.contentDescription =
-            if (searchConfig.hint) null else context.getString(R.string.search_apps)
         binding.drawerSearch.setHintTextColor((0x8A shl 24) or (resolvedField.text and 0xFFFFFF))
         binding.drawerSearch.highlightColor =
             (0x40 shl 24) or (resolvedField.accent and 0xFFFFFF)
@@ -2952,32 +2958,8 @@ class DrawerController(
             }
         }
 
-        // Header action buttons (C10): inside the field, at its right end,
-        // rebuilt on every style pass; previous ones are tagged for removal.
-        val field = binding.drawerSearchField
-        val actionTag = "drawer-action-button"
-        for (index in field.childCount - 1 downTo 0) {
-            if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
-        }
-        val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
-        // Buttons carry their own touch padding, so the field's end inset shrinks.
-        field.setPaddingRelative(
-            field.paddingStart, field.paddingTop,
-            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
-            field.paddingBottom
-        )
-        dateButton = null
-        actionButtons.forEach { button ->
-            lateinit var view: View
-            view = SearchBarButtons.view(context, button, resolvedField.text) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
-            }
-            view.tag = actionTag
-            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
-            val width = if (button == SearchBarChip.DATE) ViewGroup.LayoutParams.WRAP_CONTENT else size
-            field.addView(view, LinearLayout.LayoutParams(width, size))
-            if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
-        }
+        // The buttons sit inside the field, at its right end.
+        dateButton = fieldEnd.style(prefs, resolvedField.text, searchConfig.hint)
         // Focusability is the pre-IME interception point: a non-focusable
         // EditText delivers a plain click and never starts an input connection.
         binding.drawerSearch.isFocusable = !searchGlobalOnTap
@@ -3598,12 +3580,9 @@ class DrawerController(
         const val LIGHT_SCRIM_COLOR = 0x66FFFFFF
         const val LIGHT_SURFACE = 0.5
         const val TILE_MIN_HEIGHT_DP = 98
-        // The search field's end inset alone, and beside its action buttons
-        // (36dp, padded), which sit inside it.
-        const val FIELD_END_DP = 16
         // The row at rest away from the navigation bar: 16 + the 48dp field + 10.
         const val SEARCH_ROW_HEIGHT_DP = 61
-        const val FIELD_END_WITH_BUTTONS_DP = 4
+        const val RESULTS_GAP_DP = 7
         const val MAX_COLUMNS = 12
         // drawerWorkPaused's own padding.
         const val WORK_CARD_PAD_DP = 16

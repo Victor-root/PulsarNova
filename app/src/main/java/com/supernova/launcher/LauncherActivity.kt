@@ -86,7 +86,6 @@ import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.isSearchBar
 import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
-import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -234,7 +233,8 @@ open class LauncherActivity :
                 override fun showPage(page: Int) = binding.workspacePager.setCurrentItem(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
                 )
-                override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
+                override fun openSearch(query: String?) =
+                    if (query == null) this@LauncherActivity.openSearch() else search.open(query)
                 override fun launchApp(app: LaunchableApp) = this@LauncherActivity.launchApp(app)
                 override fun launchShortcut(packageName: String, shortcutId: String, userSerial: Long) =
                     this@LauncherActivity.launchShortcut(packageName, shortcutId, userSerial)
@@ -1605,11 +1605,7 @@ open class LauncherActivity :
             },
             // Deferred: `search` is initialized right after the drawer, and
             // this only runs on a user tap.
-            onGlobalSearch = {
-                // The window floats over the drawer, a full-screen search takes its place.
-                if (viewModel.state.value.prefs.searchWindowMode != SearchWindowMode.WINDOW) hideDrawer()
-                search.open()
-            },
+            onGlobalSearch = { search.open() },
             buildFolderIcon = { group, members, onLate ->
                 itemIcons.drawerFolderIcon(group, members, onLate = onLate)
             },
@@ -1765,7 +1761,7 @@ open class LauncherActivity :
     // start their intents themselves.
     private fun runHomeBarChip(chip: SearchBarChip): Boolean = when (chip) {
         SearchBarChip.APP_DRAWER -> true.also { openDrawer() }
-        SearchBarChip.APP_SEARCH -> true.also { search.open() }
+        SearchBarChip.APP_SEARCH -> true.also { openSearch() }
         else -> false
     }
 
@@ -2167,8 +2163,6 @@ open class LauncherActivity :
     }
 
     protected fun openDrawerAtOnce() = drawer.open(instant = true)
-
-    protected fun openSearchWindow() = search.open()
 
     // The first folder of the page in view, else of the dock, opened as a tap
     // opens it, in a window that takes neither touches nor Back.
@@ -5196,25 +5190,15 @@ open class LauncherActivity :
         return iconBinding.root
     }
 
-    // Whether the home search bar opens the search window rather than the
-    // drawer: in Window style, or where the drawer's field can't be typed
-    // in (hidden, or handing its taps to the search window) (#520).
     private fun openHomeBarSearch() {
-        val prefs = viewModel.state.value.prefs
-        val direct = SearchBarConfig.decode(prefs.searchBarConfig).desktop.googleApp
-        when {
-            direct && GoogleApp.open(this) -> Unit
-            homeBarOpensSearchWindow(prefs) -> search.open()
-            else -> openDrawer(forSearch = true)
-        }
+        val direct = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig).desktop.googleApp
+        if (!direct || !GoogleApp.open(this)) openSearch()
     }
 
-    private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean {
-        val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        val drawerTypable = !drawerBar.globalOnTap &&
-            com.supernova.launcher.ui.DrawerBarPlacement.fromConfig(drawerBar) !=
-            com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN
-        return prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW || !drawerTypable
+    // Search, from the home screen: its window, or the drawer's own field.
+    protected fun openSearch() {
+        val inWindow = SearchBarConfig.searchesInWindow(viewModel.state.value.prefs)
+        if (inWindow) search.open() else openDrawer(forSearch = true)
     }
 
     // Wallpapers: the installed wallpaper apps, or an image from any folder.

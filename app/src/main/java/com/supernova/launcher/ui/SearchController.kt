@@ -303,8 +303,7 @@ class SearchController(
         binding.searchBackdrop.visibility = View.GONE
     }
 
-    private fun windowMode(): Boolean =
-        viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
+    private fun windowMode(): Boolean = SearchBarConfig.searchesInWindow(viewModel.state.value.prefs)
 
     // The window rotated or was resized. The tiles' columns follow the
     // drawer's, which follow the width, and a query's rows were cut to the

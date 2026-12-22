@@ -108,7 +108,7 @@ class LauncherPreviewActivity : LauncherActivity() {
         staged = true
         when (scene) {
             Scene.FOLDER -> openFirstFolder()
-            Scene.SEARCH -> openSearchWindow()
+            Scene.SEARCH -> openSearch()
             Scene.HOME, Scene.DRAWER -> Unit
         }
         badge.postDelayed(fadeBadge, BADGE_SHOWN_MS)
