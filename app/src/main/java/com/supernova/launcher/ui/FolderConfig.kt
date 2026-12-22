@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
+
 import com.supernova.launcher.data.SettingEnumSerializer
 
 // How an opened folder presents: the classic anchored window card, or a
@@ -31,3 +33,7 @@ enum class FolderScroll {
         fun fromName(name: String): FolderScroll = Names.parse(name)
     }
 }
+
+// The folder window casts a shadow; full screen, where the option is not
+// offered, the card lies flat.
+val LauncherPrefs.folderCardShadow: Boolean get() = folderShadow && folderMode != FolderMode.IMMERSIVE

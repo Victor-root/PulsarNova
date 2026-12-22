@@ -166,7 +166,7 @@ class PrivateSpaceCard(
             // space's Lock and menu.
             showTitle = true,
             showCount = prefs.folderShowCount,
-            shadow = prefs.folderShadow,
+            shadow = prefs.folderCardShadow,
             cardBackground = prefs.folderCardBackground,
             alignBottom = prefs.folderAlignBottom,
             rows = prefs.folderRows,

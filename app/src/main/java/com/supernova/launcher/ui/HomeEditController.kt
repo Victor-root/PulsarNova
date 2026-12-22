@@ -50,11 +50,11 @@ class HomeEditController(
         fun grid(): Pair<Int, Int>
         fun cancelPageDrag()
 
-        // The add-page slot past the last page: shown for the length of edit
-        // mode; onAddPage while the pager sits on it. addPageFromSlot asks
-        // for the page it stands for, and runs `then` once edit mode has
-        // closed on that page.
-        fun setAddPageSlot(show: Boolean)
+        // The add-page slot past the last page shows and the wallpaper is
+        // zoomed out for the length of edit mode; onAddPage while the pager
+        // sits on the slot. addPageFromSlot asks for the page it stands for,
+        // and runs `then` once edit mode has closed on that page.
+        fun onOpenChanged(open: Boolean)
         // Remove page, beside the marker: offered while there is another
         // page to fall back on; a page with content goes with an Undo bar.
         fun canRemoveCurrentPage(): Boolean
@@ -223,7 +223,7 @@ class HomeEditController(
         applyOverlayInsets(ov)
         // It fades in from where it is: clear, or part way through fading out.
         ov.root.visibility = View.VISIBLE
-        host.setAddPageSlot(true)
+        host.onOpenChanged(true)
 
         // Layout, bottom up: the sheet peeks, the chips sit just above it, and
         // the page shrinks toward the top until its bottom clears the chips.
@@ -320,7 +320,7 @@ class HomeEditController(
                 ?.hideSoftInputFromWindow(binding.editWidgetSearch.windowToken, 0)
             binding.editWidgetSearch.clearFocus()
         }
-        host.setAddPageSlot(false)
+        host.onOpenChanged(false)
         val sheet = binding.editWidgetSheet
         val prefs = viewModel.state.value.prefs
         val fadeMs = Animations.duration(prefs, FADE_MS)

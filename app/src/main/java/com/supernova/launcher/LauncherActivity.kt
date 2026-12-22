@@ -110,6 +110,8 @@ import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.snapToHalfCell
 import com.supernova.launcher.ui.BadgeDiff
 import com.supernova.launcher.ui.BadgeStyle
+import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.folderCardShadow
 import com.supernova.launcher.ui.FolderEditSheet
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SwipeArrowDrawable
@@ -288,7 +290,7 @@ open class LauncherActivity :
                 // the card's own click listeners.
                 @android.annotation.SuppressLint("ClickableViewAccessibility")
                 override fun onShown(card: android.widget.PopupWindow, adapter: FolderMemberAdapter) {
-                    animateWallpaperZoom(1f)
+                    zoomForFolder(open = true)
                     // As in a folder: a held app and its menu go through the
                     // item gesture, the card being a window of its own.
                     cardSwipeClose.onCardShown()
@@ -312,7 +314,7 @@ open class LauncherActivity :
                         activeFolderPopup = null
                         activeFolderAdapter = null
                     }
-                    animateWallpaperZoom(0f)
+                    zoomForFolder(open = false)
                 }
             }
         )
@@ -2765,6 +2767,17 @@ open class LauncherActivity :
         drawer.open(forSearch)
     }
 
+    // A folder zooms the wallpaper out only full screen, and a closing one lets
+    // the zoom go unless the drawer or edit mode, still open under it, holds it.
+    private fun zoomForFolder(open: Boolean) {
+        val held = drawer.isExpanded || (::editMode.isInitialized && editMode.isOpen)
+        when {
+            held -> Unit
+            !open -> animateWallpaperZoom(0f)
+            viewModel.state.value.prefs.folderMode == FolderMode.IMMERSIVE -> animateWallpaperZoom(1f)
+        }
+    }
+
     // Ramp the wallpaper zoom toward target (0 = normal, 1 = zoomed out).
     // Zooming in requires the pref; restoring to 0 is always allowed so a
     // mid-open pref flip can't strand a zoomed wallpaper.
@@ -4530,7 +4543,7 @@ open class LauncherActivity :
         }
         folderAdapter = adapter
 
-        animateWallpaperZoom(1f)
+        zoomForFolder(open = true)
         val prefs = viewModel.state.value.prefs
         val surface = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(SurfaceId.FOLDER)
@@ -4547,7 +4560,7 @@ open class LauncherActivity :
             cornerRadiiDp = surface.cornerRadiiDp,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
-            shadow = prefs.folderShadow,
+            shadow = prefs.folderCardShadow,
             cardBackground = prefs.folderCardBackground,
             alignBottom = prefs.folderAlignBottom,
             rows = prefs.folderRows,
@@ -4604,7 +4617,7 @@ open class LauncherActivity :
                 drag.onWindowDismissed(popup)
                 activeFolderPopup = null
                 activeFolderAdapter = null
-                animateWallpaperZoom(0f)
+                zoomForFolder(open = false)
             }
         )
         // Every touch on the card goes through the item gesture first: an
@@ -4789,7 +4802,7 @@ open class LauncherActivity :
                 .of(SurfaceId.FOLDER).cornerRadiiDp,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
-            shadow = prefs.folderShadow,
+            shadow = prefs.folderCardShadow,
             cardBackground = prefs.folderCardBackground,
             alignBottom = prefs.folderAlignBottom,
             rows = prefs.folderRows,
@@ -4815,9 +4828,7 @@ open class LauncherActivity :
                 drag.onWindowDismissed(popup)
                 activeFolderPopup = null
                 activeFolderAdapter = null
-                // The drawer sheet is usually still open underneath; only
-                // release the wallpaper zoom when it isn't.
-                if (!drawer.isExpanded) animateWallpaperZoom(0f)
+                zoomForFolder(open = false)
             }
         )
         // Every touch on the card goes through the item gesture first: an
@@ -5519,8 +5530,10 @@ open class LauncherActivity :
                 override fun grid(): Pair<Int, Int> =
                     viewModel.state.value.prefs.let { it.gridCols to it.gridRows }
                 override fun cancelPageDrag() = pageDrag.cancel()
-                override fun setAddPageSlot(show: Boolean) =
-                    workspaceAdapter.setAddPageSlot(show, binding.workspacePager)
+                override fun onOpenChanged(open: Boolean) {
+                    workspaceAdapter.setAddPageSlot(open, binding.workspacePager)
+                    animateWallpaperZoom(if (open) 1f else 0f)
+                }
                 override fun onAddPage(): Boolean =
                     workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
                 override fun addPageFromSlot(then: (() -> Unit)?) = requestEditAddPage(then)
