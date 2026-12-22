@@ -34,7 +34,7 @@
             android:layout_width="30dp"
             android:layout_height="30dp"
             android:layout_marginStart="32dp"
-            android:background="@drawable/bg_add_page_button"
+            android:background="@drawable/bg_remove_page_button"
             android:contentDescription="@string/remove_page"
             android:elevation="6dp"
             android:padding="6dp"

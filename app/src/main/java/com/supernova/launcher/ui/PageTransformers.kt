@@ -48,6 +48,12 @@ enum class ScrollEffect {
 
 object PageTransformers {
 
+    // Edit mode's pages: a plain slide with a gap between them.
+    fun spread(gapPx: Float) = ViewPager2.PageTransformer { page, position ->
+        resetTransforms(page)
+        page.translationX = position * gapPx
+    }
+
     fun forEffect(effect: ScrollEffect): ViewPager2.PageTransformer? {
         val transform: (View, Float) -> Unit = when (effect) {
             ScrollEffect.NONE, ScrollEffect.SIMPLE -> return null

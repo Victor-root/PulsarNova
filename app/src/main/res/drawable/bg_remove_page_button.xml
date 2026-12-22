@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Edit mode's round buttons, a white disc with a press ripple:
-     Remove page and the add-page slot's "+". -->
+<!-- Edit mode's Remove page button, a white disc with a press ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#33000000">
     <item>

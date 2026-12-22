@@ -130,6 +130,7 @@ import com.supernova.launcher.ui.BottomChrome.BarSlot
 import com.supernova.launcher.ui.CellGeometry
 import com.supernova.launcher.ui.PageIndicatorView
 import com.supernova.launcher.ui.PageTransformers
+import com.supernova.launcher.ui.showNeighbours
 import com.supernova.launcher.ui.pagePaddingBottomPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
@@ -395,6 +396,9 @@ open class LauncherActivity :
     // only counts as made on the home screen once it has held focus a moment.
     private var focusGainedAt = 0L
     private var appliedScrollEffect: ScrollEffect? = null
+
+    // Edit mode has its pages side by side with a gap, whatever the effect.
+    private var pagesSpread = false
 
     // X of the last touch-down, in window coordinates - dispatchTouchEvent
     // sees every event, and the activity's own view IS the window, so ev.x
@@ -1495,7 +1499,9 @@ open class LauncherActivity :
             addOnChildAttachStateChangeListener(object :
                 androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
-                    if (appliedScrollEffect == ScrollEffect.NONE) PageTransformers.resetTransforms(view)
+                    if (appliedScrollEffect?.isPlain == true && !pagesSpread) {
+                        PageTransformers.resetTransforms(view)
+                    }
                 }
 
                 override fun onChildViewDetachedFromWindow(view: View) = Unit
@@ -2196,6 +2202,10 @@ open class LauncherActivity :
     private fun applyScrollEffect(effect: ScrollEffect) {
         if (effect == appliedScrollEffect) return
         appliedScrollEffect = effect
+        applyPageTransformer()
+    }
+
+    private fun applyPageTransformer() {
         // Transformers only reset the properties they mutate, so the previous
         // effect's leftovers (rotation, alpha, ...) must be cleared by hand.
         (binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView)?.let { recycler ->
@@ -2203,7 +2213,12 @@ open class LauncherActivity :
                 PageTransformers.resetTransforms(recycler.getChildAt(index))
             }
         }
-        binding.workspacePager.setPageTransformer(PageTransformers.forEffect(effect))
+        val transformer = if (pagesSpread) {
+            PageTransformers.spread(dp(EDIT_PAGE_GAP_DP).toFloat())
+        } else {
+            appliedScrollEffect?.let(PageTransformers::forEffect)
+        }
+        binding.workspacePager.setPageTransformer(transformer)
     }
 
     // Status bar visibility/icon tint, nav bar transparency and rotation
@@ -5547,6 +5562,11 @@ open class LauncherActivity :
                 override fun grid(): Pair<Int, Int> =
                     viewModel.state.value.prefs.let { it.gridCols to it.gridRows }
                 override fun cancelPageDrag() = pageDrag.cancel()
+                override fun spreadPages(spread: Boolean) {
+                    binding.workspacePager.showNeighbours(spread)
+                    pagesSpread = spread
+                    applyPageTransformer()
+                }
                 override fun onOpenChanged(open: Boolean) {
                     workspaceAdapter.setAddPageSlot(open, binding.workspacePager)
                     animateWallpaperZoom(if (open) 1f else 0f)
@@ -5683,6 +5703,7 @@ open class LauncherActivity :
         // How long a folder member action waits for its change to be saved.
         private const val FOLDER_SAVE_WAIT_MS = 1_000L
         private const val PAGE_REBIND_WAIT_MS = 100L
+        private const val EDIT_PAGE_GAP_DP = 8
         // How long the window must have held focus for a home press to count
         // as made on the home screen.
         private const val HOME_FOCUS_SETTLE_MS = 100L

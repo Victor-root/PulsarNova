@@ -50,6 +50,8 @@ class HomeEditController(
         fun cellSizePx(): Pair<Int, Int>
         fun grid(): Pair<Int, Int>
         fun cancelPageDrag()
+        // The pages beside the one in view shown, a gap between them.
+        fun spreadPages(spread: Boolean)
 
         // The add-page slot past the last page shows and the wallpaper is
         // zoomed out for the length of edit mode; onAddPage while the pager
@@ -251,7 +253,7 @@ class HomeEditController(
         refreshMarker()
 
         val pager = binding.workspacePager
-        pager.showNeighbours(true)
+        host.spreadPages(true)
         // The page's top edge sits level with the marker's centre; its bottom
         // must clear the chips, which fixes the scale.
         val markerCentre = (ov.editPageButtons.layoutParams as FrameLayout.LayoutParams).topMargin +
@@ -342,7 +344,7 @@ class HomeEditController(
             binding.workspacePager.clipBounds = null
             binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f)
                 .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT)
-                .withEndAction { if (!isOpen) binding.workspacePager.showNeighbours(false) }.start()
+                .withEndAction { if (!isOpen) host.spreadPages(false) }.start()
             fadeHomeChrome(1f, fadeMs)
             binding.editShade.fade(0f, fadeMs)
             // Mirror applySystemChrome's resting nav-bar state.
