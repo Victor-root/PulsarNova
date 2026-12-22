@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Build
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -13,7 +12,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
@@ -466,12 +464,6 @@ private fun BottomSheetBehavior<*>.rest(sheet: View) {
 private fun ActivityLauncherBinding.showWidgetSearch(search: Boolean) {
     editWidgetHeader.visibility = if (search) View.GONE else View.VISIBLE
     editWidgetSearch.visibility = if (search) View.VISIBLE else View.GONE
-}
-
-// Zoomed out, the pages on either side show at the screen's edges.
-private fun ViewPager2.showNeighbours(shown: Boolean) {
-    clipChildren = !shown
-    (getChildAt(0) as? ViewGroup)?.clipChildren = !shown
 }
 
 // What comes and goes eases out, quicker than the page's zoom, which moves

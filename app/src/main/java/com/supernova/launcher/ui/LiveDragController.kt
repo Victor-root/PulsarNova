@@ -1783,6 +1783,7 @@ class LiveDragController(
         val pager = binding.workspacePager
         pager.pivotX = pager.width / 2f
         pager.pivotY = binding.root.height / 2f + context.dp(DRAG_ZOOM_PIVOT_DP) - pager.top
+        pager.showNeighbours(true)
         pager.animate().cancel()
         pager.animate().scaleX(DRAG_ZOOM_SCALE).scaleY(DRAG_ZOOM_SCALE).setInterpolator(DecelerateInterpolator())
             .setDuration(Animations.duration(prefs, DRAG_ZOOM_MS)).start()
@@ -1794,7 +1795,8 @@ class LiveDragController(
         val pager = binding.workspacePager
         pager.animate().cancel()
         pager.animate().scaleX(1f).scaleY(1f).setInterpolator(DecelerateInterpolator())
-            .setDuration(Animations.duration(viewModel.state.value.prefs, DRAG_ZOOM_MS)).start()
+            .setDuration(Animations.duration(viewModel.state.value.prefs, DRAG_ZOOM_MS))
+            .withEndAction { if (!pageZoomed) pager.showNeighbours(false) }.start()
     }
 
     private fun hideDropTargetBar() {
