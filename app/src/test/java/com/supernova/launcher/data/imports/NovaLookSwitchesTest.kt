@@ -44,4 +44,17 @@ class NovaLookSwitchesTest {
         assertTrue(prefs.undoRemove)
         assertTrue(prefs.transparentNav)
     }
+
+    @Test
+    fun overlapShadowsAndZoomFollowTheBackup() {
+        val prefs = NovaInteraction.applied(
+            LauncherPrefs(),
+            mapOf(
+                "widget_overlap" to "true", "widget_overlap_when_placing" to "true",
+                "dock_show_shadow" to "true", "wallpaper_zoom_effects" to "false"
+            )
+        )
+        assertTrue(prefs.widgetOverlap && prefs.overlapWhenPlacing && prefs.showScrims)
+        assertFalse(prefs.wallpaperZoom)
+    }
 }

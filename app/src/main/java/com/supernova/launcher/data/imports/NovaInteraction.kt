@@ -2,8 +2,8 @@ package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.LauncherPrefs
 
-// A .novabackup's switches for drag and drop, undoing a removal, animations
-// and the system bars over the home screen. One the backup leaves out has its
+// A .novabackup's switches for drag and drop, items over one another, undoing
+// a removal, animations and what goes with the home screen's edges. One the backup leaves out has its
 // default.
 internal object NovaInteraction {
 
@@ -12,6 +12,10 @@ internal object NovaInteraction {
         undoRemove = flag(nova, "show_undo_bar", true),
         disableAnimations = flag(nova, "disable_animations", false),
         hideStatusBar = !flag(nova, "show_notification_bar", true),
+        widgetOverlap = flag(nova, "widget_overlap", false),
+        overlapWhenPlacing = flag(nova, "widget_overlap_when_placing", false),
+        showScrims = flag(nova, "dock_show_shadow", false),
+        wallpaperZoom = flag(nova, "wallpaper_zoom_effects", true),
         transparentStatus = flag(nova, "notification_bar_transparency", true),
         transparentNav = flag(nova, "navigation_bar_transparency", true)
     )
