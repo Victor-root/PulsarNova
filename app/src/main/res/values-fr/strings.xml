@@ -149,6 +149,8 @@
     <string name="device_admin_inactive">L’administrateur de l’appareil est désactivé</string>
     <string name="device_admin_inactive_summary">Le verrouillage de l’écran ne fonctionne pas tant que cette option est désactivée. Appuyez pour l’activer</string>
     <string name="icon_pack">Pack d’icônes</string>
+    <string name="icon_pack_autogen">Assortir les icônes manquantes</string>
+    <string name="icon_pack_autogen_summary">Donner le fond et la forme du pack aux applis qu’il ne couvre pas</string>
     <string name="scroll_effect">Effet de défilement des pages</string>
     <string name="icon_shape">Forme des icônes</string>
     <string name="reset_custom_icons">Réinitialiser les icônes personnalisées</string>

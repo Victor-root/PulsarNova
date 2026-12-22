@@ -157,6 +157,8 @@
     <string name="device_admin_inactive">Администратор устройства отключён</string>
     <string name="device_admin_inactive_summary">Пока он отключён, «Блокировка экрана» ничего не делает. Нажмите, чтобы включить</string>
     <string name="icon_pack">Набор иконок</string>
+    <string name="icon_pack_autogen">Подбирать недостающие иконки</string>
+    <string name="icon_pack_autogen_summary">Фон и форма набора для приложений, которых в нём нет</string>
     <string name="scroll_effect">Эффект прокрутки страниц</string>
     <string name="icon_shape">Форма иконок</string>
     <string name="reset_custom_icons">Сбросить свои иконки</string>

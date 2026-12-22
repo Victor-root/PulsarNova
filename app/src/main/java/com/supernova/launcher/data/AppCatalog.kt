@@ -296,7 +296,7 @@ class AppCatalog(
         "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
             "${iconRenderer.glass}|$themedIcons|" +
-            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}"
+            "$themedIconsAutogen|${iconPacks.loadedPack()}|${iconPacks.autogen}|$packStamp|${iconPacks.themeKey()}"
 
     // The loaded pack's own install time: an updated pack draws afresh.
     private var packStamp = 0L
@@ -462,6 +462,14 @@ class AppCatalog(
             waiters.stepAside()
             renderIcon(app, null)
         }
+    }
+
+    // Autogen: whether apps the pack leaves out go on its plates.
+    fun applyPackAutogen(on: Boolean) = synchronized(renderLock) {
+        if (iconPacks.autogen == on) return
+        iconPacks.autogen = on
+        iconCache.evictAll()
+        dominantColors.clear()
     }
 
     fun applyIconPack(packageName: String?) = synchronized(renderLock) {
@@ -998,7 +1006,7 @@ class AppCatalog(
     companion object {
         // Bumped when a render changes how an icon looks for the same
         // settings, so the disk cache starts over.
-        const val DISK_FORMAT = 9
+        const val DISK_FORMAT = 10
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"

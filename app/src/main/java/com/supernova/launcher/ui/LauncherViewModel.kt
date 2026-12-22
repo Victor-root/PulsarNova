@@ -178,6 +178,7 @@ class LauncherViewModel(
     }
 
     private var appliedIconPack: String? = null
+    private var appliedPackAutogen: Boolean? = null
     private var appliedIconShape: IconShape? = null
     private var appliedIconShapeCustom: String? = null
     private var appliedReshape: com.supernova.launcher.data.ReshapeLegacy? = null
@@ -241,7 +242,8 @@ class LauncherViewModel(
             preferences.flow.collect { prefs -> lookRefresh.withLock {
                 WorkspaceGeometry.allowWidgetOverlap = prefs.widgetOverlap
                 WorkspaceGeometry.allowPlacementOverlap = prefs.overlapWhenPlacing
-                val packChanged = prefs.iconPack != appliedIconPack
+                val packChanged = prefs.iconPack != appliedIconPack ||
+                    prefs.iconPackAutogen != appliedPackAutogen
                 val shapeChanged = prefs.iconShape != appliedIconShape ||
                     prefs.iconShapeCustom != appliedIconShapeCustom
                 val reshape = com.supernova.launcher.data.ReshapeLegacy.fromPrefs(prefs)
@@ -265,6 +267,7 @@ class LauncherViewModel(
                 appliedResolution = resolution
                 appliedLargeResolution = largeResolution
                 appliedIconPack = prefs.iconPack
+                appliedPackAutogen = prefs.iconPackAutogen
                 appliedIconShape = prefs.iconShape
                 appliedIconShapeCustom = prefs.iconShapeCustom
                 appliedReshape = reshape
@@ -279,7 +282,10 @@ class LauncherViewModel(
                     // Before the pack: a pack loads in the mode and palette
                     // it is set to.
                     val lookChanged = applyLook(prefs)
-                    if (packChanged) catalog.applyIconPack(prefs.iconPack)
+                    if (packChanged) {
+                        catalog.applyPackAutogen(prefs.iconPackAutogen)
+                        catalog.applyIconPack(prefs.iconPack)
+                    }
                     if (shapeChanged) {
                         catalog.applyIconShape(
                             prefs.iconShape,

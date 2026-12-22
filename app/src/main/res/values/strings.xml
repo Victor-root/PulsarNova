@@ -154,6 +154,8 @@
     <string name="device_admin_inactive">Device admin is off</string>
     <string name="device_admin_inactive_summary">Lock screen does nothing until it is on. Tap to turn it on</string>
     <string name="icon_pack">Icon pack</string>
+    <string name="icon_pack_autogen">Match missing icons</string>
+    <string name="icon_pack_autogen_summary">Give apps the pack does not cover its background and shape</string>
     <string name="scroll_effect">Page scroll effect</string>
     <string name="icon_shape">Icon shape</string>
     <string name="reset_custom_icons">Reset custom icons</string>

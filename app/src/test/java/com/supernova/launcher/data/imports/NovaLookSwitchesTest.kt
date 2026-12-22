@@ -29,6 +29,16 @@ class NovaLookSwitchesTest {
     }
 
     @Test
+    fun theIconPackComesOver() {
+        fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
+        val pack = applied("theme_icon_pack" to "Some Pack:NOVA:some.pack:false", "icon_theme_masking" to "false")
+        assertEquals("some.pack", pack.iconPack)
+        assertFalse(pack.iconPackAutogen)
+        assertEquals("", applied("theme_icon_pack" to ":BUILTIN::false:null").iconPack)
+        assertTrue(applied().iconPackAutogen)
+    }
+
+    @Test
     fun theSystemBarsAndSwitchesFollowTheBackup() {
         val prefs = NovaInteraction.applied(
             LauncherPrefs(),

@@ -1673,6 +1673,12 @@ object SettingsCatalogue {
                     },
                     onClick = actions.pickIconPack
                 ),
+                SettingItem.Toggle(
+                    R.string.icon_pack_autogen,
+                    get = { it.iconPackAutogen },
+                    set = { viewModel.set(Pref.iconPackAutogen, it) },
+                    subtitle = R.string.icon_pack_autogen_summary
+                ).hiddenWhen { dependsOn(R.string.icon_pack, it.iconPack.isEmpty()) }.nested(),
                 SettingItem.Row(
                     R.string.icon_shape,
                     subtitle = { context.getString(EnumLabels.of(it.iconShape)) },

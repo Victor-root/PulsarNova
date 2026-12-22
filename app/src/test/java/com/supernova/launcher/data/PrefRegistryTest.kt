@@ -204,7 +204,7 @@ class PrefRegistryTest {
         // name:type, B Boolean, S String, I Int, F Float, L set of strings.
         const val STORED_BY_0_1_8 = """
         grid_rows:I grid_cols:I dock_count:I icon_scale:F show_labels:B wallpaper_scroll:B
-        wallpaper_scroll_mode:S icon_pack:S scroll_effect:S icon_shape:S icon_shape_custom:S
+        wallpaper_scroll_mode:S icon_pack:S icon_pack_autogen:B scroll_effect:S icon_shape:S icon_shape_custom:S
         subgrid:B badges:B badge_counts:B badge_style:S badge_apps:L hidden_apps:L
         gesture_bindings:L drawer_groups:L page_indicator_style:S page_indicator_auto_hide:B
         page_indicator_color:S infinite_scroll:B remove_empty_pages:B desktop_padding_h:I

@@ -149,6 +149,8 @@
     <string name="device_admin_inactive">El administrador de dispositivos está desactivado</string>
     <string name="device_admin_inactive_summary">“Bloquear pantalla” no funciona mientras esté desactivado. Toque para activarlo</string>
     <string name="icon_pack">Paquete de iconos</string>
+    <string name="icon_pack_autogen">Adaptar los iconos que faltan</string>
+    <string name="icon_pack_autogen_summary">Da el fondo y la forma del paquete a las apps que no incluye</string>
     <string name="scroll_effect">Efecto al pasar de página</string>
     <string name="icon_shape">Forma de los iconos</string>
     <string name="reset_custom_icons">Restablecer iconos personalizados</string>

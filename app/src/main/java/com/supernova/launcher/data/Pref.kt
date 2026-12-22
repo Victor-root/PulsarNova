@@ -167,6 +167,7 @@ object Pref {
     val scrollEffect = choice("scroll_effect", ScrollEffect.entries)
     val iconShape = choice("icon_shape", IconShape.entries)
     val iconShapeCustom = text("icon_shape_custom")
+    val iconPackAutogen = bool("icon_pack_autogen")
     val subgrid = bool("subgrid")
     val badges = bool("badges")
     val badgeCounts = bool("badge_counts")

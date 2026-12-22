@@ -25,6 +25,9 @@ class IconPackRepository(private val context: Context) {
     private val pm: PackageManager = context.packageManager
 
     private var loadedPackage: String? = null
+
+    // Apps the pack has no icon for go on its plates.
+    var autogen = true
     private var componentMap: Map<String, String> = emptyMap()
     // Package -> drawable for the first entry a package contributes. Packs are
     // written against whatever activity an app shipped when the pack was made,
@@ -397,7 +400,7 @@ class IconPackRepository(private val context: Context) {
     // varied across the drawer. component is null where there is nothing
     // to key on, which takes the first.
     fun decoration(component: String? = null): IconPackDecoration? {
-        val pack = loadedPackage?.takeIf { it.isNotBlank() } ?: return null
+        val pack = loadedPackage?.takeIf { it.isNotBlank() && autogen } ?: return null
         val decoration = plates.forComponent(component) ?: return null
         return decoration.copy(artBox = artBox(pack) ?: plateBox())
     }

@@ -141,6 +141,8 @@
     <string name="device_admin_inactive">Geräteadministrator ist deaktiviert</string>
     <string name="device_admin_inactive_summary">„Bildschirm sperren“ funktioniert erst, wenn er aktiviert ist. Zum Aktivieren tippen</string>
     <string name="icon_pack">Icon-Paket</string>
+    <string name="icon_pack_autogen">Fehlende Icons anpassen</string>
+    <string name="icon_pack_autogen_summary">Apps, die das Paket nicht abdeckt, erhalten dessen Hintergrund und Form</string>
     <string name="scroll_effect">Effekt beim Seitenwechsel</string>
     <string name="icon_shape">Icon-Form</string>
     <string name="reset_custom_icons">Eigene Icons zurücksetzen</string>

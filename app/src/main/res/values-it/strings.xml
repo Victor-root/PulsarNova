@@ -149,6 +149,8 @@
     <string name="device_admin_inactive">L’amministrazione del dispositivo è disattivata</string>
     <string name="device_admin_inactive_summary">“Blocca schermo” non ha effetto finché non è attiva. Toccare per attivarla</string>
     <string name="icon_pack">Pacchetto di icone</string>
+    <string name="icon_pack_autogen">Adatta le icone mancanti</string>
+    <string name="icon_pack_autogen_summary">Applica sfondo e forma del pacchetto alle app non incluse</string>
     <string name="scroll_effect">Effetto di scorrimento pagine</string>
     <string name="icon_shape">Forma delle icone</string>
     <string name="reset_custom_icons">Reimposta icone personalizzate</string>

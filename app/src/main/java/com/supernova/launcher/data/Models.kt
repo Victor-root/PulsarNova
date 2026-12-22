@@ -186,6 +186,8 @@ data class LauncherPrefs(
     // meaning without a migration.
     val wallpaperScrollMode: String = "",
     val iconPack: String = "",
+    // Apps the pack has no icon for go on its plates.
+    val iconPackAutogen: Boolean = true,
     val scrollEffect: ScrollEffect = ScrollEffect.SIMPLE,
     val iconShape: IconShape = IconShape.SYSTEM,
     // JSON CustomShapeSpec backing IconShape.CUSTOM; "" = default 25% ROUND.

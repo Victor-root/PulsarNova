@@ -18,6 +18,7 @@ import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
+import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -196,7 +197,7 @@ class IconRenderer(context: Context) {
         return if (asIs) {
             legacyAsIs(source, shape, customShape)
         } else {
-            composed(source, decoration, shape, shapePath, glass)
+            composed(source, decoration, shape, customShape, glass)
         }
     }
 
@@ -211,16 +212,20 @@ class IconRenderer(context: Context) {
         source: Drawable,
         decoration: IconPackDecoration?,
         shape: IconShape,
-        shapePath: Path?,
+        customShape: CustomShapeSpec?,
         glass: IconGlass
     ): Drawable {
+        val shapePath = shape.pathFor(iconSizePx.toFloat(), customShape)
         val isRawLegacy = isRawLegacy(source, decoration, shapePath)
         val bitmap = Bitmap.createBitmap(iconSizePx, iconSizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val shouldNormalize = reshapeLegacy == ReshapeLegacy.ON && isRawLegacy
         // The pane's outline, when there is one: the shadow keeps clear of it.
         val glassMask = drawSource(canvas, source, decoration, shapePath, glass)
-        if (decoration != null && shapePath == null) return platedAsPackArt(bitmap, source, decoration, shape)
+        if (decoration != null) {
+            val drawn = asIsFraction(bitmap.toDrawable(resources), decoration.artBox, shape, customShape)
+            return platedAsPackArt(bitmap, source, decoration, shapePath, drawn)
+        }
 
         var flat = if (shouldNormalize && glassMask == null) normalized(bitmap) else bitmap
         // ON: bake a plate behind the (normalized) legacy icon so it reads
@@ -344,15 +349,16 @@ class IconRenderer(context: Context) {
     // pack's (IconPackDecoration.artBox). Left at the icon's own size it sat
     // a size below the pack's art beside it (#332). `plated` is the icon
     // composed at the icon's size, measured when the pack has no size; at
-    // another size it is composed again rather than stretched.
+    // another size, `fraction` of the icon's, it is composed again rather than
+    // stretched.
     private fun platedAsPackArt(
         plated: Bitmap,
         source: Drawable,
         decoration: IconPackDecoration,
-        shape: IconShape
+        shapePath: Path?,
+        fraction: Float
     ): Drawable {
         val size = iconSizePx
-        val fraction = asIsFraction(plated.toDrawable(resources), decoration.artBox, shape, null)
         val drawn = (size * fraction).roundToInt()
         if (drawn == size) return packArtDrawable(plated, 0)
         val margin = ((drawn - size + 1) / 2).coerceAtLeast(0)
@@ -361,7 +367,7 @@ class IconRenderer(context: Context) {
         val offset = (side - drawn) / 2f
         Canvas(bitmap).withTranslation(offset, offset) {
             scale(drawn / size.toFloat(), drawn / size.toFloat())
-            drawSource(this, source, decoration, null, IconGlass.OFF)
+            drawSource(this, source, decoration, shapePath, IconGlass.OFF)
         }
         plated.recycle()
         return packArtDrawable(bitmap, margin)
@@ -517,7 +523,7 @@ class IconRenderer(context: Context) {
             canvas.withSave {
                 if (plated) scale(scale, scale, iconSizePx / 2f, iconSizePx / 2f)
                 clipPath(shapePath)
-                if (!plated && source is AdaptiveIconDrawable) drawColor(Color.BLACK)
+                if (source is AdaptiveIconDrawable) drawColor(Color.BLACK)
                 drawShapedBase(this, source)
             }
         } else {
@@ -658,9 +664,12 @@ class IconRenderer(context: Context) {
         }
         val drawnSize = (iconSizePx * fraction).roundToInt()
         val offset = (iconSizePx - drawnSize) / 2
-        if (!plated && source is AdaptiveIconDrawable) {
+        if (source is AdaptiveIconDrawable) {
             val black = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
-            canvas.drawPath(glassPainter.systemMask(source, iconSizePx), black)
+            val half = iconSizePx / 2f
+            canvas.withScale(fraction, fraction, half, half) {
+                drawPath(glassPainter.systemMask(source, iconSizePx), black)
+            }
         }
         source.setBounds(offset, offset, offset + drawnSize, offset + drawnSize)
         source.draw(canvas)

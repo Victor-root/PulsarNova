@@ -149,6 +149,8 @@
     <string name="device_admin_inactive">O administrador do dispositivo está desativado</string>
     <string name="device_admin_inactive_summary">Bloquear tela só funciona com ele ativado. Toque para ativar</string>
     <string name="icon_pack">Pacote de ícones</string>
+    <string name="icon_pack_autogen">Adaptar ícones que faltam</string>
+    <string name="icon_pack_autogen_summary">Aplica o fundo e a forma do pacote aos apps que ele não inclui</string>
     <string name="scroll_effect">Efeito de rolagem das páginas</string>
     <string name="icon_shape">Forma dos ícones</string>
     <string name="reset_custom_icons">Redefinir ícones personalizados</string>

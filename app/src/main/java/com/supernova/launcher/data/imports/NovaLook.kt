@@ -70,7 +70,9 @@ internal object NovaLook {
             ?: prefs.reshapeLegacy,
         iconNormalization = nova["icon_normalization"]?.toBooleanStrictOrNull() ?: prefs.iconNormalization,
         adaptiveIconAnimations = nova["adaptive_icon_anim"]?.toBooleanStrictOrNull() ?: true,
-        iconShadow = nova["icon_normalization_shadows"]?.toBooleanStrictOrNull() ?: true
+        iconShadow = nova["icon_normalization_shadows"]?.toBooleanStrictOrNull() ?: true,
+        iconPack = nova["theme_icon_pack"]?.let(ICON_PACK::find)?.groupValues?.get(1).orEmpty(),
+        iconPackAutogen = nova["icon_theme_masking"]?.toBooleanStrictOrNull() ?: true
     )
 
     private fun desktop(prefs: LauncherPrefs, cells: Cells): LauncherPrefs = prefs.copy(
@@ -304,6 +306,8 @@ internal object NovaLook {
     private const val PADDING_FIELD = 3
     private const val BEHIND_NAV_FIELD = 4
     private val DOCK_BACKGROUND = Regex("""(true|false):\{(.*)\}:(\d+):(true|false)""")
+    // "label:kind:package:...", with no package for the system's icons.
+    private val ICON_PACK = Regex(""":[A-Z]+:([\w.]+):""")
     internal val CORNER = Regex("""\{(\d+):([A-Z]+)\}""")
     internal val CORNER_CUTS = mapOf(
         "ROUND" to CornerCut.ROUND, "SQUIRCLE" to CornerCut.SQUIRCLE, "CROP" to CornerCut.CUT

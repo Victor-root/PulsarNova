@@ -133,6 +133,8 @@
     <string name="device_admin_inactive">设备管理应用已关闭</string>
     <string name="device_admin_inactive_summary">开启之前，“锁定屏幕”不起作用。点按即可开启</string>
     <string name="icon_pack">图标包</string>
+    <string name="icon_pack_autogen">匹配缺少的图标</string>
+    <string name="icon_pack_autogen_summary">为图标包未涵盖的应用套用其背景和形状</string>
     <string name="scroll_effect">翻页效果</string>
     <string name="icon_shape">图标形状</string>
     <string name="reset_custom_icons">重置自定义图标</string>
