@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.theme
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import androidx.core.graphics.ColorUtils
@@ -119,15 +120,18 @@ object Styles {
 
     private const val MAX_ALPHA = 255f
 
+    private fun keyFor(context: Context, prefs: LauncherPrefs, night: Boolean) = Key(
+        prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
+        prefs.accentColor.name, prefs.drawerBgColor, prefs.folderBgColor,
+        prefs.drawerBgOpacity, prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig,
+        wallpaperGeneration, SystemColors.sample(context)
+    )
+
     @Synchronized
-    fun resolve(context: Context, prefs: LauncherPrefs): ResolvedStyles {
-        val night = ThemeEngine.isNight(context, prefs)
-        val key = Key(
-            prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-            prefs.accentColor.name, prefs.drawerBgColor, prefs.folderBgColor,
-            prefs.drawerBgOpacity, prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig,
-            wallpaperGeneration, SystemColors.sample(context)
-        )
+    fun resolve(asker: Context, prefs: LauncherPrefs): ResolvedStyles {
+        val night = ThemeEngine.isNight(asker, prefs)
+        val context = inMode(asker, night)
+        val key = keyFor(context, prefs, night)
         cachedStyles?.let { if (key == cachedKey) return it }
 
         val palette = paletteFor(context, prefs, key)
@@ -280,6 +284,20 @@ object Styles {
         cachedPalette = palette
         return palette
     }
+}
+
+// `context` in the day or the night the styles are resolved for: a screen
+// left in the background keeps the old one until it is made again, and
+// what it resolved meanwhile was cached for every other.
+private fun inMode(context: Context, night: Boolean): Context {
+    val mode = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    val now = context.resources.configuration.uiMode
+    if (now and Configuration.UI_MODE_NIGHT_MASK == mode) return context
+    return context.createConfigurationContext(
+        Configuration(context.resources.configuration).apply {
+            uiMode = (now and Configuration.UI_MODE_NIGHT_MASK.inv()) or mode
+        }
+    )
 }
 
 // A surface's text read off its own colour: the theme's text where that
