@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -33,8 +34,10 @@ private const val FADE_TOP = 40
 private const val FADE_BOTTOM = 20
 private const val CLIP_FADE = 12
 private const val SLID = 0.5f
+private const val ROW_BELOW = 90
 private const val CLIP_ABOVE = 100
 private const val CLIP_BELOW = 140
+private const val RAIL_VIEW_H = TvLayout.STAGE_H - TvLayout.RAIL_VIEW_TOP
 
 // The rail style of the TV home, an Android 8 style rail with PulsarNova's
 // look: a row of cards for each source, an icon in the rail on its left
@@ -58,7 +61,7 @@ internal fun TvRailHome(
     // The focus is on a row, or on the button after the last.
     val focused = if (state.onCustomize) rows.size else state.row.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
     val shift = (tops.getOrElse(focused) { TvLayout.RAIL_FIRST_Y } - TvLayout.RAIL_FIRST_Y)
-    val scroll by animateFloatAsState(-shift.toFloat(), TvTheme.move(SLIDE_MS), label = "scroll")
+    val scroll = animateFloatAsState(-shift.toFloat(), TvTheme.move(SLIDE_MS), label = "scroll")
     // The rows slide right to make room for the controls of an app's row.
     val controls = state.onRail && state.rows.getOrNull(state.row)?.channel != null &&
         (state.railControl != RailControl.ICON || state.reordering)
@@ -72,24 +75,29 @@ internal fun TvRailHome(
         RailInfo(state, now)
         Box(
             Modifier.at(0, TvLayout.RAIL_VIEW_TOP)
-                .size(TvLayout.STAGE_W.dp, (TvLayout.STAGE_H - TvLayout.RAIL_VIEW_TOP).dp)
+                .size(TvLayout.STAGE_W.dp, RAIL_VIEW_H.dp)
                 .fadeEdges(top = if (state.row >= 1) FADE_TOP else 0, bottom = FADE_BOTTOM)
         ) {
-            Box(Modifier.graphicsLayer { translationY = scroll * density; translationX = aside * density }) {
+            val window = {
+                Rect(0f, 0f, TvLayout.STAGE_W.toFloat(), RAIL_VIEW_H.toFloat()).translate(0f, -scroll.value)
+            }
+            Box(Modifier.graphicsLayer { translationY = scroll.value * density; translationX = aside * density }) {
                 rows.forEachIndexed { index, row ->
                     val y = tops[index] - TvLayout.RAIL_VIEW_TOP
                     // Rows far off the stage are left out.
                     if (!near(tops[index] - shift, TvLayout.STAGE_H, reach)) return@forEachIndexed
                     key(row.key) {
                         val alpha = rowAlpha(index, focused)
-                        RailRow(state, posters, index, row, y, tileW, heights[index], alpha, glow, onFocusBounds)
+                        val seen = Modifier.within(rowExtent(y, heights[index]), window)
+                        RailRow(state, posters, index, row, y, tileW, heights[index], alpha, glow, onFocusBounds, seen)
                     }
                 }
                 if (custom) {
                     val index = rows.size
+                    val y = tops[index] - TvLayout.RAIL_VIEW_TOP
                     CustomizeButton(
                         state.onCustomize,
-                        Modifier.at(TvLayout.RAIL_CARDS_X, tops[index] - TvLayout.RAIL_VIEW_TOP)
+                        Modifier.within(rowExtent(y, heights[index]), window).at(TvLayout.RAIL_CARDS_X, y)
                             .graphicsLayer { alpha = rowAlpha(index, focused) }
                     )
                 }
@@ -97,6 +105,13 @@ internal fun TvRailHome(
         }
     }
 }
+
+// What a row covers: its controls on the left, its cards with the halo of the
+// focus, and the name that hangs under its icon.
+private fun rowExtent(y: Int, height: Int) = Rect(
+    -TvLayout.RAIL_CONTROLS_SHIFT.toFloat(), (y - HALO).toFloat(),
+    TvLayout.STAGE_W.toFloat(), (y + height + ROW_BELOW).toFloat()
+)
 
 // The rows before the focused one are gone.
 private fun rowAlpha(index: Int, focused: Int): Float = if (index < focused) 0f else 1f
@@ -112,7 +127,8 @@ private fun RailRow(
     height: Int,
     alpha: Float,
     glow: () -> Color,
-    onFocusBounds: (android.graphics.Rect) -> Unit
+    onFocusBounds: (android.graphics.Rect) -> Unit,
+    modifier: Modifier
 ) {
     val dim by animateFloatAsState(alpha, TvTheme.move(FADE_MS), label = "dim")
     val widths = remember(row, tileW, height) { rowWidths(row, tileW, height, add = true) }
@@ -124,7 +140,8 @@ private fun RailRow(
     // way back.
     val slid by remember { derivedStateOf { slide.value < -SLID } }
     val left = if (slid) TvLayout.RAIL_CLIP_X else 0
-    Box(Modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
+    val window = ROW_WINDOW.copy(left = left.toFloat())
+    Box(modifier.graphicsLayer { this.alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
         RailItem(state, row, index, y, height)
         // Nothing cuts the halo and the ring of the cards: before the row has
         // slid there is no clip, after it the clip reaches far past the row
@@ -136,7 +153,7 @@ private fun RailRow(
         ) {
             Box(Modifier.at(-left, CLIP_ABOVE)) {
                 val track = RowTrack(widths, xs, shift, slide)
-                RowCards(state, posters, index, row, height, glow, track, add = true, onFocusBounds)
+                RowCards(state, posters, index, row, height, glow, track, window, add = true, onFocusBounds)
             }
         }
     }

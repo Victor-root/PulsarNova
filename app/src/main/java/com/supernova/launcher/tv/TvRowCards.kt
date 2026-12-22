@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
@@ -33,6 +34,9 @@ internal fun rowWidths(row: TvRow, tileW: Int, height: Int, add: Boolean): List<
 internal fun rowShift(xs: List<Int>, startX: Int, focusedCol: Int): Int =
     if (focusedCol >= 1) xs[(focusedCol - 1).coerceAtMost(xs.lastIndex)] - startX else 0
 
+// All of the screen's width.
+internal val ROW_WINDOW = Rect(0f, 0f, TvLayout.STAGE_W.toFloat(), TvLayout.STAGE_H.toFloat())
+
 // Where a row's cards are: how wide each is, how far along the row, how far
 // the row is to slide and how far it has, on its way there.
 @Immutable
@@ -47,6 +51,7 @@ internal fun RowCards(
     height: Int,
     glow: () -> Color,
     track: RowTrack,
+    window: Rect,
     add: Boolean,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
@@ -61,13 +66,16 @@ internal fun RowCards(
         // slide still under way.
         widths.indices.filter { near(xs[it] - track.shift, TvLayout.STAGE_W, reach) }.forEach { i ->
             val focused = focus == i
+            val seen = Modifier.within(cardExtent(xs[i], 0, widths[i], height)) {
+                 window.translate(-track.slide.value, 0f)
+            }
             if (row.hasPrograms) {
                 val program = row.programs[i]
                 key(program.key) {
                     TvProgramCard(
                         program, state.appOf(program.packageName), posters, widths[i], height, focused, glow,
                         onFocusBounds,
-                        Modifier.offset { IntOffset(xs[i].dp.roundToPx(), 0) }
+                        seen.offset { IntOffset(xs[i].dp.roundToPx(), 0) }
                     )
                 }
             } else {
@@ -77,7 +85,7 @@ internal fun RowCards(
                     val x by animateIntAsState(xs[i], TvTheme.move(ROW_SLIDE_MS), label = "x")
                     TvCard(
                         app, widths[i], height, focused, glow, onFocusBounds,
-                        Modifier.offset { IntOffset(x.dp.roundToPx(), 0) },
+                        seen.offset { IntOffset(x.dp.roundToPx(), 0) },
                         ringColor = if (focused && state.moving) TvTheme.accent else Color.White,
                         add = add
                     )

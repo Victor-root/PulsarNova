@@ -23,6 +23,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -52,24 +53,27 @@ internal fun TvAppsScreen(state: TvHomeState, glow: () -> Color, onFocusBounds: 
         SearchField(state, Modifier.align(Alignment.TopEnd).padding(top = 32.dp, end = TvLayout.SIDE.dp))
         val focus = grid.cells.getOrNull(state.gridIndex)
         val target = ((focus?.y ?: 0) - TvLayout.GRID_FOCUS_Y).coerceAtLeast(0)
-        val scroll by animateFloatAsState(-target.toFloat(), TvTheme.move(GRID_SCROLL_MS), label = "scroll")
+        val scroll = animateFloatAsState(-target.toFloat(), TvTheme.move(GRID_SCROLL_MS), label = "scroll")
         val height = TvLayout.STAGE_H - TvLayout.GRID_TOP
         val reach by rememberReach()
+        val window = {
+            Rect(0f, 0f, TvLayout.STAGE_W.toFloat(), height.toFloat()).translate(0f, -scroll.value)
+        }
         Box(
             Modifier.at(0, TvLayout.GRID_TOP).size(TvLayout.STAGE_W.dp, height.dp)
                 .fadeEdges(bottom = GRID_FADE)
         ) {
-            Box(Modifier.graphicsLayer { translationY = scroll * density }) {
+            Box(Modifier.graphicsLayer { translationY = scroll.value * density }) {
                 grid.bannerTitleY?.let {
                     TvText(
                         stringResource(R.string.tv_section_tv, grid.banners).uppercase(),
-                        Modifier.at(TvLayout.SIDE, it), style = TvTheme.section
+                        Modifier.within(headExtent(it), window).at(TvLayout.SIDE, it), style = TvTheme.section
                     )
                 }
                 grid.squareTitleY?.let {
                     TvText(
                         stringResource(R.string.tv_section_phone, grid.squares).uppercase(),
-                        Modifier.at(TvLayout.SIDE, it), style = TvTheme.section
+                        Modifier.within(headExtent(it), window).at(TvLayout.SIDE, it), style = TvTheme.section
                     )
                 }
                 grid.cells.forEachIndexed { i, cell ->
@@ -78,7 +82,7 @@ internal fun TvAppsScreen(state: TvHomeState, glow: () -> Color, onFocusBounds: 
                     key(cell.app.packageName) {
                         TvCard(
                             cell.app, cell.w, cell.h, focused, glow, onFocusBounds,
-                            Modifier.at(cell.x, cell.y)
+                            Modifier.within(cell.extent, window).at(cell.x, cell.y)
                         )
                     }
                 }
@@ -92,6 +96,10 @@ internal fun TvAppsScreen(state: TvHomeState, glow: () -> Color, onFocusBounds: 
         }
     }
 }
+
+// What a heading of the apps list covers, at [y].
+internal fun headExtent(y: Int) =
+    Rect(0f, y.toFloat(), TvLayout.STAGE_W.toFloat(), (y + TvLayout.GRID_SECTION).toFloat())
 
 @Composable
 internal fun subtitle(state: TvHomeState): String {

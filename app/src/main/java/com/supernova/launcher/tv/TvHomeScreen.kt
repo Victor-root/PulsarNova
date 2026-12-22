@@ -234,7 +234,7 @@ private fun HomeRow(
         }
         Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS)) {
             val track = RowTrack(widths, xs, shift, slide)
-            RowCards(state, posters, index, row, height, glow, track, add = false, onFocusBounds)
+            RowCards(state, posters, index, row, height, glow, track, ROW_WINDOW, add = false, onFocusBounds)
         }
     }
 }

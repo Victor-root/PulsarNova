@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -38,21 +39,25 @@ private fun PanelGrid(state: TvHomeState, glow: () -> Color, onFocusBounds: (and
     val grid = state.grid
     val focus = grid.cells.getOrNull(state.gridIndex)
     val target = ((focus?.y ?: 0) - TvLayout.PANEL_FOCUS_Y).coerceAtLeast(0)
-    val scroll by animateFloatAsState(-target.toFloat(), TvTheme.move(SCROLL_MS), label = "scroll")
+    val scroll = animateFloatAsState(-target.toFloat(), TvTheme.move(SCROLL_MS), label = "scroll")
     val height = TvLayout.STAGE_H - TvLayout.PANEL_TOP
     val reach by rememberReach(after = PANEL_SLIDE_MS)
+    val window = {
+        Rect(0f, 0f, TvLayout.PANEL_W.toFloat(), height.toFloat())
+            .translate(0f, -scroll.value - TvLayout.PANEL_GRID_TOP_PAD)
+    }
     TvPanelList {
-        Box(Modifier.graphicsLayer { translationY = (scroll + TvLayout.PANEL_GRID_TOP_PAD) * density }) {
+        Box(Modifier.graphicsLayer { translationY = (scroll.value + TvLayout.PANEL_GRID_TOP_PAD) * density }) {
             grid.bannerTitleY?.let {
                 TvText(
                     stringResource(R.string.tv_section_tv, grid.banners).uppercase(),
-                    Modifier.at(TvLayout.PANEL_PAD, it), style = TvTheme.section
+                    Modifier.within(headExtent(it), window).at(TvLayout.PANEL_PAD, it), style = TvTheme.section
                 )
             }
             grid.squareTitleY?.let {
                 TvText(
                     stringResource(R.string.tv_section_phone, grid.squares).uppercase(),
-                    Modifier.at(TvLayout.PANEL_PAD, it), style = TvTheme.section
+                    Modifier.within(headExtent(it), window).at(TvLayout.PANEL_PAD, it), style = TvTheme.section
                 )
             }
             if (grid.cells.isEmpty() && state.picking) {
@@ -65,7 +70,7 @@ private fun PanelGrid(state: TvHomeState, glow: () -> Color, onFocusBounds: (and
                 key(cell.app.packageName) {
                     TvCard(
                         cell.app, cell.w, cell.h, focused, glow, onFocusBounds,
-                        Modifier.at(TvLayout.PANEL_PAD + cell.x, cell.y)
+                        Modifier.within(cell.extent, window).at(TvLayout.PANEL_PAD + cell.x, cell.y)
                     )
                 }
             }

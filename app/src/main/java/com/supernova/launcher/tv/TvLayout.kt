@@ -139,7 +139,9 @@ internal object TvLayout {
     }
 
     @Immutable
-    data class Cell(val app: TvApp, val x: Int, val y: Int, val w: Int, val h: Int)
+    data class Cell(val app: TvApp, val x: Int, val y: Int, val w: Int, val h: Int) {
+        val extent get() = cardExtent(x, y, w, h)
+    }
 
     @Immutable
     data class Grid(
