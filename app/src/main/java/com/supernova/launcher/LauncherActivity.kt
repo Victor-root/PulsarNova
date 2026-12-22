@@ -86,6 +86,7 @@ import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.isSearchBar
 import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -1599,7 +1600,8 @@ open class LauncherActivity :
             // Deferred: `search` is initialized right after the drawer, and
             // this only runs on a user tap.
             onGlobalSearch = {
-                hideDrawer()
+                // The window floats over the drawer, a full-screen search takes its place.
+                if (viewModel.state.value.prefs.searchWindowMode != SearchWindowMode.WINDOW) hideDrawer()
                 search.open()
             },
             buildFolderIcon = { group, members, onLate ->

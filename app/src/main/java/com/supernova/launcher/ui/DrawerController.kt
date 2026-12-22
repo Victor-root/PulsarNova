@@ -33,6 +33,7 @@ import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PausedApps
+import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -754,7 +755,7 @@ class DrawerController(
 
     private fun applyInsetPadding() {
         val rowBelowList = searchAtBottom && !searchRowLifted
-        val keyboardInset = if (rowBelowList) keyboardHeight else 0
+        val keyboardInset = if (rowBelowList) keyboardLift() else 0
         // A row resting at the bottom takes the navigation bar's inset itself,
         // unless the keyboard, which covers that bar, is under it.
         val rowOnNavBar = rowBelowList && keyboardInset == 0
@@ -780,11 +781,12 @@ class DrawerController(
         // drops the keyboard never came and its last rows stayed under it
         // (#284). A field at the bottom already sits the sheet above it.
         val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
-        binding.drawerSearchResults.setPadding(0, 0, 0, context.dp(18) + resultsInset)
+        binding.drawerSearchResults.setPadding(0, barInsets.top - sheetTop, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         placeHead(prefs, sidePad, topPad)
-        padList(sidePad, topPad + headHeight() + listGap(), listInset + bottomPad + workPause.roomPx)
+        val overRow = roomOverRow(LIST_OVER_ROW_DP)
+        padList(sidePad, topPad + headHeight() + listGap(), listInset + bottomPad + overRow + workPause.roomPx)
         workPause.place(listInset)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
@@ -792,7 +794,7 @@ class DrawerController(
         // runs edge to edge.
         val tabsLast = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
         val pagesOverTabs = tabsLast && binding.drawerTabs.visibility == View.VISIBLE
-        binding.drawerPager.setPadding(0, topPad, 0, (if (pagesOverTabs) 0 else listInset) + bottomPad)
+        binding.drawerPager.setPadding(0, topPad, 0, (if (pagesOverTabs) 0 else listInset) + bottomPad + overRow)
         padFastScroller(underBar, topPad, listInset + bottomPad)
         padSearchRow(rowOnNavBar)
         updateStatusScrim()
@@ -808,6 +810,9 @@ class DrawerController(
             0, ruleRoom, 0, if (tabsLast) (barInsets.bottom - clear).coerceAtLeast(0) else 0
         )
     }
+
+    // The search window's keyboard covers the field, which nobody types in.
+    private fun keyboardLift(): Int = if (searchGlobalOnTap) 0 else keyboardHeight
 
     private fun headHeight(): Int = if (head.parent === binding.drawerBody) head.height else 0
 
@@ -858,11 +863,12 @@ class DrawerController(
 
     private fun padFastScroller(underBar: Boolean, topPad: Int, bottomPad: Int) {
         val edge = context.dp(12)
+        val overRow = roomOverRow(SCROLLER_OVER_ROW_DP)
         if (underBar) {
             val rise = if (searchFieldVisible) context.dp(SCROLLER_RISE_DP) else 0
-            binding.drawerFastScroller.setPadding(0, barInsets.top - rise, 0, bottomPad)
+            binding.drawerFastScroller.setPadding(0, barInsets.top - rise, 0, bottomPad + overRow)
         } else {
-            binding.drawerFastScroller.setPadding(0, edge + topPad, 0, edge + bottomPad)
+            binding.drawerFastScroller.setPadding(0, edge + topPad, 0, bottomPad)
         }
     }
 
@@ -878,7 +884,16 @@ class DrawerController(
         val side = res.getDimensionPixelSize(R.dimen.drawer_field_side)
         val below = res.getDimensionPixelSize(R.dimen.drawer_field_below)
         val overNav = if (onNavBar) barInsets.bottom + res.getDimensionPixelSize(R.dimen.drawer_field_above_nav) else 0
-        row.setPadding(side, context.dp(16), side, below + overNav)
+        val above = if (listMeetsRow()) 0 else context.dp(SEARCH_ROW_LEAD_DP)
+        row.setPadding(side, above, side, below + overNav)
+    }
+
+    private fun roomOverRow(room: Int): Int = if (listMeetsRow()) context.dp(room) else 0
+
+    // The rows scroll right down to a field at the bottom with no tab bar over it.
+    private fun listMeetsRow(): Boolean {
+        val tabsBetween = binding.drawerTabs.visibility == View.VISIBLE && tabsAtBottom()
+        return searchFieldVisible && searchAtBottom && !searchRowLifted && !tabsBetween
     }
 
     // Nothing above the grid or the pages: no search field at the top and no tab bar.
@@ -887,15 +902,20 @@ class DrawerController(
         return !panel && !fieldAtTop() && !tabsAbove
     }
 
-    // Rows scrolled under the status bar are dimmed there.
+    // Rows scrolled under the status bar are dimmed there, more as they go up.
     private val statusScrim = ColorDrawable(DARK_SCRIM_COLOR)
 
     private var scrimShown = false
 
     private fun updateStatusScrim() {
         val sheet = binding.drawerSheet
-        val wanted = isGridUnderBar() && barInsets.top > 0 && binding.drawerRecycler.canScrollVertically(-1)
-        if (wanted) statusScrim.setBounds(0, 0, sheet.width, barInsets.top)
+        val scrolled = if (isGridUnderBar()) binding.drawerRecycler.computeVerticalScrollOffset() else 0
+        val wanted = scrolled > 0 && barInsets.top > 0
+        if (wanted) {
+            statusScrim.setBounds(0, 0, sheet.width, barInsets.top)
+            val share = (scrolled.toFloat() / context.dp(SCRIM_FULL_AT_DP)).coerceAtMost(1f)
+            statusScrim.alpha = (OPAQUE_ALPHA * share).toInt()
+        }
         if (wanted == scrimShown) return
         scrimShown = wanted
         if (wanted) sheet.overlay.add(statusScrim) else sheet.overlay.remove(statusScrim)
@@ -2817,7 +2837,7 @@ class DrawerController(
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
         if (!searchAtBottom) searchRowLifted = false
-        searchGlobalOnTap = searchConfig.globalOnTap
+        searchGlobalOnTap = searchConfig.globalOnTap || prefs.searchWindowMode == SearchWindowMode.WINDOW
         binding.drawerSearchField.visibility = if (searchFieldVisible) View.VISIBLE else View.GONE
 
         // Placement: physically move the whole search row like the tab bar
@@ -3569,6 +3589,11 @@ class DrawerController(
         // How much lower a list starts with the tab bar at the bottom.
         const val OVER_TABS_DP = 8
         const val TABS_OVER_FIELD_DP = 34
+        // Between the search row's field and what is over it.
+        const val SEARCH_ROW_LEAD_DP = 16
+        const val LIST_OVER_ROW_DP = 6
+        const val SCROLLER_OVER_ROW_DP = 34
+        const val SCRIM_FULL_AT_DP = 48
         const val DARK_SCRIM_COLOR = 0x40000000
         const val LIGHT_SCRIM_COLOR = 0x66FFFFFF
         const val LIGHT_SURFACE = 0.5

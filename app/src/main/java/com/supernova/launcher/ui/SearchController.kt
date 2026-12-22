@@ -232,6 +232,7 @@ class SearchController(
             return
         }
         isOpen = true
+        showPillEnd(ui, hasText = false)
         onShown(!windowMode())
         tab = viewModel.state.value.prefs.searchWindowTab
         showZeroState()
@@ -801,7 +802,6 @@ class SearchController(
             showTabs(false)
             headerStyle.sheet(ui, prefs, bar)
         }
-        showPillEnd(ui, !ui.searchInput.text.isNullOrBlank())
         overlaySurface?.let { surface ->
             surface.appliedStyle = null
             styleSurface(surface)
