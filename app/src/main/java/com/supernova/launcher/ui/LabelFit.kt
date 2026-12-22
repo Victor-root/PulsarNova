@@ -11,23 +11,24 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 // Tile labels as the reference launcher draws them, measured beside it on two
-// phones: a name that does not fit its line is squeezed to fit it, to no less
-// than SQUEEZE of its width, and wraps if it still does not fit; a label of two
+// phones: a name that does not fit its line has its letters set closer to fit
+// it, by no more than CLOSEST, and wraps if it still does not fit; a label of two
 // lines is never wider than TWO_LINES_DP and one of a single line runs the
 // whole width of its tile; what is left over ends in an ellipsis, not a fade.
-// Letters sit on subpixels, so a squeezed name is exactly as narrow as asked.
+// Letters sit on subpixels, so a tightened name is exactly as narrow as asked.
 // A label sits GAP_DP further from its icon. FadingTextView calls fit before
 // it measures.
 object LabelFit {
 
-    private const val SQUEEZE = 0.9f
+    // Between two letters, in ems.
+    private const val CLOSEST = -0.05f
     private const val TWO_LINES_DP = 56.3f
-    // Kept between a squeezed name and its room, so it never wraps by a rounding.
+    // Kept between a tightened name and its room, so it never wraps by a rounding.
     private const val SLACK_PX = 1.5f
     private const val GAP_DP = 2f
 
     // The label's paint at full width, to measure with: its own carries the
-    // squeeze it was last given.
+    // spacing it was last given.
     private val measure = TextPaint()
 
     fun style(view: TextView) {
@@ -45,7 +46,7 @@ object LabelFit {
     // The label's own padding, from before any room was taken from it.
     private class Padding(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
-    // Before the label is measured at `widthSpec`: its room and its squeeze.
+    // Before the label is measured at `widthSpec`: its room and its spacing.
     fun fit(view: TextView, widthSpec: Int) {
         if (!on(view)) return
         val own = view.getTag(R.id.tag_label_padding) as? Padding
@@ -60,9 +61,14 @@ object LabelFit {
         }
         val room = width - view.paddingLeft - view.paddingRight
         measure.set(view.paint)
-        measure.textScaleX = 1f
-        val full = Layout.getDesiredWidth(view.text, measure)
-        view.textScaleX = if (width > 0 && full > room) maxOf((room - SLACK_PX) / full, SQUEEZE) else 1f
+        measure.letterSpacing = 0f
+        val over = Layout.getDesiredWidth(view.text, measure) - room
+        val spacing = if (width > 0 && over > 0) {
+            maxOf(-(over + SLACK_PX) / (view.text.length * measure.textSize), CLOSEST)
+        } else {
+            0f
+        }
+        if (view.letterSpacing != spacing) view.letterSpacing = spacing
     }
 
     // The label's left and right padding: a name of one line takes the

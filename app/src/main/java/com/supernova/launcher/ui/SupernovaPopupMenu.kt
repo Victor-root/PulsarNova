@@ -690,7 +690,7 @@ class SupernovaPopupMenu(
     // a widget.
     private fun targetOf(anchor: View): Rect {
         val cell = anchor.boundsInApp()
-        val icon = (anchor.findViewById<View>(R.id.icon) ?: anchor.findViewById(R.id.appIcon))?.boundsInApp()
+        val icon = iconOf(anchor)?.boundsInApp()
         val half = context.dp(MIDDLE_TARGET_DP)
         return when {
             aimsAtMiddle -> cell.run { Rect(centerX() - half, centerY() - half, centerX() + half, centerY() + half) }
@@ -699,6 +699,10 @@ class SupernovaPopupMenu(
             else -> icon.apply { offset(cell.centerX() - centerX(), 0) }
         }
     }
+
+    // A home icon's picture, or a drawer tile's.
+    private fun iconOf(anchor: View): ImageView? =
+        anchor.findViewById(R.id.icon) ?: anchor.findViewById(R.id.appIcon)
 
     // Above its icon a menu of bubbles stands further off the more of them it
     // has, its shortcuts counting as one.
@@ -749,8 +753,8 @@ class SupernovaPopupMenu(
 
     // The icon and name of the item the menu was opened from, where the anchor has them.
     private fun sheetHeader(anchor: View): View? {
-        val icon = anchor.findViewById<ImageView>(R.id.icon)?.drawable
-        val label = anchor.findViewById<TextView>(R.id.label)?.text
+        val icon = iconOf(anchor)?.drawable
+        val label = (anchor.findViewById(R.id.label) ?: anchor.findViewById<TextView>(R.id.appLabel))?.text
         return if (icon == null || label == null) null else SheetParts.header(context, icon, label, textColor)
     }
 

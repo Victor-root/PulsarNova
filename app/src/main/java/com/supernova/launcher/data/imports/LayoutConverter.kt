@@ -32,7 +32,10 @@ internal object LayoutConverter {
         val skipped: Int,
         // Widgets whose app is not on this phone.
         val missing: Int
-    )
+    ) {
+        // The drawer's edits of its apps, by the apps' keys.
+        var appOverrides: Map<String, AppOverride> = emptyMap()
+    }
 
     // What the conversion has to ask the phone.
     class Phone(
@@ -86,6 +89,7 @@ internal object LayoutConverter {
                 .coerceIn(1, LauncherRepository.MAX_PAGES)
             val home = pages[layout.homePage]?.let(shown::get) ?: 0
             return Result(items, pageCount, home, prefs(dockPages), leftOut, maker.missing)
+                .apply { appOverrides = nova.drawerEdits() }
         }
 
         // Where each page ends up. Real page numbers stay; ids that only

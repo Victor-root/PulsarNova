@@ -1075,9 +1075,12 @@ class LauncherRepository(private val context: Context) {
         }
         val payload = BackupPayload(
             exportedAtEpochMs = System.currentTimeMillis(),
-            model = modelFlow.first().copy(
-                items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
-            ),
+            model = modelFlow.first().let {
+                it.copy(
+                    items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage,
+                    appOverrides = it.appOverrides + converted.appOverrides
+                )
+            },
             prefs = converted.prefs
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)

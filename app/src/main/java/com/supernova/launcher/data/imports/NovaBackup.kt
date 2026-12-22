@@ -3,15 +3,21 @@ package com.supernova.launcher.data.imports
 // What a .novabackup says beyond the layout: its settings, and per placed row
 // the flags, swipe actions and picked icon's app it keeps in
 // its own columns and table.
-internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, NovaRow>) {
+internal class NovaBackup(
+    val prefs: Map<String, String>,
+    val rows: Map<Long, NovaRow>,
+    // The apps renamed or given an icon in the drawer.
+    val apps: List<NovaApp> = emptyList()
+) {
 
     companion object {
         private const val TABLE = "favorites"
         private const val ICONS = "customicons"
+        private const val APPS = "allapps"
         private const val APP_RESOURCE = "android.resource://"
 
         // Read from a backup beside the layout's tables.
-        val TABLES = setOf(ICONS)
+        val TABLES = setOf(ICONS, APPS)
         private const val FLAGS = "novaFlags"
         private const val SCREEN_COUNT = "workspace_screen_count"
         private const val DOCK_COLUMNS = "dock_grid_cols"
@@ -21,25 +27,40 @@ internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, No
         fun read(layout: ForeignLayout, contents: BackupContents): ForeignLayout {
             val table = contents.tables[TABLE].orEmpty()
             if (table.none { it.has(FLAGS) }) return layout
-            // A picked icon that is an app's own, by its package.
-            val iconApps = contents.tables[ICONS].orEmpty().mapNotNull { row ->
-                val app = row.text("source")?.takeIf { it.startsWith(APP_RESOURCE) }
-                    ?.removePrefix(APP_RESOURCE)?.substringBefore('/')
-                row.long("_id")?.let { id -> app?.let { id to it } }
-            }.toMap()
+            val icons = contents.tables[ICONS].orEmpty().mapNotNull { row -> row.long("_id")?.let { it to icon(row) } }
+                .toMap()
             val rows = table.mapNotNull { row ->
                 row.long("_id")?.let { id ->
                     id to NovaRow(
                         flags = row.int(FLAGS) ?: 0,
                         swipeUp = row.text("flingUpIntent"),
                         swipeDown = row.text("flingDownIntent"),
-                        iconApp = row.text("customIconSource")?.substringAfterLast('/')?.toLongOrNull()
-                            ?.let(iconApps::get)
+                        iconApp = pickedIcon(row, icons)?.app
                     )
                 }
             }.toMap()
-            return shown(layout, contents.prefs).copy(nova = NovaBackup(contents.prefs, rows))
+            return shown(layout, contents.prefs).copy(nova = NovaBackup(contents.prefs, rows, apps(contents, icons)))
         }
+
+        private fun icon(row: Row): NovaIcon = NovaIcon(
+            app = row.text("source")?.takeIf { it.startsWith(APP_RESOURCE) }
+                ?.removePrefix(APP_RESOURCE)?.substringBefore('/'),
+            picture = row.blob("icon"),
+            foreground = row.blob("adaptivefg")
+        )
+
+        private fun pickedIcon(row: Row, icons: Map<Long, NovaIcon>): NovaIcon? =
+            row.text("customIconSource")?.substringAfterLast('/')?.toLongOrNull()?.let(icons::get)
+
+        private fun apps(contents: BackupContents, icons: Map<Long, NovaIcon>): List<NovaApp> =
+            contents.tables[APPS].orEmpty().mapNotNull { row ->
+                val (pkg, cls) = row.text("componentName")?.let(IntentText::component) ?: return@mapNotNull null
+                NovaApp(
+                    ForeignApp(pkg, cls, row.long("profileId")?.coerceAtLeast(0L) ?: 0L),
+                    title = row.text("title")?.trim()?.ifEmpty { null },
+                    icon = pickedIcon(row, icons)
+                )
+            }
 
         // It numbers its pages by id: pages past its page count are ids,
         // and close up in their order. Its dock shows one page of its own
@@ -64,6 +85,13 @@ internal class NovaBackup(val prefs: Map<String, String>, val rows: Map<Long, No
         }
     }
 }
+
+// An app as its drawer entry was edited: its new name, its picked icon.
+internal class NovaApp(val app: ForeignApp, val title: String?, val icon: NovaIcon?)
+
+// A picked icon: the package it is the own icon of, if it is one, and its
+// picture, alone or under the foreground of an adaptive icon.
+internal class NovaIcon(val app: String?, val picture: ByteArray?, val foreground: ByteArray? = null)
 
 internal class NovaRow(
     val flags: Int,

@@ -1,6 +1,7 @@
 package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.AppIconSource
+import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
@@ -9,7 +10,8 @@ import com.supernova.launcher.gesture.GestureAction
 
 // A placed item as the backup's own columns say it: a folder opens on a swipe
 // or on a tap, its icon is a picture the user picked, its first item or its
-// preview, and icons carry swipes.
+// preview, an app keeps the icon picked for it, and icons carry swipes. The
+// drawer's own edits of its apps with them.
 internal class NovaItems(private val backup: NovaBackup?, private val phone: LayoutConverter.Phone) {
 
     fun item(source: ForeignItem, placed: LauncherItem): LauncherItem {
@@ -18,7 +20,14 @@ internal class NovaItems(private val backup: NovaBackup?, private val phone: Lay
         val swipeToOpen = folder && row.swipeToOpen
         val up = action(row.swipeUp).takeUnless { swipeToOpen }
         val down = action(row.swipeDown)
-        return (if (folder) folderIcon(row, placed) else placed).copy(
+        val drawn = when {
+            folder -> folderIcon(row, placed)
+            placed.itemType == ItemType.APP && row.customIcon -> placed.copy(
+                appEdit = edit(NovaIcon(row.iconApp, source.icon), placed.userSerial).takeUnless { it.isEmpty() }
+            )
+            else -> placed
+        }
+        return drawn.copy(
             swipeToOpen = swipeToOpen,
             swipeAction = up?.first ?: placed.swipeAction,
             swipeLabel = up?.second ?: placed.swipeLabel,
@@ -31,17 +40,36 @@ internal class NovaItems(private val backup: NovaBackup?, private val phone: Lay
     // app's own icon as an app icon pick, while the app is installed; the
     // backup's picture of it otherwise.
     private fun folderIcon(row: NovaRow, folder: LauncherItem): LauncherItem {
-        val app = row.iconApp?.takeIf { row.customIcon }?.let { pkg ->
-            phone.activityFor(pkg, null, folder.userSerial)?.let { cls ->
-                AppIconSource.nameFor(LaunchableApp(pkg, cls, label = "", userSerial = folder.userSerial))
-            }
-        }
+        val app = row.iconApp?.takeIf { row.customIcon }?.let { ownIconOf(it, folder.userSerial) }
         return when {
             app != null -> folder.copy(iconBase64 = null, customIconPack = AppIconSource.PACK, customIconName = app)
             row.customIcon -> folder
             else -> folder.copy(iconBase64 = null)
         }
     }
+
+    // The drawer's renamed apps and picked icons, by the apps' keys.
+    fun drawerEdits(): Map<String, AppOverride> = backup?.apps.orEmpty().mapNotNull { edited ->
+        val app = edited.app
+        val key = phone.activityFor(app.packageName, app.className, app.userSerial)
+            ?.let { "${app.userSerial}/${app.packageName}/$it" }
+        key?.to(edit(edited.icon, app.userSerial).copy(customLabel = edited.title))
+    }.filterNot { (_, edit) -> edit.isEmpty() }.toMap()
+
+    private fun edit(icon: NovaIcon?, userSerial: Long): AppOverride {
+        val app = icon?.app?.let { ownIconOf(it, userSerial) }
+        return if (app != null) {
+            AppOverride(iconPackPackage = AppIconSource.PACK, iconDrawableName = app)
+        } else {
+            AppOverride(iconBase64 = icon?.let(NovaIcons::whole)?.let(phone.encodeIcon))
+        }
+    }
+
+    // An installed app's own icon, as an icon pick names it.
+    private fun ownIconOf(pkg: String, userSerial: Long): String? =
+        phone.activityFor(pkg, null, userSerial)?.let { cls ->
+            AppIconSource.nameFor(LaunchableApp(pkg, cls, label = "", userSerial = userSerial))
+        }
 
     // A swipe as "label$intent": an app as its component, one of the
     // launcher's own actions as Supernova's.
