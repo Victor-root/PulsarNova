@@ -1597,14 +1597,12 @@ class LauncherViewModel(
         is GroupPick.Folder -> TabFolders.keyOf(pick.group.id)
     }
 
-    // With the tab bar hidden there is no Work tab to hold the work apps:
-    // they stay on the drawer's one list (#327).
-    fun workTabActive(): Boolean =
-        state.value.prefs.drawerWorkTab && hasWorkApps() && drawerTabBarShown()
+    fun workTabActive(): Boolean = state.value.prefs.drawerWorkTab && hasWorkApps()
 
-    // Hidden, the bar leaves the drawer one list of every app: no tab, the
-    // Work tab included, can take apps out of it where nobody can reach them.
-    fun drawerTabBarShown(): Boolean = state.value.prefs.drawerTabBar != DrawerTabBar.NONE
+    // A Work tab brings a hidden bar back, as on the reference: work apps are
+    // never taken out of the list for a tab nobody can reach (#327). Hidden,
+    // the bar leaves the drawer one list of every app.
+    fun drawerTabBarShown(): Boolean = state.value.prefs.drawerTabBar != DrawerTabBar.NONE || workTabActive()
 
     // A drawer folder's apps as the All list shows them: with the Work tab
     // on, a work app stays in that tab, out of the personal folders.

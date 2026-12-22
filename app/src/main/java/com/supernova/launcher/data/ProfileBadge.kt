@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.pm.LauncherActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Process
@@ -41,9 +43,17 @@ class ProfileBadge(private val context: Context) {
         val size = bitmap.width - 2 * margin
         val empty = createBitmap(size, size).toDrawable(context.resources)
         val badge = context.packageManager.getUserBadgedIcon(empty, user).toBitmap(size, size)
+        // A little larger than the system draws it, from the icon's middle, as
+        // measured on the reference.
+        val out = size * OVERSIZE / 2 - margin
+        val place = RectF(-out, -out, bitmap.width + out, bitmap.height + out)
         return bitmap.copy(Bitmap.Config.ARGB_8888, true).also {
-            Canvas(it).drawBitmap(badge, margin.toFloat(), margin.toFloat(), null)
+            Canvas(it).drawBitmap(badge, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
         }
+    }
+
+    private companion object {
+        const val OVERSIZE = 0.105f
     }
 }
 

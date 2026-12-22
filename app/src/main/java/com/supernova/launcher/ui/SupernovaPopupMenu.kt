@@ -362,7 +362,7 @@ class SupernovaPopupMenu(
             action.onClick()
         }
         barShown -> actionIcon(action.label, action.icon, action.onClick)
-        else -> buildRow(action.label, MenuIcon.Glyph(action.icon, solid = anchored), sub = false, action.onClick)
+        else -> buildRow(action.label, MenuIcon.Glyph(action.icon, solid = true), sub = false, action.onClick)
     }
 
     // The icons as a bar: rows of ACTION_ICON_COLUMNS, five when there are no

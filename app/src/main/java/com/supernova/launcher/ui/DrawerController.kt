@@ -784,7 +784,8 @@ class DrawerController(
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         placeHead(prefs, sidePad, topPad)
-        padList(sidePad, topPad + headHeight() + listGap(), listInset + bottomPad)
+        padList(sidePad, topPad + headHeight() + listGap(), listInset + bottomPad + workPause.roomPx)
+        workPause.place(listInset)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
@@ -2133,8 +2134,8 @@ class DrawerController(
     // the private space is a section at the end of the list rather than a
     // tab of its own. The paged style cuts its pages from a flat list with
     // no room for a header, so it keeps the tab.
-    private fun privateSectionActive(prefs: LauncherPrefs): Boolean {
-        val noOtherTabs = prefs.drawerTabBar == DrawerTabBar.NONE ||
+    private fun privateSectionActive(): Boolean {
+        val noOtherTabs = !viewModel.drawerTabBarShown() ||
             (viewModel.drawerTabGroups().isEmpty() && !workTabActive())
         return noOtherTabs && currentStyle != DrawerStyle.PAGED_GRID && privateTabActive()
     }
@@ -2154,7 +2155,7 @@ class DrawerController(
     private fun revealPrivateSectionIfDue() {
         if (!revealPrivateSection) return
         val space = viewModel.privateSpace()
-        val shown = space != null && privateSectionActive(viewModel.state.value.prefs)
+        val shown = space != null && privateSectionActive()
         // Still locked, or the apps not listed yet: wait for the next submit.
         val waiting = shown && (space?.locked != false || viewModel.privateApps().isEmpty())
         if (waiting) return
@@ -2186,7 +2187,9 @@ class DrawerController(
         )
     }
 
-    // The Work tab's controls: a button that pauses work apps above them,
+    private val workPause = WorkPauseButton(binding.drawerWorkTurnOff)
+
+    // The Work tab's controls: a button that pauses work apps over them,
     // or, while they are paused, the card that turns them back on in their
     // place.
     private fun updateWorkViews() {
@@ -2195,7 +2198,7 @@ class DrawerController(
             searching = searchingExternally,
             paused = viewModel.workPaused()
         )
-        binding.drawerWorkBar.visibility = if (shown == WorkTabView.PAUSE_BUTTON) View.VISIBLE else View.GONE
+        if (workPause.show(shown == WorkTabView.PAUSE_BUTTON)) applyInsetPadding()
         val card = if (shown == WorkTabView.PAUSED_CARD) View.VISIBLE else View.GONE
         if (binding.drawerWorkPaused.visibility != card) {
             binding.drawerWorkPaused.visibility = card
@@ -2240,7 +2243,7 @@ class DrawerController(
         val tab = selectedTab
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
-        val section = tab == null && privateSectionActive(prefs)
+        val section = tab == null && privateSectionActive()
         if (section) updatePrivateSection()
         adapter.setPrivateSection(
             if (section) privateSection.root else null,
@@ -2571,7 +2574,7 @@ class DrawerController(
         placeHeadRoom(paged)
         val tabs = binding.drawerTabs
         val atBottom = prefs.drawerTabBar == DrawerTabBar.BOTTOM
-        val controls = listOf(binding.drawerPrivateBar, binding.drawerWorkBar)
+        val controls = listOf<View>(binding.drawerPrivateBar)
         val wanted = when {
             paged -> emptyList()
             atBottom -> controls
@@ -2580,7 +2583,7 @@ class DrawerController(
         val now = (1 until head.childCount).map(head::getChildAt)
         val tabsPlaced = tabs in wanted || (tabs.parent === sheet && tabsAtBottom() == atBottom)
         if (now == wanted && tabsPlaced) return
-        (listOf<View>(tabs) + controls).forEach { (it.parent as? ViewGroup)?.removeView(it) }
+        (controls + tabs).forEach { (it.parent as? ViewGroup)?.removeView(it) }
         wanted.forEach(head::addView)
         if (paged) controls.forEach { sheet.addView(it, sheet.indexOfChild(head)) }
         if (tabs !in wanted) sheet.addView(tabs, tabsPlace(atBottom))
@@ -2704,8 +2707,8 @@ class DrawerController(
         // Private space apps need their own container: with no other tabs
         // they get a section at the end of the list, except in the paged
         // style, where their tab keeps the bar up with All beside it.
-        val privateTab = privateTabActive() && !privateSectionActive(prefs)
-        val tabsOff = tabBarMode == DrawerTabBar.NONE
+        val privateTab = privateTabActive() && !privateSectionActive()
+        val tabsOff = !viewModel.drawerTabBarShown()
         val hideAll = prefs.drawerHideAllTab && groups.isNotEmpty() && !tabsOff
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
             "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}|" +
@@ -2887,10 +2890,10 @@ class DrawerController(
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
         }
-        // The paused Work tab's card and the pause button, on the drawer's colours.
+        workPause.style(prefs, binding.drawerWorkTurnOn)
+        // The paused Work tab's card, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)
         binding.drawerWorkPausedBody.setTextColor(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
-        binding.drawerWorkTurnOff.setTextColor(resolvedForBar.text)
         privateSection.privateSectionTitle.setTextColor(resolvedForBar.text)
         privateSection.privateSectionInstall.setTextColor(resolvedForBar.text)
         privateSection.privateSectionSettings.setTextColor(resolvedForBar.text)
