@@ -44,7 +44,10 @@
     <!-- A folder card: the room over its first row, and the row of its name
          under the last one. -->
     <dimen name="folder_card_top">8dp</dimen>
-    <dimen name="folder_title_row">37.33dp</dimen>
+    <dimen name="folder_title_row">39dp</dimen>
+    <dimen name="folder_title_end">12.33dp</dimen>
+    <dimen name="folder_title_start">12dp</dimen>
+    <dimen name="folder_menu_side">1.33dp</dimen>
     <!-- Widget picker: tallest a preview is drawn (it shows at its own size
          below that), and the size of the app icon that stands in for one. -->
     <dimen name="picker_card_radius">28dp</dimen>

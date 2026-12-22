@@ -229,10 +229,9 @@ private fun slotAt(grid: RecyclerView, rawX: Float, rawY: Float): Int {
     return FolderReorderMath.targetSlot(slots, rawX - at[0], rawY - at[1], grid.width.toFloat())
 }
 
-// A folder grid that scrolls, held near one of its ends during a drag: a
-// vertical grid scrolls a little more each frame the deeper the finger is
-// in the band; a paged one turns a page after a hover there, then keeps
-// turning while the finger stays.
+// A folder grid of several pages, held near one of its ends during a drag:
+// it turns a page after a hover there, then keeps turning while the finger
+// stays.
 private class GridEdgeScroll(
     private val grid: RecyclerView,
     // False: a page turn lands at once (animations off).
@@ -241,51 +240,19 @@ private class GridEdgeScroll(
 ) {
 
     private val handler = Handler(Looper.getMainLooper())
-    private var x = 0f
-    private var y = 0f
-    private var scrolling = false
     private var flipSide = 0
-
-    private val vertical: Boolean
-        get() = grid.layoutManager?.canScrollHorizontally() != true
-
-    private val scroll = object : Runnable {
-        override fun run() {
-            val step = if (active()) step() else 0
-            scrolling = step != 0
-            if (scrolling) {
-                grid.scrollBy(0, step)
-                grid.postOnAnimation(this)
-            }
-        }
-    }
 
     private val flip = object : Runnable {
         override fun run() {
-            if (!active() || flipSide == 0) return
-            if (smooth()) {
-                grid.smoothScrollBy(flipSide * grid.width, 0)
-            } else {
-                grid.scrollBy(flipSide * grid.width, 0)
-            }
+            val pages = grid.layoutManager as? PagedGridLayoutManager
+            if (!active() || flipSide == 0 || pages == null) return
+            grid.scrollPages(pages, flipSide * pages.pitch, smooth())
             handler.postDelayed(this, PAGE_FLIP_REPEAT_MS)
         }
     }
 
     fun follow(rawX: Float, rawY: Float) {
-        x = rawX
-        y = rawY
-        if (vertical) {
-            if (!scrolling && step() != 0) {
-                scrolling = true
-                grid.postOnAnimation(scroll)
-            }
-            return
-        }
-        val at = IntArray(2).also(grid::getLocationOnScreen)
-        val side = FolderReorderMath
-            .edgeSide(x, at[0].toFloat(), (at[0] + grid.width).toFloat(), grid.dp(EDGE_DP).toFloat())
-            .takeIf { it != 0 && grid.canScrollHorizontally(it) } ?: 0
+        val side = sideAt(rawX, rawY)
         if (side == flipSide) return
         flipSide = side
         handler.removeCallbacks(flip)
@@ -293,27 +260,25 @@ private class GridEdgeScroll(
     }
 
     fun stop() {
-        grid.removeCallbacks(scroll)
-        scrolling = false
         handler.removeCallbacks(flip)
         flipSide = 0
     }
 
-    // This frame's scroll for a vertical grid: 0 outside its edge bands, or
-    // where it has nothing more to show.
-    private fun step(): Int {
+    // The end held that still has a page past it: -1 the start, 1 the end.
+    private fun sideAt(rawX: Float, rawY: Float): Int {
         val at = IntArray(2).also(grid::getLocationOnScreen)
-        val step = FolderReorderMath.edgeScrollStep(
-            y, at[1].toFloat(), (at[1] + grid.height).toFloat(),
-            grid.dp(EDGE_DP).toFloat(), grid.dp(EDGE_SCROLL_MAX_DP).toFloat()
-        ).toInt()
-        return step.takeIf { it != 0 && grid.canScrollVertically(it) } ?: 0
+        val upright = (grid.layoutManager as? PagedGridLayoutManager)?.vertical == true
+        val start = (if (upright) at[1] else at[0]).toFloat()
+        val length = if (upright) grid.height else grid.width
+        val side = FolderReorderMath
+            .edgeSide(if (upright) rawY else rawX, start, start + length, grid.dp(EDGE_DP).toFloat())
+        val more = if (upright) grid.canScrollVertically(side) else grid.canScrollHorizontally(side)
+        return if (side != 0 && more) side else 0
     }
 
     private companion object {
-        // The band at a scrolling grid's ends where a held finger scrolls it.
+        // The band at a paged grid's ends where a held finger turns its page.
         const val EDGE_DP = 28
-        const val EDGE_SCROLL_MAX_DP = 6
         const val PAGE_FLIP_DELAY_MS = 500L
         const val PAGE_FLIP_REPEAT_MS = 750L
     }

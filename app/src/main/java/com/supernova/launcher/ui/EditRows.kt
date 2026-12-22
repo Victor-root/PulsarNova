@@ -126,10 +126,10 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
     private fun inFolder(item: LauncherItem): EditRow {
         val members = item.folderId?.let(viewModel::folderMembers).orEmpty().ifEmpty { listOf(item) }
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        val fullScreen = prefs.folderMode == FolderMode.IMMERSIVE
-        val columns = FolderPopup.columnsFor(context, members.size, prefs.folderColumns, fullScreen, scale)
+        val measures = FolderMeasures.of(context, prefs)
+        val columns = measures.grid(members.size, prefs.folderColumns).columns
         val at = members.indexOfFirst { it.id == item.id }.coerceAtLeast(0)
-        val rowPx = FolderPopup.gridWidthPx(context, columns, scale, fullScreen)
+        val rowPx = measures.cellWidth(columns) * columns
         val entries = members.chunked(columns)[at / columns].mapIndexed { index, each ->
             EditRow.Entry(each, slotCenter(index, columns), each.id == item.id)
         }

@@ -340,10 +340,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // (3x3, dense ring) show up to nine.
     private fun <T> previewMembers(members: List<T>): List<T> {
         val prefs = viewModel.state.value.prefs
-        val columns = FolderPopup.columnsFor(
-            context, members.size, prefs.folderColumns, prefs.folderMode == FolderMode.IMMERSIVE,
-            if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        )
+        val columns = FolderMeasures.of(context, prefs).grid(members.size, prefs.folderColumns).columns
         return FolderPreviewPick.shown(
             members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
         )

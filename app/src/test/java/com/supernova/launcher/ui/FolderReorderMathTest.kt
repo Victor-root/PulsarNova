@@ -92,23 +92,8 @@ class FolderReorderMathTest {
     }
 
     @Test
-    fun edgeScrollIsZeroAwayFromTheEnds() {
-        assertEquals(0f, FolderReorderMath.edgeScrollStep(500f, 0f, 1000f, 50f, 10f))
-        assertEquals(0f, FolderReorderMath.edgeScrollStep(50f, 0f, 1000f, 50f, 10f))
-    }
-
-    @Test
-    fun edgeScrollGrowsTowardTheEdgeAndStopsGrowingPastIt() {
-        assertEquals(-5f, FolderReorderMath.edgeScrollStep(25f, 0f, 1000f, 50f, 10f))
-        assertEquals(-10f, FolderReorderMath.edgeScrollStep(0f, 0f, 1000f, 50f, 10f))
-        assertEquals(-10f, FolderReorderMath.edgeScrollStep(-80f, 0f, 1000f, 50f, 10f))
-        assertEquals(5f, FolderReorderMath.edgeScrollStep(975f, 0f, 1000f, 50f, 10f))
-        assertEquals(10f, FolderReorderMath.edgeScrollStep(1100f, 0f, 1000f, 50f, 10f))
-    }
-
-    @Test
-    fun aGridTooShortForTwoBandsNeverScrolls() {
-        assertEquals(0f, FolderReorderMath.edgeScrollStep(10f, 0f, 90f, 50f, 10f))
+    fun aGridTooShortForTwoBandsHasNone() {
+        assertEquals(0, FolderReorderMath.edgeSide(10f, 0f, 90f, 50f))
     }
 
     @Test

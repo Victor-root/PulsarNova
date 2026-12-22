@@ -27,6 +27,7 @@ import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.folderCardShadow
 import com.supernova.launcher.ui.IconFitRoom
+import com.supernova.launcher.ui.FolderMeasures
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
@@ -300,9 +301,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         // The cells grow with the icon size as the window's do.
         if (folderColumnCount > 0) {
-            val cell = com.supernova.launcher.ui.FolderPopup
-                .gridWidthPx(context, folderColumnCount, scale) / folderColumnCount
-            val height = folderCellHeight(prefs, scale)
+            val measures = FolderMeasures.of(context, prefs)
+            val cell = measures.cellWidth(folderColumnCount)
+            val height = measures.cellHeight
             folderCells.filter { it.layoutParams.width != cell || it.layoutParams.height != height }.forEach { view ->
                 view.layoutParams.width = cell
                 view.layoutParams.height = height
@@ -852,11 +853,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         return image
     }
 
-    private fun folderCellHeight(prefs: LauncherPrefs, scale: Float): Int =
-        com.supernova.launcher.ui.FolderPopup.cellHeightPx(
-            context, scale, if (LabelStyler.singleLineFor(LabelContext.FOLDER, prefs)) 1 else 2
-        )
-
     private fun folderRow(members: List<Cell>, cellWidth: Int, cellHeight: Int): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -910,16 +906,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         // its real cell width, so icons sit as far apart as they will
         // (FolderPopup). Two rows of it: the window's top.
         val immersive = prefs.folderMode == com.supernova.launcher.ui.FolderMode.IMMERSIVE
-        val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        val columns = com.supernova.launcher.ui.FolderPopup.columnsFor(
-            context, memberCount, prefs.folderColumns, immersive, scale
-        )
-        val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale, immersive) / columns
+        val measures = FolderMeasures.of(context, prefs)
+        val columns = measures.grid(memberCount, prefs.folderColumns).columns
+        val cell = measures.cellWidth(columns)
         folderColumnCount = columns
         val shown = columns * FOLDER_ROWS
         val apps = members?.take(shown)?.map { ownCell(it, viewModel) }
             ?: sampleCells(viewModel, minOf(shown, FOLDER_SAMPLE_APPS))
-        apps.chunked(columns).forEach { card.addView(folderRow(it, cell, folderCellHeight(prefs, scale))) }
+        apps.chunked(columns).forEach { card.addView(folderRow(it, cell, measures.cellHeight)) }
 
         val name = own?.let(ownHome(viewModel)::label)?.ifEmpty { null } ?: context.getString(R.string.folder)
         card.addView(folderNameRow(resolved, name, memberCount), matchWidth())

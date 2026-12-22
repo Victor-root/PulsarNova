@@ -19,8 +19,7 @@ enum class FolderMode {
     }
 }
 
-// How folder content moves when it overflows: vertical scrolling or
-// horizontal paging.
+// The way a folder's pages go when it has more than one.
 @kotlinx.serialization.Serializable(with = FolderScroll.Names::class)
 enum class FolderScroll {
     VERTICAL,

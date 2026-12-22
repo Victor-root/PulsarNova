@@ -45,25 +45,13 @@ internal object FolderReorderMath {
         else -> 0f
     }
 
-    // How far a grid held near one of its ends scrolls this frame: nothing
-    // outside the edge bands, faster the deeper the finger is in one, up to
-    // maxStep at the very edge and past it. Negative scrolls back toward the
-    // start. pos, start and end lie along the grid's scroll axis.
-    fun edgeScrollStep(pos: Float, start: Float, end: Float, band: Float, maxStep: Float): Float {
-        if (band <= 0f || end - start <= band * 2) return 0f
-        val intoStart = start + band - pos
-        val intoEnd = pos - (end - band)
-        return when {
-            intoStart > 0f -> -maxStep * (intoStart / band).coerceAtMost(1f)
-            intoEnd > 0f -> maxStep * (intoEnd / band).coerceAtMost(1f)
-            else -> 0f
-        }
-    }
-
-    // Whether the finger sits in an edge band at all (a paged grid flips a
-    // page after a hover there): -1 the start, 1 the end, 0 neither.
-    fun edgeSide(pos: Float, start: Float, end: Float, band: Float): Int {
-        val step = edgeScrollStep(pos, start, end, band, 1f)
-        return if (abs(step) > 0f) (if (step < 0f) -1 else 1) else 0
+    // The end band the finger sits in, on a grid that turns its pages there:
+    // -1 the start, 1 the end, 0 neither. pos, start and end lie along the way
+    // the pages go. A grid too short for both bands has none.
+    fun edgeSide(pos: Float, start: Float, end: Float, band: Float): Int = when {
+        band <= 0f || end - start <= band * 2 -> 0
+        pos < start + band -> -1
+        pos > end - band -> 1
+        else -> 0
     }
 }
