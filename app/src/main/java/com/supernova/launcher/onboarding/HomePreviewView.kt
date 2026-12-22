@@ -24,7 +24,7 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchBarView
-import com.supernova.launcher.ui.theme.StyleConfig
+import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
@@ -147,7 +147,7 @@ class HomePreviewView @JvmOverloads constructor(
         val width = homeWidth - 2 * side
         if (prefs.dockBgStyle != DockBgStyle.NONE) {
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
-            val alpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha ?: prefs.dockBgOpacity
+            val alpha = SurfaceOpacity.stored(context, prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity
             val plate = View(context)
             plate.background = DockBackgroundDrawable.of(
                 prefs, ((alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt() shl ALPHA_SHIFT) or (surface.surface and RGB),

@@ -15,7 +15,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ItemIconBinding
-import com.supernova.launcher.ui.theme.StyleConfig
+import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.abs
@@ -154,7 +154,7 @@ internal class EditRows(private val context: Context, private val viewModel: Lau
     // The place's own background over the wallpaper.
     private fun backgroundOf(surface: SurfaceId, opacity: Float? = null): Int {
         val color = Styles.resolve(context, prefs).of(surface).surface
-        val alpha = StyleConfig.decode(prefs.styleConfig).styleFor(surface).alpha ?: opacity
+        val alpha = SurfaceOpacity.stored(context, prefs, surface) ?: opacity
         if (alpha == null) return color
         return ColorUtils.setAlphaComponent(color, (alpha.coerceIn(0f, 1f) * Color.alpha(Color.BLACK)).roundToInt())
     }

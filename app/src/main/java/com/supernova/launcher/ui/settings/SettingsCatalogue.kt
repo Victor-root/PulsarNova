@@ -682,10 +682,10 @@ object SettingsCatalogue {
                     R.string.dock_bg_opacity,
                     min = 0, max = 100,
                     step = 5,
-                    get = { SurfaceOpacity.effective(it, SurfaceId.DOCK) },
-                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DOCK, it) },
+                    get = { SurfaceOpacity.effective(context, it, SurfaceId.DOCK) },
+                    set = { SurfaceOpacity.set(context, viewModel, SurfaceId.DOCK, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
+                    preview = { p, v -> SurfaceOpacity.preview(context, p, SurfaceId.DOCK, v) }
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Row(
                     R.string.dock_bg_corners,
@@ -931,10 +931,10 @@ object SettingsCatalogue {
                     R.string.drawer_bg_opacity,
                     min = 0, max = 100,
                     step = 5,
-                    get = { SurfaceOpacity.effective(it, SurfaceId.DRAWER) },
-                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DRAWER, it) },
+                    get = { SurfaceOpacity.effective(context, it, SurfaceId.DRAWER) },
+                    set = { SurfaceOpacity.set(context, viewModel, SurfaceId.DRAWER, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DRAWER, v) }
+                    preview = { p, v -> SurfaceOpacity.preview(context, p, SurfaceId.DRAWER, v) }
                 ),
                 SettingItem.Toggle(
                     R.string.drawer_labels,

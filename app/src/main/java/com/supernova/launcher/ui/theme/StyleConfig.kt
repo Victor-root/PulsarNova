@@ -58,7 +58,8 @@ data class SurfaceStyle(
 // (StoreKeys.styleConfig). An empty config must reproduce the pre-style-engine
 // rendering exactly. `night` holds the surfaces that look different in the
 // dark: one listed there, even with nothing set, replaces the surface's style
-// by night; one not listed keeps the style it has by day.
+// by night; one not listed keeps the style it has by day. The corners are
+// the day's in both.
 @Serializable
 data class StyleConfig(
     val surfaces: Map<SurfaceId, SurfaceStyle> = emptyMap(),
@@ -66,11 +67,13 @@ data class StyleConfig(
 ) {
 
     fun styleFor(id: SurfaceId, night: Boolean = false): SurfaceStyle =
-        (if (night) this.night[id] else null) ?: surfaces[id] ?: EMPTY_SURFACE
+        (if (night) nightStyle(id) else null) ?: surfaces[id] ?: EMPTY_SURFACE
+
+    private fun nightStyle(id: SurfaceId): SurfaceStyle? = night[id]?.copy(cornerRadii = surfaces[id]?.cornerRadii)
 
     // The styles as they stand in the day or in the dark.
     fun forMode(night: Boolean): StyleConfig =
-        if (night) StyleConfig(surfaces + this.night) else StyleConfig(surfaces)
+        StyleConfig(if (night) surfaces + this.night.mapValues { styleFor(it.key, night = true) } else surfaces)
 
     fun with(id: SurfaceId, style: SurfaceStyle, night: Boolean = false): StyleConfig = when {
         night -> copy(night = this.night + (id to style))

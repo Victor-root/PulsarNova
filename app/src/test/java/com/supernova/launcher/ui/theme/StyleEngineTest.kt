@@ -75,6 +75,17 @@ class StyleEngineTest {
     }
 
     @Test
+    fun theNightStyleKeepsTheDaysCorners() {
+        val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000"))
+        val corners = List(4) { 12f }
+        val config = StyleConfig.EMPTY
+            .with(SurfaceId.FOLDER, SurfaceStyle(cornerRadii = corners))
+            .with(SurfaceId.FOLDER, red.copy(cornerRadii = List(4) { 40f }), night = true)
+        assertEquals(red.copy(cornerRadii = corners), config.styleFor(SurfaceId.FOLDER, night = true))
+        assertEquals(red.copy(cornerRadii = corners), config.forMode(night = true).styleFor(SurfaceId.FOLDER))
+    }
+
+    @Test
     fun withRemovesEmptiedSurfaces() {
         val config = StyleConfig.EMPTY.with(
             SurfaceId.FOLDER, SurfaceStyle(surface = ColorSpec(fixed = "#FF0000"))

@@ -127,7 +127,7 @@ object StylePickerSheet {
         // bar's position stands in for the write still on its way.
         fun resolvedNow(): com.supernova.launcher.ui.theme.ResolvedSurface {
             val base = if (SurfaceOpacity.handles(surfaceId)) {
-                SurfaceOpacity.preview(prefs, surfaceId, binding.opacitySeek.progress)
+                SurfaceOpacity.preview(context, prefs, surfaceId, binding.opacitySeek.progress)
             } else {
                 prefs
             }
@@ -321,7 +321,7 @@ object StylePickerSheet {
             // over the legacy per-surface opacity default.
             val shared = SurfaceOpacity.handles(surfaceId)
             val initial = if (shared) {
-                SurfaceOpacity.effective(prefs, surfaceId)
+                SurfaceOpacity.effective(context, prefs, surfaceId)
             } else {
                 (Styles.resolve(context, prefs).of(surfaceId).surface ushr 24) * 100 / 255
             }
