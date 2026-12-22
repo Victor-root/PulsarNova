@@ -19,6 +19,7 @@ import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
 import androidx.core.graphics.withTranslation
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 // How raw legacy (non-adaptive, unthemed) icons are made to match the rest
@@ -548,8 +549,9 @@ class IconRenderer(context: Context) {
         shapePath ?: (source as? AdaptiveIconDrawable)?.let { glassPainter.systemMask(it, iconSizePx) }
             ?: platePath(iconSizePx, PLATE_RADIUS_FRACTION)
 
-    // Stamps a blurred alpha silhouette under the icon: ~30% black, 2dp blur,
-    // nudged 1dp down. Runs once per render, inside the cache, not per bind.
+    // Stamps the icon's blurred outline under it, as measured: a faint one all
+    // round and a fainter one a little lower. Runs once per render, inside the
+    // cache, not per bind.
     // The shadow gets a margin of its own around the full-size icon, and the
     // drawable draws that margin past its bounds. It used to be carved out of
     // the icon, as Launcher3's icons give up a margin inside their box, which
@@ -561,12 +563,11 @@ class IconRenderer(context: Context) {
     // drawn past its edges); the shadow's margin goes around that.
     private fun withShadow(bitmap: Bitmap, glassMask: Path? = null, inset: Int = 0): Drawable {
         val size = bitmap.width
-        val density = resources.displayMetrics.density * resolutionScale
-        val margin = ((SHADOW_BLUR_DP + SHADOW_OFFSET_Y_DP) * density).roundToInt()
+        val blur = size * SHADOW_BLUR
+        val drop = size * SHADOW_DROP
+        val margin = ceil(blur * 2 + drop).toInt()
         val blurPaint = Paint().apply {
-            maskFilter = android.graphics.BlurMaskFilter(
-                SHADOW_BLUR_DP * density, android.graphics.BlurMaskFilter.Blur.NORMAL
-            )
+            maskFilter = android.graphics.BlurMaskFilter(blur, android.graphics.BlurMaskFilter.Blur.NORMAL)
         }
         val offsets = IntArray(2)
         val solid = glassMask?.let { mask ->
@@ -578,13 +579,11 @@ class IconRenderer(context: Context) {
         solid?.recycle()
         val output = Bitmap.createBitmap(size + 2 * margin, size + 2 * margin, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
-        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SHADOW_COLOR }
-        canvas.drawBitmap(
-            silhouette,
-            (margin + offsets[0]).toFloat(),
-            margin + offsets[1] + SHADOW_OFFSET_Y_DP * density,
-            shadowPaint
-        )
+        val left = (margin + offsets[0]).toFloat()
+        val top = (margin + offsets[1]).toFloat()
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawBitmap(silhouette, left, top, paint.apply { alpha = SHADOW_AROUND_ALPHA })
+        canvas.drawBitmap(silhouette, left, top + drop, paint.apply { alpha = SHADOW_BELOW_ALPHA })
         silhouette.recycle()
         if (glassMask != null) {
             val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
@@ -724,9 +723,11 @@ class IconRenderer(context: Context) {
         // glyph in a safe zone: about 68% of the shape with the uniform size,
         // which a square logo's corners still clear in a circle.
         private const val SHAPED_PLATE_CONTENT = 0.94f
-        private const val SHADOW_BLUR_DP = 2f
-        private const val SHADOW_OFFSET_Y_DP = 1f
-        private const val SHADOW_COLOR = 0x4D000000
+        // Shares of the icon's size.
+        private const val SHADOW_BLUR = 1.68f / 48
+        private const val SHADOW_DROP = 1f / 48
+        private const val SHADOW_AROUND_ALPHA = 25
+        private const val SHADOW_BELOW_ALPHA = 7
     }
 }
 

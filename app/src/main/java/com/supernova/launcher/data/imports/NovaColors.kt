@@ -19,7 +19,10 @@ internal object NovaColors {
         val day = surfaces(nova["color_scheme_day"])
         val night = surfaces(nova["color_scheme_night"])
         val styles = StyleConfig.decode(prefs.styleConfig).let { config ->
-            val withDay = day.entries.fold(config) { out, (id, style) -> out.with(id, style) }
+            // A folder's corners are the window's own setting, not a colour's.
+            val withDay = day.entries.fold(config) { out, (id, style) ->
+                out.with(id, style.copy(cornerRadii = out.styleFor(id).cornerRadii))
+            }
             night.entries.fold(withDay) { out, (id, style) -> out.with(id, style, night = true) }
         }
         return mode.copy(styleConfig = styles.encode())

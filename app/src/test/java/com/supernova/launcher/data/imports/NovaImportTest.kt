@@ -369,6 +369,19 @@ class NovaImportTest {
     }
 
     @Test
+    fun folderColoursLeaveItsCornersAlone() {
+        val corners = StyleConfig.EMPTY.with(SurfaceId.FOLDER, SurfaceStyle(cornerRadii = List(4) { 48f }))
+        val folder = "{0:0:360287974484606975:72057598316118023:72057598316118023:40:20}"
+        val out = NovaColors.applied(
+            mapOf("color_scheme_day" to scheme("", folder)),
+            LauncherPrefs(styleConfig = corners.encode())
+        )
+        val style = StyleConfig.decode(out.styleConfig).styleFor(SurfaceId.FOLDER)
+        assertEquals(List(4) { 48f }, style.cornerRadii)
+        assertEquals(ColorSpec(PaletteRole.PRIMARY, 40), style.accent)
+    }
+
+    @Test
     fun homeScreenKeepsItsAccentOnly() {
         // Slot 1: a white fixed text, a palette tile 7 accent.
         val home = "{0:0:360287974484606975:72057598316118023:72057598316118023:40:20}"
