@@ -954,6 +954,7 @@
     <string name="search_bar_logo_search">Magnifier</string>
     <string name="search_bar_logo_google">Google</string>
     <string name="search_bar_logo_apps">App search</string>
+    <string name="search_bar_logo_apps_framed">App search, framed</string>
     <string name="search_bar_monochrome">Monochrome</string>
     <string name="search_bar_monochrome_summary">Draw the logo and buttons in the bar’s text colour</string>
     <string name="search_bar_google_app">Open the Google app directly</string>

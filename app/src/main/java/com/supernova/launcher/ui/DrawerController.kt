@@ -509,7 +509,7 @@ class DrawerController(
         mark = {
             val bar = Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER_SEARCH_BAR)
             val onDisc = ResolvedSurface(bar.surface, android.graphics.Color.WHITE, bar.accent, null)
-            HomeBarButtons.appSearchLogo(context, onDisc, monochrome = false)
+            HomeBarButtons.appSearchLogo(context, onDisc)
         },
         onFire = onGlobalSearch
     )

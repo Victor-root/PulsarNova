@@ -884,6 +884,7 @@
     <string name="search_bar_logo_search">Loupe</string>
     <string name="search_bar_logo_google">Google</string>
     <string name="search_bar_logo_apps">Recherche d’applis</string>
+    <string name="search_bar_logo_apps_framed">Recherche d’applis, encadrée</string>
     <string name="search_bar_monochrome">Monochrome</string>
     <string name="search_bar_monochrome_summary">Dessiner le logo et les boutons dans la couleur du texte de la barre</string>
     <string name="search_bar_google_app">Ouvrir directement l’appli Google</string>

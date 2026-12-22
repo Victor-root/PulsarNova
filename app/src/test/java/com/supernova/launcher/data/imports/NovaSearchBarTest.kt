@@ -44,6 +44,16 @@ class NovaSearchBarTest {
     }
 
     @Test
+    fun theFramedAppSearchLogoIsKept() {
+        val bar = applied(
+            "desktop_searchbar_style" to "{false:true:#ff303030:1.0}:true:" +
+                "{{APP_SEARCH:{android.resource://x/drawable/ic_pref_appsearch?_nova_tintToTextColor=true}}}:" +
+                "{VOICE_SEARCH}"
+        )
+        assertEquals(SearchBarLogo.APPS_FRAMED.name, bar.logo)
+    }
+
+    @Test
     fun theButtonsComeLastFirstAndUnknownOnesDrop() {
         val bar = applied(
             "desktop_searchbar_style" to "{false:true:#ff303030:1.0}:false:" +

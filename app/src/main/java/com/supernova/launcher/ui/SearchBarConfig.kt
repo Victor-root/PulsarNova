@@ -34,7 +34,7 @@ enum class SearchBarChip {
 
 // The icon on the home bar's left.
 enum class SearchBarLogo {
-    SEARCH, GOOGLE, APPS;
+    SEARCH, GOOGLE, APPS, APPS_FRAMED;
 
     companion object {
         fun fromName(name: String): SearchBarLogo = entries.firstOrNull { it.name == name } ?: SEARCH

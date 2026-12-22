@@ -8,6 +8,8 @@
             android:name=".LeakWatchSetup"
             android:authorities="${applicationId}.leak-watch-setup"
             android:exported="false" />
+        <activity android:name=".LabMatrixActivity" android:exported="true" />
+        <receiver android:name=".LabReceiver" android:exported="true" />
     </application>
 
 </manifest>

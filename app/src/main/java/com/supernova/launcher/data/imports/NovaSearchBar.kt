@@ -58,6 +58,7 @@ internal object NovaSearchBar {
 
     private fun logo(raw: String): SearchBarLogo = when {
         raw.contains(MAGNIFIER) -> SearchBarLogo.SEARCH
+        raw.contains(FRAMED_SEARCH) -> SearchBarLogo.APPS_FRAMED
         raw.contains(GOOGLE_SEARCH) -> SearchBarLogo.GOOGLE
         else -> SearchBarLogo.APPS
     }
@@ -75,6 +76,7 @@ internal object NovaSearchBar {
     private const val BUTTONS_FIELD = 7
     private const val GOOGLE_SEARCH = "GOOGLE_SEARCH"
     private const val MAGNIFIER = "ic_qsb_fatter_search"
+    private const val FRAMED_SEARCH = "ic_pref_appsearch"
     private const val GEMINI = "GOOGLE_GEMINI"
     private const val HEX = 16
     private const val OPAQUE = 255f

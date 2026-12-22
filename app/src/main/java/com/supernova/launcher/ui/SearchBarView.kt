@@ -189,6 +189,7 @@ class SearchBarView @JvmOverloads constructor(
     private fun logoPad(logo: SearchBarLogo): Int = when {
         wide -> WIDE_LOGO_PAD_DP
         logo == SearchBarLogo.APPS -> APPS_LOGO_PAD_DP
+        logo == SearchBarLogo.APPS_FRAMED -> FRAMED_LOGO_PAD_DP
         else -> LOGO_PAD_DP
     }
 
@@ -202,6 +203,7 @@ class SearchBarView @JvmOverloads constructor(
         // left edge, and the last button's from its right.
         const val LOGO_PAD_DP = 10
         const val APPS_LOGO_PAD_DP = 14
+        const val FRAMED_LOGO_PAD_DP = 11
         const val WIDE_LOGO_DP = 20
         const val WIDE_LOGO_ALPHA = 0xC0
         const val WIDE_LOGO_PAD_DP = 18

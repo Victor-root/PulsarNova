@@ -28,12 +28,12 @@ object HomeBarButtons {
     )
 
     // The app search mark: the dots in the text colour, the lens in the
-    // accent unless the bar is monochrome.
-    fun appSearchLogo(context: Context, bar: ResolvedSurface, monochrome: Boolean): Drawable =
+    // accent even in a monochrome bar.
+    fun appSearchLogo(context: Context, bar: ResolvedSurface): Drawable =
         LayerDrawable(
             arrayOf(
                 tinted(context, R.drawable.ic_search_apps_dots, bar.text),
-                tinted(context, R.drawable.ic_search_apps_lens, if (monochrome) bar.text else bar.accent)
+                tinted(context, R.drawable.ic_search_apps_lens, bar.accent)
             )
         )
 
@@ -52,7 +52,9 @@ object HomeBarButtons {
                 icon.setImageResource(R.drawable.ic_bar_google)
                 if (monochrome) icon.setColorFilter(bar.text)
             }
-            SearchBarLogo.APPS -> icon.setImageDrawable(appSearchLogo(icon.context, bar, monochrome))
+            SearchBarLogo.APPS -> icon.setImageDrawable(appSearchLogo(icon.context, bar))
+            SearchBarLogo.APPS_FRAMED ->
+                icon.setImageDrawable(tinted(icon.context, R.drawable.ic_search_apps_framed, bar.text))
         }
     }
 
@@ -65,7 +67,10 @@ object HomeBarButtons {
                 }
             chip == SearchBarChip.DATE -> dateView(context, bar.text, look.date)
             chip == SearchBarChip.APP_SEARCH ->
-                glyphView(context, pad).apply { setImageDrawable(appSearchLogo(context, bar, look.monochrome)) }
+                glyphView(context, pad).apply {
+                    setImageDrawable(appSearchLogo(context, bar))
+                    setPadding(pad, 0, context.dp(APP_SEARCH_END_PAD_DP), 0)
+                }
             else -> glyphView(context, pad).apply {
                 setImageResource(glyph(chip, look))
                 if (look.monochrome) ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(bar.text))
@@ -86,13 +91,15 @@ object HomeBarButtons {
         textSize = SearchBarButtons.DATE_SP
         maxLines = 1
         gravity = Gravity.CENTER
-        setPadding(context.dp(SearchBarButtons.DATE_PAD_DP), 0, context.dp(SearchBarButtons.DATE_PAD_DP), 0)
+        setPadding(context.dp(SearchBarButtons.DATE_PAD_DP), 0, context.dp(DATE_END_PAD_DP), 0)
         setTextColor(color)
         text = SearchBarButtons.dateText(context, date.skeleton ?: AppFormat.MONTH_DAY)
     }
 
     // Room each side of a button's glyph.
     private const val PAD_DP = 4
+    private const val APP_SEARCH_END_PAD_DP = 6
+    private const val DATE_END_PAD_DP = 9
 
     @DrawableRes
     private fun glyph(chip: SearchBarChip, look: Look): Int = when (chip) {

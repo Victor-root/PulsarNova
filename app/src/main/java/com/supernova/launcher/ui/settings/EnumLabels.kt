@@ -375,6 +375,7 @@ object EnumLabels {
         SearchBarLogo.SEARCH -> R.string.search_bar_logo_search
         SearchBarLogo.GOOGLE -> R.string.search_bar_logo_google
         SearchBarLogo.APPS -> R.string.search_bar_logo_apps
+        SearchBarLogo.APPS_FRAMED -> R.string.search_bar_logo_apps_framed
     }
 
     fun of(placement: SearchBarPlacement): Int = when (placement) {
