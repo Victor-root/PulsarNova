@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.animation.StateListAnimator
+import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
@@ -10,6 +11,8 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.AttributeSet
 import android.view.View
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.content.withStyledAttributes
@@ -17,10 +20,11 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.theme.MaterialComponentsViewInflater
 import com.supernova.launcher.appGraph
 
-// A press pushes a button or an icon in a little: on top of a button's
-// ripple, and all there is on an app's or a folder's icon (focus_icon). It
-// hangs off the view's pressed state, so whatever ends the press - a tap, a
-// scroll, a drag taking the gesture - lets it back out.
+// A press pushes a button in a little, on top of its ripple, and swells an
+// app's icon on the pages and in the lists; dock icons, folders and their
+// members stay as they are. It hangs off the view's pressed state, so
+// whatever ends the press - a tap, a scroll, a drag taking the gesture -
+// lets it back.
 //
 // An icon's is on its image, not its tile: the press reaches the image from
 // the tile, whose place and scale belong to the grid, drags and drops.
@@ -28,22 +32,30 @@ object PressScale {
 
     const val PRESSED = 0.97f
 
-    // An icon goes in further: its press is all the feedback it gives.
-    const val ICON_PRESSED = 0.92f
-    private const val IN_MS = 100L
-    private const val OUT_MS = 150L
+    const val ICON_PRESSED = 1.1f
+    private val BUTTON = Feel(PRESSED, 100L, 150L, Motion.OUT, Motion.OUT)
+    private val ICON = Feel(ICON_PRESSED, 200L, 200L, AccelerateInterpolator(), DecelerateInterpolator())
     private const val RIPPLE_ALPHA = 0x33
     private const val ALPHA_SHIFT = 24
     private const val RGB = 0xFFFFFF
     private const val LIGHT_FILL = 0.4
 
-    fun attach(view: View) = attach(view, PRESSED)
+    fun attach(view: View) = attach(view, BUTTON)
 
-    // For an app's or a folder's icon image (see above).
-    fun attachIcon(view: View) = attach(view, ICON_PRESSED)
+    // For an app's icon image (see above).
+    fun attachIcon(view: View) = attach(view, ICON)
 
-    private fun attach(view: View, depth: Float) {
-        val press = Press(view, depth)
+    // How far a press takes the view, and how it goes there and back.
+    private class Feel(
+        val scale: Float,
+        val inMs: Long,
+        val outMs: Long,
+        val inCurve: TimeInterpolator,
+        val outCurve: TimeInterpolator
+    )
+
+    private fun attach(view: View, feel: Feel) {
+        val press = Press(view, feel)
         view.stateListAnimator = StateListAnimator().apply {
             addState(intArrayOf(android.R.attr.state_pressed, android.R.attr.state_enabled), press.Step(inward = true))
             addState(intArrayOf(), press.Step(inward = false))
@@ -82,9 +94,9 @@ object PressScale {
         return ripple
     }
 
-    private class Press(private val view: View, private val depth: Float) {
+    private class Press(private val view: View, private val feel: Feel) {
 
-        // Pushed in by a step here, so a step out has something to undo.
+        // Taken there by a step here, so a step out has something to undo.
         private var pushed = false
 
         // One way of the press. The settings are read as it starts: views
@@ -93,17 +105,17 @@ object PressScale {
         // started or not: a step with nothing to do mustn't touch the view.
         inner class Step(private val inward: Boolean) : ValueAnimator() {
             init {
-                interpolator = Motion.OUT
+                interpolator = if (inward) feel.inCurve else feel.outCurve
                 addUpdateListener { scale(it.animatedValue as Float) }
             }
 
             override fun start() {
                 if (!inward && !pushed) return
                 val prefs = view.context.appGraph.preferences.latest
-                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) IN_MS else OUT_MS)
+                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) feel.inMs else feel.outMs)
                 pushed = inward && ms > 0L
                 if (ms > 0L) {
-                    setFloatValues(view.scaleX, if (inward) depth else 1f)
+                    setFloatValues(view.scaleX, if (inward) feel.scale else 1f)
                     duration = ms
                     super.start()
                 } else if (!inward) {

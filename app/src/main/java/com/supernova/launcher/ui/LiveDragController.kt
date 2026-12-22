@@ -1,8 +1,5 @@
 package com.supernova.launcher.ui
 
-import android.animation.Animator
-import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.Bitmap
@@ -29,6 +26,7 @@ import androidx.core.view.drawToBitmap
 import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
+import com.supernova.launcher.data.AdaptiveLayers
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
@@ -197,6 +195,7 @@ class LiveDragController(
             pendingDragWindow = null
             pendingWindowDrag = null
             menuOnLift = null
+            dropHeld()
         }
         windowDrag?.takeIf { it.window === window }?.let(::callOffWindowDrag)
         if (dragWindow === window) {
@@ -258,6 +257,10 @@ class LiveDragController(
     // lift: a press that turns into a drag never shows it.
     private var menuOnLift: (() -> SupernovaPopupMenu)? = null
     private var pendingDrag: Pair<View, DragPayload>? = null
+    // That press's icon, lifted under the finger (see arm).
+    private var held: HeldLift? = null
+    // A finger is down. A long-press can come from TalkBack or a keyboard too.
+    private var touching = false
     // A long-press on a locked layout that would have picked the item up: the
     // first move off it says why nothing follows the finger. NaN when none.
     private var lockedProbeX = Float.NaN
@@ -348,6 +351,7 @@ class LiveDragController(
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             LongPressDelay.onPress(ev, viewModel.state.value.prefs.longPressDelayMs)
         }
+        touching = ev.actionMasked != MotionEvent.ACTION_UP && ev.actionMasked != MotionEvent.ACTION_CANCEL
         longPress.onTouch(ev, window?.contentView ?: binding.root.rootView, LongPressDelay.ms)
         // A second finger in another window (split touch) while one window's
         // item is held or dragged: that window's gesture keeps its press point.
@@ -461,6 +465,7 @@ class LiveDragController(
                     ) {
                         pendingDrag = null
                         pendingDragWindow = null
+                        dropHeld()
                         val inWindow = pendingWindowDrag
                         pendingWindowDrag = null
                         // No picture to lift (an icon not found in the
@@ -479,6 +484,8 @@ class LiveDragController(
                         }
                         return true
                     }
+                    val (fromX, fromY) = grabPoint(pendingDragPointerId)
+                    held?.follow(rawX - fromX, rawY - fromY)
                     Unit
                 }
                 // That finger lifting is the lift, whatever else is down.
@@ -503,9 +510,9 @@ class LiveDragController(
 
     // The picture is held where the finger that lifted it pressed: the
     // gesture's own press point when it is the gesture's first finger, else
-    // where it was as it started to move. dragPointerId must be set.
-    private fun grabPoint(): Pair<Float, Float> =
-        if (dragPointerId == downPointerId || pendingDragStartX.isNaN()) {
+    // where it was as it started to move.
+    private fun grabPoint(pointerId: Int = dragPointerId): Pair<Float, Float> =
+        if (pointerId == downPointerId || pendingDragStartX.isNaN()) {
             pressRawX to pressRawY
         } else {
             pendingDragStartX to pendingDragStartY
@@ -623,9 +630,17 @@ class LiveDragController(
 
     // The press ended without a drag: its menu, shown now if it waited.
     private fun openHeldMenu() {
+        held?.release(Animations.duration(viewModel.state.value.prefs, HeldLift.RELEASE_MS))
+        held = null
         menuOnLift?.let { activeItemPopup = it() }
         menuOnLift = null
         activeItemPopup?.makeModal()
+    }
+
+    // Its icon back in its place at once, for a drag or as it all goes away.
+    private fun dropHeld() {
+        held?.end()
+        held = null
     }
 
     // Whether a gesture in this window is the engine's: an item armed in it,
@@ -637,8 +652,8 @@ class LiveDragController(
 
     // Menu first: show the menu now (non-touch-modal - see the popup), arm
     // the gesture, and let dispatchTouchEvent start the real drag only when
-    // the finger actually moves. Picking up here would float a copy under a
-    // resting finger. window: the window the item was pressed in, when it
+    // the finger actually moves. Until then the icon itself is lifted a
+    // little and stays under the finger (HeldLift). window: the window the item was pressed in, when it
     // isn't this activity's (a drawer folder's card); that window hands its
     // touches to routeItemGesture.
     fun arm(
@@ -675,6 +690,11 @@ class LiveDragController(
         pendingDragStartX = Float.NaN
         pendingDragStartY = Float.NaN
         pendingDragPointerId = -1
+        dropHeld()
+        if (touching && !isWidgetPayload(payload)) {
+            PressScale.release(anchor)
+            held = dragIconView(anchor)?.let(::HeldLift)
+        }
     }
 
     // The window's own drag for the press just armed in it (WindowDrag),
@@ -762,9 +782,6 @@ class LiveDragController(
 
     private val dragLayer: DragLayer get() = binding.dragLayer
 
-    // `outset`: room round an icon's picture for its shadow (iconPictureWithRoom).
-    private class DragPicture(val bitmap: Bitmap, val source: Rect?, val outset: Int = 0)
-
     // Runs inside the still-active long-press touch stream, of this window or
     // of the window the item was pressed in (routeItemGesture). False when
     // there is no picture to lift, and nothing started.
@@ -777,8 +794,6 @@ class LiveDragController(
         // this drag's starts there, held at the finger as it is now.
         lifted: RectF? = null
     ): Boolean {
-        // The picture is measured off the icon, which is still pressed in.
-        PressScale.release(anchor)
         val picture = dragPicture(anchor, payload) ?: return false
         // The last drop may still be settling: it finishes first, on its own
         // state, before this drag's takes over (its end, run later, ended
@@ -818,12 +833,8 @@ class LiveDragController(
         }
         cancel.recycle()
 
-        dragLayer.begin(
-            picture.bitmap, grabX, grabY, lifted?.let(::roundedRect) ?: picture.source,
-            if (isWidgetPayload(payload)) 1f else DRAG_PICKUP_SCALE,
-            Animations.duration(prefs, DRAG_PICKUP_MS),
-            picture.outset
-        )
+        val carried = lifted?.let { picture.over(roundedRect(it)) } ?: picture
+        dragLayer.begin(carried, grabX, grabY, Animations.duration(prefs, DRAG_PICKUP_MS))
         // The picture is what is seen now; the source can vanish.
         anchor.alpha = 0f
         // A resize frame around it goes too, rather than stand empty on the
@@ -834,7 +845,6 @@ class LiveDragController(
             host.activeResizeFrame?.visibility = View.INVISIBLE
         }
         showDropTargetBar()
-        startIconWiggle()
         watchDragPage(true)
         // A new item leaves what it was picked from for the home screen.
         if (dragFromDrawer) host.closeItemSources()
@@ -864,7 +874,7 @@ class LiveDragController(
         !isWidgetPayload(payload) && payload !is DragPayload.NewShortcut
 
     // What the drag layer carries: an icon drawn at the size it is seen (the
-    // picture starts exactly over it), a widget's own frame, or a picker
+    // picture starts exactly over it), its layers apart if it has them, a widget's own frame, or a picker
     // preview scaled to the cells it will take.
     private fun dragPicture(anchor: View, payload: DragPayload): DragPicture? = when (payload) {
         // Drawn at least at the desktop's icon size, where it is going: a
@@ -872,16 +882,15 @@ class LiveDragController(
         // over, blurred, as it settled into its cell.
         is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder,
         is DragPayload.NewShortcut -> {
-            val minSize = host.desktopIconBoxPx(viewModel.state.value.prefs)
-            iconPicture(dragIconView(anchor), minSize)
+            val minSize = desktopIconPx()
+            iconPicture(dragIconView(anchor), minSize) { appLayers(payload) }
                 // A shortcut published without an icon shows none; it is
                 // lifted as its app's icon, centred on the finger.
                 ?: (payload as? DragPayload.DrawerShortcut)
                     ?.let { host.installedApp(it.packageName, it.userSerial) }
                     ?.let { viewModel.appCatalog().iconFor(it) }
                     ?.let { icon ->
-                        val (bitmap, outset) = iconPictureWithRoom(icon, minSize, minSize)
-                        DragPicture(bitmap, null, outset)
+                        DragPicture.ofIcon(icon, minSize, minSize, null, liftScale(minSize))
                     }
         }
         is DragPayload.ExistingItem -> {
@@ -903,11 +912,11 @@ class LiveDragController(
                 // drawn at least at the desktop's icon size, as a drawer
                 // icon is: a smaller folder icon blurred as it settled.
                 val minSize = if (item?.container == ContainerType.FOLDER) {
-                    host.desktopIconBoxPx(viewModel.state.value.prefs)
+                    desktopIconPx()
                 } else {
                     0
                 }
-                iconPicture(anchor.findViewById(R.id.icon), minSize)
+                iconPicture(anchor.findViewById(R.id.icon), minSize) { appLayers(payload) }
             }
         }
         is DragPayload.NewWidget -> {
@@ -954,14 +963,48 @@ class LiveDragController(
             ?: anchor as? android.widget.ImageView
             ?: (anchor as? ViewGroup)?.children?.firstNotNullOfOrNull { it as? android.widget.ImageView }
 
-    private fun iconPicture(image: android.widget.ImageView?, minSize: Int = 0): DragPicture? {
+    // An app's icon for the drag, its layers apart (AdaptiveLayers), so its
+    // foreground trails behind the finger: with Adaptive icon animations on,
+    // and unless the app is paused, whose icon is greyed as one picture.
+    private fun appLayers(payload: DragPayload): AdaptiveLayers? {
+        val state = viewModel.state.value
+        val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
+        val app = (payload as? DragPayload.DrawerApp)?.app
+            ?: item?.takeIf { it.itemType == ItemType.APP }?.toLaunchableApp()
+        val moves = state.prefs.adaptiveIconAnimations && Animations.enabled(state.prefs)
+        if (app == null || !moves || state.pausedApps.isPaused(app.userSerial, app.packageName)) return null
+        return viewModel.appCatalog().layersOf(app, item?.appEdit)
+    }
+
+    private fun liftScale(boxPx: Int): Float = HeldLift.scaleOf(boxPx, context.resources.displayMetrics.density)
+
+    // The size an icon is drawn at on the desktop.
+    private fun desktopIconPx(): Int {
+        val prefs = viewModel.state.value.prefs
+        return drawnIn(host.desktopIconBoxPx(prefs).toFloat().let { RectF(0f, 0f, it, it) }).width().roundToInt()
+    }
+
+    private fun drawnIn(box: RectF): RectF =
+        IconShrink.drawnIn(box, viewModel.state.value.prefs, viewModel.appCatalog())
+
+    private fun iconPicture(
+        image: android.widget.ImageView?,
+        minSize: Int = 0,
+        layers: (() -> AdaptiveLayers?)? = null
+    ): DragPicture? {
         val drawable = image?.drawable ?: return null
-        val rect = image.screenRect()
+        val rect = image.contentRect()
         val w = rect.width().coerceAtLeast(1)
         val h = rect.height().coerceAtLeast(1)
         val grow = (minSize.toFloat() / max(w, h)).coerceAtLeast(1f)
-        val (bitmap, outset) = iconPictureWithRoom(drawable, (w * grow).toInt(), (h * grow).toInt())
-        return DragPicture(bitmap, rect, outset)
+        val layers = layers?.invoke()
+        val width = (w * grow).toInt()
+        val height = (h * grow).toInt()
+        return if (layers != null) {
+            DragPicture(layers, width, height, rect, LAYERS_SCALE)
+        } else {
+            DragPicture.ofIcon(drawable, width, height, rect, liftScale((image.width * grow).toInt()))
+        }
     }
 
     // The page can move under a finger that holds still: the desktop drifts
@@ -1280,10 +1323,10 @@ class LiveDragController(
         hideDropTargetBar()
         zoomPageBack()
         dragGrid.hide(animate = true)
-        stopIconWiggle()
         val payload = activeDragPayload ?: return cancel()
         val prefs = viewModel.state.value.prefs
-        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
+        val settleSpeed = Animations.factor(prefs)
+        val consumeMs = Animations.duration(prefs, DRAG_CONSUME_MS)
         val merge = target is DragTarget.Dock && dockMerge(target)
         showDockMerge(null)
         // Leaving a workspace target here would wipe the reorder preview the
@@ -1298,7 +1341,7 @@ class LiveDragController(
                 dropZoneActions[target.view]?.invoke(payload)
                 dropHaptic(landed = true)
                 val rect = target.view.screenRect()
-                dragLayer.consume(rect.exactCenterX(), rect.exactCenterY(), settleMs) { finishDrag(accepted = true) }
+                dragLayer.consume(rect.exactCenterX(), rect.exactCenterY(), consumeMs) { finishDrag(accepted = true) }
                 return
             }
             // Widgets never dock; findDragTarget already keeps them off it.
@@ -1307,7 +1350,7 @@ class LiveDragController(
                 if (host.handleDropToDock(payload, target.rank, merge)) {
                     dropHaptic(landed = true)
                     markSettling(payload)
-                    dragLayer.settle(dockIconRect(target.slot, prefs), settleMs) { finishDrag(accepted = true) }
+                    dragLayer.settle(dockIconRect(target.slot, prefs), settleSpeed) { finishDrag(accepted = true) }
                     return
                 }
             }
@@ -1321,7 +1364,7 @@ class LiveDragController(
                     if (accepted) {
                         dropHaptic(landed = true)
                         markSettling(payload)
-                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs) {
+                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleSpeed) {
                             finishDrag(accepted = true)
                         }
                         return
@@ -1360,9 +1403,9 @@ class LiveDragController(
         }
             ?.let { sourceRect(it, payload) }
         if (home != null) {
-            dragLayer.settle(home, settleMs) { finishDrag(accepted = false, flewBack = true) }
+            dragLayer.settle(home, settleSpeed) { finishDrag(accepted = false, flewBack = true) }
         } else {
-            dragLayer.consume(rawX, rawY, settleMs) { finishDrag(accepted = false) }
+            dragLayer.consume(rawX, rawY, consumeMs) { finishDrag(accepted = false) }
         }
     }
 
@@ -1373,7 +1416,7 @@ class LiveDragController(
             when {
                 payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET ->
                     anchor.screenRect()
-                else -> anchor.findViewById<View>(R.id.icon)?.screenRect() ?: anchor.screenRect()
+                else -> anchor.findViewById<View>(R.id.icon)?.contentRect() ?: anchor.screenRect()
             }
         )
         val pager = binding.workspacePager
@@ -1507,7 +1550,7 @@ class LiveDragController(
             iconOrigin(centerX, canvas.width, item.width) + item.iconLeft to
                 iconOrigin(centerY, canvas.height, item.height, item.anchor) + item.iconTop
         }
-        return RectF(left.toFloat(), top.toFloat(), (left + box).toFloat(), (top + box).toFloat())
+        return drawnIn(RectF(left.toFloat(), top.toFloat(), (left + box).toFloat(), (top + box).toFloat()))
     }
 
     // A dragged large icon's span and the cells it lands on; 1 and none for
@@ -1555,12 +1598,13 @@ class LiveDragController(
         val box = host.dockIconBoxPx(prefs).toFloat()
         val left = rect.exactCenterX() - box / 2f
         val top = rect.top + host.dockIconTopInsetPx().toFloat()
-        return RectF(left, top, left + box, top + box)
+        return drawnIn(RectF(left, top, left + box, top + box))
     }
 
     // Home button, an incoming call, onStop: the picture disappears and the
     // source comes back where it was.
     fun cancel() {
+        dropHeld()
         windowDrag?.let(::callOffWindowDrag)
         // A card the drag came from, invisible since the pickup, would stand
         // over everything, taking every touch.
@@ -1570,7 +1614,6 @@ class LiveDragController(
         watchDragPage(false)
         hideDropTargetBar()
         dragGrid.hide(animate = false)
-        stopIconWiggle()
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
         zoomPageBack()
@@ -1608,50 +1651,9 @@ class LiveDragController(
         }
     }
 
-    // Adaptive icon animations: the workspace rocks gently while a drag
-    // is live, so the grid reads as editable, while the launcher's
-    // animations are on. Each icon is offset a little so the page doesn't
-    // sway as one block.
-    private val wiggleAnimators = mutableListOf<android.animation.Animator>()
-
-    private fun startIconWiggle() {
-        val prefs = viewModel.state.value.prefs
-        if (!prefs.adaptiveIconAnimations || !Animations.enabled(prefs)) return
-        stopIconWiggle()
-        val duration = Animations.duration(prefs, WIGGLE_MS)
-        if (duration == 0L) return
-        forEachWorkspaceIcon { index, view ->
-            val animator = android.animation.ObjectAnimator.ofFloat(
-                view, "rotation", -WIGGLE_DEGREES, WIGGLE_DEGREES
-            ).apply {
-                this.duration = duration
-                repeatCount = android.animation.ValueAnimator.INFINITE
-                repeatMode = android.animation.ValueAnimator.REVERSE
-                startDelay = (index % 3) * (duration / 3)
-            }
-            animator.start()
-            wiggleAnimators += animator
-        }
-    }
-
-    // A cancelled animator stays at its last frame, so every view it rocked
-    // is straightened here, not just those on the pages showing now: a
-    // widget's view is kept and reused across rebinds, and one off the
-    // showing pages when the drag ended kept its tilt until a restart (#316).
-    private fun stopIconWiggle() {
-        if (wiggleAnimators.isEmpty()) return
-        wiggleAnimators.forEach { animator ->
-            animator.cancel()
-            ((animator as? android.animation.ObjectAnimator)?.target as? View)?.rotation = 0f
-        }
-        wiggleAnimators.clear()
-        forEachWorkspaceIcon { _, view -> view.rotation = 0f }
-    }
-
     // Walks the pager's live pages; the dragged item is already alpha 0, and a
     // page recycled mid-drag simply never joins in. A widget resize frame is
-    // not an item and is left out, so it doesn't rock along with the items,
-    // out of step with its own widget.
+    // not an item and is left out.
     fun forEachWorkspaceIcon(action: (Int, View) -> Unit) {
         val pagerList = binding.workspacePager.getChildAt(0) as? ViewGroup ?: return
         var index = 0
@@ -1818,19 +1820,15 @@ class LiveDragController(
     }
 
     companion object {
-        // Drag wiggle: a couple of degrees is enough to read as motion without
-        // making the grid look broken.
-        private const val WIGGLE_DEGREES = 2.5f
-        private const val WIGGLE_MS = 140L
-
-        // Own drag layer: how much an icon grows in the hand, how long the
-        // pickup and the settle take, and the edge band that flips pages
-        // after a short hover (then keeps flipping while the finger stays).
-        private const val DRAG_PICKUP_SCALE = 1.15f
+        // Own drag layer: how large an icon with its layers apart is in the
+        // hand, how long a smaller one takes to grow to it and a consumed one
+        // to go, and the edge band that flips pages after a short hover (then
+        // keeps flipping while the finger stays).
+        private const val LAYERS_SCALE = 1.0465f
         private const val DRAG_PICKUP_MS = 120L
         // How far a finger on a locked layout moves before it hears why the item stays.
         private const val LOCKED_DRAG_DP = 24
-        private const val DRAG_SETTLE_MS = 220L
+        private const val DRAG_CONSUME_MS = 220L
         private const val DROP_BAR_FADE_MS = 100L
         // The page's zoom while an item is carried: its size, how long it
         // takes either way, and the pivot's height below the screen's middle.

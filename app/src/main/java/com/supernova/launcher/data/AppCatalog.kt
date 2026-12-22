@@ -7,7 +7,8 @@ import android.content.IntentSender
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherUserInfo
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.Bitmap
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
@@ -338,78 +339,104 @@ class AppCatalog(
         override?.iconShape?.let(IconShape::fromName)
             ?: if (override?.iconVariant == "ORIGINAL") IconShape.SYSTEM else iconShape
 
-    // The app's icon drawn with an edit's icon, style and shape, before the
-    // profile badge. Called under renderLock.
-    private fun drawEdited(app: LaunchableApp, user: UserHandle, override: AppOverride?): Drawable? {
-        val variant = override?.iconVariant
+    // What an app's icon is drawn from, once its edits, the icon pack and
+    // the themed look have had their say.
+    private class IconSource(
+        val icon: Drawable,
+        val decoration: IconPackDecoration? = null,
+        // A pack's own art is finished as it is: glass leaves it alone. The
+        // pack it comes from sizes it with the rest of the pack (#458).
+        val artPack: String? = null,
+        // The app's own icon, left as it comes: no pack, no pick in Edit.
+        val own: Boolean = false,
+        // A picture from the gallery.
+        val picture: Bitmap? = null
+    )
+
+    // The app's icon with its layers apart (AdaptiveLayers), when that is all
+    // it is drawn from: null for a pack's art, a picture, a legacy icon, one
+    // on glass, or another profile's, which wears a badge.
+    fun layersOf(app: LaunchableApp, itemEdit: AppOverride?): AdaptiveLayers? {
+        val user = userForSerial(app.userSerial)?.takeIf { it == android.os.Process.myUserHandle() } ?: return null
+        val override = ownIcon(itemEdit) ?: overrides["${app.userSerial}/${app.packageName}/${app.className}"]
+        return synchronized(renderLock) {
+            sourceOf(app, user, override)
+                ?.takeIf { it.decoration == null && it.artPack == null && glassFor(it, override) == IconGlass.OFF }
+                ?.let { it.icon as? AdaptiveIconDrawable }
+                ?.let { iconRenderer.layers(it, shapeFor(override), customShapeSpec) }
+        }
+    }
+
+    // ORIGINAL is the app's own icon, glass and all left off.
+    private fun glassFor(source: IconSource, override: AppOverride?): IconGlass =
+        if (override?.iconVariant == "ORIGINAL" || source.artPack != null) IconGlass.OFF else iconRenderer.glass
+
+    // The icon picked in Edit: a gallery image outranks a pack icon (they are
+    // mutually exclusive by construction); decoding happens only here, on a
+    // cache miss. It skips the pack pipeline entirely; if its pack vanished,
+    // fall back silently and keep the override recorded.
+    private fun pickedSource(override: AppOverride): IconSource? {
+        val gallery = override.iconBase64?.takeIf { it.isNotEmpty() }?.let(GalleryIconCodec::decode)
+        val pack = override.iconPackPackage
+        val icon = gallery?.toDrawable(context.resources)
+            ?: pack?.let { from -> override.iconDrawableName?.let { packDrawable(from, it) } }
+        // Another app's icon is drawn as that app's own icon is (shape, glass
+        // and all), not as a pack's finished art, and takes the themed look
+        // as the app's own would: with Themed icons on, or Themed picked for
+        // this app.
+        val fromApp = gallery == null && AppIconSource.isAppIcon(pack)
+        val mono = icon?.takeIf { fromApp && override.iconVariant != "ORIGINAL" }
+            ?.let { themedIcon(it, force = override.iconVariant == "THEMED") }
+        return icon?.let {
+            IconSource(
+                mono ?: it,
+                artPack = pack?.takeIf { gallery == null && !fromApp },
+                own = fromApp && mono == null,
+                picture = gallery
+            )
+        }
+    }
+
+    // Called under renderLock.
+    private fun sourceOf(app: LaunchableApp, user: UserHandle, override: AppOverride?): IconSource? {
         // Keys the pack's iconback choice, so an app keeps the same plate
         // between launches instead of shuffling on every cache rebuild.
         val packComponent = "${app.packageName}/${app.className}"
-        val effectiveShape = shapeFor(override)
-        // A gallery image outranks a pack icon (they are mutually exclusive
-        // by construction); decoding happens only here, on a cache miss.
-        val gallery = override?.iconBase64?.takeIf { it.isNotEmpty() }?.let { data ->
-            GalleryIconCodec.decode(data)?.let { BitmapDrawable(context.resources, it) }
-        }
-
-        // A per-app custom icon skips the pack pipeline entirely; if its
-        // pack vanished, fall back silently and keep the override recorded.
-        val custom = gallery ?: override?.iconPackPackage?.let { pack ->
-            override.iconDrawableName?.let { name -> packDrawable(pack, name) }
-        }
-        // Another app's icon, picked in Edit, is drawn as that app's own
-        // icon is (shape, glass and all), not as a pack's finished art.
-        val pickedAppIcon = gallery == null && custom != null && AppIconSource.isAppIcon(override?.iconPackPackage)
-
-        val source: Drawable
-        val decoration: IconPackDecoration?
-        // A pack's own art is finished as it is: glass leaves it alone. The
-        // pack it comes from sizes it with the rest of the pack (#458).
-        var artPack: String? = null
-        // The app's own icon, left as it comes: no pack, no pick in Edit.
-        var ownIcon = false
-        if (custom != null) {
-            // Another app's icon takes the themed look as the app's own
-            // would: with Themed icons on, or Themed picked for this app.
-            val mono = custom.takeIf { pickedAppIcon && variant != "ORIGINAL" }
-                ?.let { themedIcon(it, force = variant == "THEMED") }
-            source = mono ?: custom
-            decoration = null
-            artPack = override?.iconPackPackage?.takeIf { gallery == null && !pickedAppIcon }
-            ownIcon = pickedAppIcon && mono == null
-        } else if (variant == "ORIGINAL") {
+        return override?.let(::pickedSource) ?: when (override?.iconVariant) {
             // The app's own icon with no pack plate and no shape clip.
-            source = appOwnIcon(app.packageName, app.className, user) ?: return null
-            decoration = null
-        } else if (variant == "THEMED") {
+            "ORIGINAL" -> appOwnIcon(app.packageName, app.className, user)?.let(::IconSource)
             // Force the system monochrome look for just this app.
-            val mono = monochromeThemedIcon(app.packageName, app.className, user, force = true)
-            source = mono ?: appOwnIcon(app.packageName, app.className, user) ?: return null
-            decoration = if (mono == null) iconPacks.decoration(packComponent) else null
-        } else {
+            "THEMED" -> monochromeThemedIcon(app.packageName, app.className, user, force = true)?.let(::IconSource)
+                ?: appOwnIcon(app.packageName, app.className, user)
+                    ?.let { IconSource(it, iconPacks.decoration(packComponent)) }
             // A themed icon from the active pack already looks final; only
             // unthemed apps get the pack's back/mask/upon treatment.
-            val themed = iconPacks.themedIcon(app.packageName, app.className)
-            // Pack theming wins; else the system monochrome layer when the
-            // themed-icons pref is on; else the raw icon with pack plate.
-            // The app's icon is loaded once: with Themed icons off the
-            // monochrome look is null, and it was loaded a second time.
-            val own = if (themed == null) appOwnIcon(app.packageName, app.className, user) else null
-            val mono = own?.let { themedIcon(it, force = false) }
-            source = themed ?: mono ?: own ?: return null
-            decoration = if (themed == null && mono == null) iconPacks.decoration(packComponent) else null
-            artPack = iconPacks.loadedPack()?.takeIf { themed != null }
-            ownIcon = themed == null && mono == null && decoration == null
+            else -> iconPacks.themedIcon(app.packageName, app.className)
+                ?.let { IconSource(it, artPack = iconPacks.loadedPack()) }
+                ?: appOwnIcon(app.packageName, app.className, user)?.let { plainSource(it, packComponent) }
         }
+    }
 
-        // ORIGINAL is the app's own icon, glass and all left off.
-        val glass = if (variant == "ORIGINAL" || artPack != null) IconGlass.OFF else iconRenderer.glass
+    // The app's icon with no pack icon of its own: the system monochrome
+    // layer when the themed-icons pref is on; else the raw icon with the
+    // pack's plate.
+    private fun plainSource(icon: Drawable, packComponent: String): IconSource =
+        themedIcon(icon, force = false)?.let(::IconSource)
+            ?: iconPacks.decoration(packComponent).let { IconSource(icon, it, own = it == null) }
+
+    // The app's icon drawn with an edit's icon, style and shape, before the
+    // profile badge. Called under renderLock.
+    private fun drawEdited(app: LaunchableApp, user: UserHandle, override: AppOverride?): Drawable? {
+        val source = sourceOf(app, user, override) ?: return null
+        val shape = shapeFor(override)
+        val glass = glassFor(source, override)
         return runLogged("render icon") {
             when {
-                gallery != null -> pickedPicture(gallery.bitmap, effectiveShape)
-                ownIcon -> iconRenderer.renderOwnIcon(source, effectiveShape, customShapeSpec, glass)
-                artPack != null -> iconRenderer.renderPackArt(source, effectiveShape, customShapeSpec, artPack)
-                else -> iconRenderer.render(source, decoration, effectiveShape, customShapeSpec, glass)
+                source.picture != null -> pickedPicture(source.picture, shape)
+                source.own -> iconRenderer.renderOwnIcon(source.icon, shape, customShapeSpec, glass)
+                source.artPack != null ->
+                    iconRenderer.renderPackArt(source.icon, shape, customShapeSpec, source.artPack)
+                else -> iconRenderer.render(source.icon, source.decoration, shape, customShapeSpec, glass)
             }
         }.getOrNull()
     }

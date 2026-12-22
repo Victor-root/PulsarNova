@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.graphics.RectF
 import android.view.View
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.IconShape
@@ -18,6 +19,12 @@ internal object IconShrink {
         val side = icon.layoutParams?.width?.takeIf { it > 0 } ?: return
         val inset = (side * (1f - of(prefs, catalog)) / 2f).roundToInt()
         if (icon.paddingLeft != inset || icon.paddingTop != inset) icon.setPadding(inset, inset, inset, inset)
+    }
+
+    // The icon drawn in a box, on screen.
+    fun drawnIn(box: RectF, prefs: LauncherPrefs, catalog: AppCatalog): RectF {
+        val inset = box.width() * (1f - of(prefs, catalog)) / 2f
+        return RectF(box).apply { inset(inset, inset) }
     }
 
     // An app's size in a folder's preview, against the round one its places

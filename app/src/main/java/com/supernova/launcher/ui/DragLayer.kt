@@ -11,19 +11,50 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import android.util.AttributeSet
+import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.graphics.createBitmap
+import com.supernova.launcher.data.AdaptiveLayers
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// An icon's picture for the drag layer, `width` x `height`, with room all
-// round for what it draws outside itself: a launcher icon's shadow falls
-// past its bounds (ShadowedIconDrawable), and toBitmap() at the icon's own
-// size cut it off at the bottom. The room is the second value, for
-// DragLayer.begin's `outset`.
+// What the drag layer carries: `drawable` drawn `width` x `height`, and the
+// screen rect it is lifted from, or null for one that starts at the finger. It
+// is carried at `scale`.
+internal class DragPicture(
+    val drawable: Drawable,
+    val width: Int,
+    val height: Int,
+    val source: Rect?,
+    val scale: Float = 1f
+) {
+
+    constructor(bitmap: Bitmap, source: Rect?) :
+        this(OutsetPicture(bitmap, 0), bitmap.width, bitmap.height, source)
+
+    // The same, lifted from somewhere else.
+    fun over(source: Rect) = DragPicture(drawable, width, height, source, scale)
+
+    companion object {
+        // An icon's, with what it draws outside itself: see iconPictureWithRoom.
+        fun ofIcon(icon: Drawable, width: Int, height: Int, source: Rect?, scale: Float): DragPicture {
+            val (bitmap, outset) = iconPictureWithRoom(icon, width, height)
+            return DragPicture(OutsetPicture(bitmap, outset), width, height, source, scale)
+        }
+    }
+}
+
+// An icon's picture, `width` x `height`, with room all round for what it
+// draws outside itself: a launcher icon's shadow falls past its bounds
+// (ShadowedIconDrawable), and toBitmap() at the icon's own size cut it off at
+// the bottom. The room is the second value.
 internal fun iconPictureWithRoom(drawable: Drawable, width: Int, height: Int): Pair<Bitmap, Int> {
     val outset = (max(width, height) * ICON_PICTURE_ROOM_FRACTION).roundToInt()
     val bitmap = createBitmap(width + 2 * outset, height + 2 * outset)
@@ -52,13 +83,15 @@ class DragLayer @JvmOverloads constructor(
 ) : FrameLayout(context, attrs) {
 
     private var dragView: ImageView? = null
-    private var bitmapWidth = 0
-    private var bitmapHeight = 0
+    private var pictureWidth = 0
+    private var pictureHeight = 0
+    // The carried icon's foreground, sliding over its background as the
+    // finger moves; null for a picture in one piece.
+    private var parallax: Parallax? = null
     // Where the finger holds the picture, in picture pixels: the picture keeps
     // that point under the finger, so nothing jumps at pickup.
     private var grabX = 0f
     private var grabY = 0f
-    private var liveScale = 1f
     private var settling = false
     // What the settle in flight runs once its picture has landed.
     private var onSettled: (() -> Unit)? = null
@@ -76,76 +109,62 @@ class DragLayer @JvmOverloads constructor(
         clipToPadding = false
     }
 
-    // Picks up `bitmap` at the finger. `source` is the screen rect the bitmap
-    // was drawn from (the icon image, the widget frame), so the picture starts
-    // exactly over it; null centres the picture on the finger. `scale` is the
-    // enlargement while dragging, reached over `durationMs`. `outset` is room
-    // round the picture in `bitmap` (iconPictureWithRoom), drawn past its
-    // edges: the picture is the bitmap less it, for every size and place.
-    @Suppress("LongParameterList")
-    fun begin(
-        bitmap: Bitmap,
-        fingerRawX: Float,
-        fingerRawY: Float,
-        source: Rect?,
-        scale: Float,
-        durationMs: Long,
-        outset: Int = 0
-    ) {
+    // Picks up `picture` at the finger. Its source is the screen rect it was
+    // drawn from (the icon image, the widget frame), so it starts exactly over
+    // it; null centres it on the finger. It takes its carried size at once, or over `growMs` when it was lifted from something of
+    // another size: a search pill's small icon, drawn at desktop size, starts
+    // at the source's size, over it. So does one taken over from a folder's
+    // own drag, whatever its size there.
+    internal fun begin(picture: DragPicture, fingerRawX: Float, fingerRawY: Float, growMs: Long) {
         cancel()
         getLocationOnScreen(origin)
-        bitmapWidth = bitmap.width - 2 * outset
-        bitmapHeight = bitmap.height - 2 * outset
-        liveScale = scale
-        val fingerX = fingerRawX - origin[0]
-        val fingerY = fingerRawY - origin[1]
-        if (source != null && source.width() > 0 && source.height() > 0) {
-            // The bitmap may not be the source's size (a drawer row's icon is
+        pictureWidth = picture.width
+        pictureHeight = picture.height
+        val scale = picture.scale
+        val source = picture.source?.takeIf { it.width() > 0 && it.height() > 0 }
+        if (source != null) {
+            // The picture may not be the source's size (a drawer row's icon is
             // drawn at workspace size); hold the same relative point.
-            grabX = (fingerRawX - source.left) / source.width() * bitmapWidth
-            grabY = (fingerRawY - source.top) / source.height() * bitmapHeight
+            grabX = (fingerRawX - source.left) / source.width() * pictureWidth
+            grabY = (fingerRawY - source.top) / source.height() * pictureHeight
         } else {
-            grabX = bitmapWidth / 2f
-            grabY = bitmapHeight / 2f
+            grabX = pictureWidth / 2f
+            grabY = pictureHeight / 2f
         }
-        grabX = grabX.coerceIn(0f, bitmapWidth.toFloat())
-        grabY = grabY.coerceIn(0f, bitmapHeight.toFloat())
-        // A picture drawn larger than what it was lifted from (a search pill's
-        // small icon, drawn at desktop size) starts at the source's size, over
-        // it, and grows with the pickup. So does one taken over from a
-        // folder's own drag, already lifted, whatever its size there.
-        val startScale = if (source != null && source.width() > 0 && source.width() != bitmapWidth) {
-            source.width() / bitmapWidth.toFloat()
-        } else {
-            1f
-        }
+        grabX = grabX.coerceIn(0f, pictureWidth.toFloat())
+        grabY = grabY.coerceIn(0f, pictureHeight.toFloat())
+        val grows = growMs > 0 && source != null && source.width() != pictureWidth
+        val startScale = if (grows) source.width() / pictureWidth.toFloat() else scale
 
         val view = ImageView(context).apply {
-            if (outset > 0) setImageDrawable(OutsetPicture(bitmap, outset)) else setImageBitmap(bitmap)
-            elevation = SHADOW_DP * resources.displayMetrics.density
-            pivotX = grabX
-            pivotY = grabY
-            x = fingerX - grabX
-            y = fingerY - grabY
+            setImageDrawable(picture.drawable)
+            scaleType = ImageView.ScaleType.FIT_XY
+            // What it is held by stays under the finger at any scale, and a
+            // picture that takes its size at once swells round its centre.
+            pivotX = if (grows) grabX else pictureWidth / 2f
+            pivotY = if (grows) grabY else pictureHeight / 2f
+            x = fingerRawX - origin[0] - grabX
+            y = fingerRawY - origin[1] - grabY
+            scaleX = startScale
+            scaleY = startScale
         }
-        addView(view, LayoutParams(bitmapWidth, bitmapHeight))
+        addView(view, LayoutParams(pictureWidth, pictureHeight))
         dragView = view
-        if (durationMs > 0) {
-            view.scaleX = startScale
-            view.scaleY = startScale
+        parallax = (picture.drawable as? AdaptiveLayers)?.let { Parallax(it, view) }
+        if (grows) {
             view.animate().scaleX(scale).scaleY(scale)
-                .setDuration(durationMs).setInterpolator(DecelerateInterpolator()).start()
-        } else {
-            view.scaleX = scale
-            view.scaleY = scale
+                .setDuration(growMs).setInterpolator(DecelerateInterpolator()).start()
         }
     }
 
     fun moveTo(fingerRawX: Float, fingerRawY: Float) {
         val view = dragView ?: return
         if (settling) return
-        view.x = fingerRawX - origin[0] - grabX
-        view.y = fingerRawY - origin[1] - grabY
+        val x = fingerRawX - origin[0] - grabX
+        val y = fingerRawY - origin[1] - grabY
+        parallax?.moved(x - view.x, y - view.y)
+        view.x = x
+        view.y = y
     }
 
     // The picture's on-screen rect, scale included. Cell maths works from this
@@ -153,32 +172,33 @@ class DragLayer @JvmOverloads constructor(
     fun visualRect(): RectF? {
         val view = dragView ?: return null
         val scale = view.scaleX
-        val left = origin[0] + view.x + grabX * (1f - scale)
-        val top = origin[1] + view.y + grabY * (1f - scale)
-        return RectF(left, top, left + bitmapWidth * scale, top + bitmapHeight * scale)
+        val left = origin[0] + view.x + view.pivotX * (1f - scale)
+        val top = origin[1] + view.y + view.pivotY * (1f - scale)
+        return RectF(left, top, left + pictureWidth * scale, top + pictureHeight * scale)
     }
 
-    // Flies the picture to `target` (screen coordinates), then removes it.
-    fun settle(target: RectF, durationMs: Long, onEnd: () -> Unit) {
+    // Flies the picture to `target` (screen coordinates), then removes it. It
+    // takes the longer the further it goes; `speed` scales that, 0 for at once.
+    fun settle(target: RectF, speed: Float, onEnd: () -> Unit) {
         val view = dragView ?: return onEnd()
         settling = true
         onSettled = onEnd
         view.animate().cancel()
+        parallax?.moved(0f, 0f)
         // Re-pivot at the corner so the target is a plain position + scale.
         val current = visualRect() ?: RectF()
         view.pivotX = 0f
         view.pivotY = 0f
         view.x = current.left - origin[0]
         view.y = current.top - origin[1]
-        val scaleNow = if (bitmapWidth > 0) current.width() / bitmapWidth else 1f
-        view.scaleX = scaleNow
-        view.scaleY = scaleNow
+        val distance = hypot(target.centerX() - current.centerX(), target.centerY() - current.centerY())
+        val durationMs = (settleMs(distance / resources.displayMetrics.density) * speed).toLong()
         if (durationMs <= 0) return finish()
         view.animate()
             .x(target.left - origin[0]).y(target.top - origin[1])
-            .scaleX(if (bitmapWidth > 0) target.width() / bitmapWidth else 1f)
-            .scaleY(if (bitmapHeight > 0) target.height() / bitmapHeight else 1f)
-            .setDuration(durationMs).setInterpolator(DecelerateInterpolator(1.5f))
+            .scaleX(if (pictureWidth > 0) target.width() / pictureWidth else 1f)
+            .scaleY(if (pictureHeight > 0) target.height() / pictureHeight else 1f)
+            .setDuration(durationMs).setInterpolator(SETTLE_CURVE)
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) = finish()
             })
@@ -192,10 +212,8 @@ class DragLayer @JvmOverloads constructor(
         onSettled = onEnd
         view.animate().cancel()
         if (durationMs <= 0) return finish()
-        view.pivotX = grabX
-        view.pivotY = grabY
         view.animate()
-            .x(centerX - origin[0] - grabX).y(centerY - origin[1] - grabY)
+            .x(centerX - origin[0] - view.pivotX).y(centerY - origin[1] - view.pivotY)
             .scaleX(CONSUME_SCALE).scaleY(CONSUME_SCALE).alpha(0f)
             .setDuration(durationMs).setInterpolator(DecelerateInterpolator())
             .setListener(object : AnimatorListenerAdapter() {
@@ -222,13 +240,79 @@ class DragLayer @JvmOverloads constructor(
             removeView(it)
         }
         dragView = null
+        parallax = null
         settling = false
         onEnd?.invoke()
     }
 
     private companion object {
-        const val SHADOW_DP = 10f
         const val CONSUME_SCALE = 0.25f
+
+        // A settle's time by its distance: the longest one, and the distance
+        // it is reached at.
+        const val SETTLE_MAX_MS = 500f
+        const val SETTLE_FULL_DP = 180f
+        val SETTLE_CURVE = DecelerateInterpolator(1.5f)
+
+        fun settleMs(distanceDp: Float): Float =
+            SETTLE_MAX_MS * SETTLE_CURVE.getInterpolation((distanceDp / SETTLE_FULL_DP).coerceAtMost(1f))
+    }
+}
+
+// An adaptive icon's foreground left a little behind the finger: each move
+// pushes it the other way, by as much as the finger moved and no further than
+// REACH_DP, and it glides there on a critically damped spring.
+private class Parallax(private val layers: AdaptiveLayers, private val view: View) {
+
+    private val reach = REACH_DP * view.resources.displayMetrics.density
+    private val x = Spring()
+    private val y = Spring()
+    private var lastFrameMs = 0L
+
+    private val frame = object : Runnable {
+        override fun run() {
+            val now = SystemClock.uptimeMillis()
+            val seconds = (now - lastFrameMs) / MS_PER_SECOND
+            lastFrameMs = now
+            layers.shiftForeground(x.advance(seconds), y.advance(seconds))
+            if (x.atRest && y.atRest) lastFrameMs = 0L else view.postOnAnimation(this)
+        }
+    }
+
+    // The picture moved by this much.
+    fun moved(dx: Float, dy: Float) {
+        x.target = (-dx).coerceIn(-reach, reach)
+        y.target = (-dy).coerceIn(-reach, reach)
+        if (lastFrameMs != 0L || x.atRest && y.atRest) return
+        lastFrameMs = SystemClock.uptimeMillis()
+        view.postOnAnimation(frame)
+    }
+
+    private class Spring {
+        var target = 0f
+        private var value = 0f
+        private var velocity = 0f
+
+        val atRest: Boolean get() = abs(value - target) < REST_PX && abs(velocity) < REST_PX
+
+        // The exact course of a critically damped spring, whatever the frame
+        // rate.
+        fun advance(seconds: Float): Float {
+            val from = value - target
+            val push = velocity + FREQUENCY * from
+            val decay = exp(-FREQUENCY * seconds)
+            value = target + (from + push * seconds) * decay
+            velocity = (velocity - FREQUENCY * push * seconds) * decay
+            return value
+        }
+    }
+
+    private companion object {
+        const val REACH_DP = 8f
+        const val REST_PX = 0.5f
+        const val MS_PER_SECOND = 1000f
+        // The square root of the spring's stiffness, 4000.
+        const val FREQUENCY = 63.2f
     }
 }
 

@@ -153,6 +153,13 @@ class IconRenderer(context: Context) {
         return footprint
     }
 
+    // An adaptive icon with its layers apart, in the shape (AdaptiveLayers).
+    fun layers(icon: AdaptiveIconDrawable, shape: IconShape, customShape: CustomShapeSpec?): AdaptiveLayers {
+        val size = iconSizePx
+        val mask = shape.pathFor(size.toFloat(), customShape) ?: glassPainter.systemMask(icon, size)
+        return AdaptiveLayers(icon, mask, size, PLATFORM_BLEED)
+    }
+
     private var adaptiveMemo: Pair<String, Pair<Float, Float>>? = null
 
     // iconShadow pref: the flattened icon gets a soft drop shadow baked into

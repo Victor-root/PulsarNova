@@ -124,8 +124,8 @@ class LaunchPreviewView(
         when {
             t < IDLE_MS -> Unit
             t < OPEN_AT -> {
-                // The tap: the icon dips and comes back.
-                stage.reset(1f - PRESS_DEPTH * sin(Math.PI * (t - IDLE_MS) / PRESS_MS).toFloat())
+                // The tap: the icon swells and comes back.
+                stage.reset(1f + PRESS_SWELL * sin(Math.PI * (t - IDLE_MS) / PRESS_MS).toFloat())
             }
             t < CLOSE_AT -> open(t - OPEN_AT, icon)
             t < CLOSE_AT + CLOSE_MS -> {
@@ -158,6 +158,6 @@ class LaunchPreviewView(
         const val CLOSE_MS = 240L
         const val LOOP_MS = CLOSE_AT + CLOSE_MS + 300L
         // As far as a pressed icon really dips.
-        const val PRESS_DEPTH = 1f - PressScale.ICON_PRESSED
+        const val PRESS_SWELL = PressScale.ICON_PRESSED - 1f
     }
 }

@@ -1,7 +1,5 @@
 package com.supernova.launcher.ui
 
-import android.graphics.Bitmap
-import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
@@ -65,14 +63,9 @@ class FolderReorderDrag(
 
     override fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean {
         val item = grid.findContainingViewHolder(anchor)?.bindingAdapterPosition?.let(adapter.members::getOrNull)
-        // The picture is measured off the icon, which is still pressed in.
-        PressScale.release(anchor)
         val picture = iconPicture(anchor.findViewById(R.id.icon))
         if (item == null || picture == null) return false
-        layer.begin(
-            picture.bitmap, grabRawX, grabRawY, picture.source, PICKUP_SCALE,
-            Animations.duration(prefs(), PICKUP_MS), picture.outset
-        )
+        layer.begin(picture, grabRawX, grabRawY, growMs = 0L)
         itemId = item.id
         pickedUpOrder = adapter.members.map { it.id }
         adapter.hiddenItemId = item.id
@@ -175,8 +168,8 @@ class FolderReorderDrag(
             return
         }
         // Where the tile is going, not where its slide has it now.
-        val rect = RectF(icon.screenRect()).apply { offset(-tile.translationX, -tile.translationY) }
-        layer.settle(rect, Animations.duration(prefs(), SETTLE_MS)) { reveal() }
+        val rect = RectF(icon.contentRect()).apply { offset(-tile.translationX, -tile.translationY) }
+        layer.settle(rect, Animations.factor(prefs())) { reveal() }
     }
 
     // The drag is over, here in the card: its tile shows again. Everything
@@ -195,25 +188,18 @@ class FolderReorderDrag(
         // Launcher-style hover before the others make room, as on the home
         // screen's grid.
         const val REORDER_DELAY_MS = 250L
-        // Matches the home drag's lift and settle.
-        const val PICKUP_SCALE = 1.15f
-        const val PICKUP_MS = 120L
-        const val SETTLE_MS = 220L
         const val LAYER_Z_DP = 24
         const val REVEAL = "reveal"
     }
 }
 
-// The icon's picture at the size it is seen, with room for its shadow
-// (iconPictureWithRoom), and where it is on screen.
-private class IconPicture(val bitmap: Bitmap, val source: Rect, val outset: Int)
-
-private fun iconPicture(icon: ImageView?): IconPicture? {
-    val source = icon?.screenRect()?.takeIf { it.width() > 0 && it.height() > 0 }
+// The icon's picture at the size it is seen, and where it is on screen.
+private fun iconPicture(icon: ImageView?): DragPicture? {
+    val source = icon?.contentRect()?.takeIf { it.width() > 0 && it.height() > 0 }
     val drawable = icon?.drawable
     if (source == null || drawable == null) return null
-    return runCatching { iconPictureWithRoom(drawable, source.width(), source.height()) }.getOrNull()
-        ?.let { (bitmap, outset) -> IconPicture(bitmap, source, outset) }
+    val scale = HeldLift.scaleOf(icon.width, icon.resources.displayMetrics.density)
+    return runCatching { DragPicture.ofIcon(drawable, source.width(), source.height(), source, scale) }.getOrNull()
 }
 
 // The tile under a finger, matched by layout bounds: a tile sliding to its

@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
+import kotlin.math.roundToInt
 
 // A view's on-screen rect, its own scale included (edit mode zooms the
 // workspace pager out). An icon image carries no scale of its own but a
@@ -23,6 +24,18 @@ internal fun View.screenRect(): Rect {
         location[0] + (width * scale.x).toInt(),
         location[1] + (height * scale.y).toInt()
     )
+}
+
+// The same without its padding: where an icon image draws its icon, which its
+// shape insets (IconShrink).
+internal fun View.contentRect(): Rect {
+    val scale = screenScale()
+    return screenRect().apply {
+        left += (paddingLeft * scale.x).roundToInt()
+        top += (paddingTop * scale.y).roundToInt()
+        right -= (paddingRight * scale.x).roundToInt()
+        bottom -= (paddingBottom * scale.y).roundToInt()
+    }
 }
 
 // How much a view is scaled on screen, its ancestors' scales included:

@@ -514,12 +514,11 @@ class AppDrawerAdapter(
 
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
         ItemDrawerAppBinding.inflate(inflater, parent, false).also {
-            PressScale.attachIcon(it.appIcon)
             if (verticalTiles) LabelFit.uncap(it.appLabel)
         }
 
     private fun rowBinding(inflater: LayoutInflater, parent: ViewGroup) =
-        ItemDrawerAppRowBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
+        ItemDrawerAppRowBinding.inflate(inflater, parent, false)
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
@@ -620,6 +619,10 @@ class AppDrawerAdapter(
     inner class TileHolder(private val binding: ItemDrawerAppBinding) : RecyclerView.ViewHolder(binding.root) {
         private val baseIconPx = binding.appIcon.layoutParams.width
 
+        init {
+            PressScale.attachIcon(binding.appIcon)
+        }
+
         fun bind(app: LaunchableApp) {
             applyTileWidth(binding.root)
             binding.appLabel.text = app.label
@@ -639,6 +642,10 @@ class AppDrawerAdapter(
 
     inner class RowHolder(private val binding: ItemDrawerAppRowBinding) : RecyclerView.ViewHolder(binding.root) {
         private val baseIconPx = binding.appIcon.layoutParams.width
+
+        init {
+            PressScale.attachIcon(binding.appIcon)
+        }
 
         fun bind(app: LaunchableApp) {
             binding.appLabel.text = app.label
