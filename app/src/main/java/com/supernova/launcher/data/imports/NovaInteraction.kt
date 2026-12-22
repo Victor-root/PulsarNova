@@ -1,5 +1,6 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.WIDGET_PADDING_DP
 import com.supernova.launcher.data.LauncherPrefs
 
 // A .novabackup's switches for drag and drop, items over one another, undoing
@@ -12,6 +13,7 @@ internal object NovaInteraction {
         undoRemove = flag(nova, "show_undo_bar", true),
         disableAnimations = flag(nova, "disable_animations", false),
         hideStatusBar = !flag(nova, "show_notification_bar", true),
+        widgetPadding = WIDGET_PADDING_DP,
         widgetOverlap = flag(nova, "widget_overlap", false),
         overlapWhenPlacing = flag(nova, "widget_overlap_when_placing", false),
         showScrims = flag(nova, "dock_show_shadow", false),

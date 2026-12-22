@@ -16,6 +16,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isSearchBar
+import com.supernova.launcher.data.widgetInsetDp
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ViewWorkspaceAddPageBinding
 import com.supernova.launcher.databinding.ViewWorkspacePageBinding
@@ -562,7 +563,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                             child,
                             WorkspaceCanvas.WidgetParams(
                                 0, 0, 1, 1, cols, rows,
-                                ((item.widgetPadding ?: state.prefs.widgetPadding) * density).toInt()
+                                (item.widgetInsetDp(state.prefs) * density).toInt()
                             ).apply {
                                 this.cellX = rect.left.coerceIn(0f, cols - MIN_WIDGET_SPAN)
                                 this.cellY = rect.top.coerceIn(0f, rows - MIN_WIDGET_SPAN)

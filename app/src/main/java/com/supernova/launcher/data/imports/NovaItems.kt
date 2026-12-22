@@ -25,6 +25,8 @@ internal class NovaItems(private val backup: NovaBackup?, private val phone: Lay
             placed.itemType == ItemType.APP && row.customIcon -> placed.copy(
                 appEdit = edit(NovaIcon(row.iconApp, source.icon), placed.userSerial).takeUnless { it.isEmpty() }
             )
+            // Its cells' padding, taken off this one.
+            placed.itemType == ItemType.WIDGET && row.unpadded -> placed.copy(widgetPadding = 0)
             else -> placed
         }
         return drawn.copy(

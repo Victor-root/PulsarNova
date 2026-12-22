@@ -28,10 +28,7 @@ class UnsetWidgetView(context: Context, look: ResolvedSurface, radiusPx: Float) 
             cornerRadius = radiusPx
         }
         card.clipToOutline = true
-        val inset = context.dp(INSET_DP)
-        addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
-            setMargins(inset, inset, inset, inset)
-        })
+        addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         gear.setImageResource(R.drawable.ic_menu_settings)
         gear.imageTintList = ColorStateList.valueOf(look.accent)
         val gearSize = context.dp(GEAR_DP)
@@ -44,7 +41,7 @@ class UnsetWidgetView(context: Context, look: ResolvedSurface, radiusPx: Float) 
         line.textSize = LINE_SP
         line.gravity = Gravity.CENTER
         line.maxLines = 2
-        line.setPadding(context.dp(INSET_DP), context.dp(LINE_GAP_DP), context.dp(INSET_DP), 0)
+        line.setPadding(context.dp(ROOM_DP), context.dp(LINE_GAP_DP), context.dp(ROOM_DP), 0)
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -63,14 +60,14 @@ class UnsetWidgetView(context: Context, look: ResolvedSurface, radiusPx: Float) 
         if (finishable) card.foreground = PressScale.ripple(line.currentTextColor, 0f)
     }
 
-    // One cell holds the icon alone, cut to what it leaves.
+    // One cell holds the icon alone, with some room round it.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         val roomy = minOf(width, height) >= context.dp(ROOMY_DP)
         gear.alpha = if (roomy) 1f else 0f
         line.visibility = if (roomy || icon.visibility == View.GONE) View.VISIBLE else View.GONE
-        val side = (minOf(width, height) - context.dp(INSET_DP) * SMALL_ROOM).coerceIn(0, context.dp(ICON_DP))
+        val side = (minOf(width, height) - context.dp(ROOM_DP) * 2).coerceIn(0, context.dp(ICON_DP))
         icon.layoutParams.width = side
         icon.layoutParams.height = side
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -78,14 +75,12 @@ class UnsetWidgetView(context: Context, look: ResolvedSurface, radiusPx: Float) 
 
     private companion object {
         const val OPAQUE = 0xFF shl 24
-        const val INSET_DP = 8
+        const val ROOM_DP = 8
         const val GEAR_DP = 24
         const val GEAR_INSET_DP = 9
         const val ICON_DP = 57
         const val LINE_SP = 14f
         const val LINE_GAP_DP = 8
-        const val ROOMY_DP = 112
-        // The card's insets and as much again inside it, both sides.
-        const val SMALL_ROOM = 4
+        const val ROOMY_DP = 96
     }
 }

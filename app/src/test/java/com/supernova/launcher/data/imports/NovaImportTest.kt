@@ -170,6 +170,18 @@ class NovaImportTest {
     }
 
     @Test
+    fun aWidgetsPaddingTurnedOffComesOver() {
+        val widget = "appWidgetProvider" to "com.w/com.w.P"
+        val result = convert(
+            listOf(
+                row(10, 4, -100, "screen" to 3L, "cellX" to 0.0, "cellY" to 0.0, "novaFlags" to 1L, widget),
+                row(11, 4, -100, "screen" to 3L, "cellX" to 0.0, "cellY" to 1.0, widget)
+            )
+        )
+        assertEquals(listOf(0, null), result.items.sortedBy { it.cellY }.map { it.widgetPadding })
+    }
+
+    @Test
     fun launchRotationAndWallpaperScrollingComeOver() {
         fun applied(vararg pairs: Pair<String, String>) = NovaLook.applied(mapOf(*pairs), LauncherPrefs())
         assertEquals(LaunchAnimation.SYSTEM, applied("activity_animation" to "SYSTEM").launchAnimation)

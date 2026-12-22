@@ -234,7 +234,7 @@ data class LauncherPrefs(
     // auto-placement (new apps, pins) keeps looking for free cells.
     val overlapWhenPlacing: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
-    val widgetPadding: Int = 0,
+    val widgetPadding: Int = WIDGET_PADDING_DP,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
     // 0 = derive from screen width (the pre-setting behavior).
     val drawerColumns: Int = 0,

@@ -16,6 +16,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.widgetInsetDp
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ItemIconBinding
 import com.supernova.launcher.ui.HomeIconLook
@@ -157,7 +158,7 @@ internal class HomePageStrip(
             (view as? SupernovaWidgetHostView)?.cornerRadiusPx = context.dp(prefs.widgetCornerRadius).toFloat()
             val rect = WorkspaceGeometry.itemRect(item, cols, rows)
             view.layoutParams = WorkspaceCanvas.WidgetParams(
-                0, 0, 1, 1, cols, rows, context.dp(item.widgetPadding ?: prefs.widgetPadding)
+                0, 0, 1, 1, cols, rows, context.dp(item.widgetInsetDp(prefs))
             ).apply {
                 cellX = rect.left
                 cellY = rect.top

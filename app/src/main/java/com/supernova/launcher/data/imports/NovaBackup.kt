@@ -111,8 +111,13 @@ internal class NovaRow(
     // only its cached drawing.
     val customIcon: Boolean get() = flags and CUSTOM_ICON != 0
 
+    // A widget out to its cells' edges: Padding turned off in its menu.
+    val unpadded: Boolean get() = flags and NO_PADDING != 0
+
     private companion object {
         const val SWIPE_TO_OPEN = 4
+        // The same bit as a picked icon, which a widget has none of.
+        const val NO_PADDING = 1
         const val CUSTOM_ICON = 1
     }
 }

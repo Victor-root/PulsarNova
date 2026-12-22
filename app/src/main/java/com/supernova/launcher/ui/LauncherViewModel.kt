@@ -46,6 +46,7 @@ import com.supernova.launcher.data.SearchBarItem
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.imports.BackupFiles
+import com.supernova.launcher.data.widgetInsetDp
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
 import com.supernova.launcher.gesture.Gesture
@@ -798,7 +799,7 @@ class LauncherViewModel(
     }
 
     // A widget's padding in dp: its own, or the Widget padding setting's.
-    fun widgetPaddingDp(item: LauncherItem): Int = item.widgetPadding ?: state.value.prefs.widgetPadding
+    fun widgetPaddingDp(item: LauncherItem): Int = item.widgetInsetDp(state.value.prefs)
 
     // Null goes back to following the setting.
     fun setWidgetPadding(itemId: String, paddingDp: Int?) = persist { repository.setWidgetPadding(itemId, paddingDp) }

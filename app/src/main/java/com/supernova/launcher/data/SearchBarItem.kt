@@ -10,5 +10,11 @@ object SearchBarItem {
     const val SPAN_Y = 1
 }
 
+// A widget's inset in its cells unless set.
+const val WIDGET_PADDING_DP = 8
+
+// How far a widget stands from its cells' edges. The search bar keeps its own.
+fun LauncherItem.widgetInsetDp(prefs: LauncherPrefs): Int = if (isSearchBar) 0 else widgetPadding ?: prefs.widgetPadding
+
 val LauncherItem.isSearchBar: Boolean
     get() = itemType == ItemType.WIDGET && widgetProvider == SearchBarItem.PROVIDER
