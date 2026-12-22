@@ -215,10 +215,13 @@
     <string name="tab_bar_top">Сверху</string>
     <string name="tab_bar_bottom">Снизу</string>
     <string name="tab_bar_none">Скрыта</string>
-    <string name="drawer_tab_bar_hidden_note">Скрыта — в меню видны все приложения</string>
+    <string name="drawer_tab_bar_hidden_note">Скрыта: в меню видны все приложения</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · добавьте вкладки в разделе «Группы приложений»</string>
     <string name="drawer_frequent_row">Верхний ряд</string>
     <string name="drawer_frequent_row_summary">Ряд приложений над их общим списком</string>
+    <string name="drawer_no_frequent_apps">Нет частых приложений</string>
+    <string name="drawer_frequent_shortcuts">Частые ярлыки</string>
+    <string name="drawer_frequent_shortcuts_summary">Ряд самых часто открываемых ярлыков приложений над приложениями</string>
     <string name="drawer_sort_buttons">Кнопки сортировки</string>
     <string name="drawer_sort_buttons_summary">Кнопки над списком приложений для смены порядка</string>
     <string name="drawer_sort_apps_desc">Порядок приложений: %1$s</string>
@@ -252,6 +255,7 @@
     <string name="drawer_hide_all_tab">Скрыть вкладку «Все»</string>
     <string name="edit">Изменить</string>
     <string name="hide_label">Скрыть подпись</string>
+    <string name="edit_badge">Бейдж</string>
     <string name="change_icon">Сменить иконку</string>
     <string name="select_apps">Выбрать приложения</string>
     <string name="checklist_hide_placed">Скрыть приложения из других групп</string>
@@ -290,6 +294,7 @@
     <string name="no_icons_in_pack">В этом наборе нет иконок</string>
     <string name="search_icons_hint">Поиск иконок</string>
     <string name="option_default">По умолчанию</string>
+    <string name="folder_preview">Предпросмотр папки</string>
     <string name="folder_shape_match_icons">Как у иконок</string>
     <string name="option_none">Нет</string>
     <string name="drawer_all">Все</string>
@@ -309,6 +314,7 @@
     <string name="private_space_open_settings">Настройки частного пространства</string>
     <string name="private_space_missing">На этом телефоне нет частного пространства</string>
     <string name="group_name">Название группы</string>
+    <string name="tab_name">Название вкладки</string>
     <string name="edit_group_apps">Выбрать приложения</string>
     <string name="hide_app">Скрыть</string>
     <string name="unhide_app">Больше не скрывать</string>
@@ -317,7 +323,7 @@
     <string name="swipe_up_title">Свайп вверх</string>
     <string name="swipe_down_title">Свайп вниз</string>
     <string name="swipe_to_open_folder">Открывать папку свайпом</string>
-    <string name="swipe_to_open_folder_summary">Нажатие открывает первое приложение, свайп вверх — папку</string>
+    <string name="swipe_to_open_folder_summary">Нажатие открывает первое приложение, свайп вверх открывает папку</string>
     <string name="open_folder">Открыть папку</string>
     <string name="set_swipe_down_action">Назначить действие свайпу вниз</string>
     <string name="icon_row">Иконка</string>
@@ -338,6 +344,8 @@
     <string name="label_color">Цвет подписей</string>
     <string name="style_home_label_color">Цвет подписей главного экрана</string>
     <string name="label_shadow">Тень подписей</string>
+    <string name="adaptive_icon_animations">Анимации адаптивных иконок</string>
+    <string name="adaptive_icon_animations_summary">Иконки покачиваются при перетаскивании</string>
     <string name="icon_shadow">Тень иконок</string>
     <string name="icon_glass">Стеклянный фон</string>
     <string name="icon_glass_frosted">Матовое</string>
@@ -481,6 +489,7 @@
     <string name="corner_squircle">Сквиркл</string>
     <string name="corner_cut">Срезанный</string>
     <string name="dock_bg_behind_nav">Фон за панелью навигации</string>
+    <string name="dock_bg_corners">Углы фона</string>
     <string name="dock_bg_padding">Отступ фона от краёв</string>
     <string name="folder_shadow">Тень окна</string>
     <string name="folder_card_background">Фон карточки</string>
@@ -498,6 +507,7 @@
     <string name="popup_action_icons_summary">Действия меню одним рядом иконок</string>
     <string name="popup_group_shortcuts_summary">Ярлыки и уведомления на отдельных плитках</string>
     <string name="popup_style">Стиль контекстного меню</string>
+    <string name="popup_corner_radius">Радиус углов меню</string>
     <string name="popup_style_block">Блок</string>
     <string name="popup_style_pills">Капсулы</string>
     <string name="popup_style_android12">Android 12</string>
@@ -513,6 +523,7 @@
     <string name="drawer_tabs_loop">Вкладки по кругу</string>
     <string name="drawer_tabs_loop_summary">Свайп с последней вкладки на первую</string>
     <string name="drawer_tab_style">Тип вкладок</string>
+    <string name="tab_style_pills">Капсулы</string>
     <string name="tab_style_classic">Классический</string>
     <string name="tab_style_bubble">Пузырь</string>
     <string name="drawer_tab_content">Содержимое вкладок</string>
@@ -550,7 +561,7 @@
     <string name="group_tab_hint">Перетаскивайте строки, чтобы изменить порядок вкладок на панели.</string>
     <string name="group_folder_hint">Папки стоят в списке приложений в этом порядке. Перетащите папку вверх, в раздел «Вкладки», чтобы сделать её вкладкой.</string>
     <string name="group_tab_bar_hidden">Панель вкладок скрыта, поэтому вкладки не видны в меню приложений. Чтобы вернуть их, измените «Положение панели вкладок» на странице «Меню приложений».</string>
-    <string name="groups_intro">Организуйте меню приложений по-своему. Группа — это набор приложений в виде вкладки или папки.</string>
+    <string name="groups_intro">Организуйте меню приложений по-своему. Группа: набор приложений в виде вкладки или папки.</string>
     <string name="groups_tabs_blurb">Страницы меню приложений, которые листаются свайпом, например «Игры» или «Путешествия».</string>
     <string name="groups_folders_blurb">Связанные приложения под одной иконкой в списке приложений.</string>
     <string name="group_show_as">Показывать как</string>
@@ -598,6 +609,13 @@
     <string name="search_window_mode">Вид окна поиска</string>
     <string name="search_window_immersive">Во весь экран</string>
     <string name="search_window_window">Окно</string>
+    <string name="search_window_tab">Первая вкладка окна поиска</string>
+    <string name="search_tab_frequent">Частые</string>
+    <string name="search_tab_recent">Недавние</string>
+    <string name="search_tab_new_updated">Новые/Обновлённые</string>
+    <string name="search_window_hint">Поиск приложений</string>
+    <string name="search_clear">Очистить поиск</string>
+    <string name="search_play_store">Искать в Google Play</string>
     <string name="search_apps_one_row">Приложения в один ряд</string>
     <string name="search_apps_one_row_summary">Найденные приложения в одном ряду с прокруткой вбок</string>
     <string name="contact_call">Позвонить</string>
@@ -753,6 +771,8 @@
     <string name="show_scrims_summary">Мягкое затемнение за строкой состояния</string>
     <string name="wallpaper_zoom">Эффект масштаба обоев</string>
     <string name="auto_add_apps">Добавлять новые приложения на главный экран</string>
+    <string name="auto_add_pinned_shortcuts">Добавлять ярлыки без запроса</string>
+    <string name="auto_add_pinned_shortcuts_summary">Ярлык, который приложение добавляет на главный экран, например веб-приложение, сразу размещается</string>
     <string name="label_font">Шрифт подписей</string>
     <string name="label_single_line">Подписи в одну строку</string>
     <string name="label_even_rows">Равные интервалы между рядами</string>
@@ -790,6 +810,7 @@
     <string name="palette_seed_hint">Цвет в формате HEX, например 3366FF</string>
     <string name="palette_seed_invalid">Недопустимый цвет HEX</string>
     <string name="style_popup">Контекстное меню</string>
+    <string name="style_search_window">Окно поиска</string>
     <string name="style_cards">Карточки</string>
     <string name="style_bar_glass_note">Стекло заменяет цвет поверхности. Оно настраивается на странице самой строки поиска.</string>
     <string name="style_slot_surface">Фон</string>
@@ -864,6 +885,8 @@
     <string name="search_calculator">Калькулятор</string>
     <string name="search_hidden_apps">Поиск скрытых приложений</string>
     <string name="search_hidden_apps_summary">Скрытые приложения появятся в результатах поиска</string>
+    <string name="search_history">Создавать ярлыки из моих недавних запросов</string>
+    <string name="search_history_summary">Прошлые запросы сохраняются и снова предлагаются под полем поиска</string>
     <string name="search_private_keyboard">Приватный режим клавиатуры</string>
     <string name="search_private_keyboard_summary">Просит клавиатуру не обучаться на ваших поисковых запросах</string>
     <string name="home_button_action">Действие кнопки «Главный экран»</string>
@@ -897,6 +920,24 @@
     <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
     <string name="contacts_permission_needed">Чтобы искать контакты, разрешите доступ к ним</string>
     <string name="search_bar_chip_store">Магазин приложений</string>
+    <string name="search_bar_chip_drawer">Меню приложений</string>
+    <string name="search_bar_chip_search">Поиск приложений</string>
+    <string name="search_bar_chip_lens">Lens</string>
+    <string name="search_bar_widget_name">Строка поиска</string>
+    <string name="search_bar_logo">Логотип</string>
+    <string name="search_bar_logo_search">Лупа</string>
+    <string name="search_bar_logo_google">Google</string>
+    <string name="search_bar_logo_apps">Поиск приложений</string>
+    <string name="search_bar_logo_apps_framed">Поиск приложений, в рамке</string>
+    <string name="search_bar_monochrome">Монохромный</string>
+    <string name="search_bar_monochrome_summary">Логотип и кнопки цветом текста строки</string>
+    <string name="search_bar_google_app">Открывать приложение Google напрямую</string>
+    <string name="search_bar_google_app_summary">Нажатие на строку открывает приложение Google вместо поиска этого лаунчера</string>
+    <string name="search_bar_assistant_gemini">Иконка Gemini</string>
+    <string name="search_bar_assistant_gemini_summary">Показывает значок Gemini на кнопке ассистента</string>
+    <string name="search_bar_date_format">Формат даты</string>
+    <string name="search_bar_date_icon">Иконка</string>
+    <string name="search_query_row">Искать «%1$s»…</string>
     <string name="search_with">Искать в</string>
     <string name="search_recent_header">Недавние запросы</string>
     <string name="search_recent_clear">Очистить</string>
@@ -1076,7 +1117,7 @@
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_look_title">С чего начнём?</string>
-    <string name="onboarding_look_summary">Одно нажатие меняет весь экран. Детали — на следующих шагах.</string>
+    <string name="onboarding_look_summary">Одно нажатие меняет весь экран. Детали настраиваются на следующих шагах.</string>
     <string name="onboarding_look_classic">Классика</string>
     <string name="onboarding_look_glass">Стекло</string>
     <string name="onboarding_look_quiet">Спокойно</string>
@@ -1090,7 +1131,7 @@
     <string name="onboarding_finish_original">Как есть</string>
     <string name="onboarding_finish_tinted">В тон</string>
     <string name="onboarding_density_title">Сколько иконок на странице?</string>
-    <string name="onboarding_density_summary">Меньше, но крупнее — или больше, но мельче.</string>
+    <string name="onboarding_density_summary">Меньше, но крупнее, или больше, но мельче.</string>
     <string name="onboarding_density_roomy">Просторно</string>
     <string name="onboarding_density_balanced">Умеренно</string>
     <string name="onboarding_density_packed">Плотно</string>
@@ -1193,6 +1234,23 @@
     <string name="a11y_taller">Увеличить высоту</string>
     <string name="a11y_shorter">Уменьшить высоту</string>
     <string name="a11y_no_room">Там нет свободного места</string>
+    <string name="prime_title">PulsarNova Prime</string>
+    <string name="prime_subtitle">Раскройте весь потенциал</string>
+    <string name="prime_tag">PRIME</string>
+    <string name="prime_tagline">Оно у вас уже есть. Всегда было.</string>
+    <string name="prime_price">0,00 €</string>
+    <string name="prime_price_period">/ навсегда</string>
+    <string name="prime_perk_options">Все опции, без исключений</string>
+    <string name="prime_perk_features">Жесты, бейджи, группы приложений: включено</string>
+    <string name="prime_perk_privacy">Без рекламы, без трекеров, без аккаунта</string>
+    <string name="prime_perk_subscription">Без подписки, без ключа для установки</string>
+    <string name="prime_perk_open">Код открыт, убедитесь сами</string>
+    <string name="prime_dont_buy">Не покупать Prime</string>
+    <string name="prime_reply_1">Отличный выбор. Prime всё равно останется у вас.</string>
+    <string name="prime_reply_2">Покупка успешно не совершена. Списано 0,00 € не было.</string>
+    <string name="prime_reply_3">Вы сэкономили 0,00 €. Снова.</string>
+    <string name="prime_reply_4">Не иметь его невозможно: Prime уже здесь. Может, поставите проекту звезду?</string>
+    <string name="prime_footer">PulsarNova является свободным программным обеспечением (AGPL-3.0). Базовая версия уже и есть премиум-версия.</string>
 
     <!-- Android TV home. -->
     <string name="tv_home_title">Главный экран</string>
@@ -1290,7 +1348,7 @@
     <string name="tv_pref_set_default_note">Shizuku, root или компьютер</string>
     <string name="tv_setup_title">Сделать главным экраном</string>
     <string name="tv_setup_not_yet">PulsarNova ещё не главный экран</string>
-    <string name="tv_setup_done">PulsarNova — главный экран по умолчанию</string>
+    <string name="tv_setup_done">PulsarNova является главным экраном по умолчанию</string>
     <string name="tv_method_shizuku">Shizuku</string>
     <string name="tv_method_shizuku_note">Если Shizuku уже запущен на телевизоре, хватит одного разрешения.</string>
     <string name="tv_step_shizuku_start">Запустить Shizuku</string>

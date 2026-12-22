@@ -116,16 +116,16 @@
     <string name="badges_need_access_summary">点按以授予权限，角标才能显示</string>
     <string name="popup_needs_access_summary">点按以授予权限，菜单才能列出通知</string>
     <string name="notification_access_title">授予通知使用权</string>
-    <string name="notification_access_badges">角标数量根据你的通知计算，因此 PulsarNova 需要通知使用权。通知仅在这部手机上读取。</string>
+    <string name="notification_access_badges">角标数量根据您的通知计算，因此 PulsarNova 需要通知使用权。通知仅在这部手机上读取。</string>
     <string name="notification_access_popup">长按菜单会列出应用的通知，因此 PulsarNova 需要通知使用权。通知仅在这部手机上读取。</string>
-    <string name="notification_access_media">媒体卡片会根据你的通知显示正在播放的内容，因此 PulsarNova 需要通知使用权。通知仅在这部手机上读取。</string>
+    <string name="notification_access_media">媒体卡片会根据您的通知显示正在播放的内容，因此 PulsarNova 需要通知使用权。通知仅在这部手机上读取。</string>
     <string name="permission_in_app_info">Android 不会再次询问。请在此页面的“权限”中允许</string>
     <string name="notification_access_restricted">如果通知使用权的开关呈灰色，说明 Android 因 PulsarNova 不是从 Play 商店安装的而阻止了此权限。请打开“应用信息”，点按右上角的 ⋮ 菜单，选择“允许受限制的设置”，然后再次打开通知使用权页面。</string>
     <string name="open_settings">打开设置</string>
     <string name="not_now">以后再说</string>
     <string name="continue_label">继续</string>
     <string name="accessibility_needed_title">要使用无障碍 API 吗？</string>
-    <string name="accessibility_needed_message">PulsarNova 使用 Android 的无障碍 API，仅用于在你使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或你输入的内容，也不会收集任何数据。PulsarNova 没有互联网访问权限，因此任何内容都不会离开这部手机。\n\n如果你同意，请在下一个界面中开启 PulsarNova。你可以随时在那里将其关闭。</string>
+    <string name="accessibility_needed_message">PulsarNova 使用 Android 的无障碍 API，仅用于在您使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或您输入的内容，也不会收集任何数据。PulsarNova 没有互联网访问权限，因此任何内容都不会离开这部手机。\n\n如果您同意，请在下一个界面中开启 PulsarNova。您可以随时在那里将其关闭。</string>
     <string name="accessibility_agree">同意</string>
     <string name="accessibility_decline">拒绝</string>
     <string name="gestures_need_accessibility">需要无障碍服务</string>
@@ -139,7 +139,7 @@
     <string name="reset_custom_icons">重置自定义图标</string>
     <string name="reset_custom_icons_none">未设置</string>
     <string name="reset_custom_icons_none_toast">没有应用、文件夹或快捷方式使用自定义图标</string>
-    <string name="reset_custom_icons_message">在勾选的类别中，你更改过的图标将恢复默认，为其选择的形状或样式也会一并重置。名称、名称的隐藏状态、滑动操作和图标大小保持不变。</string>
+    <string name="reset_custom_icons_message">在勾选的类别中，您更改过的图标将恢复默认，为其选择的形状或样式也会一并重置。名称、名称的隐藏状态、滑动操作和图标大小保持不变。</string>
     <string name="reset_custom_icons_apps">抽屉中的应用</string>
     <string name="reset_custom_icons_placed_apps">主屏幕上的应用</string>
     <string name="reset_custom_icons_folders">文件夹和标签页</string>
@@ -147,7 +147,7 @@
     <string name="reset_hidden_labels">重置隐藏的名称</string>
     <string name="reset_hidden_labels_none">没有隐藏的名称</string>
     <string name="reset_hidden_labels_empty">没有应用、文件夹或快捷方式隐藏了名称</string>
-    <string name="reset_hidden_labels_confirm">所有被你隐藏名称的应用、文件夹和快捷方式都会重新显示名称。名称内容、图标和滑动操作保持不变。</string>
+    <string name="reset_hidden_labels_confirm">所有被您隐藏名称的应用、文件夹和快捷方式都会重新显示名称。名称内容、图标和滑动操作保持不变。</string>
     <plurals name="custom_icon_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>
@@ -158,7 +158,7 @@
         <item quantity="other">%d 个快捷方式</item>
     </plurals>
     <string name="gestures">手势</string>
-    <string name="accessibility_description">让 PulsarNova 能够根据你的手势锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。它不会读取屏幕内容，也不会收集任何数据。此功能为可选项。</string>
+    <string name="accessibility_description">让 PulsarNova 能够根据您的手势锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。它不会读取屏幕内容，也不会收集任何数据。此功能为可选项。</string>
     <string name="hidden_apps">隐藏的应用</string>
     <string name="drawer_groups">抽屉分组</string>
     <string name="drawer_style">抽屉样式</string>
@@ -186,6 +186,9 @@
     <string name="drawer_tab_bar_no_tabs">%1$s · 可在“抽屉分组”中添加标签页</string>
     <string name="drawer_frequent_row">顶部应用行</string>
     <string name="drawer_frequent_row_summary">在应用列表上方显示一行应用</string>
+    <string name="drawer_no_frequent_apps">没有常用应用</string>
+    <string name="drawer_frequent_shortcuts">常用快捷方式</string>
+    <string name="drawer_frequent_shortcuts_summary">在应用上方显示一行最常打开的应用快捷方式</string>
     <string name="drawer_sort_buttons">排序按钮</string>
     <string name="drawer_sort_buttons_summary">在应用列表顶部更改排序方式</string>
     <string name="drawer_sort_apps_desc">应用排序方式：%1$s</string>
@@ -219,6 +222,7 @@
     <string name="drawer_hide_all_tab">隐藏“全部”标签页</string>
     <string name="edit">编辑</string>
     <string name="hide_label">隐藏名称</string>
+    <string name="edit_badge">角标</string>
     <string name="change_icon">更换图标</string>
     <string name="select_apps">选择应用</string>
     <string name="checklist_hide_placed">隐藏已在其他分组中的应用</string>
@@ -248,6 +252,7 @@
     <string name="no_icons_in_pack">此图标包中没有找到图标</string>
     <string name="search_icons_hint">搜索图标</string>
     <string name="option_default">默认</string>
+    <string name="folder_preview">文件夹预览</string>
     <string name="folder_shape_match_icons">与图标相同</string>
     <string name="option_none">无</string>
     <string name="drawer_all">全部</string>
@@ -260,13 +265,14 @@
     <string name="private_space_install">安装</string>
     <string name="private_space_settings">设置</string>
     <string name="work_apps_paused_title">工作应用已暂停</string>
-    <string name="work_apps_paused_body">工作应用无法向你发送通知、不能耗用电池电量，也无法获取你的位置信息</string>
+    <string name="work_apps_paused_body">工作应用无法向您发送通知、不能耗用电池电量，也无法获取您的位置信息</string>
     <string name="work_apps_turn_on">开启工作应用</string>
     <string name="work_apps_turn_off">关闭工作应用</string>
     <string name="private_space_install_apps">安装应用</string>
     <string name="private_space_open_settings">私密空间设置</string>
     <string name="private_space_missing">这部手机上没有私密空间</string>
     <string name="group_name">分组名称</string>
+    <string name="tab_name">标签页名称</string>
     <string name="edit_group_apps">选择应用</string>
     <string name="hide_app">隐藏</string>
     <string name="unhide_app">取消隐藏</string>
@@ -296,6 +302,8 @@
     <string name="label_color">名称颜色</string>
     <string name="style_home_label_color">主屏幕标签颜色</string>
     <string name="label_shadow">名称阴影</string>
+    <string name="adaptive_icon_animations">自适应图标动画</string>
+    <string name="adaptive_icon_animations_summary">拖放时图标会晃动</string>
     <string name="icon_shadow">图标阴影</string>
     <string name="icon_glass">玻璃背景</string>
     <string name="icon_glass_frosted">磨砂</string>
@@ -387,8 +395,8 @@
     <string name="no_auto_backups">还没有自动备份</string>
     <string name="auto_backups_latest">最近一次：%1$s</string>
     <string name="restore_backup_q">要恢复此备份吗？</string>
-    <string name="import_confirm_own">你的主屏幕和所有设置都将替换为备份中的内容。你当前的配置会先保存到“自动备份”中。</string>
-    <string name="import_confirm_other">你的主屏幕将替换为其他启动器备份中的布局。你的其他设置保持不变。你当前的配置会先保存到“自动备份”中。</string>
+    <string name="import_confirm_own">您的主屏幕和所有设置都将替换为备份中的内容。您当前的配置会先保存到“自动备份”中。</string>
+    <string name="import_confirm_other">您的主屏幕将替换为其他启动器备份中的布局。您的其他设置保持不变。您当前的配置会先保存到“自动备份”中。</string>
     <string name="restore">恢复</string>
     <string name="settings_section_backup">备份</string>
     <string name="back">返回</string>
@@ -439,6 +447,7 @@
     <string name="corner_squircle">方圆角</string>
     <string name="corner_cut">切角</string>
     <string name="dock_bg_behind_nav">背景延伸到导航栏后方</string>
+    <string name="dock_bg_corners">背景圆角</string>
     <string name="dock_bg_padding">背景与屏幕边缘留出间距</string>
     <string name="folder_shadow">窗口阴影</string>
     <string name="folder_card_background">卡片背景</string>
@@ -456,6 +465,7 @@
     <string name="popup_action_icons_summary">将菜单操作显示为一行图标</string>
     <string name="popup_group_shortcuts_summary">快捷方式和通知各自显示在单独的方块中</string>
     <string name="popup_style">长按菜单样式</string>
+    <string name="popup_corner_radius">菜单圆角半径</string>
     <string name="popup_style_block">块状</string>
     <string name="popup_style_pills">胶囊</string>
     <string name="popup_style_android12">Android 12</string>
@@ -471,6 +481,7 @@
     <string name="drawer_tabs_loop">循环切换标签页</string>
     <string name="drawer_tabs_loop_summary">从最后一个标签页可滑动到第一个</string>
     <string name="drawer_tab_style">标签页类型</string>
+    <string name="tab_style_pills">胶囊</string>
     <string name="tab_style_classic">经典</string>
     <string name="tab_style_bubble">气泡</string>
     <string name="drawer_tab_content">标签页显示内容</string>
@@ -499,7 +510,7 @@
     <string name="group_tab_hint">拖动某一行，即可调整它在标签栏中的顺序。</string>
     <string name="group_folder_hint">文件夹按此顺序显示在应用列表中。将文件夹向上拖到“标签页”中，即可将其变为标签页。</string>
     <string name="group_tab_bar_hidden">标签栏已隐藏，因此抽屉中不显示标签页。如需恢复显示，请在“应用抽屉”页面中设置“标签栏位置”。</string>
-    <string name="groups_intro">按你的方式整理应用抽屉。分组是一组应用，以标签页或文件夹的形式显示。</string>
+    <string name="groups_intro">按您的方式整理应用抽屉。分组是一组应用，以标签页或文件夹的形式显示。</string>
     <string name="groups_tabs_blurb">抽屉中可滑动切换的页面，例如“游戏”或“出行”。</string>
     <string name="groups_folders_blurb">将相关的应用收进应用列表中的一个图标。</string>
     <string name="group_show_as">显示方式</string>
@@ -547,6 +558,13 @@
     <string name="search_window_mode">搜索窗口样式</string>
     <string name="search_window_immersive">沉浸式</string>
     <string name="search_window_window">窗口</string>
+    <string name="search_window_tab">搜索窗口的首个标签页</string>
+    <string name="search_tab_frequent">常用</string>
+    <string name="search_tab_recent">最近</string>
+    <string name="search_tab_new_updated">新增/已更新</string>
+    <string name="search_window_hint">搜索应用</string>
+    <string name="search_clear">清除搜索</string>
+    <string name="search_play_store">在 Play 商店中搜索</string>
     <string name="search_apps_one_row">应用只显示一行</string>
     <string name="search_apps_one_row_summary">应用结果排成一行，可左右滑动</string>
     <string name="contact_call">拨打电话</string>
@@ -581,7 +599,7 @@
     <string name="crash_log_clear">清除</string>
     <string name="crash_log_subject">PulsarNova 崩溃日志</string>
     <string name="crash_log_share_failed">无法分享崩溃日志：%1$s</string>
-    <string name="about_license_text">PulsarNova 是自由软件，依据 GNU Affero 通用公共许可证 v3.0 发布。你可以按照该许可证的条款重新分发和修改本软件；本软件不提供任何担保。许可证全文见源代码仓库中的 LICENSE 文件。PulsarNova 是 tanujnotes 的 Supernova 的分支：https://github.com/tanujnotes/Supernova</string>
+    <string name="about_license_text">PulsarNova 是自由软件，依据 GNU Affero 通用公共许可证 v3.0 发布。您可以按照该许可证的条款重新分发和修改本软件；本软件不提供任何担保。许可证全文见源代码仓库中的 LICENSE 文件。PulsarNova 是 tanujnotes 的 Supernova 的分支：https://github.com/tanujnotes/Supernova</string>
     <string name="section_home_subtitle">网格、图标、名称和页面</string>
     <string name="section_dock_subtitle">图标、背景和页面</string>
     <string name="section_drawer_subtitle">布局、样式和分组</string>
@@ -696,6 +714,8 @@
     <string name="show_scrims_summary">在状态栏后方显示柔和的阴影</string>
     <string name="wallpaper_zoom">壁纸缩放效果</string>
     <string name="auto_add_apps">将新应用添加到主屏幕</string>
+    <string name="auto_add_pinned_shortcuts">无需确认直接添加快捷方式</string>
+    <string name="auto_add_pinned_shortcuts_summary">应用添加到主屏幕的快捷方式（如网页应用）会直接放置</string>
     <string name="label_font">名称字体</string>
     <string name="label_single_line">名称单行显示</string>
     <string name="label_even_rows">统一行间距</string>
@@ -733,6 +753,7 @@
     <string name="palette_seed_hint">十六进制颜色值，例如 3366FF</string>
     <string name="palette_seed_invalid">十六进制颜色值无效</string>
     <string name="style_popup">长按菜单</string>
+    <string name="style_search_window">搜索窗口</string>
     <string name="style_cards">卡片</string>
     <string name="style_bar_glass_note">玻璃效果会取代背景颜色，可在该搜索栏自己的页面中设置。</string>
     <string name="style_slot_surface">背景</string>
@@ -804,8 +825,10 @@
     <string name="search_calculator">计算器</string>
     <string name="search_hidden_apps">搜索隐藏的应用</string>
     <string name="search_hidden_apps_summary">隐藏的应用会出现在搜索结果中</string>
+    <string name="search_history">根据我最近的搜索创建快捷方式</string>
+    <string name="search_history_summary">过往搜索会被保存，并在搜索框下方再次提供</string>
     <string name="search_private_keyboard">隐私键盘模式</string>
-    <string name="search_private_keyboard_summary">请求键盘不要学习你的搜索内容</string>
+    <string name="search_private_keyboard_summary">请求键盘不要学习您的搜索内容</string>
     <string name="home_button_action">主屏幕按钮操作</string>
     <string name="settings_search_hint">搜索设置</string>
     <string name="desktop_search_bar">主屏幕搜索栏</string>
@@ -837,6 +860,24 @@
     <string name="copied_to_clipboard">已复制到剪贴板</string>
     <string name="contacts_permission_needed">授予通讯录权限后，才能搜索联系人</string>
     <string name="search_bar_chip_store">应用商店</string>
+    <string name="search_bar_chip_drawer">应用抽屉</string>
+    <string name="search_bar_chip_search">应用搜索</string>
+    <string name="search_bar_chip_lens">Lens</string>
+    <string name="search_bar_widget_name">搜索栏</string>
+    <string name="search_bar_logo">徽标</string>
+    <string name="search_bar_logo_search">放大镜</string>
+    <string name="search_bar_logo_google">Google</string>
+    <string name="search_bar_logo_apps">应用搜索</string>
+    <string name="search_bar_logo_apps_framed">应用搜索（带边框）</string>
+    <string name="search_bar_monochrome">单色</string>
+    <string name="search_bar_monochrome_summary">徽标和按钮采用搜索栏的文字颜色</string>
+    <string name="search_bar_google_app">直接打开 Google 应用</string>
+    <string name="search_bar_google_app_summary">点按搜索栏时打开 Google 应用，而不是此启动器的搜索</string>
+    <string name="search_bar_assistant_gemini">Gemini 图标</string>
+    <string name="search_bar_assistant_gemini_summary">在数字助理按钮上显示 Gemini 标志</string>
+    <string name="search_bar_date_format">日期格式</string>
+    <string name="search_bar_date_icon">图标</string>
+    <string name="search_query_row">搜索“%1$s”…</string>
     <string name="search_with">搜索方式</string>
     <string name="search_recent_header">最近的搜索</string>
     <string name="search_recent_clear">清除</string>
@@ -994,7 +1035,7 @@
     <string name="card_menu_fullscreen_off">退出全屏</string>
     <string name="card_untitled">卡片</string>
     <string name="card_widget_unavailable">微件不可用</string>
-    <string name="search_cards">搜索你的卡片</string>
+    <string name="search_cards">搜索您的卡片</string>
     <string name="settings_section_cards">卡片</string>
     <string name="cards_add">添加卡片</string>
     <string name="today">今天</string>
@@ -1003,11 +1044,11 @@
     <string name="onboarding_tagline">可无限自定义的主屏幕</string>
     <string name="onboarding_design_home">设计我的主屏幕</string>
     <string name="onboarding_import_lead">之前使用其他启动器？</string>
-    <string name="onboarding_import_action"><u>导入你的设置</u></string>
-    <string name="onboarding_privacy_line">PulsarNova 不收集任何数据。任何内容都不会离开你的手机。</string>
+    <string name="onboarding_import_action"><u>导入您的设置</u></string>
+    <string name="onboarding_privacy_line">PulsarNova 不收集任何数据。任何内容都不会离开您的手机。</string>
     <string name="onboarding_privacy_link"><u>隐私政策</u></string>
     <string name="onboarding_animations_title">启动器动画</string>
-    <string name="onboarding_animations_message">你的手机已关闭动画。PulsarNova 的动画有单独的开关。要保持开启吗？你以后可以在“设置”中更改。</string>
+    <string name="onboarding_animations_message">您的手机已关闭动画。PulsarNova 的动画有单独的开关。要保持开启吗？您以后可以在“设置”中更改。</string>
     <string name="onboarding_animations_keep">保持开启</string>
     <string name="onboarding_animations_off">关闭</string>
     <string name="onboarding_previous">上一步</string>
@@ -1019,11 +1060,11 @@
     <string name="onboarding_look_quiet">素雅</string>
     <string name="onboarding_look_bold">醒目</string>
     <string name="onboarding_shuffle">随机生成独一无二的外观</string>
-    <string name="onboarding_color_title">选择你的颜色</string>
+    <string name="onboarding_color_title">选择您的颜色</string>
     <string name="onboarding_color_summary">用于搜索、菜单和着色图标。</string>
     <string name="onboarding_shape_title">选择图标形状</string>
     <string name="onboarding_finish_title">选择图标质感</string>
-    <string name="onboarding_finish_summary">玻璃质感会透出你的壁纸。</string>
+    <string name="onboarding_finish_summary">玻璃质感会透出您的壁纸。</string>
     <string name="onboarding_finish_original">原色</string>
     <string name="onboarding_finish_tinted">着色</string>
     <string name="onboarding_density_title">每页放多少图标？</string>
@@ -1040,7 +1081,7 @@
     <string name="onboarding_names_mono">等宽</string>
     <string name="onboarding_names_hidden">隐藏</string>
     <string name="onboarding_names_sample">Aa</string>
-    <string name="onboarding_done_title">这就是你的主屏幕。</string>
+    <string name="onboarding_done_title">这就是您的主屏幕。</string>
     <string name="onboarding_done_later">以后可以随时在“设置”的“快速上手”中更改。</string>
     <string name="onboarding_set_home">设为我的主屏幕</string>
     <string name="onboarding_done_rerun">完成</string>
@@ -1121,6 +1162,23 @@
     <string name="a11y_taller">变高</string>
     <string name="a11y_shorter">变矮</string>
     <string name="a11y_no_room">那里没有空位</string>
+    <string name="prime_title">PulsarNova Prime</string>
+    <string name="prime_subtitle">释放全部潜能</string>
+    <string name="prime_tag">PRIME</string>
+    <string name="prime_tagline">您已经拥有它了，一直都有。</string>
+    <string name="prime_price">€0.00</string>
+    <string name="prime_price_period">/ 永久</string>
+    <string name="prime_perk_options">所有选项，无一例外</string>
+    <string name="prime_perk_features">手势、角标、抽屉分组：全部包含</string>
+    <string name="prime_perk_privacy">无广告、无跟踪器、无需账号</string>
+    <string name="prime_perk_subscription">无需订阅，无需安装密钥</string>
+    <string name="prime_perk_open">代码开源，欢迎您亲自查看</string>
+    <string name="prime_dont_buy">不购买 Prime</string>
+    <string name="prime_reply_1">明智的选择。Prime 依然归您所有。</string>
+    <string name="prime_reply_2">购买成功地没有发生。未扣除 €0.00。</string>
+    <string name="prime_reply_3">您又节省了 €0.00。</string>
+    <string name="prime_reply_4">您不可能没有它：Prime 已经在这里了。要不给项目点个星？</string>
+    <string name="prime_footer">PulsarNova 是自由软件（AGPL-3.0）。基础版本已经就是高级版本。</string>
 
     <!-- Android TV home. -->
     <string name="tv_home_title">主屏幕</string>
@@ -1249,12 +1307,12 @@
     <string name="tv_hint_open_apps">按 OK 打开所有应用</string>
     <string name="tv_hint_browse_row">向右浏览此行</string>
     <string name="tv_search_title">搜索</string>
-    <string name="tv_search_note">用电视键盘搜索你的应用</string>
+    <string name="tv_search_note">用电视键盘搜索您的应用</string>
     <string name="tv_settings_note">显示、行、遥控器、默认主屏幕</string>
     <string name="tv_add_app">添加应用</string>
     <string name="tv_pick_title">添加到收藏</string>
     <string name="tv_pick_hint">按 OK 将应用添加到收藏</string>
-    <string name="tv_pick_empty">你的所有应用都已在收藏中</string>
+    <string name="tv_pick_empty">您的所有应用都已在收藏中</string>
     <string name="tv_hint_reorder">按 OK 移动此行，向左可隐藏</string>
     <string name="tv_hint_remove">按 OK 隐藏此行，向右返回</string>
     <string name="tv_hint_moving">上下移动此行，完成后按 OK</string>

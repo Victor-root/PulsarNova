@@ -204,10 +204,13 @@
     <string name="tab_bar_top">Em cima</string>
     <string name="tab_bar_bottom">Embaixo</string>
     <string name="tab_bar_none">Oculta</string>
-    <string name="drawer_tab_bar_hidden_note">Oculta — a gaveta mostra todos os apps</string>
+    <string name="drawer_tab_bar_hidden_note">Oculta: a gaveta mostra todos os apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · adicione abas em Grupos da gaveta</string>
     <string name="drawer_frequent_row">Linha superior</string>
     <string name="drawer_frequent_row_summary">Uma linha de apps acima da lista de apps</string>
+    <string name="drawer_no_frequent_apps">Nenhum app frequente</string>
+    <string name="drawer_frequent_shortcuts">Atalhos frequentes</string>
+    <string name="drawer_frequent_shortcuts_summary">Uma linha com os atalhos de apps mais abertos, acima dos apps</string>
     <string name="drawer_sort_buttons">Botões de ordenação</string>
     <string name="drawer_sort_buttons_summary">Mude a ordem na parte de cima da lista de apps</string>
     <string name="drawer_sort_apps_desc">Ordem dos apps: %1$s</string>
@@ -241,6 +244,7 @@
     <string name="drawer_hide_all_tab">Ocultar a aba Todos</string>
     <string name="edit">Editar</string>
     <string name="hide_label">Ocultar rótulo</string>
+    <string name="edit_badge">Emblema</string>
     <string name="change_icon">Mudar ícone</string>
     <string name="select_apps">Selecionar apps</string>
     <string name="checklist_hide_placed">Ocultar apps que estão em outros grupos</string>
@@ -276,6 +280,7 @@
     <string name="no_icons_in_pack">Nenhum ícone encontrado neste pacote</string>
     <string name="search_icons_hint">Pesquisar ícones</string>
     <string name="option_default">Padrão</string>
+    <string name="folder_preview">Prévia da pasta</string>
     <string name="folder_shape_match_icons">Igual à dos ícones</string>
     <string name="option_none">Nenhum</string>
     <string name="drawer_all">Todos</string>
@@ -295,6 +300,7 @@
     <string name="private_space_open_settings">Configurações do espaço privado</string>
     <string name="private_space_missing">Não há um espaço privado neste celular</string>
     <string name="group_name">Nome do grupo</string>
+    <string name="tab_name">Nome da aba</string>
     <string name="edit_group_apps">Selecionar apps</string>
     <string name="hide_app">Ocultar</string>
     <string name="unhide_app">Mostrar na gaveta</string>
@@ -324,6 +330,8 @@
     <string name="label_color">Cor dos rótulos</string>
     <string name="style_home_label_color">Cor dos rótulos da tela inicial</string>
     <string name="label_shadow">Sombra dos rótulos</string>
+    <string name="adaptive_icon_animations">Animações de ícones adaptáveis</string>
+    <string name="adaptive_icon_animations_summary">Os ícones balançam ao arrastar e soltar</string>
     <string name="icon_shadow">Sombra dos ícones</string>
     <string name="icon_glass">Fundo de vidro</string>
     <string name="icon_glass_frosted">Fosco</string>
@@ -467,6 +475,7 @@
     <string name="corner_squircle">Squircle</string>
     <string name="corner_cut">Cortado</string>
     <string name="dock_bg_behind_nav">Estender atrás da barra de navegação</string>
+    <string name="dock_bg_corners">Cantos do fundo</string>
     <string name="dock_bg_padding">Afastar o fundo das bordas</string>
     <string name="folder_shadow">Sombra da janela</string>
     <string name="folder_card_background">Fundo do cartão</string>
@@ -484,6 +493,7 @@
     <string name="popup_action_icons_summary">As ações do menu em uma única linha de ícones</string>
     <string name="popup_group_shortcuts_summary">Atalhos e notificações em blocos próprios</string>
     <string name="popup_style">Estilo do menu de contexto</string>
+    <string name="popup_corner_radius">Raio dos cantos do menu</string>
     <string name="popup_style_block">Bloco</string>
     <string name="popup_style_pills">Pílulas</string>
     <string name="popup_style_android12">Android 12</string>
@@ -499,6 +509,7 @@
     <string name="drawer_tabs_loop">Abas em loop</string>
     <string name="drawer_tabs_loop_summary">Deslize da última aba para a primeira</string>
     <string name="drawer_tab_style">Tipo de aba</string>
+    <string name="tab_style_pills">Cápsulas</string>
     <string name="tab_style_classic">Clássico</string>
     <string name="tab_style_bubble">Balão</string>
     <string name="drawer_tab_content">Conteúdo das abas</string>
@@ -581,6 +592,13 @@
     <string name="search_window_mode">Estilo da janela de pesquisa</string>
     <string name="search_window_immersive">Tela cheia</string>
     <string name="search_window_window">Janela</string>
+    <string name="search_window_tab">Primeira aba da janela de pesquisa</string>
+    <string name="search_tab_frequent">Frequentes</string>
+    <string name="search_tab_recent">Recentes</string>
+    <string name="search_tab_new_updated">Novos/Atualizados</string>
+    <string name="search_window_hint">Pesquisar apps</string>
+    <string name="search_clear">Limpar pesquisa</string>
+    <string name="search_play_store">Pesquisar na Play Store</string>
     <string name="search_apps_one_row">Limitar apps a uma linha</string>
     <string name="search_apps_one_row_summary">Os apps encontrados aparecem em uma linha que rola para os lados</string>
     <string name="contact_call">Ligar</string>
@@ -734,6 +752,8 @@
     <string name="show_scrims_summary">Um leve sombreado atrás da barra de status</string>
     <string name="wallpaper_zoom">Efeito de zoom no papel de parede</string>
     <string name="auto_add_apps">Adicionar novos apps à tela inicial</string>
+    <string name="auto_add_pinned_shortcuts">Adicionar atalhos sem perguntar</string>
+    <string name="auto_add_pinned_shortcuts_summary">Um atalho que um app adiciona à tela inicial, como um app web, é colocado na hora</string>
     <string name="label_font">Fonte dos rótulos</string>
     <string name="label_single_line">Rótulos em uma linha</string>
     <string name="label_even_rows">Espaçamento uniforme entre linhas</string>
@@ -771,6 +791,7 @@
     <string name="palette_seed_hint">Cor hexadecimal, por exemplo, 3366FF</string>
     <string name="palette_seed_invalid">A cor hexadecimal não é válida</string>
     <string name="style_popup">Menu de contexto</string>
+    <string name="style_search_window">Janela de pesquisa</string>
     <string name="style_cards">Cartões</string>
     <string name="style_bar_glass_note">O vidro substitui a cor da superfície. Ele é definido na página da própria barra.</string>
     <string name="style_slot_surface">Fundo</string>
@@ -844,6 +865,8 @@
     <string name="search_calculator">Calculadora</string>
     <string name="search_hidden_apps">Pesquisar apps ocultos</string>
     <string name="search_hidden_apps_summary">Os apps ocultos aparecem nos resultados da pesquisa</string>
+    <string name="search_history">Criar atalhos a partir das minhas pesquisas recentes</string>
+    <string name="search_history_summary">As pesquisas anteriores são guardadas e sugeridas de novo abaixo do campo de pesquisa</string>
     <string name="search_private_keyboard">Modo privado do teclado</string>
     <string name="search_private_keyboard_summary">Pede ao teclado que não aprenda com suas pesquisas</string>
     <string name="home_button_action">Ação do botão Início</string>
@@ -877,6 +900,24 @@
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
     <string name="contacts_permission_needed">Permita o acesso aos contatos para pesquisá-los</string>
     <string name="search_bar_chip_store">Loja de apps</string>
+    <string name="search_bar_chip_drawer">Gaveta de apps</string>
+    <string name="search_bar_chip_search">Pesquisa de apps</string>
+    <string name="search_bar_chip_lens">Lens</string>
+    <string name="search_bar_widget_name">Barra de pesquisa</string>
+    <string name="search_bar_logo">Logo</string>
+    <string name="search_bar_logo_search">Lupa</string>
+    <string name="search_bar_logo_google">Google</string>
+    <string name="search_bar_logo_apps">Pesquisa de apps</string>
+    <string name="search_bar_logo_apps_framed">Pesquisa de apps, com moldura</string>
+    <string name="search_bar_monochrome">Monocromático</string>
+    <string name="search_bar_monochrome_summary">Logo e botões na cor do texto da barra</string>
+    <string name="search_bar_google_app">Abrir o app do Google diretamente</string>
+    <string name="search_bar_google_app_summary">Tocar na barra abre o app do Google em vez da pesquisa deste launcher</string>
+    <string name="search_bar_assistant_gemini">Ícone do Gemini</string>
+    <string name="search_bar_assistant_gemini_summary">Mostra a marca do Gemini no botão do assistente</string>
+    <string name="search_bar_date_format">Formato da data</string>
+    <string name="search_bar_date_icon">Ícone</string>
+    <string name="search_query_row">Pesquisar “%1$s”…</string>
     <string name="search_with">Pesquisar com</string>
     <string name="search_recent_header">Pesquisas recentes</string>
     <string name="search_recent_clear">Limpar</string>
@@ -1169,6 +1210,23 @@
     <string name="a11y_taller">Aumentar a altura</string>
     <string name="a11y_shorter">Diminuir a altura</string>
     <string name="a11y_no_room">Não há espaço livre ali</string>
+    <string name="prime_title">PulsarNova Prime</string>
+    <string name="prime_subtitle">Desbloqueie todo o potencial</string>
+    <string name="prime_tag">PRIME</string>
+    <string name="prime_tagline">Você já tem. Sempre teve.</string>
+    <string name="prime_price">0,00 €</string>
+    <string name="prime_price_period">/ para sempre</string>
+    <string name="prime_perk_options">Todas as opções, sem exceção</string>
+    <string name="prime_perk_features">Gestos, emblemas, grupos da gaveta: incluídos</string>
+    <string name="prime_perk_privacy">Sem anúncios, sem rastreadores, sem conta</string>
+    <string name="prime_perk_subscription">Sem assinatura, sem chave para instalar</string>
+    <string name="prime_perk_open">O código é aberto, confira você mesmo</string>
+    <string name="prime_dont_buy">Não comprar o Prime</string>
+    <string name="prime_reply_1">Ótima escolha. Você fica com o Prime de qualquer forma.</string>
+    <string name="prime_reply_2">Compra não realizada com sucesso. 0,00 € não cobrados.</string>
+    <string name="prime_reply_3">Você economizou 0,00 €. De novo.</string>
+    <string name="prime_reply_4">Não dá para não ter: o Prime já está aqui. Que tal dar uma estrela ao projeto?</string>
+    <string name="prime_footer">O PulsarNova é software livre (AGPL-3.0). A versão básica já é a versão premium.</string>
 
     <!-- Android TV home. -->
     <string name="tv_home_title">Início</string>
