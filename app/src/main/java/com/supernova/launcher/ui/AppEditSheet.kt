@@ -309,25 +309,38 @@ object IconPickerSheet {
         val leaders = forApp?.let(::listOf) ?: folderApps
         scope.launch {
             val packs = viewModel.availableIconPacks()
-            // Each entry pairs its label with the action tapping it runs.
+            val default = withContext(Dispatchers.Default) { forApp?.let(viewModel.appCatalog()::iconFor) }
+            fun entry(label: Int, glyph: Int, open: () -> Unit) =
+                IconSourceEntry(context.getString(label), glyph = glyph, open = open)
             // App icons come first after Default: the built-in source.
-            val entries = buildList<Pair<String, () -> Unit>> {
-                add(context.getString(R.string.option_default) to { onPick(null, null) })
-                if (onPickPreview != null) add(context.getString(R.string.folder_preview) to onPickPreview)
+            val entries = buildList {
                 add(
-                    context.getString(R.string.icon_source_apps) to { showAppGrid(context, viewModel, leaders, onPick) }
+                    IconSourceEntry(context.getString(R.string.option_default), default, R.drawable.ic_folder) {
+                        onPick(null, null)
+                    }
+                )
+                if (onPickPreview != null) add(entry(R.string.folder_preview, R.drawable.ic_folder, onPickPreview))
+                add(
+                    entry(R.string.icon_source_apps, R.drawable.ic_menu_widgets) {
+                        showAppGrid(context, viewModel, leaders, onPick)
+                    }
                 )
                 if (onPickPhoto != null) {
-                    add(context.getString(R.string.photo_from_gallery) to { onPickPhoto(false) })
-                    add(context.getString(R.string.photo_from_files) to { onPickPhoto(true) })
+                    add(entry(R.string.photo_from_gallery, R.drawable.tab_glyph_image) { onPickPhoto(false) })
+                    add(entry(R.string.photo_from_files, R.drawable.ic_file) { onPickPhoto(true) })
                 }
                 packs.forEach { pack ->
-                    add(pack.label to { scope.showGrid(context, viewModel, pack.packageName, leaders, onPick) })
+                    val art = runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
+                    add(
+                        IconSourceEntry(pack.label, art, R.drawable.ic_menu_widgets) {
+                            scope.showGrid(context, viewModel, pack.packageName, leaders, onPick)
+                        }
+                    )
                 }
             }
             MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.change_icon)
-                .setItems(entries.map { it.first }.toTypedArray()) { _, which -> entries[which].second() }
+                .setAdapter(IconSourceAdapter(context, entries)) { _, which -> entries[which].open() }
                 .setNegativeButton(R.string.cancel, null)
                 .showTracked()
         }

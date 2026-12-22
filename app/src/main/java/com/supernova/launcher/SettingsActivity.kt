@@ -2473,16 +2473,14 @@ class SettingsActivity : AppCompatActivity() {
                 .show()
             return
         }
-        // An unstyled popup is the theme's surface, the cards' own colour;
-        // over the cards it takes the raised one, as dialogs and sheets do.
-        val popup = Styles.resolve(this, viewModel.state.value.prefs).of(SurfaceId.POPUP)
-        val surface = if (popup.surface == getColor(R.color.surface)) {
-            com.supernova.launcher.ui.theme.ResolvedSurface(
-                getColor(R.color.raised), popup.text, popup.accent, popup.cornerRadiiDp
-            )
-        } else {
-            popup
-        }
+        // The settings' own colours, whatever the home screen's menus are
+        // styled with, raised over the cards as dialogs and sheets are.
+        val accent = com.google.android.material.color.MaterialColors.getColor(
+            anchor, androidx.appcompat.R.attr.colorAccent
+        )
+        val surface = com.supernova.launcher.ui.theme.ResolvedSurface(
+            getColor(R.color.raised), getColor(R.color.textPrimary), accent, null
+        )
         ChoiceMenu.show(
             anchor = anchor,
             touchX = inDialog?.second ?: menuTouchX,
