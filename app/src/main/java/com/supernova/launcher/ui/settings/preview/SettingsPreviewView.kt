@@ -27,8 +27,10 @@ import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.folderCardShadow
 import com.supernova.launcher.ui.IconFitRoom
+import com.supernova.launcher.ui.FolderHead
 import com.supernova.launcher.ui.FolderMeasures
 import com.supernova.launcher.ui.LabelContext
+import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.HomeBarButtons
@@ -127,7 +129,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val folderCells = mutableListOf<View>()
     private var folderColumnCount = 0
     private var folderNameRow: View? = null
-    private var folderCountView: View? = null
+    private var folderCountView: TextView? = null
     // Icons & labels: the badged icon, re-badged as the badge bars move,
     // and the icon that wears the swipe mark.
     private var badgeIcon: ImageView? = null
@@ -916,20 +918,34 @@ class SettingsPreviewView @JvmOverloads constructor(
         apps.chunked(columns).forEach { card.addView(folderRow(it, cell, measures.cellHeight)) }
 
         val name = own?.let(ownHome(viewModel)::label)?.ifEmpty { null } ?: context.getString(R.string.folder)
-        card.addView(folderNameRow(resolved, name, memberCount), matchWidth())
-
-        // IMMERSIVE fills the screen over a scrim; the stage shows that rather
-        // than pretending the card just got wider.
-        if (!immersive) return FitWidthFrame(context).apply { addView(card) }
-        val stage = FrameLayout(context).apply { setBackgroundColor(IMMERSIVE_STAGE_SCRIM) }
-        stage.addView(
-            card,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
-                val inset = dp(8)
-                setMargins(inset, inset, inset, inset)
-            }
-        )
+        val nameRow = folderNameRow(resolved, name, memberCount)
+        if (!immersive) {
+            card.addView(nameRow, matchWidth())
+            return FitWidthFrame(context).apply { addView(card) }
+        }
+        // IMMERSIVE fills the screen over a scrim, the name over the card; the
+        // stage shows that rather than pretending the card just got wider.
+        folderNameLook(prefs, android.graphics.Color.WHITE)
+        val stage = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(IMMERSIVE_STAGE_SCRIM)
+            val inset = dp(FOLDER_CARD_PAD_DP)
+            setPadding(inset, inset, inset, inset)
+            addView(nameRow, matchWidth())
+            addView(card, matchWidth())
+        }
         return FitWidthFrame(context).apply { addView(stage) }
+    }
+
+    // The full-screen folder's name (FolderHead).
+    private fun folderNameLook(prefs: LauncherPrefs, color: Int) {
+        folderTitleView?.apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, FolderHead.TITLE_SP)
+            setTypeface(LabelStyler.typefaceFor(prefs.labelFont), android.graphics.Typeface.BOLD)
+            setTextColor(color)
+            setPadding(paddingLeft, 0, paddingRight, dp(FOLDER_TITLE_PAD_DP))
+        }
+        folderCountView?.setTextColor(color)
     }
 
     // The name under the grid, as the window has it (popup_folder.xml),
@@ -943,8 +959,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             text = name
             maxLines = 1
             setTextColor(resolved.text)
-            textSizeOf(R.dimen.text_body)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+            textSizeOf(R.dimen.text_secondary)
+            typeface = LabelStyler.typefaceFor(LabelFont.MEDIUM)
             setPadding(dp(FOLDER_TITLE_PAD_DP), dp(FOLDER_TITLE_PAD_DP), dp(FOLDER_TITLE_PAD_DP), 0)
         }
         folderTitleView = title

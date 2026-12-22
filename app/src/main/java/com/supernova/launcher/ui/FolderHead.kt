@@ -57,11 +57,13 @@ internal class FolderHead(private val binding: PopupFolderBinding) {
         }
     }
 
-    private companion object {
-        const val ROW_DP = 48
-        const val ROW_END_DP = 19.33f
+    companion object {
         const val TITLE_SP = 24f
+
+        private const val ROW_DP = 48
+        private const val ROW_END_DP = 19.33f
+
         // The name sits a little over the middle of its row.
-        const val TITLE_LIFT_DP = 6.67f
+        private const val TITLE_LIFT_DP = 6.67f
     }
 }
