@@ -733,6 +733,8 @@ class SearchController(
         val ui = overlay ?: return
         ui.searchTabs.visibility = if (shown) View.VISIBLE else View.GONE
         if (!shown) emptyNote?.text = null
+        // The list's cap leaves the tabs their room.
+        ViewCompat.requestApplyInsets(ui.root)
         ui.searchResults.minimumHeight = if (shown) (overlaySurface?.adapter?.tileLook?.rowPx ?: 0) * WINDOW_ROWS else 0
     }
 

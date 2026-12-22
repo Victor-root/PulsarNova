@@ -32,14 +32,7 @@ object SearchPanelInsets {
                 view.layoutParams = it
             }
             view.setPadding(bars.left + gutter, 0, bars.right + gutter, 0)
-            val reserve = maxOf(
-                (WINDOW_BOTTOM_DP * density).toInt(),
-                imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
-            )
-            val pill = (SearchHeaderStyle.WINDOW_BAR_DP * density).toInt()
-            val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
-                ?: view.resources.displayMetrics.heightPixels
-            ui.searchResults.maxHeight = (screen - top - pill - reserve).coerceAtLeast(0)
+            ui.searchResults.maxHeight = listCap(ui, view, top, imeHeight)
             // The card ends with its last row.
             ui.searchResults.setPadding(0, 0, 0, 0)
             return
@@ -55,7 +48,25 @@ object SearchPanelInsets {
         ui.searchResults.setPadding(0, 0, 0, (RESULTS_FOOT_DP * density).toInt() + covered)
     }
 
+    // What the window's list may take between the field, or the tabs, and the
+    // keyboard or the card's own bottom gap.
+    private fun listCap(ui: ViewSearchOverlayBinding, view: View, top: Int, imeHeight: Int): Int {
+        val metrics = view.resources.displayMetrics
+        val pill = (SearchHeaderStyle.WINDOW_BAR_DP * metrics.density).toInt()
+        val screen = (view.parent as? View)?.height?.takeIf { it > 0 } ?: metrics.heightPixels
+        // A screen on its side is too low to leave as much under the card.
+        val foot = if (screen < metrics.widthPixels) WINDOW_BOTTOM_LOW_DP else WINDOW_BOTTOM_DP
+        val reserve = maxOf((foot * metrics.density).toInt(), imeHeight + (WINDOW_IME_GAP_DP * metrics.density).toInt())
+        return (screen - top - pill - tabsPx(ui) - reserve).coerceAtLeast(0)
+    }
+
+    private fun tabsPx(ui: ViewSearchOverlayBinding): Int {
+        val room = ui.searchTabs.layoutParams as ViewGroup.MarginLayoutParams
+        return if (ui.searchTabs.visibility == View.VISIBLE) room.height + room.topMargin else 0
+    }
+
     private const val WINDOW_BOTTOM_DP = 160f
+    private const val WINDOW_BOTTOM_LOW_DP = 32f
     private const val WINDOW_IME_GAP_DP = 8f
     private const val WINDOW_TOP_GAP_DP = 9f
     private const val RESULTS_FOOT_DP = 24f
