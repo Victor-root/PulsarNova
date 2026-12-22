@@ -16,6 +16,7 @@
     <color name="accentGreenText">#8EC691</color>
     <color name="accentTealText">#66B8B0</color>
     <color name="accentCyanText">#66CDDA</color>
+    <color name="editBackdrop">#CC1B1C20</color>
     <color name="rippleHighlight">#1AFFFFFF</color>
     <color name="settingsNav">#131923</color>
     <color name="settingsPillBg">#1AFFFFFF</color>

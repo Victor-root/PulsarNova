@@ -18,6 +18,8 @@
     <color name="widgetSheet">#121212</color>
     <!-- Over the wallpaper while the home screen is edited. -->
     <color name="editShade">#4D1B1B21</color>
+    <!-- And behind the widgets sheet pulled up over it. -->
+    <color name="editBackdrop">#CCC5C5CD</color>
     <color name="widgetSheetCard">#263238</color>
     <color name="widgetSheetField">#3C494F</color>
 

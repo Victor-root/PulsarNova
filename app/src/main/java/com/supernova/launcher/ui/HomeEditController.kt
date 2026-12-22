@@ -72,6 +72,7 @@ class HomeEditController(
     // Inflated on first use; the overlay carries the marker and the chips.
     private var overlay: ViewEditModeBinding? = null
     private var lockPanel: EditLockPanel? = null
+    private val sheetSlide = EditSheetSlide(binding)
 
     // Resting, the sheet is collapsed to nothing and invisible: it shows by
     // taking its peek in one frame, and leaves by sliding down (hideSheet).
@@ -148,8 +149,9 @@ class HomeEditController(
                 }
             }
 
-            override fun onSlide(bottomSheet: View, slideOffset: Float) =
-                binding.showWidgetSearch(slideOffset > SEARCH_FROM)
+            override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                if (isOpen) sheetSlide.apply(slideOffset, overlay?.root)
+            }
         })
     }
 
@@ -291,7 +293,7 @@ class HomeEditController(
         paintWidgetSheetInk(binding, adapter, WidgetPickerSheet.readableContext(activity, surface))
 
         binding.editWidgetSearch.setText("")
-        binding.showWidgetSearch(false)
+        sheetSlide.turnIntoField(0f)
 
         activity.lifecycleScope.launch {
             val (cellWidth, cellHeight) = host.cellSizePx()
@@ -342,11 +344,11 @@ class HomeEditController(
                 root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
             }
             binding.workspacePager.clipBounds = null
-            binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f)
+            binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).alpha(1f)
                 .setDuration(Animations.duration(prefs, ZOOM_MS)).setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) host.spreadPages(false) }.start()
             fadeHomeChrome(1f, fadeMs)
-            binding.editShade.fade(0f, fadeMs)
+            listOf(binding.editShade, binding.editBackdrop).forEach { it.fade(0f, fadeMs) }
             // Mirror applySystemChrome's resting nav-bar state.
             activity.window.navigationBarColor =
                 if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
@@ -410,8 +412,6 @@ class HomeEditController(
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 0.84f
         const val PEEK_FRACTION = 0.172f
-        // How far up the sheet's pull the search takes the title's place.
-        const val SEARCH_FROM = 0.5f
         // The page's room above the chips.
         const val PAGE_CHIPS_GAP_DP = 8
         // The expanded sheet's gap under the status bar.
@@ -455,12 +455,6 @@ private fun BottomSheetBehavior<*>.rest(sheet: View) {
     sheet.visibility = View.INVISIBLE
     peekHeight = 0
     state = BottomSheetBehavior.STATE_COLLAPSED
-}
-
-// The sheet at its peek is titled; pulled up, the search takes the title's place.
-private fun ActivityLauncherBinding.showWidgetSearch(search: Boolean) {
-    editWidgetHeader.visibility = if (search) View.GONE else View.VISIBLE
-    editWidgetSearch.visibility = if (search) View.VISIBLE else View.GONE
 }
 
 // What comes and goes eases out, quicker than the page's zoom, which moves

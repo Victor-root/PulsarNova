@@ -477,6 +477,14 @@
         android:layout_height="match_parent"
         android:layout="@layout/view_edit_mode" />
 
+    <View
+        android:id="@+id/editBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@color/editBackdrop"
+        android:importantForAccessibility="no" />
+
     <!-- clickable for the same reason as the drawer sheet above. -->
     <LinearLayout
         android:id="@+id/editWidgetSheet"
@@ -499,58 +507,66 @@
             android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_widget_sheet_handle" />
 
-        <LinearLayout
-            android:id="@+id/editWidgetHeader"
+        <!-- The title at the peek, the search field once open, one turning
+             into the other as the sheet is pulled (EditSheetSlide). -->
+        <FrameLayout
+            android:id="@+id/editWidgetHead"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="32dp"
-            android:paddingEnd="@dimen/space_md"
-            android:paddingVertical="@dimen/space_ms">
+            android:layout_height="49dp">
 
-            <ImageView
-                android:id="@+id/editWidgetIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_menu_widgets"
-                app:tint="@color/textPrimary" />
-
-            <TextView
-                android:id="@+id/editWidgetTitle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/editWidgetHeader"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_sm"
-                android:text="@string/edit_widgets_title"
-                android:textColor="@color/textSecondary"
-                android:textSize="@dimen/text_body" />
-        </LinearLayout>
+                android:layout_marginTop="1dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="32dp"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingVertical="@dimen/space_ms">
 
-        <!-- No saved state, as with drawerSearch. -->
-        <EditText
-            android:id="@+id/editWidgetSearch"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginHorizontal="@dimen/space_md"
-            android:layout_marginTop="@dimen/space_lg"
-            android:layout_marginBottom="@dimen/space_sm"
-            android:background="@drawable/bg_widget_search"
-            android:drawableStart="@drawable/ic_search"
-            android:drawableTint="@color/textPrimary"
-            android:drawablePadding="@dimen/space_sm"
-            android:gravity="center_vertical"
-            android:hint="@string/search_widgets_hint"
-            android:importantForAutofill="no"
-            android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
-            android:inputType="text"
-            android:maxLines="1"
-            android:paddingHorizontal="@dimen/space_md"
-            android:saveEnabled="false"
-            android:textColor="@color/textPrimary"
-            android:textColorHint="@color/textSecondary"
-            android:textSize="@dimen/text_body" />
+                <ImageView
+                    android:id="@+id/editWidgetIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_menu_widgets"
+                    app:tint="@color/textPrimary" />
+
+                <TextView
+                    android:id="@+id/editWidgetTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:text="@string/edit_widgets_title"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_body" />
+            </LinearLayout>
+
+            <!-- No saved state, as with drawerSearch. -->
+            <EditText
+                android:id="@+id/editWidgetSearch"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="@dimen/space_md"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:background="@drawable/bg_widget_search"
+                android:drawableStart="@drawable/ic_search"
+                android:drawableTint="@color/textPrimary"
+                android:drawablePadding="@dimen/space_sm"
+                android:gravity="center_vertical"
+                android:hint="@string/search_widgets_hint"
+                android:importantForAutofill="no"
+                android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/space_md"
+                android:saveEnabled="false"
+                android:textColor="@color/textPrimary"
+                android:textColorHint="@color/textSecondary"
+                android:textSize="@dimen/text_body" />
+        </FrameLayout>
 
         <!-- A search that found nothing says so. -->
         <TextView
