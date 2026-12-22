@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.isInvisible
+import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 
@@ -21,8 +23,11 @@ internal class EditSheetSlide(private val binding: ActivityLauncherBinding) {
 
     fun turnIntoField(shown: Float) {
         val head = binding.editWidgetHead
-        val height = head.dp(between(TITLE_HEIGHT_DP, FIELD_HEIGHT_DP, shown)).toInt()
-        if (head.layoutParams.height != height) head.updateLayoutParams { this.height = height }
+        val top = head.dp(between(LIST_TOP_DP, LIST_TOP_OPEN_DP, shown)).toInt()
+        val list = binding.editWidgetList
+        if (list.marginTop != top) {
+            list.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = top }
+        }
         val centre = between(TITLE_CENTRE_DP, FIELD_CENTRE_DP, shown)
         binding.editWidgetHeader.translationY = head.dp(centre - TITLE_CENTRE_DP)
         // The words change over halfway, once the field's plate shows.
@@ -40,11 +45,11 @@ internal class EditSheetSlide(private val binding: ActivityLauncherBinding) {
     private fun between(from: Float, to: Float, share: Float) = from + (to - from) * share
 
     private companion object {
-        // The title's room under the handle and the middle of its line, then
-        // the field's.
-        const val TITLE_HEIGHT_DP = 49f
+        // Where the list starts and the middle of the title's line, then with
+        // the field.
+        const val LIST_TOP_DP = 21f
         const val TITLE_CENTRE_DP = 25f
-        const val FIELD_HEIGHT_DP = 80f
+        const val LIST_TOP_OPEN_DP = 52f
         const val FIELD_CENTRE_DP = 48f
         const val WORDS_FROM = 0.3f
         const val WORDS_SPAN = 0.4f

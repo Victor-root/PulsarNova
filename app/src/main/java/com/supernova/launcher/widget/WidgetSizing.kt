@@ -13,6 +13,9 @@ import kotlin.math.max
 
 object WidgetSizing {
 
+    // An app that names no size in cells starts no larger than this.
+    private const val MAX_STARTING_SPAN = 4
+
     fun defaultSpans(
         context: Context,
         info: AppWidgetProviderInfo,
@@ -21,19 +24,21 @@ object WidgetSizing {
         cols: Int,
         rows: Int
     ): Pair<Int, Int> {
+        // Sizes are already resolved to px by the framework. Counted in the
+        // smaller cells of either way round, so the widget still has its room
+        // with the phone turned.
+        val shortSide = context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) }
+        val cellWidth = minOf(cellWidthPx, shortSide / cols)
+        val cellHeight = minOf(cellHeightPx, shortSide / rows)
+        fun spans(width: Int, height: Int) = ceilDiv(width, cellWidth).coerceIn(1, minOf(cols, MAX_STARTING_SPAN)) to
+            ceilDiv(height, cellHeight).coerceIn(1, minOf(rows, MAX_STARTING_SPAN))
+
+        if (SearchBarWidget.isIt(info)) return SearchBarItem.SPAN_X.coerceAtMost(cols) to SearchBarItem.SPAN_Y
+        // The app's own choice of cells, unless those are too small for it here.
+        val (leastX, leastY) = spans(info.minResizeWidth, info.minResizeHeight)
         val targeted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            info.targetCellWidth in 1..cols && info.targetCellHeight in 1..rows
-        return when {
-            SearchBarWidget.isIt(info) -> SearchBarItem.SPAN_X.coerceAtMost(cols) to SearchBarItem.SPAN_Y
-            targeted -> info.targetCellWidth to info.targetCellHeight
-            else -> {
-                // minWidth/minHeight are already resolved to px by the framework.
-                val padding = AppWidgetHostView.getDefaultPaddingForWidget(context, info.provider, null)
-                val spanX = ceilDiv(info.minWidth + padding.left + padding.right, cellWidthPx)
-                val spanY = ceilDiv(info.minHeight + padding.top + padding.bottom, cellHeightPx)
-                spanX.coerceIn(1, cols) to spanY.coerceIn(1, rows)
-            }
-        }
+            info.targetCellWidth in leastX..cols && info.targetCellHeight in leastY..rows
+        return if (targeted) info.targetCellWidth to info.targetCellHeight else spans(info.minWidth, info.minHeight)
     }
 
     fun reportSize(hostView: AppWidgetHostView, widthPx: Int, heightPx: Int, density: Float) {

@@ -1146,8 +1146,6 @@
     <string name="edit_make_home_page">Als Startseite festlegen</string>
     <string name="edit_home_page_set">Als Startseite festgelegt</string>
     <string name="shortcut_row_subtitle">Verknüpfung</string>
-    <string name="launcher_action_row_subtitle">Launcher-Aktion</string>
-    <string name="activities_row_subtitle">Beliebige App-Aktivität</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d Verknüpfung</item>
         <item quantity="other">%d Verknüpfungen</item>

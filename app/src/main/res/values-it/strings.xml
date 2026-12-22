@@ -1168,8 +1168,6 @@
     <string name="edit_make_home_page">Imposta come pagina principale</string>
     <string name="edit_home_page_set">Impostata come pagina principale</string>
     <string name="shortcut_row_subtitle">Scorciatoia</string>
-    <string name="launcher_action_row_subtitle">Azione del launcher</string>
-    <string name="activities_row_subtitle">Qualsiasi attività di un’app</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d scorciatoia</item>
         <item quantity="many">%d di scorciatoie</item>

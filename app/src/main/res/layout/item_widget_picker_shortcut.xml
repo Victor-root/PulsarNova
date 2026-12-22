@@ -1,47 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A shortcut row under an expanded app: a CREATE_SHORTCUT entry, a
-     launcher action, or the Activities picker. clipChildren and clipToPadding
-     off: the icon's shadow falls outside its view, past the padding's edge. -->
+<!-- A CREATE_SHORTCUT entry, a launcher action, or the Activities picker. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+    android:layout_width="0dp"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/space_md"
-    android:layout_marginBottom="@dimen/space_xs"
-    android:background="@drawable/bg_picker_card"
+    android:layout_weight="1"
+    android:background="?attr/selectableItemBackground"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:foreground="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/space_ml"
-    android:paddingVertical="@dimen/space_ms">
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_md"
+    android:paddingTop="26dp"
+    android:paddingBottom="@dimen/space_sm">
 
     <ImageView
         android:id="@+id/shortcutIcon"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
         android:contentDescription="@null" />
 
-    <LinearLayout
-        android:layout_width="0dp"
+    <TextView
+        android:id="@+id/shortcutLabel"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_ml"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_marginTop="18dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textColor="@color/textPrimary"
+        android:textSize="@dimen/text_secondary" />
 
-        <com.supernova.launcher.ui.FadingTextView
-            android:id="@+id/shortcutLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textColor="@color/textPrimary"
-            android:textSize="@dimen/text_body" />
-
-        <TextView
-            android:id="@+id/shortcutSubtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/textSecondary"
-            android:textSize="@dimen/text_caption" />
-    </LinearLayout>
+    <TextView
+        android:id="@+id/shortcutKind"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/shortcut_row_subtitle"
+        android:textColor="@color/widgetSheetShortcut"
+        android:textSize="@dimen/text_caption" />
 </LinearLayout>

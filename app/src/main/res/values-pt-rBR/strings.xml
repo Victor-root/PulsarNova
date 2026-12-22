@@ -1168,8 +1168,6 @@
     <string name="edit_make_home_page">Definir como página principal</string>
     <string name="edit_home_page_set">Definida como página principal</string>
     <string name="shortcut_row_subtitle">Atalho</string>
-    <string name="launcher_action_row_subtitle">Ação do launcher</string>
-    <string name="activities_row_subtitle">Qualquer atividade de um app</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d atalho</item>
         <item quantity="many">%d atalhos</item>

@@ -507,97 +507,121 @@
             android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_widget_sheet_handle" />
 
-        <!-- The title at the peek, the search field once open, one turning
-             into the other as the sheet is pulled (EditSheetSlide). -->
-        <FrameLayout
-            android:id="@+id/editWidgetHead"
-            android:layout_width="match_parent"
-            android:layout_height="49dp">
-
-            <LinearLayout
-                android:id="@+id/editWidgetHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="32dp"
-                android:paddingEnd="@dimen/space_md"
-                android:paddingVertical="@dimen/space_ms">
-
-                <ImageView
-                    android:id="@+id/editWidgetIcon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_menu_widgets"
-                    app:tint="@color/textPrimary" />
-
-                <TextView
-                    android:id="@+id/editWidgetTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:text="@string/edit_widgets_title"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="@dimen/text_body" />
-            </LinearLayout>
-
-            <!-- No saved state, as with drawerSearch. -->
-            <EditText
-                android:id="@+id/editWidgetSearch"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginHorizontal="@dimen/space_md"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:background="@drawable/bg_widget_search"
-                android:drawableStart="@drawable/ic_search"
-                android:drawableTint="@color/textPrimary"
-                android:drawablePadding="@dimen/space_sm"
-                android:gravity="center_vertical"
-                android:hint="@string/search_widgets_hint"
-                android:importantForAutofill="no"
-                android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
-                android:inputType="text"
-                android:maxLines="1"
-                android:paddingHorizontal="@dimen/space_md"
-                android:saveEnabled="false"
-                android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textSecondary"
-                android:textSize="@dimen/text_body" />
-        </FrameLayout>
-
-        <!-- A search that found nothing says so. -->
-        <TextView
-            android:id="@+id/editWidgetNoMatches"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/space_md"
-            android:textColor="@color/textSecondary"
-            android:textSize="@dimen/text_body"
-            android:visibility="gone" />
-
+        <!-- The list passes under the search field, whose height over it
+             changes with the pull (EditSheetSlide). -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/editWidgetRecycler"
+            <FrameLayout
+                android:id="@+id/editWidgetList"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingTop="@dimen/space_xs"
-                android:paddingBottom="@dimen/space_lg" />
+                android:layout_marginTop="21dp">
 
-            <com.supernova.launcher.ui.FastScrollerView
-                android:id="@+id/editWidgetFastScroller"
-                android:layout_width="32dp"
-                android:layout_height="match_parent"
-                android:layout_gravity="end"
-                android:paddingTop="27dp"
-                android:paddingBottom="@dimen/space_lg" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/editWidgetRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingTop="32dp"
+                    android:paddingBottom="@dimen/space_lg" />
+
+                <com.supernova.launcher.ui.FastScrollerView
+                    android:id="@+id/editWidgetFastScroller"
+                    android:layout_width="32dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end"
+                    android:paddingTop="55dp"
+                    android:paddingBottom="@dimen/space_lg" />
+
+                <!-- A search that found nothing says so. -->
+                <TextView
+                    android:id="@+id/editWidgetNoMatches"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:padding="@dimen/space_md"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_body"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- The title at the peek, the search field once open, one turning
+                 into the other as the sheet is pulled (EditSheetSlide). -->
+            <FrameLayout
+                android:id="@+id/editWidgetHead"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/editWidgetHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="32dp"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingVertical="@dimen/space_ms">
+
+                    <ImageView
+                        android:id="@+id/editWidgetIcon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_menu_widgets"
+                        app:tint="@color/textPrimary" />
+
+                    <TextView
+                        android:id="@+id/editWidgetTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:text="@string/edit_widgets_title"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="@dimen/text_body" />
+                </LinearLayout>
+
+                <!-- No saved state, as with drawerSearch. -->
+                <EditText
+                    android:id="@+id/editWidgetSearch"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginHorizontal="@dimen/space_md"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:background="@drawable/bg_widget_search"
+                    android:drawableStart="@drawable/ic_search"
+                    android:drawableTint="@color/textPrimary"
+                    android:drawablePadding="@dimen/space_sm"
+                    android:gravity="center_vertical"
+                    android:hint="@string/search_widgets_hint"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/space_md"
+                    android:saveEnabled="false"
+                    android:textColor="@color/textPrimary"
+                    android:textColorHint="@color/textSecondary"
+                    android:textSize="@dimen/text_body" />
+
+                <ImageView
+                    android:id="@+id/editWidgetClear"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:layout_marginEnd="@dimen/space_md"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search_clear"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_clear"
+                    android:visibility="gone"
+                    app:tint="@color/textPrimary" />
+            </FrameLayout>
         </FrameLayout>
     </LinearLayout>
 

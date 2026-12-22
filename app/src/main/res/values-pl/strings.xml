@@ -1190,8 +1190,6 @@
     <string name="edit_make_home_page">Ustaw jako stronę główną</string>
     <string name="edit_home_page_set">Ustawiono jako stronę główną</string>
     <string name="shortcut_row_subtitle">Skrót</string>
-    <string name="launcher_action_row_subtitle">Akcja launchera</string>
-    <string name="activities_row_subtitle">Dowolna aktywność aplikacji</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d skrót</item>
         <item quantity="few">%d skróty</item>

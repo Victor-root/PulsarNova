@@ -1282,9 +1282,6 @@
     <string name="edit_make_home_page">Make this the home page</string>
     <string name="edit_home_page_set">Set as the home page</string>
     <string name="shortcut_row_subtitle">Shortcut</string>
-    <string name="launcher_action_row_subtitle">Launcher action</string>
-    <!-- An activity is one screen of an app, as Android calls it. -->
-    <string name="activities_row_subtitle">Any app activity</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d shortcut</item>
         <item quantity="other">%d shortcuts</item>

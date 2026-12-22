@@ -1190,8 +1190,6 @@
     <string name="edit_make_home_page">Сделать главной страницей</string>
     <string name="edit_home_page_set">Назначена главной страницей</string>
     <string name="shortcut_row_subtitle">Ярлык</string>
-    <string name="launcher_action_row_subtitle">Действие лаунчера</string>
-    <string name="activities_row_subtitle">Любая активность приложения</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d ярлык</item>
         <item quantity="few">%d ярлыка</item>

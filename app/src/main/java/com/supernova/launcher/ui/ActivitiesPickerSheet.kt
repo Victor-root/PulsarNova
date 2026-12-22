@@ -24,7 +24,7 @@ import com.supernova.launcher.data.ActivityApp
 import com.supernova.launcher.data.ActivityCatalog
 import com.supernova.launcher.data.ActivityChoice
 import com.supernova.launcher.databinding.ItemWidgetPickerHeaderBinding
-import com.supernova.launcher.databinding.ItemWidgetPickerShortcutBinding
+import com.supernova.launcher.databinding.ItemActivityPickerRowBinding
 import com.supernova.launcher.databinding.SheetActivitiesPickerBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -232,7 +232,7 @@ class ActivitiesPickerSheet private constructor(
             return if (viewType == TYPE_APP) {
                 AppHolder(ItemWidgetPickerHeaderBinding.inflate(inflater, parent, false))
             } else {
-                ActivityHolder(ItemWidgetPickerShortcutBinding.inflate(inflater, parent, false))
+                ActivityHolder(ItemActivityPickerRowBinding.inflate(inflater, parent, false))
             }
         }
 
@@ -259,7 +259,7 @@ class ActivitiesPickerSheet private constructor(
             }
         }
 
-        inner class ActivityHolder(private val binding: ItemWidgetPickerShortcutBinding) :
+        inner class ActivityHolder(private val binding: ItemActivityPickerRowBinding) :
             RecyclerView.ViewHolder(binding.root) {
 
             fun bind(row: ActivityRows.Row.Activity) {

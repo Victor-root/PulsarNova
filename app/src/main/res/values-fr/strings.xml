@@ -1168,8 +1168,6 @@
     <string name="edit_make_home_page">Définir comme page d’accueil</string>
     <string name="edit_home_page_set">Définie comme page d’accueil</string>
     <string name="shortcut_row_subtitle">Raccourci</string>
-    <string name="launcher_action_row_subtitle">Action du lanceur</string>
-    <string name="activities_row_subtitle">N’importe quelle activité d’appli</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d raccourci</item>
         <item quantity="many">%d raccourcis</item>

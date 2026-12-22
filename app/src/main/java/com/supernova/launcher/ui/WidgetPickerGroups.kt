@@ -60,7 +60,9 @@ sealed interface WidgetPickerEntry {
         val icon: Drawable?,
         val widgetCount: Int,
         val shortcutCount: Int,
-        val expanded: Boolean
+        val expanded: Boolean,
+        // What a search found in it, in place of the counts.
+        val found: String?
     ) : WidgetPickerEntry
 
     data class Widget(
@@ -69,21 +71,20 @@ sealed interface WidgetPickerEntry {
         val appLabel: String,
         val spanX: Int,
         val spanY: Int,
+        // Those spans on the page.
+        val widthPx: Int,
+        val heightPx: Int,
+        val radiusDp: Int = 0,
+        val description: String = "",
         // Its app's icon, standing in for a preview the provider has none of.
         val appIcon: Drawable? = null,
         // The launcher's own picture of it, for its own widget.
         val preview: Drawable? = null
     ) : WidgetPickerEntry
 
-    // Two widgets side by side - a two-column preview grid.
-    data class WidgetRow(val first: Widget, val second: Widget?) : WidgetPickerEntry
+    data class ShortcutRow(val shortcuts: List<Shortcut>) : WidgetPickerEntry
 
-    data class Shortcut(
-        val packageName: String,
-        val label: String,
-        val icon: Drawable?,
-        val target: ShortcutTarget
-    ) : WidgetPickerEntry
+    data class Shortcut(val label: String, val icon: Drawable?, val target: ShortcutTarget)
 }
 
 // How the sheet's icons are drawn. The launcher's own: every app icon as it
@@ -93,12 +94,21 @@ sealed interface WidgetPickerEntry {
 class WidgetPickerIcons(
     // An app's icon, by package and profile serial, badged for its profile.
     val app: (packageName: String, userSerial: Long) -> Drawable? = { _, _ -> null },
-    // Anything else: a shortcut's own icon, a launcher action tile.
-    val render: (Drawable) -> Drawable = { it }
+    // A shortcut's own icon.
+    val shortcut: (Drawable) -> Drawable = { it },
+    // A launcher action's tile.
+    val render: (Drawable) -> Drawable = { it },
+    // The corners the home screen gives its widgets, for their previews.
+    val widgetRadiusDp: Int = 0
 ) {
     companion object {
-        fun of(catalog: com.supernova.launcher.data.AppCatalog) =
-            WidgetPickerIcons(catalog::appIconFor, catalog::renderActionTile)
+        fun of(viewModel: LauncherViewModel): WidgetPickerIcons {
+            val catalog = viewModel.appCatalog()
+            return WidgetPickerIcons(
+                catalog::appIconFor, catalog::renderPlainIcon, catalog::renderActionTile,
+                viewModel.state.value.prefs.widgetCornerRadius
+            )
+        }
     }
 }
 
@@ -136,7 +146,7 @@ object WidgetPickerGroups {
         val mySerial = runCatching {
             context.getSystemService(UserManager::class.java)?.getSerialNumberForUser(me)
         }.getOrNull() ?: 0L
-        val grid = CellGrid(cellWidthPx, cellHeightPx, cols, rows)
+        val grid = CellGrid(cellWidthPx, cellHeightPx, cols, rows, icons.widgetRadiusDp)
         val providers = AppWidgetManager.getInstance(context)
             .getInstalledProvidersForProfile(me)
             .filter(WidgetFeatures::listable)
@@ -184,12 +194,11 @@ object WidgetPickerGroups {
         // app's row does; one with its own gets the same shape and
         // glass.
         val own = if (activity.icon != 0) {
-            runCatching { resolve.loadIcon(pm) }.getOrNull()?.let(icons.render)
+            runCatching { resolve.loadIcon(pm) }.getOrNull()?.let(icons.shortcut)
         } else {
             null
         }
         WidgetPickerEntry.Shortcut(
-            packageName = activity.packageName,
             label = runCatching { resolve.loadLabel(pm).toString() }.getOrNull().orEmpty().ifBlank { appLabel },
             icon = own ?: icon,
             target = ShortcutTarget.Create(activity.packageName, activity.name)
@@ -240,8 +249,15 @@ object WidgetPickerGroups {
             launcherApps.getLauncherUserInfo(user)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE
         }.getOrDefault(false)
 
-    // The cell size and grid a widget's starting spans are worked out on.
-    private class CellGrid(val cellWidthPx: Int, val cellHeightPx: Int, val cols: Int, val rows: Int)
+    // The cell size and grid a widget's starting spans are worked out on, and
+    // the corners it gets there.
+    private class CellGrid(
+        val cellWidthPx: Int,
+        val cellHeightPx: Int,
+        val cols: Int,
+        val rows: Int,
+        val radiusDp: Int
+    )
 
     private fun widgetEntries(
         context: Context,
@@ -257,9 +273,23 @@ object WidgetPickerGroups {
             appLabel = appLabel,
             spanX = spans.first,
             spanY = spans.second,
+            widthPx = spans.first * grid.cellWidthPx,
+            heightPx = spans.second * grid.cellHeightPx,
+            radiusDp = grid.radiusDp,
+            description = describe(context, info),
             appIcon = appIcon
         )
-    }.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
+    }.sortedWith(
+        compareBy<WidgetPickerEntry.Widget>({ it.spanX }, { it.spanY })
+            .then(com.supernova.launcher.data.LabelOrder.by { it.label })
+    )
+
+    private fun describe(context: Context, info: AppWidgetProviderInfo): String =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            ""
+        } else {
+            runCatching { info.loadDescription(context) }.getOrNull()?.toString().orEmpty()
+        }
 
     // The launcher's own row, listed first: the search bar, then every launcher
     // action and the Activities picker as shortcuts.
@@ -284,14 +314,12 @@ object WidgetPickerGroups {
         ) {
             val actions = offered.map { action ->
                 WidgetPickerEntry.Shortcut(
-                    packageName = context.packageName,
                     label = context.getString(EnumLabels.of(action)),
                     icon = context.getDrawable(ActionIcons.of(action))?.let(renderTile),
                     target = ShortcutTarget.Action(action)
                 )
             }
             val activities = WidgetPickerEntry.Shortcut(
-                packageName = context.packageName,
                 label = context.getString(R.string.add_category_activities),
                 icon = context.getDrawable(R.drawable.ic_action_drawer)?.let(renderTile),
                 target = ShortcutTarget.Activities
@@ -302,6 +330,8 @@ object WidgetPickerGroups {
                 appLabel = context.getString(R.string.app_name),
                 spanX = SearchBarItem.SPAN_X,
                 spanY = SearchBarItem.SPAN_Y,
+                widthPx = Int.MAX_VALUE,
+                heightPx = 0,
                 preview = context.getDrawable(R.drawable.preview_search_bar)
             )
             WidgetPickerContents(listOf(searchBar), actions + activities)

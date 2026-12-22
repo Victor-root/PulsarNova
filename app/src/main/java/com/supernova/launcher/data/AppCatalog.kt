@@ -767,8 +767,16 @@ class AppCatalog(
         return runCatching { launcherApps.getApplicationInfo(packageName, 0, user).loadUnbadgedIcon(pm) }
             .getOrNull()
             ?.let { raw ->
-                profileBadge.on(renderThemedDrawable(raw) ?: raw, user)
+                profileBadge.on(renderPlainIcon(raw), user)
             }
+    }
+
+    // An icon no launcher entry names (a widget-only app's, a CREATE_SHORTCUT
+    // activity's), in the shape the apps' own take.
+    fun renderPlainIcon(source: Drawable): Drawable = synchronized(renderLock) {
+        runLogged("render plain icon") {
+            iconRenderer.renderOwnIcon(source, iconShape, customShapeSpec, iconRenderer.glass)
+        }.getOrDefault(source)
     }
 
     // Art picked for a folder, under the icons' glass when that is on.

@@ -1124,8 +1124,6 @@
     <string name="edit_make_home_page">设为主页</string>
     <string name="edit_home_page_set">已设为主页</string>
     <string name="shortcut_row_subtitle">快捷方式</string>
-    <string name="launcher_action_row_subtitle">启动器操作</string>
-    <string name="activities_row_subtitle">任意应用的活动</string>
     <plurals name="shortcut_count">
         <item quantity="other">%d 个快捷方式</item>
     </plurals>

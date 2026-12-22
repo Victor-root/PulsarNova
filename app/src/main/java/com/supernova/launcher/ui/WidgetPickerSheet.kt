@@ -7,7 +7,13 @@ import android.graphics.Color
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -18,7 +24,6 @@ import com.supernova.launcher.databinding.SheetWidgetPickerBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import android.os.Build
 
 // The standalone add-widget sheet (the popup menu's per-app "Widgets" row).
 // The home edit mode hosts the same adapter in an in-activity sheet.
@@ -40,20 +45,15 @@ object WidgetPickerSheet {
         // How the sheet draws its icons; the launcher's own customizations.
         icons: WidgetPickerIcons = WidgetPickerIcons()
     ) {
-        // The dialog's nav bar is painted like the sheet so the sheet appears
-        // to run under it.
         val surface = activity.getColor(R.color.widgetSheet)
         val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
-        val dialog = BottomSheetDialog(activity)
+        // The sheet runs under the nav bar; its list pads out.
+        val dialog = BottomSheetDialog(activity, R.style.ThemeOverlay_Supernova_BottomSheet_EdgeToEdge)
         OpenDialogs.track(dialog)
         dialog.setContentView(binding.root)
-        dialog.window?.let { window ->
-            // Contrast scrim control is Android 10+; Android 9 keeps its default.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                window.isNavigationBarContrastEnforced = false
-            }
-            window.navigationBarColor = surface
-        }
+        val singleApp = filterPackage != null
+        fitToBars(binding, tall = singleApp)
+        if (singleApp) dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
 
         val adapter = WidgetPickerAdapter(
             onPickWidget = { info ->
@@ -69,9 +69,10 @@ object WidgetPickerSheet {
         binding.widgetPickerRecycler.adapter = adapter
         binding.widgetPickerRecycler.itemAnimator = null
 
-        // A single-app picker has nothing to browse; hide search and start
-        // expanded. The general picker is searchable and starts collapsed.
-        val singleApp = filterPackage != null
+        // A single-app picker has nothing to browse: its app's name takes the
+        // search's place. The general picker is searchable and starts collapsed.
+        adapter.singleApp = singleApp
+        binding.widgetPickerTitle.isVisible = singleApp
         binding.widgetSearch.visibility = if (singleApp) View.GONE else View.VISIBLE
         binding.widgetSearch.doAfterTextChanged { adapter.filter(it?.toString().orEmpty()) }
         sayNoMatches(activity, binding, adapter)
@@ -93,6 +94,7 @@ object WidgetPickerSheet {
                     activity, cellWidthPx, cellHeightPx, cols, rows, filterPackage, filter, icons
                 )
             }
+            if (singleApp) binding.widgetPickerTitle.text = groups.firstOrNull()?.label
             if (groups.isEmpty()) {
                 binding.widgetPickerEmpty.visibility = View.VISIBLE
                 binding.widgetSearch.visibility = View.GONE
@@ -102,6 +104,29 @@ object WidgetPickerSheet {
 
         dialog.show()
     }
+
+    // tall: open to a little under the status bar whatever the list holds.
+    private fun fitToBars(binding: SheetWidgetPickerBinding, tall: Boolean) {
+        val list = binding.widgetPickerRecycler
+        val listPadding = list.paddingBottom
+        if (tall) {
+            list.updateLayoutParams<LinearLayout.LayoutParams> {
+                height = 0
+                weight = 1f
+            }
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            list.updatePadding(bottom = listPadding + bars.bottom)
+            if (tall) {
+                val height = root.rootView.height - bars.top - root.dp(TOP_GAP_DP)
+                if (height != root.layoutParams.height) root.updateLayoutParams { this.height = height }
+            }
+            insets
+        }
+    }
+
+    private const val TOP_GAP_DP = 9
 
     // A search that found nothing says so, in the line an empty picker uses.
     private fun sayNoMatches(

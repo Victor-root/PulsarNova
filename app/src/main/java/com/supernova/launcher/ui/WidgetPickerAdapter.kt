@@ -4,25 +4,22 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
-import android.view.Gravity
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.ColorUtils
 import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemWidgetPickerHeaderBinding
 import com.supernova.launcher.databinding.ItemWidgetPickerRowBinding
-import com.supernova.launcher.databinding.ItemWidgetPickerShortcutBinding
+import com.supernova.launcher.databinding.ItemWidgetPickerShortcutsBinding
 
-// Add list: collapsible per-app cards, each expanding into a
-// two-column grid of widget previews followed by the app's shortcut rows.
+// Add list: collapsible per-app cards, each expanding into its widgets, one
+// under the other, then the app's shortcuts three to a row.
 class WidgetPickerAdapter(
     private val onPickWidget: (AppWidgetProviderInfo) -> Unit,
     private val onPickShortcut: (ShortcutTarget) -> Unit,
@@ -44,7 +41,13 @@ class WidgetPickerAdapter(
     // Packages currently expanded. A single-app picker (the popup "Widgets"
     // row) starts fully expanded; the general picker starts collapsed.
     private val expanded = mutableSetOf<String>()
+    // Those opened among a search's results, forgotten with it.
+    private val expandedInSearch = mutableSetOf<String>()
     private var startExpanded = false
+    private val open: MutableSet<String> get() = if (query.isEmpty()) expanded else expandedInSearch
+
+    // One app's list has its name over it: no row for the app, no cards.
+    var singleApp = false
 
     private val flat = mutableListOf<WidgetPickerEntry>()
     private val previewCache = LruCache<String, Drawable>(40)
@@ -64,8 +67,8 @@ class WidgetPickerAdapter(
         // A row handed over again as the very same group (the launcher's
         // own, shown first while the rest load) keeps what it has loaded.
         // An app back in a new list (the edit-mode sheet opened again) keeps
-        // its rows until they load again, so an open app shows its widgets
-        // at once and the list keeps its place.
+        // its rows until they load again, so one opened meanwhile shows its
+        // widgets at once and the list keeps its place.
         val kept = list.mapNotNull { group -> contents[group.key]?.let { group to it } }
         stale.clear()
         kept.forEach { (group, _) -> if (groups.none { it === group }) stale.add(group.key) }
@@ -80,9 +83,16 @@ class WidgetPickerAdapter(
     }
 
     fun filter(text: String) {
-        query = text.trim().lowercase()
-        // Typing auto-expands matches so results are visible; clearing
-        // collapses back to the browse view (unless single-app).
+        val typed = text.trim().lowercase()
+        if (typed == query) return
+        query = typed
+        expandedInSearch.clear()
+        rebuild()
+    }
+
+    fun collapse() {
+        if (expanded.isEmpty()) return
+        expanded.clear()
         rebuild()
     }
 
@@ -114,9 +124,9 @@ class WidgetPickerAdapter(
         flat.clear()
         val q = query
         for (group in groups) {
-            val isExpanded = startExpanded || q.isNotEmpty() || group.key in expanded
+            val isExpanded = startExpanded || group.key in open
             // Searching looks inside every app, so all of them get loaded.
-            if (isExpanded) ensureLoaded(group)
+            if (isExpanded || q.isNotEmpty()) ensureLoaded(group)
             val loaded = contents[group.key]
             val groupMatches = q.isEmpty() || group.label.lowercase().contains(q)
             val widgets = when {
@@ -132,76 +142,30 @@ class WidgetPickerAdapter(
             // Not loaded yet: the app's row shows while browsing or when its
             // name matches; a match inside it shows up once it has loaded.
             if (if (loaded == null) !groupMatches else widgets.isEmpty() && shortcuts.isEmpty()) continue
-            flat.add(
+            if (!singleApp) flat.add(
                 WidgetPickerEntry.Header(
                     key = group.key,
                     label = group.label,
                     icon = group.icon,
                     widgetCount = group.widgetCount,
                     shortcutCount = group.shortcutCount,
-                    expanded = isExpanded
+                    expanded = isExpanded,
+                    found = (widgets.map { it.label } + shortcuts.map { it.label })
+                        .takeIf { q.isNotEmpty() }?.joinToString(", ")
                 )
             )
             if (!isExpanded) continue
-            widgets.chunked(2).forEach { pair ->
-                flat.add(WidgetPickerEntry.WidgetRow(pair[0], pair.getOrNull(1)))
-            }
-            flat.addAll(shortcuts)
+            flat.addAll(widgets)
+            shortcuts.chunked(SHORTCUTS_PER_ROW).mapTo(flat) { WidgetPickerEntry.ShortcutRow(it) }
         }
         notifyDataSetChanged()
         onNoMatches(q.isNotEmpty() && flat.isEmpty() && loading.isEmpty())
     }
 
-    // An expanded app reads as one card: the header takes the top corners,
-    // the group's last row the bottom ones, and the rows between are square
-    // and butt together with no gap. Cards stack as one list: its first top
-    // and last bottom corners are round, the cards' other corners barely.
-    private fun shapeAsCard(view: View, position: Int) {
-        val isHeader = flat[position] is WidgetPickerEntry.Header
-        val next = flat.getOrNull(position + 1)
-        val closesGroup = next == null || next is WidgetPickerEntry.Header
-        val res = view.resources
-        val outer = res.getDimension(R.dimen.picker_card_radius)
-        val inner = res.getDimension(R.dimen.picker_card_inner_radius)
-        val top = if (isHeader) (if (position == 0) outer else inner) else 0f
-        val bottom = if (closesGroup) (if (next == null) outer else inner) else 0f
-        val background = AppCompatResources.getDrawable(view.context, R.drawable.bg_picker_card)
-            ?.mutate() as? GradientDrawable
-        background?.cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
-        // An open app's title gets a faint rule under it, inset from the
-        // card's sides, between it and the previews.
-        view.background = if (isHeader && !closesGroup && background != null) {
-            val ink = view.context.getColor(R.color.textPrimary)
-            val rule = ColorUtils.setAlphaComponent(ink, DIVIDER_ALPHA).toDrawable()
-            LayerDrawable(arrayOf(background, rule)).apply {
-                val inset = res.getDimensionPixelSize(R.dimen.space_md)
-                setLayerGravity(1, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
-                setLayerHeight(1, res.getDimensionPixelSize(R.dimen.divider_thin).coerceAtLeast(1))
-                setLayerInsetLeft(1, inset)
-                setLayerInsetRight(1, inset)
-            }
-        } else {
-            background
-        }
-        val gap = res.getDimensionPixelSize(R.dimen.picker_card_gap)
-        (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            lp.topMargin = if (isHeader) gap else 0
-            lp.bottomMargin = if (closesGroup) gap else 0
-            view.layoutParams = lp
-        }
-    }
-
-    private fun toggle(key: String) {
-        if (key in expanded) expanded.remove(key) else expanded.add(key)
-        rebuild()
-    }
-
     override fun getItemViewType(position: Int): Int = when (flat[position]) {
         is WidgetPickerEntry.Header -> TYPE_HEADER
-        is WidgetPickerEntry.WidgetRow -> TYPE_WIDGET_ROW
-        is WidgetPickerEntry.Shortcut -> TYPE_SHORTCUT
-        // Never placed in the flat list on its own; rows carry widgets.
-        is WidgetPickerEntry.Widget -> TYPE_WIDGET_ROW
+        is WidgetPickerEntry.Widget -> TYPE_WIDGET
+        is WidgetPickerEntry.ShortcutRow -> TYPE_SHORTCUTS
     }
 
     override fun getItemCount(): Int = flat.size
@@ -210,19 +174,18 @@ class WidgetPickerAdapter(
         val inflater = LayoutInflater.from(inflationContext ?: parent.context)
         return when (viewType) {
             TYPE_HEADER -> HeaderViewHolder(ItemWidgetPickerHeaderBinding.inflate(inflater, parent, false))
-            TYPE_SHORTCUT -> ShortcutViewHolder(ItemWidgetPickerShortcutBinding.inflate(inflater, parent, false))
-            else -> RowViewHolder(ItemWidgetPickerRowBinding.inflate(inflater, parent, false))
+            TYPE_SHORTCUTS -> ShortcutsViewHolder(ItemWidgetPickerShortcutsBinding.inflate(inflater, parent, false))
+            else -> WidgetViewHolder(ItemWidgetPickerRowBinding.inflate(inflater, parent, false), parent)
         }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val entry = flat[position]) {
             is WidgetPickerEntry.Header -> (holder as HeaderViewHolder).bind(entry)
-            is WidgetPickerEntry.WidgetRow -> (holder as RowViewHolder).bind(entry)
-            is WidgetPickerEntry.Shortcut -> (holder as ShortcutViewHolder).bind(entry)
-            is WidgetPickerEntry.Widget -> Unit
+            is WidgetPickerEntry.Widget -> (holder as WidgetViewHolder).bind(entry)
+            is WidgetPickerEntry.ShortcutRow -> (holder as ShortcutsViewHolder).bind(entry.shortcuts)
         }
-        shapeAsCard(holder.itemView, position)
+        if (singleApp) holder.itemView.background = null else flat.shapeAsCard(holder.itemView, position)
     }
 
     inner class HeaderViewHolder(private val binding: ItemWidgetPickerHeaderBinding) :
@@ -240,128 +203,79 @@ class WidgetPickerAdapter(
                     add(res.getQuantityString(R.plurals.shortcut_count, entry.shortcutCount, entry.shortcutCount))
                 }
             }
-            binding.headerCount.text = parts.joinToString(", ")
+            binding.headerCount.text = entry.found ?: parts.joinToString(", ")
             binding.headerChevron.rotation = if (entry.expanded) 180f else 0f
-            binding.root.setOnClickListener { toggle(entry.key) }
+            binding.root.setOnClickListener {
+                if (!open.remove(entry.key)) open.add(entry.key)
+                rebuild()
+            }
         }
     }
 
-    inner class RowViewHolder(private val binding: ItemWidgetPickerRowBinding) :
+    inner class WidgetViewHolder(private val binding: ItemWidgetPickerRowBinding, private val list: View) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(entry: WidgetPickerEntry.WidgetRow) {
-            bindCell(binding.cellA, binding.previewA, binding.labelA, binding.spanA, entry.first)
-            val second = entry.second
-            if (second == null) {
-                binding.cellB.visibility = View.INVISIBLE
-                // A recycled row may still hold another widget's picture,
-                // which would keep the empty cell tall and push the lone
-                // preview down (the row lines its cells up at the bottom).
-                binding.previewB.tag = null
-                binding.previewB.setImageDrawable(null)
-                binding.cellB.setOnClickListener(null)
-            } else {
-                binding.cellB.visibility = View.VISIBLE
-                bindCell(binding.cellB, binding.previewB, binding.labelB, binding.spanB, second)
-            }
-        }
-
-        private fun bindCell(
-            cell: View,
-            preview: ImageView,
-            label: TextView,
-            span: TextView,
-            widget: WidgetPickerEntry.Widget
-        ) {
-            val context = cell.context
-            label.text = widget.label
-            span.text = context.getString(R.string.widget_span, widget.spanX, widget.spanY)
-
-            // A preview is boxed by its widget's span and only ever shrunk
-            // into that box, so it keeps the size it will take on the grid
-            // relative to the others; the cell's own width caps it as well.
-            val res = context.resources
-            val perCell = res.getDimensionPixelSize(R.dimen.widget_preview_per_cell)
-            val floor = res.getDimensionPixelSize(R.dimen.widget_preview_icon)
-            preview.maxWidth = maxOf(widget.spanX * perCell, floor)
-            preview.maxHeight = (widget.spanY * perCell).coerceIn(
-                floor,
-                res.getDimensionPixelSize(R.dimen.widget_preview_max_height)
-            )
-
-            val cacheKey = widget.info.provider.flattenToString()
-            preview.tag = cacheKey
-            val cached = previewCache.get(cacheKey)
-            if (cached != null) {
-                preview.setImageDrawable(cached)
-            } else {
-                // Loading opens the provider app's resources and decodes a
-                // bitmap, which on the main thread made the picker stutter as
-                // a group opened or a search matched many widgets.
-                preview.setImageDrawable(null)
-                val appContext = context.applicationContext
-                previewLoader.execute {
-                    // Providers that only declare a previewLayout hand back
-                    // nothing usable here; fall back to the app icon, as the
-                    // launcher draws it. The cell shows a preview at its own
-                    // size, so the stand-in icon is drawn at a fixed one.
-                    val loaded = (widget.preview ?: providerPreview(appContext, widget.info))
-                        ?.takeIf { it.intrinsicWidth > 0 && it.intrinsicHeight > 0 }
-                        ?: (
-                            widget.appIcon
-                                ?: runCatching {
-                                    appContext.packageManager.getApplicationIcon(widget.info.provider.packageName)
-                                }.getOrNull()
-                                ?: AppCompatResources.getDrawable(appContext, R.drawable.ic_widget)
-                            )?.let { icon ->
-                            val size = appContext.resources.getDimensionPixelSize(R.dimen.widget_preview_icon)
-                            runCatching {
-                                // With room for an app icon's shadow, which
-                                // a copy at its own size cut off.
-                                val inner = (size / (1f + 2 * ICON_PICTURE_ROOM_FRACTION)).toInt()
-                                iconPictureWithRoom(icon, inner, inner).first.toDrawable(appContext.resources)
-                            }.getOrNull()
-                        }
-                    mainHandler.post {
-                        if (loaded != null) previewCache.put(cacheKey, loaded)
-                        // The cell may show another widget by now.
-                        if (preview.tag == cacheKey) preview.setImageDrawable(loaded)
-                    }
-                }
-            }
-            cell.setOnClickListener { onPickWidget(widget.info) }
-            cell.setOnLongClickListener { onDragWidget?.invoke(widget.info, preview) ?: false }
-        }
-    }
-
-    inner class ShortcutViewHolder(private val binding: ItemWidgetPickerShortcutBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-
-        fun bind(entry: WidgetPickerEntry.Shortcut) {
+        fun bind(widget: WidgetPickerEntry.Widget) {
             val context = binding.root.context
-            binding.shortcutLabel.text = entry.label
-            binding.shortcutIcon.setImageDrawable(entry.icon)
-            binding.shortcutSubtitle.text = context.getString(
-                when (entry.target) {
-                    is ShortcutTarget.Action -> R.string.launcher_action_row_subtitle
-                    ShortcutTarget.Activities -> R.string.activities_row_subtitle
-                    is ShortcutTarget.Create -> R.string.shortcut_row_subtitle
+            binding.widgetName.text = widget.label
+            binding.widgetSpan.text = context.getString(R.string.widget_span, widget.spanX, widget.spanY)
+            binding.widgetDescription.text = widget.description
+            binding.widgetDescription.isVisible = widget.description.isNotEmpty()
+
+            val preview = binding.widgetPreview
+            val room = (list.width - 2 * context.dp(PREVIEW_SIDE_DP)).takeIf { it > 0 } ?: widget.widthPx
+            // Drawn by day or by night as the widget itself will be.
+            val live = widget.preview == null &&
+                preview.showLive(widget, room)
+            if (!live) showPicture(preview.showPicture(widget.widthPx, room), widget)
+            binding.root.setOnClickListener { onPickWidget(widget.info) }
+            binding.root.setOnLongClickListener { onDragWidget?.invoke(widget.info, preview.content) ?: false }
+        }
+
+        private fun showPicture(picture: ImageView, widget: WidgetPickerEntry.Widget) {
+            val key = widget.info.provider.flattenToString()
+            previewCache.get(key)?.let { return picture.setImageDrawable(it) }
+            // Loading opens the provider app's resources and decodes a
+            // bitmap, which on the main thread made the picker stutter as
+            // a group opened. A recycled row's picture is a new view, so a
+            // late one lands on a view no longer shown.
+            val context = picture.context.applicationContext
+            previewLoader.execute {
+                val loaded = widget.picture(context)
+                mainHandler.post {
+                    if (loaded != null) previewCache.put(key, loaded)
+                    picture.setImageDrawable(loaded)
                 }
-            )
-            binding.root.setOnClickListener { onPickShortcut(entry.target) }
-            binding.root.setOnLongClickListener {
-                onDragShortcut?.invoke(entry.target, binding.shortcutIcon) ?: false
+            }
+        }
+    }
+
+    inner class ShortcutsViewHolder(binding: ItemWidgetPickerShortcutsBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        private val cells = listOf(binding.shortcutA, binding.shortcutB, binding.shortcutC)
+
+        fun bind(shortcuts: List<WidgetPickerEntry.Shortcut>) = cells.forEachIndexed { index, cell ->
+            val shortcut = shortcuts.getOrNull(index)
+            cell.root.isVisible = shortcut != null
+            if (shortcut == null) return@forEachIndexed
+            cell.shortcutLabel.text = shortcut.label
+            cell.shortcutIcon.setImageDrawable(shortcut.icon)
+            cell.root.setOnClickListener { onPickShortcut(shortcut.target) }
+            cell.root.setOnLongClickListener {
+                onDragShortcut?.invoke(shortcut.target, cell.shortcutIcon) ?: false
             }
         }
     }
 
     companion object {
         private const val TYPE_HEADER = 0
-        private const val TYPE_WIDGET_ROW = 1
-        private const val TYPE_SHORTCUT = 2
+        private const val TYPE_WIDGET = 1
+        private const val TYPE_SHORTCUTS = 2
+        private const val SHORTCUTS_PER_ROW = 3
 
-        // About 12% of the text colour: visible on both sheet themes, faint.
-        private const val DIVIDER_ALPHA = 31
+        // The card's margin and the row's own, on each side of a preview.
+        private const val PREVIEW_SIDE_DP = 32
 
         // One background thread for working out apps' contents, apart from
         // the previews so an opened app never waits behind pictures.
@@ -382,5 +296,44 @@ class WidgetPickerAdapter(
     }
 }
 
-private fun providerPreview(context: Context, info: AppWidgetProviderInfo): Drawable? =
-    runCatching { info.loadPreviewImage(context, 0) }.getOrNull()
+// An expanded app reads as one card: the header takes the top corners,
+// the group's last row the bottom ones, and the rows between are square
+// and butt together with no gap. Cards stack as one list: its first top
+// and last bottom corners are round, the cards' other corners barely.
+private fun List<WidgetPickerEntry>.shapeAsCard(view: View, position: Int) {
+    val isHeader = this[position] is WidgetPickerEntry.Header
+    val next = getOrNull(position + 1)
+    val closesGroup = next == null || next is WidgetPickerEntry.Header
+    val res = view.resources
+    val outer = res.getDimension(R.dimen.picker_card_radius)
+    val inner = res.getDimension(R.dimen.picker_card_inner_radius)
+    val top = if (isHeader) (if (position == 0) outer else inner) else 0f
+    val bottom = if (closesGroup) (if (next == null) outer else inner) else 0f
+    val background = AppCompatResources.getDrawable(view.context, R.drawable.bg_picker_card)
+        ?.mutate() as? GradientDrawable
+    background?.cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+    view.background = background
+    val gap = res.getDimensionPixelSize(R.dimen.picker_card_gap)
+    (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+        lp.topMargin = if (isHeader) gap else 0
+        lp.bottomMargin = if (closesGroup) gap else 0
+        view.layoutParams = lp
+    }
+}
+
+// The app's own picture of it, else its app's icon as the launcher draws it,
+// at a fixed size with room for the icon's shadow. Slow.
+private fun WidgetPickerEntry.Widget.picture(context: Context): Drawable? =
+    (preview ?: widgetPicture(context, info))?.takeIf { it.intrinsicWidth > 0 && it.intrinsicHeight > 0 }
+        ?: standInIcon(context)
+
+private fun WidgetPickerEntry.Widget.standInIcon(context: Context): Drawable? {
+    val icon = appIcon
+        ?: runCatching { context.packageManager.getApplicationIcon(info.provider.packageName) }.getOrNull()
+        ?: AppCompatResources.getDrawable(context, R.drawable.ic_widget)
+    val size = context.resources.getDimensionPixelSize(R.dimen.widget_preview_icon)
+    val inner = (size / (1f + 2 * ICON_PICTURE_ROOM_FRACTION)).toInt()
+    return icon?.let {
+        runCatching { iconPictureWithRoom(it, inner, inner).first.toDrawable(context.resources) }.getOrNull()
+    }
+}

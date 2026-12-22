@@ -6,7 +6,26 @@
     android:background="@drawable/bg_widget_sheet"
     android:orientation="vertical">
 
-    <include layout="@layout/sheet_handle" />
+    <View
+        android:layout_width="24dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/space_ms"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:background="@drawable/bg_widget_sheet_handle"
+        android:importantForAccessibility="no" />
+
+    <!-- One app's own widgets are named after it. -->
+    <TextView
+        android:id="@+id/widgetPickerTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_md"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:textColor="@color/textPrimary"
+        android:textSize="24sp"
+        android:visibility="gone" />
 
     <EditText
         android:id="@+id/widgetSearch"

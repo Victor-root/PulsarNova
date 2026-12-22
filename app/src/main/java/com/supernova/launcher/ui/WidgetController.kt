@@ -490,7 +490,7 @@ class WidgetController(
                 info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0
             },
             onPicked = { info -> bind(info, Target.SearchBar) },
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            icons = WidgetPickerIcons.of(viewModel)
         )
     }
 
@@ -804,7 +804,7 @@ class WidgetController(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
             filterPackage = packageName, onPicked = ::onWidgetPicked,
             onPickShortcut = host::pickShortcutTarget,
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            icons = WidgetPickerIcons.of(viewModel)
         )
     }
 
@@ -892,7 +892,7 @@ class WidgetController(
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
             onPicked = onPicked,
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            icons = WidgetPickerIcons.of(viewModel)
         )
     }
 

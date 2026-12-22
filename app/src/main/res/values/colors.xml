@@ -21,6 +21,7 @@
     <!-- And behind the widgets sheet pulled up over it. -->
     <color name="editBackdrop">#CCC5C5CD</color>
     <color name="widgetSheetCard">#263238</color>
+    <color name="widgetSheetShortcut">#4CB5AB</color>
     <color name="widgetSheetField">#3C494F</color>
 
     <!-- Drawn over the wallpaper, never over an app surface: stays light in

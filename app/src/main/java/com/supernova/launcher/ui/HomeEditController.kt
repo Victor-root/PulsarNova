@@ -124,7 +124,11 @@ class HomeEditController(
         binding.editWidgetRecycler.adapter = adapter
         binding.editWidgetRecycler.itemAnimator = null
         binding.editWidgetFastScroller.attach(binding.editWidgetRecycler, letterBubble = null)
-        binding.editWidgetSearch.doAfterTextChanged { adapter.filter(it?.toString().orEmpty()) }
+        binding.editWidgetSearch.doAfterTextChanged {
+            adapter.filter(it?.toString().orEmpty())
+            binding.editWidgetClear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+        binding.editWidgetClear.setOnClickListener { binding.editWidgetSearch.setText("") }
         adapter.onNoMatches = { none ->
             binding.editWidgetNoMatches.text = activity.getString(
                 R.string.widget_search_no_matches, binding.editWidgetSearch.text.toString().trim()
@@ -293,17 +297,19 @@ class HomeEditController(
         paintWidgetSheetInk(binding, adapter, WidgetPickerSheet.readableContext(activity, surface))
 
         binding.editWidgetSearch.setText("")
+        // Each opening starts at the top with every app closed.
+        adapter.collapse()
+        binding.editWidgetRecycler.scrollToPosition(0)
         sheetSlide.turnIntoField(0f)
 
         activity.lifecycleScope.launch {
             val (cellWidth, cellHeight) = host.cellSizePx()
             val (cols, rows) = host.grid()
-            val icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            val icons = WidgetPickerIcons.of(viewModel)
             // The launcher's own row heads the list and is all that shows
             // as the sheet rises, so the first time it goes in at once; the
             // apps follow. Later the last list stays until the new one is
-            // ready: cut to one row, the sheet lost its place and came back
-            // at the top every time.
+            // ready.
             val own = withContext(Dispatchers.Default) { WidgetPickerGroups.launcherGroup(activity, icons) }
             if (isOpen && adapter.isEmpty) adapter.submit(listOf(own), expandAll = false)
             val apps = withContext(Dispatchers.Default) {
@@ -481,7 +487,9 @@ private fun View.onTapWhen(open: () -> Boolean, action: (View) -> Unit) = setOnC
 private fun paintWidgetSheetInk(binding: ActivityLauncherBinding, adapter: WidgetPickerAdapter, ink: Context) {
     val primary = ink.getColor(R.color.textPrimary)
     val secondary = ink.getColor(R.color.textSecondary)
-    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(primary))
+    listOf(binding.editWidgetIcon, binding.editWidgetClear).forEach {
+        androidx.core.widget.ImageViewCompat.setImageTintList(it, ColorStateList.valueOf(primary))
+    }
     binding.editWidgetTitle.setTextColor(secondary)
     binding.editWidgetFastScroller.setColors(
         thumb = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent),

@@ -106,7 +106,7 @@ class ShortcutPlacer(
     // Any exported activity of any installed app as an icon: the launch
     // intent is stored as an intentUri and the icon is snapshotted.
     private fun showActivitiesPicker(cell: DropCell?) {
-        ActivitiesPickerSheet.show(activity, WidgetPickerIcons.of(viewModel().appCatalog())) { pick ->
+        ActivitiesPickerSheet.show(activity, WidgetPickerIcons.of(viewModel())) { pick ->
             val intent = Intent()
                 .setComponent(pick.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

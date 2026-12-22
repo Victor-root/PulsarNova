@@ -940,7 +940,7 @@ class LiveDragController(
                 iconPicture(anchor.findViewById(R.id.icon), minSize) { appLayers(payload) }
             }
         }
-        is DragPayload.NewWidget -> {
+        is DragPayload.NewWidget -> livePreviewPicture(anchor) ?: run {
             val prefs = viewModel.state.value.prefs
             val (cellWidth, cellHeight) = host.currentCellSizePx()
             val inset = context.dp(prefs.widgetPadding)
@@ -959,6 +959,14 @@ class LiveDragController(
                 DragPicture(d.toBitmap(w, h), null, liftScale(w))
             }
         }
+    }
+
+    // The add list's live preview, lifted as it is drawn; null for a picture.
+    private fun livePreviewPicture(anchor: View): DragPicture? {
+        if (anchor is android.widget.ImageView || anchor.width <= 0 || anchor.height <= 0) return null
+        return runLogged("draw widget preview") {
+            DragPicture(anchor.drawToBitmap(), null, liftScale(anchor.width))
+        }.getOrNull()
     }
 
     private fun roundedCorners(bitmap: Bitmap, radiusPx: Float): Bitmap {

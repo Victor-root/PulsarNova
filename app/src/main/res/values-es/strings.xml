@@ -1168,8 +1168,6 @@
     <string name="edit_make_home_page">Usar como página principal</string>
     <string name="edit_home_page_set">Establecida como página principal</string>
     <string name="shortcut_row_subtitle">Acceso directo</string>
-    <string name="launcher_action_row_subtitle">Acción del launcher</string>
-    <string name="activities_row_subtitle">Cualquier actividad de una app</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d acceso directo</item>
         <item quantity="many">%d accesos directos</item>

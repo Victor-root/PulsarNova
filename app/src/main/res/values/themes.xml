@@ -311,6 +311,14 @@
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
     </style>
 
+    <!-- The widgets sheet, which runs under the navigation bar. -->
+    <style name="ThemeOverlay.Supernova.BottomSheet.EdgeToEdge">
+        <item name="bottomSheetStyle">@style/Widget.Supernova.BottomSheet.EdgeToEdge</item>
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
     <style name="Widget.Supernova.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
         <item name="backgroundTint">@color/raised</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Supernova.BottomSheet</item>
@@ -322,6 +330,10 @@
              even when it stops well short of the top; the plate keeps its
              corners wherever it stops. -->
         <item name="shouldRemoveExpandedCorners">false</item>
+    </style>
+    <style name="Widget.Supernova.BottomSheet.EdgeToEdge">
+        <item name="backgroundTint">@color/widgetSheet</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
     </style>
 
     <style name="ShapeAppearanceOverlay.Supernova.BottomSheet" parent="">
