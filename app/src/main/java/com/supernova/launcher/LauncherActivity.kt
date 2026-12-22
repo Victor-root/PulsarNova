@@ -83,6 +83,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.isLargeIcon
+import com.supernova.launcher.data.isSearchBar
 import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.SystemApps
@@ -138,6 +139,7 @@ import com.supernova.launcher.ui.GoogleApp
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
+import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
@@ -1716,10 +1718,14 @@ open class LauncherActivity :
         // A drawer field that is hidden, or hands its taps to the search
         // window, would leave a plain drawer with nothing to type in: the
         // bar opens the search window then too (#520).
-        binding.desktopSearchBar.onTap = ::openHomeBarSearch
-        binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
-        binding.desktopSearchBar.onChip = ::runHomeBarChip
+        wireSearchBar(binding.desktopSearchBar)
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
+    }
+
+    override fun wireSearchBar(bar: SearchBarView) {
+        bar.onTap = ::openHomeBarSearch
+        bar.prefs = { viewModel.state.value.prefs }
+        bar.onChip = ::runHomeBarChip
     }
 
     // The home bar's buttons that open this screen's own surfaces; the rest
@@ -2585,7 +2591,7 @@ open class LauncherActivity :
         // Desktop search bar placement. DOCK_ABOVE/DOCK_BELOW only exist
         // relative to a visible dock; PERSISTENT degrades to the bare bottom
         // when the dock is off. TOP is pinned under the status bar whatever
-        // the dock does. WIDGET is a later phase and renders nothing.
+        // the dock does. WIDGET is a bar on a page, an item like any other.
         val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val slot = when (SearchBarPlacement.fromName(barConfig.placement)) {
             SearchBarPlacement.NONE, SearchBarPlacement.WIDGET -> null
@@ -3192,14 +3198,73 @@ open class LauncherActivity :
             }
         }
         menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) {
-            startActivity(
-                Intent(this, SettingsActivity::class.java)
-                    .putExtra(SettingsActivity.EXTRA_OPEN_SEARCH_BAR, true)
-            )
+            openSearchBarSettings()
         }
         menu.show(anchor, menuTouchX)
         menu.makeModal()
     }
+
+    private fun addWidgetItemRows(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View, locked: Boolean) {
+        val widgetLabel = item.appWidgetId?.let(widgets::label)
+        addExportPngRow(menu, anchor, widgetLabel ?: item.label)
+        if (!locked) {
+            menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+                widgets.showResizeFrame(item, anchor)
+            }
+            menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
+                widgets.showPaddingDialog(item, anchor)
+            }
+            // The quickmenu pair, for a widget that overlaps other
+            // items: which of them draws on top and takes the touch.
+            // Each row is offered only when it would change something.
+            val stacking = viewModel.stacking(item)
+            if (stacking.above) {
+                menu.addRow(getString(R.string.bring_to_front), R.drawable.ic_menu_to_front) {
+                    viewModel.restackItem(item.id, toFront = true)
+                }
+            }
+            if (stacking.below) {
+                menu.addRow(getString(R.string.send_to_back), R.drawable.ic_menu_to_back) {
+                    viewModel.restackItem(item.id, toFront = false)
+                }
+            }
+            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
+                removeItemWithUndo(item)
+            }
+        }
+        // The widget menu has the provider's App info, locked or not,
+        // as an app's menu does.
+        item.widgetProvider?.let(ComponentName::unflattenFromString)?.let { provider ->
+            menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
+                // The provider names the package and, through the
+                // user, the profile its details open in.
+                viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, item.userSerial)
+            }
+        }
+        // The widget's own settings screen, for widgets that offer it
+        // after they are placed.
+        if (widgets.isReconfigurable(item)) {
+            menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
+                widgets.openWidgetSettings(item)
+            }
+        }
+    }
+
+    // The search bar on a page: its size and place are the item's, its looks
+    // the desktop bar's.
+    private fun addSearchBarItemRows(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View, locked: Boolean) {
+        if (!locked) {
+            menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+                widgets.showResizeFrame(item, anchor)
+            }
+            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) { removeItemWithUndo(item) }
+        }
+        menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) { openSearchBarSettings() }
+    }
+
+    private fun openSearchBarSettings() = startActivity(
+        Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_OPEN_SEARCH_BAR, true)
+    )
 
     // The drawer search bar held (#217): Paste while the clipboard has text
     // and the field takes typing, and the bar's own settings page.
@@ -3714,51 +3779,12 @@ open class LauncherActivity :
                     )
                 }
             }
-            ItemType.WIDGET -> {
-                val widgetLabel = item.appWidgetId?.let(widgets::label)
-                addExportPngRow(menu, anchor, widgetLabel ?: item.label)
-                if (!locked) {
-                    menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
-                        widgets.showResizeFrame(item, anchor)
-                    }
-                    menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
-                        widgets.showPaddingDialog(item, anchor)
-                    }
-                    // The quickmenu pair, for a widget that overlaps other
-                    // items: which of them draws on top and takes the touch.
-                    // Each row is offered only when it would change something.
-                    val stacking = viewModel.stacking(item)
-                    if (stacking.above) {
-                        menu.addRow(getString(R.string.bring_to_front), R.drawable.ic_menu_to_front) {
-                            viewModel.restackItem(item.id, toFront = true)
-                        }
-                    }
-                    if (stacking.below) {
-                        menu.addRow(getString(R.string.send_to_back), R.drawable.ic_menu_to_back) {
-                            viewModel.restackItem(item.id, toFront = false)
-                        }
-                    }
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove) {
-                        removeItemWithUndo(item)
-                    }
+            ItemType.WIDGET ->
+                if (item.isSearchBar) {
+                    addSearchBarItemRows(menu, item, anchor, locked)
+                } else {
+                    addWidgetItemRows(menu, item, anchor, locked)
                 }
-                // The widget menu has the provider's App info, locked or not,
-                // as an app's menu does.
-                item.widgetProvider?.let(ComponentName::unflattenFromString)?.let { provider ->
-                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
-                        // The provider names the package and, through the
-                        // user, the profile its details open in.
-                        viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, item.userSerial)
-                    }
-                }
-                // The widget's own settings screen, for widgets that offer it
-                // after they are placed.
-                if (widgets.isReconfigurable(item)) {
-                    menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
-                        widgets.openWidgetSettings(item)
-                    }
-                }
-            }
             ItemType.APP,
             ItemType.SHORTCUT -> {
                 // Remove, Widgets, App info, Edit. Everything configurable

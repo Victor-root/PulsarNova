@@ -55,7 +55,7 @@
     <string name="widget_bind_failed">Impossible d’ajouter le widget</string>
     <string name="widget_configure_failed">Impossible d’ouvrir les paramètres du widget</string>
     <string name="widget_provider_missing">Le widget n’est plus disponible</string>
-    <string name="widget_finish_setup">%1$s\nAppuyez pour terminer la configuration</string>
+    <string name="widget_finish_setup">Appuyez pour terminer la configuration</string>
     <string name="export_backup">Exporter la sauvegarde</string>
     <string name="import_backup">Importer une sauvegarde</string>
     <string name="import_backup_subtitle">Une sauvegarde PulsarNova ou un fichier de sauvegarde d’un autre lanceur</string>
@@ -880,6 +880,7 @@
     <string name="search_bar_chip_drawer">Tiroir d’applis</string>
     <string name="search_bar_chip_search">Recherche d’applis</string>
     <string name="search_bar_chip_lens">Lens</string>
+    <string name="search_bar_widget_name">Barre de recherche</string>
     <string name="search_bar_logo">Logo</string>
     <string name="search_bar_logo_search">Loupe</string>
     <string name="search_bar_logo_google">Google</string>

@@ -42,6 +42,7 @@ import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrivateSpace
+import com.supernova.launcher.data.SearchBarItem
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.imports.BackupFiles
@@ -973,7 +974,7 @@ class LauncherViewModel(
         page: Int,
         cellX: Int,
         cellY: Int,
-        appWidgetId: Int,
+        appWidgetId: Int?,
         provider: String,
         label: String,
         spanX: Int,
@@ -1890,8 +1891,9 @@ class LauncherViewModel(
 
     // The name of an installed widget, by its provider's "package/class".
     private fun widgetName(provider: String, userSerial: Long): String? {
-        val component = android.content.ComponentName.unflattenFromString(provider)
         val app = getApplication<Application>()
+        if (provider == SearchBarItem.PROVIDER) return app.getString(R.string.search_bar_widget_name)
+        val component = android.content.ComponentName.unflattenFromString(provider)
         return catalog.userForSerial(userSerial)
             ?.let { android.appwidget.AppWidgetManager.getInstance(app).getInstalledProvidersForProfile(it) }
             ?.firstOrNull { it.provider == component }

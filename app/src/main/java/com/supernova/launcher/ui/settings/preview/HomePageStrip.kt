@@ -114,7 +114,7 @@ internal class HomePageStrip(
         val items = home.pages(prefs)[page].orEmpty().ifEmpty { sampleItems() }
         for (item in items) {
             if (item.itemType == ItemType.WIDGET) {
-                val view = hosted.viewOf(item)
+                val view = hosted.viewOf(item, prefs)
                 (view.parent as? ViewGroup)?.removeView(view)
                 widgets += item to view
                 canvas.addView(view)

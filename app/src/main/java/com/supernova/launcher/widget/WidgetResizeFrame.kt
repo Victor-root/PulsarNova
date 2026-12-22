@@ -43,6 +43,9 @@ class WidgetResizeFrame(
 
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
+    // Only its width changes: the search bar keeps its height.
+    var sidesOnly = false
+
     var cellX: Int = 0
         private set
     var cellY: Int = 0
@@ -135,7 +138,7 @@ class WidgetResizeFrame(
         val band = grabBand / dragScale
         val inBand = within(x, width, band) && within(y, height, band)
         val edgeX = if (inBand) edgeOf(x, width, band) else 0
-        val edgeY = if (inBand) edgeOf(y, height, band) else 0
+        val edgeY = if (inBand && !sidesOnly) edgeOf(y, height, band) else 0
         dragLeft = edgeX < 0
         dragRight = edgeX > 0
         dragTop = edgeY < 0
@@ -198,6 +201,7 @@ class WidgetResizeFrame(
         )
         canvas.drawCircle(inset, height / 2f, handleRadius, handlePaint)
         canvas.drawCircle(width - inset, height / 2f, handleRadius, handlePaint)
+        if (sidesOnly) return
         canvas.drawCircle(width / 2f, inset, handleRadius, handlePaint)
         canvas.drawCircle(width / 2f, height - inset, handleRadius, handlePaint)
     }

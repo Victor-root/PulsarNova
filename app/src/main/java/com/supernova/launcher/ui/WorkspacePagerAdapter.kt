@@ -15,6 +15,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.isSearchBar
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ViewWorkspaceAddPageBinding
 import com.supernova.launcher.databinding.ViewWorkspacePageBinding
@@ -370,6 +371,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     "${it.swipeAction},${it.swipeActionDown},${it.swipeToOpen},${it.previewIcon},${it.widgetPadding}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId}" +
+                    (if (it.isSearchBar) state.prefs.searchBarConfig else "") +
                     // Pausing an app greys its icon.
                     PausedIcon.mark(state, it) +
                     FolderIconDrawable.customIconKey(it) +

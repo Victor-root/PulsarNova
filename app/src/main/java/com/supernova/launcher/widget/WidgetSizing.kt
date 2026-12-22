@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import com.supernova.launcher.data.SearchBarItem
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -20,16 +21,19 @@ object WidgetSizing {
         cols: Int,
         rows: Int
     ): Pair<Int, Int> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        val targeted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             info.targetCellWidth in 1..cols && info.targetCellHeight in 1..rows
-        ) {
-            return info.targetCellWidth to info.targetCellHeight
+        return when {
+            SearchBarWidget.isIt(info) -> SearchBarItem.SPAN_X.coerceAtMost(cols) to SearchBarItem.SPAN_Y
+            targeted -> info.targetCellWidth to info.targetCellHeight
+            else -> {
+                // minWidth/minHeight are already resolved to px by the framework.
+                val padding = AppWidgetHostView.getDefaultPaddingForWidget(context, info.provider, null)
+                val spanX = ceilDiv(info.minWidth + padding.left + padding.right, cellWidthPx)
+                val spanY = ceilDiv(info.minHeight + padding.top + padding.bottom, cellHeightPx)
+                spanX.coerceIn(1, cols) to spanY.coerceIn(1, rows)
+            }
         }
-        // minWidth/minHeight are already resolved to px by the framework.
-        val padding = AppWidgetHostView.getDefaultPaddingForWidget(context, info.provider, null)
-        val spanX = ceilDiv(info.minWidth + padding.left + padding.right, cellWidthPx)
-        val spanY = ceilDiv(info.minHeight + padding.top + padding.bottom, cellHeightPx)
-        return spanX.coerceIn(1, cols) to spanY.coerceIn(1, rows)
     }
 
     fun reportSize(hostView: AppWidgetHostView, widthPx: Int, heightPx: Int, density: Float) {

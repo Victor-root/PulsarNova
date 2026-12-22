@@ -305,7 +305,7 @@ class WidgetPickerAdapter(
                     // nothing usable here; fall back to the app icon, as the
                     // launcher draws it. The cell shows a preview at its own
                     // size, so the stand-in icon is drawn at a fixed one.
-                    val loaded = runCatching { widget.info.loadPreviewImage(appContext, 0) }.getOrNull()
+                    val loaded = (widget.preview ?: providerPreview(appContext, widget.info))
                         ?.takeIf { it.intrinsicWidth > 0 && it.intrinsicHeight > 0 }
                         ?: (
                             widget.appIcon
@@ -381,3 +381,6 @@ class WidgetPickerAdapter(
         private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     }
 }
+
+private fun providerPreview(context: Context, info: AppWidgetProviderInfo): Drawable? =
+    runCatching { info.loadPreviewImage(context, 0) }.getOrNull()

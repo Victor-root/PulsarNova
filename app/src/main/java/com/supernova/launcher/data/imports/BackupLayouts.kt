@@ -1,5 +1,6 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.SearchBarItem
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -68,12 +69,15 @@ private object FavoritesLayout {
     private const val IN_DOCK = -101L
     private const val SHORTCUT_ID = "shortcut_id"
     private const val TYPE_WIDGET = 4
+    private const val TYPE_OWN_WIDGET = 5
+    private const val OWN_SEARCH_BAR = "#custom-widget-1"
     private const val TYPE_APP_SHORTCUT = 6
     private val KINDS = mapOf(
         0 to ForeignKind.APP,
         1 to ForeignKind.INTENT,
         2 to ForeignKind.FOLDER,
         TYPE_WIDGET to ForeignKind.WIDGET,
+        TYPE_OWN_WIDGET to ForeignKind.WIDGET,
         TYPE_APP_SHORTCUT to ForeignKind.APP_SHORTCUT
     )
 
@@ -105,6 +109,16 @@ private object FavoritesLayout {
         }
     }
 
+    // The other launcher's own search bar is a widget of its own type.
+    private fun widgetProvider(row: Row): String? {
+        val provider = row.text("appWidgetProvider")
+        return when {
+            row.int("itemType") != TYPE_OWN_WIDGET -> provider
+            provider?.endsWith(OWN_SEARCH_BAR) == true -> SearchBarItem.PROVIDER
+            else -> null
+        }
+    }
+
     private fun item(row: Row, paged: Boolean): ForeignItem? {
         val id = row.long("_id")
         val kind = KINDS[row.int("itemType")]
@@ -129,7 +143,7 @@ private object FavoritesLayout {
                 title = row.text("title").orEmpty(),
                 intent = intent,
                 shortcutId = intent?.extras?.get(SHORTCUT_ID),
-                widgetProvider = row.text("appWidgetProvider"),
+                widgetProvider = widgetProvider(row),
                 userSerial = BackupLayouts.userSerial(row.long("profileId")),
                 icon = row.blob("icon")
             )

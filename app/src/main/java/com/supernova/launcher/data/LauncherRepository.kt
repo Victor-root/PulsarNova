@@ -507,7 +507,8 @@ class LauncherRepository(private val context: Context) {
         cellY: Int,
         cols: Int,
         rows: Int,
-        appWidgetId: Int,
+        // Null for the launcher's own search bar.
+        appWidgetId: Int?,
         provider: String,
         label: String,
         spanX: Int,

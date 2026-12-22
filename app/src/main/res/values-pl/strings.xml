@@ -56,7 +56,7 @@
     <string name="widget_bind_failed">Nie udało się dodać widżetu</string>
     <string name="widget_configure_failed">Nie udało się otworzyć ustawień widżetu</string>
     <string name="widget_provider_missing">Widżet nie jest już dostępny</string>
-    <string name="widget_finish_setup">%1$s\nDotknij, aby dokończyć konfigurację</string>
+    <string name="widget_finish_setup">Dotknij, aby dokończyć konfigurację</string>
     <string name="export_backup">Eksportuj kopię zapasową</string>
     <string name="import_backup">Importuj kopię zapasową</string>
     <string name="import_backup_subtitle">Kopia zapasowa z aplikacji PulsarNova lub plik kopii z innego launchera</string>

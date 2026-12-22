@@ -55,7 +55,7 @@
     <string name="widget_bind_failed">Não foi possível adicionar o widget</string>
     <string name="widget_configure_failed">Não foi possível abrir as configurações do widget</string>
     <string name="widget_provider_missing">O widget não está mais disponível</string>
-    <string name="widget_finish_setup">%1$s\nToque para concluir a configuração</string>
+    <string name="widget_finish_setup">Toque para concluir a configuração</string>
     <string name="export_backup">Exportar backup</string>
     <string name="import_backup">Importar backup</string>
     <string name="import_backup_subtitle">Um backup do PulsarNova ou um arquivo de backup de outro launcher</string>

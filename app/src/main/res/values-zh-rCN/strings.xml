@@ -53,7 +53,7 @@
     <string name="widget_bind_failed">无法添加微件</string>
     <string name="widget_configure_failed">无法打开微件设置</string>
     <string name="widget_provider_missing">此微件已不可用</string>
-    <string name="widget_finish_setup">%1$s\n点按以完成设置</string>
+    <string name="widget_finish_setup">点按以完成设置</string>
     <string name="export_backup">导出备份</string>
     <string name="import_backup">导入备份</string>
     <string name="import_backup_subtitle">PulsarNova 备份，或其他启动器的备份文件</string>

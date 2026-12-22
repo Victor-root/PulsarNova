@@ -56,7 +56,7 @@
     <string name="widget_bind_failed">Не удалось добавить виджет</string>
     <string name="widget_configure_failed">Не удалось открыть настройки виджета</string>
     <string name="widget_provider_missing">Виджет больше недоступен</string>
-    <string name="widget_finish_setup">%1$s\nНажмите, чтобы завершить настройку</string>
+    <string name="widget_finish_setup">Нажмите, чтобы завершить настройку</string>
     <string name="export_backup">Экспорт резервной копии</string>
     <string name="import_backup">Импорт резервной копии</string>
     <string name="import_backup_subtitle">Копия PulsarNova или файл резервной копии другого лаунчера</string>

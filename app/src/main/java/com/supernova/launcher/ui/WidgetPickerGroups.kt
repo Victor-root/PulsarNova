@@ -10,10 +10,12 @@ import android.os.Build
 import android.os.Process
 import android.os.UserManager
 import com.supernova.launcher.R
+import com.supernova.launcher.data.SearchBarItem
 import com.supernova.launcher.data.WorkProfiles
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.widget.SearchBarWidget
 import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetSizing
 
@@ -68,7 +70,9 @@ sealed interface WidgetPickerEntry {
         val spanX: Int,
         val spanY: Int,
         // Its app's icon, standing in for a preview the provider has none of.
-        val appIcon: Drawable? = null
+        val appIcon: Drawable? = null,
+        // The launcher's own picture of it, for its own widget.
+        val preview: Drawable? = null
     ) : WidgetPickerEntry
 
     // Two widgets side by side - a two-column preview grid.
@@ -257,7 +261,8 @@ object WidgetPickerGroups {
         )
     }.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
 
-    // The launcher's own row, listed first: every launcher action plus the Activities picker, as shortcuts.
+    // The launcher's own row, listed first: the search bar, then every launcher
+    // action and the Activities picker as shortcuts.
     fun launcherGroup(context: Context, icons: WidgetPickerIcons): WidgetPickerGroup {
         val renderTile = icons.render
         val launcherApps = context.getSystemService(LauncherApps::class.java)
@@ -274,7 +279,7 @@ object WidgetPickerGroups {
             key = context.packageName,
             label = context.getString(R.string.app_name),
             icon = context.getDrawable(R.mipmap.ic_launcher)?.let(renderTile),
-            widgetCount = 0,
+            widgetCount = 1,
             shortcutCount = offered.size + 1,
         ) {
             val actions = offered.map { action ->
@@ -291,7 +296,15 @@ object WidgetPickerGroups {
                 icon = context.getDrawable(R.drawable.ic_action_drawer)?.let(renderTile),
                 target = ShortcutTarget.Activities
             )
-            WidgetPickerContents(emptyList(), actions + activities)
+            val searchBar = WidgetPickerEntry.Widget(
+                info = SearchBarWidget.info(),
+                label = context.getString(R.string.search_bar_widget_name),
+                appLabel = context.getString(R.string.app_name),
+                spanX = SearchBarItem.SPAN_X,
+                spanY = SearchBarItem.SPAN_Y,
+                preview = context.getDrawable(R.drawable.preview_search_bar)
+            )
+            WidgetPickerContents(listOf(searchBar), actions + activities)
         }
     }
 }

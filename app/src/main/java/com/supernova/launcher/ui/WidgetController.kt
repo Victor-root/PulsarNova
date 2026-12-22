@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
@@ -16,7 +15,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -30,11 +28,16 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.SearchBarItem
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.isSearchBar
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.widget.SupernovaWidgetHostView
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.widget.SearchBarWidget
 import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetHostRestore
 import com.supernova.launcher.widget.WidgetResizeFrame
@@ -70,6 +73,9 @@ class WidgetController(
         // A workspace widget's long-press: the item menu, armed for a drag.
         fun onWidgetLongPress(view: View, item: LauncherItem)
         fun onSearchBarWidgetLongPress(anchor: View)
+
+        // Gives a search bar on a page the desktop bar's taps and buttons.
+        fun wireSearchBar(bar: SearchBarView)
 
         // The picker's shortcut rows (create, action, activities).
         fun pickShortcutTarget(target: ShortcutTarget)
@@ -625,6 +631,7 @@ class WidgetController(
                 }
             }
         )
+        frame.sidesOnly = item.isSearchBar
         if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
     }
 
@@ -698,6 +705,7 @@ class WidgetController(
     }
 
     fun buildWidgetView(item: LauncherItem): View {
+        if (item.isSearchBar) return searchBarView(item)
         val widgetId = item.appWidgetId ?: return fallbackWidgetView(item)
         val hostView = widgetHostViews[widgetId]?.also(::applyWidgetCornerRadius)
             ?: run {
@@ -712,6 +720,16 @@ class WidgetController(
             true
         }
         return hostView
+    }
+
+    private fun searchBarView(item: LauncherItem): View = SearchBarItemView(activity).apply {
+        host.wireSearchBar(bar)
+        bar.onLongPress = { host.onWidgetLongPress(this, item) }
+        setOnLongClickListener {
+            host.onWidgetLongPress(it, item)
+            true
+        }
+        style(viewModel.state.value.prefs)
     }
 
     // Changes propagate like widgetPadding: the pref is part of the page
@@ -745,22 +763,17 @@ class WidgetController(
     // bind permission and runs the widget's own setup where it needs them.
     private fun fallbackWidgetView(item: LauncherItem): View {
         val info = installedProvider(item.widgetProvider, item.userSerial)
-        return TextView(activity).apply {
-            setBackgroundResource(R.drawable.bg_widget_fallback)
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            val padding = activity.dp(FALLBACK_PADDING_DP)
-            setPadding(padding, padding, padding, padding)
-            text = if (info != null) {
-                activity.getString(R.string.widget_finish_setup, item.label)
-            } else {
-                item.label
-            }
-            info?.let { provider ->
-                // No press scale: a widget keeps the size of its cells.
-                foreground = PressScale.ripple(Color.WHITE, activity.dp(FALLBACK_CORNER_DP).toFloat())
-                setOnClickListener { bind(provider, Target.Restored(item.id)) }
-            }
+        val prefs = viewModel.state.value.prefs
+        val look = Styles.resolve(activity, prefs).of(SurfaceId.CARDS)
+        return UnsetWidgetView(activity, look, activity.dp(prefs.widgetCornerRadius).toFloat()).apply {
+            val packageName = item.widgetProvider?.let(ComponentName::unflattenFromString)?.packageName
+            show(
+                name = item.label.ifBlank { activity.getString(R.string.widget) },
+                picture = packageName?.let { viewModel.appCatalog().appIconFor(it, item.userSerial) },
+                finishable = info != null
+            )
+            // No press scale: a widget keeps the size of its cells.
+            info?.let { provider -> setOnClickListener { bind(provider, Target.Restored(item.id)) } }
             setOnLongClickListener { v ->
                 host.onWidgetLongPress(v, item)
                 true
@@ -845,6 +858,10 @@ class WidgetController(
     }
 
     fun bind(info: AppWidgetProviderInfo, target: Target) {
+        if (SearchBarWidget.isIt(info)) {
+            (target as? Target.Workspace)?.let(::placeSearchBar)
+            return
+        }
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
@@ -882,6 +899,19 @@ class WidgetController(
             Toast.makeText(activity, R.string.widget_bind_failed, Toast.LENGTH_SHORT).show()
         }
     }
+
+    // The launcher's own search bar: nothing to bind nor to set up.
+    private fun placeSearchBar(target: Target.Workspace) = viewModel.addWidget(
+        page = target.page,
+        cellX = target.cellX,
+        cellY = target.cellY,
+        appWidgetId = null,
+        provider = SearchBarItem.PROVIDER,
+        label = activity.getString(R.string.search_bar_widget_name),
+        spanX = SearchBarItem.SPAN_X.coerceAtMost(viewModel.state.value.prefs.gridCols),
+        spanY = SearchBarItem.SPAN_Y,
+        displace = target.displace
+    )
 
     // The picker over a card's editor: the pick goes back to the editor, which
     // saves the card and then binds (bindToCard).
@@ -1078,9 +1108,6 @@ class WidgetController(
         private const val RESIZE_SNAP_MS = 120L
         // The dim behind the padding dialog, which previews on the home screen.
         private const val PREVIEW_DIALOG_DIM = 0.15f
-        private const val FALLBACK_PADDING_DP = 8
-        // bg_widget_fallback's.
-        private const val FALLBACK_CORNER_DP = 12
 
         // One thread for every host view's inflation, shared by the activity
         // instances a recreate makes.

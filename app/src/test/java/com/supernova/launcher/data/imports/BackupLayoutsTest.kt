@@ -1,5 +1,6 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.SearchBarItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -113,6 +114,18 @@ class BackupLayoutsTest {
     }
 
     // --- One table of placed items
+
+    @Test
+    fun theOtherLaunchersOwnSearchBarBecomesOurs() {
+        val rows = listOf(
+            favorite(1, 5, -100, "spanX" to 4.0, "appWidgetProvider" to "com.other/#custom-widget-1", "zOrder" to 0L),
+            // Another widget of its own has no match here.
+            favorite(2, 5, -100, "spanX" to 4.0, "appWidgetProvider" to "com.other/#custom-widget-9", "zOrder" to 0L)
+        )
+        val contents = BackupContents(tables = mapOf("favorites" to rows), prefs = emptyMap())
+        val layout = checkNotNull(BackupLayouts.layout(contents))
+        assertEquals(listOf(SearchBarItem.PROVIDER, null), layout.items.map { it.widgetProvider })
+    }
 
     @Test
     fun pagedFamilyReadsHalfCellsDockPagesAndGrid() {

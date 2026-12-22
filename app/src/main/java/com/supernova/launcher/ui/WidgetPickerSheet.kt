@@ -82,9 +82,10 @@ object WidgetPickerSheet {
         }
 
         activity.lifecycleScope.launch {
-            // The launcher's own actions are not search widgets either. Its
-            // row heads the list, so it shows at once while the apps load.
-            val own = if (singleApp || filter != null) null
+            // The launcher's own row goes where its shortcuts can: not among
+            // search widgets, nor in a card. It heads the list, so it shows
+            // at once while the apps load.
+            val own = if (singleApp || filter != null || onPickShortcut == null) null
             else withContext(Dispatchers.Default) { WidgetPickerGroups.launcherGroup(activity, icons) }
             own?.let { adapter.submit(listOf(it), expandAll = false) }
             val groups = withContext(Dispatchers.Default) {
