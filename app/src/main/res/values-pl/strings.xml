@@ -741,7 +741,9 @@
     <string name="label_card_shadow">Cień</string>
     <string name="label_card_single_line">Jeden wiersz</string>
     <string name="font_default">Domyślna</string>
+    <string name="font_medium">Średnia</string>
     <string name="font_condensed">Condensed</string>
+    <string name="font_light">Lekka</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
     <string name="dock_infinite_scroll">Nieskończone przewijanie</string>

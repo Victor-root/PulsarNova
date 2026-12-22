@@ -724,7 +724,9 @@
     <string name="label_card_shadow">Sombra</string>
     <string name="label_card_single_line">Uma linha</string>
     <string name="font_default">Padrão</string>
+    <string name="font_medium">Média</string>
     <string name="font_condensed">Condensada</string>
+    <string name="font_light">Leve</string>
     <string name="font_serif">Com serifa</string>
     <string name="font_monospace">Monoespaçada</string>
     <string name="dock_infinite_scroll">Rolagem infinita</string>

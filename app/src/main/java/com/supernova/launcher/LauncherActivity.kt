@@ -2577,6 +2577,7 @@ open class LauncherActivity :
             prefs.dockBgBehindNav, prefs.dockBgPadding,
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
+            prefs.dockLabels, prefs.labelSize, prefs.labelSingleLine, prefs.labelConfig,
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.pageIndicatorStyle, prefs.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape
@@ -2671,7 +2672,7 @@ open class LauncherActivity :
         // the laid-out height counts it already.
         val chrome = CellGeometry.layout(
             dockBoxPx(prefs),
-            prefs.dockLabels,
+            com.supernova.launcher.ui.LabelFit.dockLinesDp(prefs, resources.configuration.fontScale),
             BottomChrome.Spec(
                 density = density,
                 landscape = isLandscape,

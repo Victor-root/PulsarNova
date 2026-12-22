@@ -800,7 +800,9 @@
     <string name="label_card_shadow">Shadow</string>
     <string name="label_card_single_line">Single line</string>
     <string name="font_default">Default</string>
+    <string name="font_medium">Medium</string>
     <string name="font_condensed">Condensed</string>
+    <string name="font_light">Light</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
     <string name="dock_infinite_scroll">Infinite scroll</string>

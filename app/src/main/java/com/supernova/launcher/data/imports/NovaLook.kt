@@ -250,7 +250,9 @@ internal object NovaLook {
             private const val WHITE = -1
             private val FONTS = mapOf(
                 "sans-serif" to LabelFont.DEFAULT,
+                "sans-serif-medium" to LabelFont.MEDIUM,
                 "sans-serif-condensed" to LabelFont.CONDENSED,
+                "sans-serif-light" to LabelFont.LIGHT,
                 "serif" to LabelFont.SERIF,
                 "monospace" to LabelFont.MONOSPACE
             )

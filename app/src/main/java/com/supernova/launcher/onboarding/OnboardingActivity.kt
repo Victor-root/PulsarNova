@@ -48,6 +48,7 @@ import com.supernova.launcher.databinding.ActivityOnboardingBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.AnimationScale
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
@@ -713,12 +714,7 @@ class OnboardingActivity : AppCompatActivity() {
                 setTextColor(Color.WHITE)
                 textSize = SAMPLE_SP
                 gravity = Gravity.CENTER_HORIZONTAL
-                typeface = when (names.font) {
-                    LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-                    LabelFont.SERIF -> Typeface.SERIF
-                    LabelFont.MONOSPACE -> Typeface.MONOSPACE
-                    else -> Typeface.SANS_SERIF
-                }
+                typeface = LabelStyler.typefaceFor(names.font ?: LabelFont.DEFAULT)
                 if (names.font == null) {
                     alpha = HIDDEN_ALPHA
                     paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG

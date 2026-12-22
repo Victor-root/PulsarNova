@@ -741,7 +741,9 @@
     <string name="label_card_shadow">Тень</string>
     <string name="label_card_single_line">Одна строка</string>
     <string name="font_default">По умолчанию</string>
+    <string name="font_medium">Средний</string>
     <string name="font_condensed">Узкий</string>
+    <string name="font_light">Тонкий</string>
     <string name="font_serif">С засечками</string>
     <string name="font_monospace">Моноширинный</string>
     <string name="dock_infinite_scroll">Бесконечная прокрутка</string>

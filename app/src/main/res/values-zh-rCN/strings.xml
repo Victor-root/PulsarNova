@@ -690,7 +690,9 @@
     <string name="label_card_shadow">阴影</string>
     <string name="label_card_single_line">单行显示</string>
     <string name="font_default">默认</string>
+    <string name="font_medium">中等</string>
     <string name="font_condensed">窄体</string>
+    <string name="font_light">细体</string>
     <string name="font_serif">衬线</string>
     <string name="font_monospace">等宽</string>
     <string name="dock_infinite_scroll">循环滑动</string>

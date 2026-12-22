@@ -744,7 +744,9 @@
     <string name="label_card_shadow">Ombre</string>
     <string name="label_card_single_line">Une ligne</string>
     <string name="font_default">Par défaut</string>
+    <string name="font_medium">Moyenne</string>
     <string name="font_condensed">Condensée</string>
+    <string name="font_light">Légère</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
     <string name="dock_infinite_scroll">Défilement infini</string>

@@ -10,12 +10,13 @@ import kotlin.math.roundToInt
 // setting's, but the icon inside is shrunk as that launcher shrinks an
 // adaptive icon of the phone's shape; in its cell, the box and BLOCK_EXTRA_DP
 // under it for the label are centred; the grid runs down to a band for the
-// dock, as tall as the dock's box and BAND_EXTRA_DP (BAND_EXTRA_BARE_DP when
-// its labels are off), the box DOCK_TOP_DP under the band's top.
+// dock, as tall as the dock's box, BAND_EXTRA_DP and all the lines its labels
+// may take (the box and BAND_EXTRA_BARE_DP when they are off), the box
+// DOCK_TOP_DP under the band's top.
 internal object CellGeometry {
 
     const val BLOCK_EXTRA_DP = 40f
-    private const val BAND_EXTRA_DP = 37.5f
+    private const val BAND_EXTRA_DP = 20f
     private const val BAND_EXTRA_BARE_DP = 16f
     private const val DOCK_TOP_DP = 7.75f
     private const val BAND_RISE_ABOVE_DEFAULT = 1.8f
@@ -71,12 +72,12 @@ internal object CellGeometry {
     // top of the band to where it rests. A bare dock keeps its band under a
     // search bar too: the bar takes a band of its own above the band (over the
     // dock) or under the dock, and the grid ends a little under that.
-    fun layout(dockBoxPx: Int, dockLabels: Boolean, s: BottomChrome.Spec): BottomChrome.Result {
+    fun layout(dockBoxPx: Int, dockLabelsDp: Float, s: BottomChrome.Spec): BottomChrome.Result {
         val chrome = BottomChrome.layout(s)
         val barred = s.slot != null && s.dockBare &&
             onBand(s.dockEnabled, s.dockOverlay, null, s.landscape, s.sideBySide)
         return if (barred || onBand(s.dockEnabled, s.dockOverlay, s.slot, s.landscape, s.sideBySide)) {
-            onTheBand(chrome, dockBoxPx, dockLabels, s, barred)
+            onTheBand(chrome, dockBoxPx, dockLabelsDp, s, barred)
         } else {
             chrome
         }
@@ -85,11 +86,11 @@ internal object CellGeometry {
     private fun onTheBand(
         chrome: BottomChrome.Result,
         dockBoxPx: Int,
-        dockLabels: Boolean,
+        dockLabelsDp: Float,
         s: BottomChrome.Spec,
         barred: Boolean
     ): BottomChrome.Result {
-        val bandExtra = if (dockLabels) BAND_EXTRA_DP else BAND_EXTRA_BARE_DP
+        val bandExtra = if (dockLabelsDp > 0) BAND_EXTRA_DP + dockLabelsDp else BAND_EXTRA_BARE_DP
         val lift = s.lift
         val bandTop = s.navInset + dockBoxPx + (bandExtra * s.density).roundToInt() + bandRise(lift)
         val dockTop = bandTop - dockTopPx(s.density, lift) + s.dockIconInset

@@ -17,7 +17,9 @@ import java.util.EnumMap
 @kotlinx.serialization.Serializable(with = LabelFont.Names::class)
 enum class LabelFont {
     DEFAULT,
+    MEDIUM,
     CONDENSED,
+    LIGHT,
     SERIF,
     MONOSPACE;
 
@@ -36,10 +38,12 @@ object LabelStyler {
     // Typeface.create walks font families; resolve each font exactly once.
     private val typefaces = EnumMap<LabelFont, Typeface>(LabelFont::class.java)
 
-    private fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
+    fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
         when (font) {
             LabelFont.DEFAULT -> Typeface.SANS_SERIF
+            LabelFont.MEDIUM -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
             LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+            LabelFont.LIGHT -> Typeface.create("sans-serif-light", Typeface.NORMAL)
             LabelFont.SERIF -> Typeface.SERIF
             LabelFont.MONOSPACE -> Typeface.MONOSPACE
         }
@@ -76,8 +80,7 @@ object LabelStyler {
             onWallpaper -> view.context.getColor(R.color.onWallpaper)
             else -> view.context.getColor(R.color.textPrimary)
         }
-        val size = (override.size ?: prefs.labelSize).coerceIn(9, 18)
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeFor(context, prefs).toFloat())
         // A text color picked for the surface is the more particular choice:
         // with Label color first, the Text tab never reached the labels (#416).
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
@@ -96,6 +99,10 @@ object LabelStyler {
         }
     }
 
+    // A surface's label size in sp.
+    fun sizeFor(context: LabelContext, prefs: LauncherPrefs): Int =
+        (LabelConfig.decode(prefs.labelConfig).of(context).size ?: prefs.labelSize).coerceIn(9, 18)
+
     private fun applyLines(view: TextView, prefs: LauncherPrefs, context: LabelContext, inGrid: Boolean) {
         // Each surface declares its own maxLines in XML; remember that value
         // on the view so single-line can be undone on a recycled bind.
@@ -105,6 +112,7 @@ object LabelStyler {
         if (view.maxLines != targetMax) view.maxLines = targetMax
         reserveLines(view, if (inGrid && evenRows(context, prefs)) targetMax else 0)
         if (inGrid) LabelFit.style(view)
+        if (context == LabelContext.FOLDER) LabelFit.uncap(view)
     }
 
     // Whether a surface draws its labels on one line. The dock is a row of

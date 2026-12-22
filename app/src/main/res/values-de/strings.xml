@@ -707,7 +707,9 @@
     <string name="label_card_shadow">Schatten</string>
     <string name="label_card_single_line">Einzeilig</string>
     <string name="font_default">Standard</string>
+    <string name="font_medium">Mittel</string>
     <string name="font_condensed">Schmal</string>
+    <string name="font_light">Leicht</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
     <string name="dock_infinite_scroll">Endlos blättern</string>

@@ -10,7 +10,7 @@ class CellGeometryBarTest {
 
     private fun layout(slot: BarSlot?) = CellGeometry.layout(
         dockBoxPx = BOX,
-        dockLabels = false,
+        dockLabelsDp = 0f,
         s = BottomChrome.Spec(
             density = 1f, landscape = false, navInset = NAV, dockEnabled = true, dockOverlay = false,
             dockBehindNav = false, dockFullBleed = false, dockHeight = 80, dockIconInset = 6, dockBare = true,
