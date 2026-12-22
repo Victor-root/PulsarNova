@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Outline
 import android.graphics.Paint
@@ -8,6 +9,8 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.ColorUtils
+import kotlin.math.roundToInt
 
 // The drawer sheet's background. Full screen it is a plain fill. As a panel
 // on a tablet it starts [top] px down, with rounded top corners and the small
@@ -24,12 +27,31 @@ internal class DrawerSheetBackground : Drawable() {
     private var gripWidth = 0f
     private var gripHeight = 0f
     private var gripTop = 0f
+    private var surface = 0
+    private var handle = 0
+    private var shown = 1f
+
+    // How much of it shows, 0 to 1, over its colours' own opacity: Zoom and
+    // Fade bring it in apart from what lies on it.
+    fun setShown(fraction: Float) {
+        shown = fraction
+        applyColors()
+    }
 
     fun setColors(surface: Int, handle: Int) {
-        fill.color = surface
-        grip.color = handle
+        this.surface = surface
+        this.handle = handle
+        applyColors()
+    }
+
+    private fun applyColors() {
+        fill.color = faded(surface)
+        grip.color = faded(handle)
         invalidateSelf()
     }
+
+    private fun faded(color: Int): Int =
+        ColorUtils.setAlphaComponent(color, (Color.alpha(color) * shown).roundToInt())
 
     // [gripWidth] and [gripHeight] of 0 draw no handle.
     fun setPanel(top: Int, radius: Float, gripWidth: Float, gripHeight: Float, gripTop: Float) {

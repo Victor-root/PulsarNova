@@ -17,8 +17,10 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
+import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
@@ -169,7 +171,7 @@ class DrawerController(
     // DrawerOpenCurve.
     private var progress = 0f
     private var progressAnimator: android.animation.ValueAnimator? = null
-    // Last progress the desktop and scrim were drawn at, so a park from an
+    // Last progress the desktop was drawn at, so a park from an
     // already-closed state leaves views something else may be animating alone.
     private var homeProgress = -1f
     // The drawer's own part of that, and the search window's hold on it
@@ -1183,7 +1185,7 @@ class DrawerController(
             }
 
             // The behavior's own drag-dismiss moves the sheet by layout
-            // offset, so only the content, desktop and scrim follow from
+            // offset, so only the content and desktop follow from
             // here; everything else that moves the sheet drives progress
             // itself.
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
@@ -1471,9 +1473,6 @@ class DrawerController(
         sheet.animate().cancel()
         progressAnimator?.cancel()
         ensureParkedExpanded()
-        sheet.alpha = 1f
-        sheet.scaleX = 1f
-        sheet.scaleY = 1f
         setProgress(pullBase)
         sheet.visibility = View.VISIBLE
     }
@@ -1549,7 +1548,7 @@ class DrawerController(
     // One progress value (0 = closed, 1 = open) drives everything an open
     // touches, on the measured open curve (DrawerOpenCurve): the sheet's
     // translation and its content's alpha for the slide and the pull, and the
-    // desktop's fade-and-drift plus the wallpaper scrim in every mode. The
+    // desktop's fade-and-drift. The
     // pull sets it per move, the slides animate it, and the sheet behavior's
     // own drag-dismiss feeds it from onSlide.
 
@@ -1561,13 +1560,16 @@ class DrawerController(
     }
 
     // translate: the sheet rides on progress (the slide and the pull); off
-    // when the sheet moves on its own. content: the children below the
-    // search row fade in late; off for the in-place modes, which fade the
-    // whole sheet instead.
-    private fun setProgress(p: Float, translate: Boolean = true, content: Boolean = true) {
+    // when the sheet moves on its own. The children below the search row fade
+    // in late; Zoom and Fade have their own picture (showInPlace).
+    private fun setProgress(p: Float, translate: Boolean = true) {
         progress = p
-        if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
-        if (content) applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
+        if (transition == DrawerTransition.SLIDE_UP) {
+            if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
+            applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
+        } else {
+            showInPlace(p)
+        }
         applyHome(p)
     }
 
@@ -1576,14 +1578,13 @@ class DrawerController(
         duration: Long,
         interpolator: android.view.animation.Interpolator,
         translate: Boolean = true,
-        content: Boolean = true,
         end: (() -> Unit)? = null
     ) {
         progressAnimator?.cancel()
         val sheet = binding.drawerSheet
         if (translate) sheet.animate().cancel()
         if (duration == 0L) {
-            setProgress(to, translate, content)
+            setProgress(to, translate)
             end?.invoke()
             return
         }
@@ -1592,7 +1593,7 @@ class DrawerController(
             // did: the keyboard coming up with the drawer stalls the main
             // thread for a few frames, and a main-thread animator held the
             // sheet short of the top and then dropped it there in one jump.
-            // The desktop, scrim and content are cheap to catch up.
+            // The desktop and content are cheap to catch up.
             sheet.animate().translationY((1f - to) * sheetHeight())
                 .setDuration(duration)
                 .setInterpolator(interpolator)
@@ -1601,7 +1602,7 @@ class DrawerController(
         progressAnimator = android.animation.ValueAnimator.ofFloat(progress, to).apply {
             this.duration = duration
             this.interpolator = interpolator
-            addUpdateListener { setProgress(it.animatedValue as Float, translate = false, content) }
+            addUpdateListener { setProgress(it.animatedValue as Float, translate = false) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 private var cancelled = false
 
@@ -1618,18 +1619,18 @@ class DrawerController(
         }
     }
 
-    // The desktop fades out and drifts up under the rising sheet, and a scrim
-    // dims the wallpaper in step with it, so a translucent drawer opens onto
-    // dimmed wallpaper rather than the home screen.
+    // The desktop fades out and drifts up under the rising sheet, so a
+    // translucent drawer opens onto the wallpaper, dimmed by its own colour
+    // alone, rather than the home screen.
     private fun applyHome(p: Float) {
         drawerHomeProgress = p
         drawHome()
     }
 
     // The search window over the desktop wears the drawer's surface, so a
-    // translucent one needs what the drawer has under it: the desktop faded
-    // and the wallpaper dimmed. Held while it is up, whatever the drawer
-    // does meanwhile (pull to search closes the drawer under it).
+    // translucent one needs what the drawer has under it: the desktop faded.
+    // Held while it is up, whatever the drawer does meanwhile (pull to search
+    // closes the drawer under it).
     fun holdHomeForSearch(hold: Boolean) {
         val target = if (hold) 1f else 0f
         searchHoldAnimator?.cancel()
@@ -1651,27 +1652,19 @@ class DrawerController(
         }
     }
 
-    // How much of the wallpaper the sheet's surface lets through, which the
-    // scrim dims.
-    private var sheetTranslucency = 0f
-
     private fun drawHome() {
         val p = maxOf(drawerHomeProgress, searchHold)
         if (p == homeProgress) return
         homeProgress = p
-        val alpha = DrawerOpenCurve.homeAlpha(p)
-        val shift = -DrawerOpenCurve.homeShift(p) * sheetHeight()
+        val slides = transition == DrawerTransition.SLIDE_UP
+        val alpha = if (slides) DrawerOpenCurve.homeAlpha(p) else DrawerInPlaceCurve.homeAlpha(p)
+        val shift = if (slides) -DrawerOpenCurve.homeShift(p) * sheetHeight() else 0f
         for (view in homeViews) {
             view.alpha = alpha
             view.translationY = shift
         }
-        val scrim = binding.drawerScrim
-        // One color fill: its alpha needs no offscreen pass, which a
-        // full-screen view at half opacity otherwise takes every frame the
-        // drawer draws (scrolling included).
-        scrim.forceHasOverlappingRendering(false)
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p, sheetTranslucency)
-        scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
+        // Clear: it only takes the taps beside a tablet's panel.
+        binding.drawerScrim.isVisible = p > 0f
     }
 
     // Everything on the sheet but the search row: the row rides the sheet's
@@ -1690,9 +1683,6 @@ class DrawerController(
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
-        sheet.alpha = 1f
-        sheet.scaleX = 1f
-        sheet.scaleY = 1f
         if (sheet.visibility != View.VISIBLE) setProgress(0f)
         sheet.visibility = View.VISIBLE
         animateProgress(
@@ -1764,16 +1754,18 @@ class DrawerController(
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         progressAnimator?.cancel()
-        sheet.alpha = 1f
-        sheet.scaleX = 1f
-        sheet.scaleY = 1f
         sheet.translationY = 0f
         ensureParkedExpanded()
         sheet.visibility = View.GONE
-        // Whatever path closed it: the desktop is back, the scrim is gone,
-        // and the content is opaque again for a mode that shows it at once.
+        // Whatever path closed it: the desktop is back, and the sheet whole
+        // again for a mode that shows it at once.
         progress = 0f
-        applyContentAlpha(1f)
+        sheet.children.forEach { child ->
+            child.alpha = 1f
+            child.scaleX = 1f
+            child.scaleY = 1f
+        }
+        sheetBackground.setShown(1f)
         applyHome(0f)
     }
 
@@ -1783,11 +1775,8 @@ class DrawerController(
     // the translation holds it where it was opened.
     private fun dragInPlace(sheet: View, open: Float) {
         holdInPlace(sheet)
-        sheet.alpha = open
-        val scale = if (transition == DrawerTransition.ZOOM) ZOOM_FROM + (1f - ZOOM_FROM) * open else 1f
-        sheet.scaleX = scale
-        sheet.scaleY = scale
-        setProgress(open, translate = false, content = false)
+        leavingInPlace = open < 1f
+        setProgress(open)
     }
 
     // Cancels the behavior's layout offset, so the sheet stays where it was
@@ -1797,6 +1786,9 @@ class DrawerController(
         val expandedTop = (parentHeight - sheet.height).coerceAtLeast(0)
         sheet.translationY = -(sheet.top - expandedTop).toFloat()
     }
+
+    // Zoom and Fade on their way out, which is not the way in backwards.
+    private var leavingInPlace = false
 
     private var sheetImeCallbackCleared = false
 
@@ -1808,30 +1800,13 @@ class DrawerController(
 
     private fun revealInPlace(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
         val sheet = binding.drawerSheet
-        sheet.animate().cancel()
         ensureParkedExpanded()
         sheet.translationY = 0f
-        val zoom = transition == DrawerTransition.ZOOM
-        // Default pivot is the view centre, which is what ZOOM wants.
-        sheet.alpha = 0f
-        sheet.scaleX = if (zoom) ZOOM_FROM else 1f
-        sheet.scaleY = if (zoom) ZOOM_FROM else 1f
+        leavingInPlace = false
+        setProgress(0f)
         sheet.visibility = View.VISIBLE
-        val duration = Animations.duration(prefs, TRANSITION_MS)
-        if (duration == 0L) {
-            sheet.alpha = 1f
-            sheet.scaleX = 1f
-            sheet.scaleY = 1f
-        } else {
-            sheet.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .start()
-        }
-        // The sheet fades in whole, so only the desktop and scrim follow.
         animateProgress(
-            1f, duration, Motion.OUT,
-            translate = false, content = false, end = onSettled
+            1f, Animations.duration(prefs, DrawerInPlaceCurve.OPEN_MS), LINEAR, translate = false, end = onSettled
         )
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
@@ -1839,30 +1814,30 @@ class DrawerController(
     }
 
     private fun dismissInPlace(prefs: LauncherPrefs, instant: Boolean = false) {
-        val sheet = binding.drawerSheet
-        sheet.animate().cancel()
-        val finish = Runnable {
+        onOpenStateChanged?.invoke(false)
+        leavingInPlace = true
+        val duration = if (instant) 0L else Animations.duration(prefs, DrawerInPlaceCurve.CLOSE_MS)
+        animateProgress(0f, duration, LINEAR, translate = false) {
             parkSheet()
             resetSearch()
         }
-        onOpenStateChanged?.invoke(false)
-        val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
-        animateProgress(
-            0f, duration, Motion.OUT,
-            translate = false, content = false
-        )
-        if (duration == 0L) {
-            finish.run()
-        } else {
-            val zoom = transition == DrawerTransition.ZOOM
-            sheet.animate().alpha(0f)
-                .scaleX(if (zoom) ZOOM_FROM else 1f)
-                .scaleY(if (zoom) ZOOM_FROM else 1f)
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .withEndAction(finish)
-                .start()
+    }
+
+    // Zoom and Fade at progress p: what lies on the sheet fades, and grows
+    // from the sheet's middle for Zoom, over a background with its own pace.
+    private fun showInPlace(p: Float) {
+        val sheet = binding.drawerSheet
+        val zoom = transition == DrawerTransition.ZOOM
+        val alpha = DrawerInPlaceCurve.contentAlpha(p, leavingInPlace, zoom)
+        val scale = if (zoom) DrawerInPlaceCurve.scale(p, leavingInPlace) else 1f
+        sheet.children.forEach { child ->
+            child.alpha = alpha
+            child.pivotX = sheet.width / 2f - child.left
+            child.pivotY = sheet.height / 2f - child.top
+            child.scaleX = scale
+            child.scaleY = scale
         }
+        sheetBackground.setShown(DrawerInPlaceCurve.backgroundAlpha(p, leavingInPlace))
     }
 
     // Moves the closed sheet between the two parking schemes when the pref
@@ -3052,7 +3027,6 @@ class DrawerController(
         sheetBackground.setColors(
             resolvedDrawer.surface, (PANEL_GRIP_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF)
         )
-        sheetTranslucency = 1f - (resolvedDrawer.surface ushr 24) / OPAQUE_ALPHA
         // Black over a dark sheet, white over a light one.
         statusScrim.color = if (ColorUtils.calculateLuminance(resolvedDrawer.surface) > LIGHT_SURFACE) {
             LIGHT_SCRIM_COLOR
@@ -3623,11 +3597,10 @@ class DrawerController(
         // its neighbours, the next one in) come out of these.
         const val PAGE_TYPE = 0
         const val SPARE_PAGES = 3
-        const val TRANSITION_MS = DrawerOpenCurve.IN_PLACE_MS
         const val SLIDE_MS = DrawerOpenCurve.SLIDE_MS
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
-        const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
+        val LINEAR = android.view.animation.LinearInterpolator()
         const val VELOCITY_UNITS_MS = 1000
     }
 }

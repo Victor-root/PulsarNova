@@ -10,9 +10,7 @@ import kotlin.math.pow
 // Tuned frame by frame (2026-09-19, a swipe-up flick and a 1.2 s drag
 // on the Galaxy): the desktop drifts up at about a
 // quarter of the finger's pace and is gone after roughly 700 px of the
-// 1870 px travel, dropping fastest at the start; a scrim over the
-// wallpaper darkens linearly to about half, as far as the sheet lets the
-// wallpaper through (an opaque sheet leaves it be); and the sheet's content is
+// 1870 px travel, dropping fastest at the start; and the sheet's content is
 // invisible until the sheet is nearly half way up, then fades in over the
 // next 40% - until then the sheet is a bare panel with the search row on
 // its top edge. The fling settles in about 240 ms, decelerating.
@@ -25,17 +23,12 @@ object DrawerOpenCurve {
     private const val HOME_DRIFT_REST = 0.5f
     const val CONTENT_FADE_START = 0.35f
     const val CONTENT_FADE_END = 0.7f
-    const val SCRIM_MAX = 0.5f
 
-    // The animated opens and closes, before the Animation speed pref: the
-    // slide, and Zoom and Fade, which play in place. All of them ease out
-    // (Motion.OUT), the closes too: a close that starts slowly reads as lag.
+    // The animated open and close, before the Animation speed pref. Both
+    // ease out (Motion.OUT): a close that starts slowly reads as lag. Zoom
+    // and Fade play in place, on curves of their own (DrawerInPlaceCurve).
     const val SLIDE_MS = 240L
     const val SLIDE_CLOSE_MS = 180L
-    const val IN_PLACE_MS = 200L
-    // Zoom comes in from twice its size, as if from in front of the
-    // screen, and leaves the same way, on every open and close.
-    const val ZOOM_FROM = 2f
 
     fun homeAlpha(progress: Float): Float {
         val t = (progress / HOME_FADE_END).coerceIn(0f, 1f)
@@ -59,8 +52,4 @@ object DrawerOpenCurve {
 
     fun contentAlpha(progress: Float): Float =
         ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
-
-    // translucency: 0 for an opaque sheet, 1 for a clear one.
-    fun scrimAlpha(progress: Float, translucency: Float): Float =
-        SCRIM_MAX * progress.coerceIn(0f, 1f) * translucency.coerceIn(0f, 1f)
 }
