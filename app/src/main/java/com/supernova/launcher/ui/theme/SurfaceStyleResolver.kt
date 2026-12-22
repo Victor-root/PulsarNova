@@ -78,6 +78,11 @@ object Styles {
     // The Home surface's accent unless picked: the primary palette's tone 40.
     private const val ACCENT_TONE = 40
     private const val DRAWER_FIELD_ALPHA = 0x24
+    // The feed page's colours unless picked, as tones of the palette.
+    private const val FEED_TONE = 10
+    private const val FEED_PLATE_TONE = 20
+    private const val FEED_ACCENT_TONE = 70
+    private const val FEED_ALPHA = 0.5f
     // Below this opacity (above 70% transparency) the drawer's labels and
     // text default to the wallpaper's light ones.
     const val SEE_THROUGH_ALPHA = 0.3f
@@ -182,8 +187,11 @@ object Styles {
         )
 
         val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null, textFor = readable(themeText))
-        val cardsText = cardText(config, onWallpaper)
-        val cards = resolved(SurfaceId.CARDS, popup.surface, popup.text, null, popup.accent, cardsText)
+        // The feed page and its cards are dark whatever the theme.
+        fun onFeed(id: SurfaceId, role: PaletteRole, tone: Int, alpha: Float? = null) = resolved(
+            id, palette.tone(role, tone), onWallpaper, alpha, palette.tone(PaletteRole.PRIMARY, FEED_ACCENT_TONE),
+            textFor = readOff(onWallpaper)
+        )
 
         val styles = ResolvedStyles(
             mapOf(
@@ -197,7 +205,10 @@ object Styles {
                 SurfaceId.DOCK to resolved(SurfaceId.DOCK, palette.dockPlate(night), onWallpaper, prefs.dockBgOpacity),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
-                SurfaceId.CARDS to cards,
+                SurfaceId.CARDS to onFeed(SurfaceId.CARDS, PaletteRole.NEUTRAL, FEED_PLATE_TONE),
+                SurfaceId.FEED to onFeed(SurfaceId.FEED, PaletteRole.SECONDARY, FEED_TONE, FEED_ALPHA),
+                SurfaceId.FEED_SEARCH_BAR to
+                    onFeed(SurfaceId.FEED_SEARCH_BAR, PaletteRole.SECONDARY, FEED_PLATE_TONE),
                 SurfaceId.SEARCH_WINDOW to resolved(
                     SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null, drawer.accent
                 ),
@@ -232,16 +243,6 @@ object Styles {
                 styles.with(bar, ThemedColors.barStyle(styles.styleFor(bar), themedIcons = true, night))
             }
     }
-
-    // Cards wear the popup's colours until styled themselves. Once their
-    // color or opacity is set, the text follows the plate (dark on a light
-    // one), and the wallpaper's once the plate barely covers it.
-    private fun cardText(config: StyleConfig, onWallpaper: Int): ((Int, Float) -> Int)? =
-        if (config.styleFor(SurfaceId.CARDS).let { it.surface.isDefault && it.alpha == null }) {
-            null
-        } else {
-            { base, alpha -> drawerText(base, alpha, onWallpaper) }
-        }
 
     // With no text color picked, the folder's text is read off its own
     // color, as the drawer's is: the theme's alone left a dark folder in

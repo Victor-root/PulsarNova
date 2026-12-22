@@ -62,7 +62,7 @@ internal object NovaLook {
         out = NovaBadges.applied(
             nova, home(folders(NovaSearch.applied(NovaDrawerLook.applied(out, nova), nova), nova), nova)
         )
-        return NovaColors.applied(nova, out)
+        return NovaColors.applied(nova, NovaFeed.applied(nova, out))
     }
 
     // Legacy icons stay as they are or are reshaped, and sized to the others.

@@ -1,11 +1,9 @@
 package com.supernova.launcher.ui
 
-import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchTarget
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.feed.FeedCard
 import java.util.UUID
@@ -23,6 +21,8 @@ class FeedCardRoutes(
     private val requestCalendar: () -> Unit,
     private val requestContacts: () -> Unit
 ) {
+
+    private val targets = CardTargets(viewModel)
 
     private val widgetFlow = CustomCardEditorSheet.WidgetFlow(
         pick = { onPicked -> widgets().showPickerForCard(onPicked) },
@@ -76,56 +76,12 @@ class FeedCardRoutes(
                     afterLaunch?.invoke()
                 },
                 widgetView = { card -> widgets().cardWidgetView(card) },
-                iconForTarget = ::iconForCardTarget,
-                labelForTarget = ::labelForCardTarget,
+                iconForTarget = targets::icon,
+                labelForTarget = targets::label,
                 onMenu = { card, anchor, at -> showCardMenu(card, anchor, at, onResize) }
             ),
             longPressMenu = !inFeed
         )
-
-    private fun appForCardTarget(target: String): LaunchableApp? {
-        val (body, serial) = LaunchTarget.split(target)
-        val pkg = if (body.contains('|')) body.substringBefore('|') else body.substringBefore('/')
-        val cls = if (body.contains('|')) "" else body.substringAfter('/', "")
-        if (pkg.isEmpty()) return null
-        // Shortcut targets fall back to their app: the catalog resolves by
-        // package when the class is absent.
-        return viewModel.state.value.apps.firstOrNull {
-            it.packageName == pkg && (cls.isEmpty() || it.className == cls) &&
-                it.userSerial == serial
-        } ?: LaunchableApp(pkg, cls, "", serial)
-    }
-
-    private fun iconForCardTarget(target: String): Drawable? {
-        val app = appForCardTarget(target) ?: return null
-        val body = LaunchTarget.split(target).first
-        if (body.contains('|')) {
-            val id = body.substringAfter('|')
-            viewModel.shortcutsFor(app.packageName, app.userSerial)
-                .firstOrNull { it.id == id }
-                ?.let { shortcut -> viewModel.appCatalog().shortcutIcon(shortcut)?.let { return it } }
-        }
-        return viewModel.appCatalog().iconFor(app)
-    }
-
-    // App label, or "App: shortcut" for a shortcut target; null when the
-    // target no longer resolves (uninstalled).
-    private fun labelForCardTarget(target: String): String? {
-        val app = appForCardTarget(target) ?: return null
-        val appLabel = app.label.takeIf { it.isNotBlank() }
-            ?: viewModel.state.value.apps.firstOrNull {
-                it.packageName == app.packageName && it.userSerial == app.userSerial
-            }?.label
-        val body = LaunchTarget.split(target).first
-        if (!body.contains('|')) return appLabel
-        val id = body.substringAfter('|')
-        val shortcut = viewModel.shortcutsFor(app.packageName, app.userSerial).firstOrNull { it.id == id }
-        val shortcutLabel = (shortcut?.shortLabel ?: shortcut?.longLabel)?.toString()
-        return when {
-            shortcutLabel != null && appLabel != null -> "$appLabel: $shortcutLabel"
-            else -> shortcutLabel ?: appLabel
-        }
-    }
 
     // The card menu: Edit, Pin to top (or Unpin), Remove with an Undo. Cards
     // move by dragging.

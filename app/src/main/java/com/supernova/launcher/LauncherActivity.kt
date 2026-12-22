@@ -1590,11 +1590,7 @@ open class LauncherActivity :
                 itemIcons.customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw)
             },
             onSearchBarLongPress = ::showDrawerSearchBarMenu,
-            shortcutLabel = { shortcut ->
-                shortcutInfo(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)?.let {
-                    it.shortLabel ?: it.longLabel
-                }
-            },
+            shortcutLabel = ::listedShortcutLabel,
             onShortcutClick = { view, shortcut ->
                 launchShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, view)
             }
@@ -1761,6 +1757,28 @@ open class LauncherActivity :
             if (granted && ::feed.isInitialized) feed.refreshSources()
         }
 
+    // The feed's rows of apps and shortcuts, as the drawer has them.
+    private val feedTopRows = object : com.supernova.launcher.ui.FeedTopRows.Host {
+        override fun rowLook(rowPx: Int) = drawer.feedRowLook(rowPx)
+
+        override fun iconFor(app: LaunchableApp) = viewModel.appCatalog().iconFor(app)
+            ?.let { itemIcons.withBadge(it, app.packageName, app.className, app.userSerial) }
+
+        override fun openApp(view: View, app: LaunchableApp) = launchApp(app, view)
+
+        override fun holdApp(view: View, app: LaunchableApp) = longPressNewApp(view, app)
+
+        override fun shortcutLabel(shortcut: com.supernova.launcher.ui.ShortcutRef) = listedShortcutLabel(shortcut)
+
+        override fun openShortcut(view: View, shortcut: com.supernova.launcher.ui.ShortcutRef) =
+            launchShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, view)
+    }
+
+    // A shortcut's name in a row of them, null once its app dropped it.
+    private fun listedShortcutLabel(shortcut: com.supernova.launcher.ui.ShortcutRef): CharSequence? =
+        shortcutInfo(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
+            ?.let { it.shortLabel ?: it.longLabel }
+
     private fun setupFeed() {
         feed = FeedController(
             binding = binding,
@@ -1795,12 +1813,6 @@ open class LauncherActivity :
                     }
                 }
 
-                override fun requestMediaAccess() {
-                    com.supernova.launcher.ui.PermissionPrompts.explainNotificationAccess(
-                        this@LauncherActivity, R.string.notification_access_media
-                    )
-                }
-
                 override fun openCalendarEvent(eventId: Long) {
                     runLogged("open calendar event") {
                         startActivity(
@@ -1831,9 +1843,9 @@ open class LauncherActivity :
                     }
                 }
 
-                override fun addWidgetCard() = cards.addWidget()
+                override fun addCard() = cards.add()
 
-                override fun addShortcutsCard() = cards.edit(null)
+                override val topRows = feedTopRows
 
                 override fun openFeedSettings() {
                     startActivity(

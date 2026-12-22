@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -78,6 +79,17 @@ class SearchBarView @JvmOverloads constructor(
 
     }
 
+    // The feed's bar: taller, its text further in, and saying what it is for.
+    fun wide(text: String) {
+        wide = true
+        hint.text = text
+        (hint.layoutParams as LayoutParams).marginStart = dp(WIDE_HINT_GAP_DP)
+        searchIcon.layoutParams = LayoutParams(dp(WIDE_LOGO_DP), dp(WIDE_LOGO_DP))
+        searchIcon.imageAlpha = WIDE_LOGO_ALPHA
+    }
+
+    private var wide = false
+
     // A host's own handling of a button (the feed's Settings opens the Feed
     // page); true when it took the tap, else the button does its usual.
     var onChip: ((SearchBarChip) -> Boolean)? = null
@@ -111,7 +123,8 @@ class SearchBarView @JvmOverloads constructor(
         if (key != applied) {
             applied = key
 
-            val radius = dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)).toFloat()
+            val roundest = if (wide) WIDE_RADIUS_DP else DesktopSearchBarConfig.MAX_RADIUS
+            val radius = dp(config.radius.coerceIn(0, roundest)).toFloat()
             val alpha = (config.alpha.coerceIn(0f, 1f) * 255).toInt()
             foreground = PressScale.ripple(resolved.text, radius)
             val glass = IconGlass.fromName(config.glass)
@@ -135,7 +148,7 @@ class SearchBarView @JvmOverloads constructor(
 
             val look = HomeBarButtons.look(config)
             showLogo(SearchBarLogo.fromName(config.logo), resolved, config.logoMonochrome)
-            hint.setTextColor((0x99 shl 24) or (resolved.text and 0xFFFFFF))
+            hint.setTextColor(ColorUtils.setAlphaComponent(resolved.text, if (wide) WIDE_HINT_ALPHA else HINT_ALPHA))
             // Hidden, not gone: it still holds the chips to the right edge.
             hint.visibility = if (config.hint) VISIBLE else INVISIBLE
 
@@ -169,8 +182,14 @@ class SearchBarView @JvmOverloads constructor(
     // The logo on the left: the magnifier, the Google mark or the app search
     // mark, in the text colour or in their own.
     private fun showLogo(logo: SearchBarLogo, resolved: ResolvedSurface, monochrome: Boolean) {
-        setPaddingRelative(dp(if (logo == SearchBarLogo.APPS) APPS_LOGO_PAD_DP else LOGO_PAD_DP), 0, dp(END_PAD_DP), 0)
+        setPaddingRelative(dp(logoPad(logo)), 0, dp(END_PAD_DP), 0)
         HomeBarButtons.showLogo(searchIcon, logo, resolved, monochrome)
+    }
+
+    private fun logoPad(logo: SearchBarLogo): Int = when {
+        wide -> WIDE_LOGO_PAD_DP
+        logo == SearchBarLogo.APPS -> APPS_LOGO_PAD_DP
+        else -> LOGO_PAD_DP
     }
 
     private companion object {
@@ -183,6 +202,13 @@ class SearchBarView @JvmOverloads constructor(
         // left edge, and the last button's from its right.
         const val LOGO_PAD_DP = 10
         const val APPS_LOGO_PAD_DP = 14
+        const val WIDE_LOGO_DP = 20
+        const val WIDE_LOGO_ALPHA = 0xC0
+        const val WIDE_LOGO_PAD_DP = 18
+        const val WIDE_HINT_GAP_DP = 22
+        const val WIDE_RADIUS_DP = 26
+        const val HINT_ALPHA = 0x99
+        const val WIDE_HINT_ALPHA = 0x82
         const val END_PAD_DP = 6
     }
 }

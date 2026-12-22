@@ -162,8 +162,8 @@ class FrequentAppsRowView @JvmOverloads constructor(
     }
 
     // The row with nothing to show yet: a dimmed line, as tall as a row of
-    // apps.
-    fun bindEmpty(message: String, textColor: Int, heightPx: Int) {
+    // apps; in a taller row than the drawer's it stands `lowerPx` lower.
+    fun bindEmpty(message: String, textColor: Int, heightPx: Int, lowerPx: Int = 0) {
         removeAllViews()
         setPadding(0, 0, 0, 0)
         addView(
@@ -172,7 +172,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
                 textSize = EMPTY_TEXT_SP
                 setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(textColor, EMPTY_TEXT_ALPHA))
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
-                setPadding(0, resources.getDimensionPixelSize(R.dimen.drawer_empty_text_top), 0, 0)
+                setPadding(0, resources.getDimensionPixelSize(R.dimen.drawer_empty_text_top) + lowerPx, 0, 0)
             },
             LayoutParams(LayoutParams.MATCH_PARENT, heightPx)
         )

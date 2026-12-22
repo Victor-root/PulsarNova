@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.PointF
 import android.graphics.drawable.GradientDrawable
 import android.text.format.DateUtils
 import android.view.Gravity
@@ -9,16 +11,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.view.isNotEmpty
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
+import com.supernova.launcher.databinding.ItemFeedAddCardBinding
 import com.supernova.launcher.databinding.ItemFeedCalendarBinding
 import com.supernova.launcher.databinding.ItemFeedContactsBinding
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
-import com.supernova.launcher.databinding.ItemFeedEmptyBinding
 import com.supernova.launcher.databinding.ItemFeedMediaBinding
 import com.supernova.launcher.feed.CalendarCardSource
 import com.supernova.launcher.feed.ContactsCardSource
@@ -42,25 +44,21 @@ class FeedAdapter(
         val onGrantContacts: () -> Unit,
         val onOpenEvent: (Long) -> Unit,
         val onOpenContact: (ContactsCardSource.Starred, View) -> Unit,
-        // The footer's Add card (the add sheet) and Feed settings; the empty
-        // page's two kinds of card, and a ready-made card turned on by its
-        // order key.
-        val onFeedSettings: () -> Unit,
-        val onAddWidget: () -> Unit,
-        val onAddShortcuts: () -> Unit,
-        val onShowBuiltIn: (String) -> Unit
+        // The Add card button under the cards: the add sheet.
+        val onAddCard: () -> Unit,
+        // A ready-made card's menu, by its order key.
+        val onMenu: (RecyclerView.ViewHolder, String, PointF) -> Unit
     )
 
-    // key and group place a card in the user's order (FeedOrder); the
-    // footer and the empty page have neither and never move.
+    // key places a card in the user's order (FeedOrder); the rows over the
+    // cards and the button under them have none and never move.
     sealed class Row(val key: String?) {
         class Media(val state: MediaCardSource.MediaState) : Row(FeedOrder.MEDIA)
         class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR)
         class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS)
         class Custom(val card: FeedCard) : Row(card.id)
-        // No card at all: the page explains itself. readyMade holds the
-        // order keys of the built-in cards that are turned off.
-        class Empty(val readyMade: List<String>) : Row(null)
+        class Top(val view: View) : Row(null)
+        data object AddCard : Row(null)
     }
 
     private val rows = ArrayList<Row>()
@@ -82,18 +80,18 @@ class FeedAdapter(
     private var cardColor: Int = 0xF0202124.toInt()
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
-    // Add card sits on the pane's dim, not on a card.
-    private var paneTextColor: Int = Color.WHITE
+    // Add card sits on the page, not on a card.
+    private var pageAccent: Int = Color.WHITE
 
     // Shown rows are bound again, so a color picked while the pane stays
     // open (Settings over it) reaches the cards already on screen.
     @Suppress("NotifyDataSetChanged")
-    fun setAppearance(card: Int, text: Int, accent: Int, paneText: Int) {
-        val changed = listOf(card, text, accent, paneText) != listOf(cardColor, textColor, accentColor, paneTextColor)
+    fun setAppearance(card: Int, text: Int, accent: Int, page: Int) {
+        val changed = listOf(card, text, accent, page) != listOf(cardColor, textColor, accentColor, pageAccent)
         cardColor = card
         textColor = text
         accentColor = accent
-        paneTextColor = paneText
+        pageAccent = page
         cardBinder.setAppearance(card, text, accent)
         if (changed && rows.isNotEmpty()) notifyDataSetChanged()
     }
@@ -112,7 +110,8 @@ class FeedAdapter(
         is Row.CalendarRow -> TYPE_CALENDAR
         is Row.Contacts -> TYPE_CONTACTS
         is Row.Custom -> TYPE_CUSTOM
-        is Row.Empty -> TYPE_EMPTY
+        is Row.Top -> TYPE_TOP
+        Row.AddCard -> TYPE_ADD_CARD
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -123,7 +122,8 @@ class FeedAdapter(
             TYPE_CALENDAR -> CalendarHolder(ItemFeedCalendarBinding.inflate(inflater, parent, false))
             TYPE_CONTACTS -> ContactsHolder(ItemFeedContactsBinding.inflate(inflater, parent, false))
             TYPE_CUSTOM -> CustomHolder(ItemFeedCustomBinding.inflate(inflater, parent, false))
-            else -> EmptyHolder(ItemFeedEmptyBinding.inflate(inflater, parent, false))
+            TYPE_TOP -> TopHolder(FrameLayout(parent.context))
+            else -> AddCardHolder(ItemFeedAddCardBinding.inflate(inflater, parent, false))
         }
     }
 
@@ -133,7 +133,8 @@ class FeedAdapter(
             is Row.CalendarRow -> (holder as CalendarHolder).bind(row.state)
             is Row.Contacts -> (holder as ContactsHolder).bind(row.state)
             is Row.Custom -> (holder as CustomHolder).bind(row.card)
-            is Row.Empty -> (holder as EmptyHolder).bind(row.readyMade)
+            is Row.Top -> (holder as TopHolder).bind(row.view)
+            Row.AddCard -> (holder as AddCardHolder).bind()
         }
     }
 
@@ -148,6 +149,9 @@ class FeedAdapter(
             tintCard(binding.root)
             binding.mediaTitle.setTextColor(textColor)
             binding.mediaArtist.setTextColor(textColor)
+            for (button in listOf(binding.mediaPrev, binding.mediaPlayPause, binding.mediaNext)) {
+                button.imageTintList = ColorStateList.valueOf(textColor)
+            }
             binding.mediaTitle.text = state.title
             binding.mediaArtist.text = state.artist
             if (state.artwork != null) {
@@ -174,7 +178,11 @@ class FeedAdapter(
 
         fun bind(state: CalendarCardSource.CalendarState) {
             tintCard(binding.root)
-            binding.calendarHeader.setTextColor(accentColor)
+            val title = binding.root.context.getString(R.string.feed_calendar_title)
+            CardHeader.fill(binding.cardHeader, title, R.drawable.ic_card_calendar, textColor) { at ->
+                callbacks.onMenu(this, FeedOrder.CALENDAR, at)
+            }
+            styleButton(binding.calendarGrantButton, accentColor, ShortcutChip.fill(cardColor, accentColor))
             binding.calendarEvents.removeAllViews()
             when (state) {
                 CalendarCardSource.CalendarState.NeedsPermission -> {
@@ -228,7 +236,11 @@ class FeedAdapter(
 
         fun bind(state: ContactsCardSource.ContactsState) {
             tintCard(binding.root)
-            binding.contactsHeader.setTextColor(accentColor)
+            val title = binding.root.context.getString(R.string.feed_contacts_title)
+            CardHeader.fill(binding.cardHeader, title, R.drawable.ic_card_contacts, textColor) { at ->
+                callbacks.onMenu(this, FeedOrder.CONTACTS, at)
+            }
+            styleButton(binding.contactsGrantButton, accentColor, ShortcutChip.fill(cardColor, accentColor))
             binding.contactsRow.removeAllViews()
             when (state) {
                 ContactsCardSource.ContactsState.NeedsPermission -> {
@@ -296,39 +308,30 @@ class FeedAdapter(
         }
     }
 
-    private inner class EmptyHolder(private val binding: ItemFeedEmptyBinding) :
+    // The rows of apps and shortcuts, a view of the feed's own (FeedTopRows).
+    private class TopHolder(private val frame: FrameLayout) : RecyclerView.ViewHolder(frame) {
+        init {
+            frame.clipChildren = false
+            frame.layoutParams = RecyclerView.LayoutParams(
+                RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        fun bind(view: View) {
+            if (view.parent === frame) return
+            (view.parent as? ViewGroup)?.removeView(view)
+            frame.removeAllViews()
+            frame.addView(view)
+        }
+    }
+
+    private inner class AddCardHolder(private val binding: ItemFeedAddCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(readyMade: List<String>) {
-            val muted = (0xD9 shl 24) or (paneTextColor and 0xFFFFFF)
-            binding.feedEmptyTitle.setTextColor(paneTextColor)
-            binding.feedEmptyText.setTextColor(muted)
-            binding.feedEmptyReadyLabel.setTextColor(muted)
-            binding.feedEmptySettings.setTextColor(paneTextColor)
-            binding.feedEmptySettings.setOnClickListener { callbacks.onFeedSettings() }
-            // The two choices sit on card plates, in the cards' colours.
-            for (choice in listOf(binding.feedEmptyWidget, binding.feedEmptyShortcuts)) tintCard(choice)
-            binding.feedEmptyWidgetTitle.setTextColor(textColor)
-            binding.feedEmptyShortcutsTitle.setTextColor(textColor)
-            val cardMuted = (0xB3 shl 24) or (textColor and 0xFFFFFF)
-            binding.feedEmptyWidgetText.setTextColor(cardMuted)
-            binding.feedEmptyShortcutsText.setTextColor(cardMuted)
-            binding.feedEmptyWidget.setOnClickListener { callbacks.onAddWidget() }
-            binding.feedEmptyShortcuts.setOnClickListener { callbacks.onAddShortcuts() }
-            val flow = binding.feedEmptyReady
-            val context = binding.root.context
-            flow.removeAllViews()
-            readyMade.forEach { key ->
-                val label = BUILT_IN_LABELS[key] ?: return@forEach
-                flow.addView(
-                    CardViewBinder.pill(context, null, context.getString(label), paneTextColor) {
-                        callbacks.onShowBuiltIn(key)
-                    }
-                )
-            }
-            val any = flow.isNotEmpty()
-            binding.feedEmptyReadyLabel.visibility = if (any) View.VISIBLE else View.GONE
-            flow.visibility = if (any) View.VISIBLE else View.GONE
+        fun bind() {
+            val button = binding.feedAddCard
+            styleButton(button, pageAccent, ShortcutChip.veil(pageAccent))
+            button.setOnClickListener { callbacks.onAddCard() }
         }
     }
 
@@ -347,14 +350,13 @@ class FeedAdapter(
         private const val TYPE_CALENDAR = 1
         private const val TYPE_CONTACTS = 2
         private const val TYPE_CUSTOM = 3
-        private const val TYPE_EMPTY = 5
+        private const val TYPE_TOP = 4
+        private const val TYPE_ADD_CARD = 5
         private const val EVENT_CORNER_DP = 8
-
-        // The ready-made cards as the empty page names them.
-        val BUILT_IN_LABELS = mapOf(
-            FeedOrder.MEDIA to R.string.cards_media_title,
-            FeedOrder.CALENDAR to R.string.feed_calendar_title,
-            FeedOrder.CONTACTS to R.string.feed_contacts_title
-        )
     }
+}
+
+private fun styleButton(button: TextView, text: Int, fill: Int) {
+    button.setTextColor(text)
+    (button.background?.mutate() as? GradientDrawable)?.setColor(fill)
 }

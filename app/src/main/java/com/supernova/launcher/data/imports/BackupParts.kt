@@ -107,7 +107,7 @@ internal class ProtoFields private constructor(private val fields: List<Field>) 
             return field
         }
 
-        private fun varint(): Long? {
+        fun varint(): Long? {
             var value = 0L
             var shift = 0
             var done = false
@@ -120,7 +120,7 @@ internal class ProtoFields private constructor(private val fields: List<Field>) 
             return value.takeIf { done }
         }
 
-        private fun chunk(): ByteArray? {
+        fun chunk(): ByteArray? {
             val length = varint()?.takeIf { it >= 0 && it <= left }?.toInt()
             return length?.let { bytes.copyOfRange(at, at + it).also { _ -> at += it } }
         }
@@ -143,6 +143,16 @@ internal class ProtoFields private constructor(private val fields: List<Field>) 
         private const val GROUP = 7
         private const val LOW_BITS = 0x7f
         private const val MORE = 0x80
+        private const val LIST_LIMIT = 1000L
+
+        // A counted list of messages, each after its length; what it holds up
+        // to the first one that is broken.
+        fun list(bytes: ByteArray): List<ProtoFields> {
+            val reader = Reader(bytes)
+            val count = reader.varint() ?: 0
+            return generateSequence { if (reader.left > 0) reader.chunk() else null }
+                .take(count.coerceIn(0, LIST_LIMIT).toInt()).mapNotNull(::parse).toList()
+        }
 
         // Null for bytes that are not a message.
         fun parse(bytes: ByteArray): ProtoFields? {

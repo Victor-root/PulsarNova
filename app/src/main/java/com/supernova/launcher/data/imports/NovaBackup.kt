@@ -1,5 +1,7 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.feed.FeedCard
+
 // What a .novabackup says beyond the layout: its settings, and per placed row
 // the flags, swipe actions and picked icon's app it keeps in
 // its own columns and table.
@@ -7,7 +9,8 @@ internal class NovaBackup(
     val prefs: Map<String, String>,
     val rows: Map<Long, NovaRow>,
     // The apps renamed or given an icon in the drawer.
-    val apps: List<NovaApp> = emptyList()
+    val apps: List<NovaApp> = emptyList(),
+    val cards: List<FeedCard> = emptyList()
 ) {
 
     companion object {
@@ -39,7 +42,8 @@ internal class NovaBackup(
                     )
                 }
             }.toMap()
-            return shown(layout, contents.prefs).copy(nova = NovaBackup(contents.prefs, rows, apps(contents, icons)))
+            val nova = NovaBackup(contents.prefs, rows, apps(contents, icons), NovaCards.read(contents.cards))
+            return shown(layout, contents.prefs).copy(nova = nova)
         }
 
         private fun icon(row: Row): NovaIcon = NovaIcon(

@@ -137,7 +137,10 @@ object SettingsCatalogue {
         // Opens a section by title (a built-in card's own settings page,
         // the Desktop search bar page).
         val openSection: (Int) -> Unit = {}
-    )
+    ) {
+        // A surface's row in the Style tab.
+        fun surfaceRow(id: SurfaceId) = SettingItem.StyleTarget(EnumLabels.of(id), id, { openStylePicker(id) })
+    }
 
     // Builds the rows whose tap offers one value out of a list. The pick
     // itself is the activity's (Actions.pickChoice), shown as a menu under
@@ -1390,13 +1393,10 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedEdgeSwipe, it) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
-                add(
-                    SettingItem.Toggle(
-                        R.string.feed_show_search,
-                        get = { it.feedShowSearch },
-                        set = { viewModel.set(Pref.feedShowSearch, it) }
-                    ).waitsOn(R.string.feed_enabled, feedOff)
-                )
+                val look = FeedLookRows(context, viewModel, actions.openStylePicker)
+                (look.page() + look.searchBar()).forEach { row ->
+                    add(if (row is SettingItem.Header) row else row.waitsOn(R.string.feed_enabled, feedOff))
+                }
                 // The feed bar's own buttons; gone with the bar.
                 add(SettingItem.Header(R.string.search_bar_chips))
                 SearchBarButtons.ROWS.forEach { add(feedBarButton(viewModel, it)) }
@@ -2172,36 +2172,20 @@ object SettingsCatalogue {
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
             accentRow(context, viewModel, actions),
             SettingItem.Header(R.string.style_group_surfaces),
-            SettingItem.StyleTarget(
-                R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) }
-            ),
+            actions.surfaceRow(SurfaceId.HOME),
             // Home labels sit on the wallpaper, not on the Home surface, so
             // their colour is Label color (Icons & labels): the same setting,
             // here beside the other surfaces' text colours (#473).
-            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
-            SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
-            SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
-            SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),
-            SettingItem.StyleTarget(R.string.style_popup, SurfaceId.POPUP, { actions.openStylePicker(SurfaceId.POPUP) }),
-            SettingItem.StyleTarget(
-                R.string.style_cards, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
-            ),
-            SettingItem.StyleTarget(
-                R.string.style_search_window, SurfaceId.SEARCH_WINDOW,
-                { actions.openStylePicker(SurfaceId.SEARCH_WINDOW) }
-            ),
-            SettingItem.StyleTarget(
-                R.string.desktop_search_bar, SurfaceId.SEARCH_BAR,
-                { actions.openStylePicker(SurfaceId.SEARCH_BAR) }
-            ),
-            SettingItem.StyleTarget(
-                R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR,
-                { actions.openStylePicker(SurfaceId.DRAWER_SEARCH_BAR) }
-            ),
-            SettingItem.StyleTarget(R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) })
-        )
+            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
+        ) + STYLED_SURFACES.map(actions::surfaceRow)
     )
     }
+
+    // The surfaces listed after the Home screen's, in order.
+    private val STYLED_SURFACES = listOf(
+        SurfaceId.DRAWER, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS, SurfaceId.SEARCH_WINDOW,
+        SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.FEED, SurfaceId.FEED_SEARCH_BAR, SurfaceId.SETTINGS
+    )
 
     // A row saying what a setting still needs (a permission, a service):
     // shown while it is missing, and a tap goes to grant it.

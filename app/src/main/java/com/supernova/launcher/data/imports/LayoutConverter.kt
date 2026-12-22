@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
+import com.supernova.launcher.feed.FeedCard
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import java.util.UUID
@@ -35,6 +36,7 @@ internal object LayoutConverter {
     ) {
         // The drawer's edits of its apps, by the apps' keys.
         var appOverrides: Map<String, AppOverride> = emptyMap()
+        var feedCards: List<FeedCard> = emptyList()
     }
 
     // What the conversion has to ask the phone.
@@ -89,7 +91,10 @@ internal object LayoutConverter {
                 .coerceIn(1, LauncherRepository.MAX_PAGES)
             val home = pages[layout.homePage]?.let(shown::get) ?: 0
             return Result(items, pageCount, home, prefs(dockPages), leftOut, maker.missing)
-                .apply { appOverrides = nova.drawerEdits() }
+                .apply {
+                    appOverrides = nova.drawerEdits()
+                    feedCards = layout.nova?.cards.orEmpty()
+                }
         }
 
         // Where each page ends up. Real page numbers stay; ids that only

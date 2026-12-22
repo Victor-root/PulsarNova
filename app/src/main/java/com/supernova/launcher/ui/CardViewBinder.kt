@@ -1,26 +1,24 @@
 package com.supernova.launcher.ui
 
-import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
 import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.feed.FeedCard
 
-// Renders a custom card into item_feed_custom: its name (none for an
-// unnamed card), a large featured tile (or hosted widget), then
-// wrapping icon+label action pills. The menu is a long-press. One binder per
+// Renders a custom card into item_feed_custom: its name and menu button
+// (none for an unnamed card), a large featured tile (or hosted widget), then
+// wrapping chips. The menu is a long-press too. One binder per
 // surface (feed, drawer, search, editor preview) so each can route launches
 // and the menu its own way; the look is identical everywhere.
 class CardViewBinder(
@@ -64,9 +62,6 @@ class CardViewBinder(
         accentColor = accent
     }
 
-    fun inflate(parent: ViewGroup): ItemFeedCustomBinding =
-        ItemFeedCustomBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-
     fun bind(binding: ItemFeedCustomBinding, card: FeedCard) {
         val context = binding.root.context
         val featuredLabel = card.featuredTarget?.let { target ->
@@ -78,12 +73,39 @@ class CardViewBinder(
         bindLongPress(binding, card)
         val hasActions = bindActions(binding, card)
         binding.customActions.visibility = if (hasActions) View.VISIBLE else View.GONE
-        // A name with nothing under it needs no gap below it.
-        (binding.cardHeader.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin =
-            if (hasFeatured || hasActions) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
-        (binding.customActions.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin =
-            if (hasFeatured) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
+        spaceBlocks(binding, card, hasFeatured, hasActions)
         applyFill(binding, card)
+    }
+
+    // The room around each block. An app's or a shortcut's icon stands in a
+    // box taller than itself, so it takes less above it than the chips do;
+    // the hairline is between the two only.
+    private fun spaceBlocks(binding: ItemFeedCustomBinding, card: FeedCard, featured: Boolean, actions: Boolean) {
+        val context = binding.root.context
+        val named = binding.cardHeader.root.visibility == View.VISIBLE
+        val framed = card.showFrame
+        fun gap(view: View, top: Int, bottom: Int) = view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = context.dp(top)
+            bottomMargin = context.dp(bottom)
+        }
+        val side = if (framed && FeaturedType.fromName(card.featuredType) == FeaturedType.WIDGET) SIDE_DP else 0
+        binding.customFeatured.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = context.dp(side)
+            marginEnd = context.dp(side)
+        }
+        val edge = if (framed) SIDE_DP else 0
+        gap(binding.customFeatured, if (named) FEATURED_TOP_DP else edge, edge)
+        gap(
+            binding.customActions,
+            when {
+                featured -> CHIPS_UNDER_RULE_DP
+                named -> CHIPS_TOP_DP
+                else -> SIDE_DP
+            },
+            edge
+        )
+        binding.cardRule.visibility = if (featured && actions && framed) View.VISIBLE else View.GONE
+        binding.cardRule.setBackgroundColor(ColorUtils.setAlphaComponent(textColor, RULE_ALPHA))
     }
 
     // "Fullscreen": the widget is the whole screen. The row drops its
@@ -105,7 +127,7 @@ class CardViewBinder(
             it.cardInset = SupernovaWidgetHostView.CardInset()
         }
         if (hosted == null || box == null) {
-            val gap = root.context.dp(CARD_GAP_DP)
+            val gap = root.resources.getDimensionPixelSize(R.dimen.feed_card_gap)
             margins?.setMargins(0, gap, 0, gap)
             margins?.height = ViewGroup.LayoutParams.WRAP_CONTENT
             root.layoutParams = margins ?: root.layoutParams
@@ -117,8 +139,9 @@ class CardViewBinder(
             return
         }
         (root.background?.mutate() as? GradientDrawable)?.setColor(Color.TRANSPARENT)
-        root.setPadding(0, 0, 0, 0)
-        binding.cardHeader.visibility = View.GONE
+        binding.cardHeader.root.visibility = View.GONE
+        binding.cardRule.visibility = View.GONE
+        featured.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(0, 0, 0, 0) }
         // Nothing but the widget: shortcuts a card kept from before it
         // went fullscreen are not drawn over the page.
         binding.customActions.visibility = View.GONE
@@ -195,12 +218,12 @@ class CardViewBinder(
         val framed = card.showFrame
         (binding.root.background?.mutate() as? GradientDrawable)
             ?.setColor(if (framed) cardColor else Color.TRANSPARENT)
-        val pad = if (framed) binding.root.resources.getDimensionPixelSize(R.dimen.space_md) else 0
-        binding.root.setPadding(pad, pad, pad, pad)
         val name = card.name.trim().takeIf { framed && it.isNotEmpty() }
-        binding.cardHeader.visibility = if (name != null) View.VISIBLE else View.GONE
-        binding.customName.setTextColor(textColor)
-        binding.customName.text = name
+        binding.cardHeader.root.visibility = if (name != null) View.VISIBLE else View.GONE
+        CardHeader.fill(binding.cardHeader, name.orEmpty(), R.drawable.ic_card_star, textColor) { at ->
+            openMenu(binding, card, at)
+        }
+        if (callbacks.onMenu == null) binding.cardHeader.cardMenu.visibility = View.GONE
     }
 
     private fun bindFeatured(
@@ -218,34 +241,12 @@ class CardViewBinder(
                 if (target == null) {
                     false
                 } else {
-                    val tile = LinearLayout(context).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.CENTER_VERTICAL
-                        foreground = context.getDrawable(R.drawable.focus_icon)
-                        // The icon's shadow falls below it, past the tile.
-                        clipChildren = false
-                        setOnClickListener { callbacks.onLaunchTarget(type, target, it) }
-                        contentDescription = featuredLabel ?: card.name
+                    val label = featuredLabel
+                        ?: com.supernova.launcher.data.LaunchTarget.split(target).first.substringBefore('/')
+                    val chip = ShortcutChip(label, copied(callbacks.iconForTarget(target))) { view ->
+                        callbacks.onLaunchTarget(type, target, view)
                     }
-                    val icon = ImageView(context).apply {
-                        PressScale.attach(this)
-                        setImageDrawable(copied(callbacks.iconForTarget(target)))
-                    }
-                    val size = context.dp(56)
-                    tile.addView(icon, LinearLayout.LayoutParams(size, size))
-                    val label = FadingTextView(context).apply {
-                        text = featuredLabel
-                            ?: com.supernova.launcher.data.LaunchTarget.split(target).first.substringBefore('/')
-                        setTextColor(textColor)
-                        textSizeOf(R.dimen.text_title)
-                        typeface = MEDIUM
-                        maxLines = 1
-                        setPadding(context.dp(16), 0, 0, 0)
-                    }
-                    tile.addView(
-                        label,
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                    )
+                    val tile = FeaturedTile.view(context, chip, iconFirst = type == FeaturedType.APP, textColor)
                     container.clipChildren = false
                     container.addView(
                         tile,
@@ -293,6 +294,7 @@ class CardViewBinder(
     private fun bindActions(binding: ItemFeedCustomBinding, card: FeedCard): Boolean {
         val flow = binding.customActions
         flow.removeAllViews()
+        flow.horizontalGap = flow.context.dp(ShortcutChip.GAP_DP)
         val context = flow.context
         var count = 0
         card.actions.take(FeedCard.MAX_ACTIONS).forEach { action ->
@@ -302,83 +304,24 @@ class CardViewBinder(
                 callbacks.labelForTarget(action.target)
                     ?: com.supernova.launcher.data.LaunchTarget.split(action.target).first.substringBefore('/')
             }
-            flow.addView(
-                pill(context, callbacks.iconForTarget(action.target), label, textColor, tall = true) { view ->
-                    callbacks.onLaunchTarget(type, action.target, view)
-                }
-            )
+            val chip = ShortcutChip(label, callbacks.iconForTarget(action.target)) { view ->
+                callbacks.onLaunchTarget(type, action.target, view)
+            }
+            flow.addView(ShortcutChip.view(context, chip, ShortcutChip.fill(cardColor, accentColor), textColor))
             count++
         }
         return count > 0
     }
 
     companion object {
-        // The gap above and below a card, as item_feed_custom sets it. A
-        // full-page card has none of its own; the feed gives it this much
-        // above instead, so it stands off the card before it like any
-        // other (FeedFillPages).
-        const val CARD_GAP_DP = 6
-
-        // An icon + label pill; also the feed's suggested-shortcut chip, so
-        // both read as one family. The fill is a tint of the text color and
-        // the icon is a per-view copy (cached drawables share bounds).
-        fun pill(
-            context: Context,
-            icon: Drawable?,
-            label: CharSequence,
-            textColor: Int,
-            // Search's shortcut pills: menu and drag. Cards leave it off.
-            onLongPress: ((View) -> Unit)? = null,
-            // A card's actions: a full 44dp touch target, the icon larger.
-            tall: Boolean = false,
-            onTap: (View) -> Unit
-        ): View {
-            val pill = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                background = (context.getDrawable(R.drawable.bg_card_chip)?.mutate() as? GradientDrawable)
-                    ?.apply { setColor((0x26 shl 24) or (textColor and 0xFFFFFF)) }
-                foreground = context.getDrawable(R.drawable.ripple_icon)
-                val pad = context.dp(if (tall) 8 else 6)
-                setPadding(if (icon != null) context.dp(8) else context.dp(14), pad, context.dp(14), pad)
-                if (tall) minimumHeight = context.dp(44)
-                // An app icon's shadow falls outside it, into the padding.
-                clipChildren = false
-                clipToPadding = false
-                contentDescription = label
-                setOnClickListener { onTap(it) }
-                onLongPress?.let { longPress ->
-                    setOnLongClickListener {
-                        longPress(it)
-                        true
-                    }
-                }
-            }
-            if (icon != null) {
-                val iconView = ImageView(context).apply { setImageDrawable(copied(icon)) }
-                val size = context.dp(if (tall) 28 else 22)
-                pill.addView(iconView, LinearLayout.LayoutParams(size, size).apply {
-                    marginEnd = context.dp(8)
-                })
-            }
-            pill.addView(
-                FadingTextView(context).apply {
-                    text = label
-                    setTextColor(textColor)
-                    textSize = 14f
-                    maxLines = 1
-                },
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-            return pill
-        }
-
-        private val MEDIUM = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-
-        private fun copied(icon: Drawable?): Drawable? =
-            icon?.constantState?.newDrawable()?.mutate() ?: icon
-
+        // As measured on the reference.
+        private const val SIDE_DP = 16
+        private const val FEATURED_TOP_DP = 4
+        private const val CHIPS_TOP_DP = 8
+        private const val CHIPS_UNDER_RULE_DP = 20
+        private const val RULE_ALPHA = 0x33
     }
 }
+
+// Cached drawables share their bounds: a view gets a copy of its own.
+private fun copied(icon: Drawable?): Drawable? = icon?.constantState?.newDrawable()?.mutate() ?: icon

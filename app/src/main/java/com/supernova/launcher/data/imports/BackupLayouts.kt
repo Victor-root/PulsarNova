@@ -16,7 +16,9 @@ internal class BackupContents(
     // Backup details, the grid among them.
     val info: ByteArray? = null,
     // A typed preferences store.
-    val settings: ByteArray? = null
+    val settings: ByteArray? = null,
+    // The feed page's cards.
+    val cards: ByteArray? = null
 )
 
 // The home screen inside another launcher's backup. Two families are known:

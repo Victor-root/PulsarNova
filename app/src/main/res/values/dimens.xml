@@ -65,4 +65,6 @@
     <!-- The drag drop-target strip under the status bar, and its labels. -->
     <dimen name="drop_bar_height">68dp</dimen>
     <dimen name="drop_target_text">15.5sp</dimen>
+    <!-- Above and below each feed card. -->
+    <dimen name="feed_card_gap">10dp</dimen>
 </resources>

@@ -2419,17 +2419,37 @@ class DrawerController(
             )
             return
         }
-        val catalog = viewModel.appCatalog()
-        val look = FrequentAppsRowView.CellLook(
-            iconSizePx, rowPx, tile?.fit?.paddingPx ?: 0,
-            styleIcon = { icon -> CellGeometry.insetIcon(icon, prefs, catalog) }
-        ) { label ->
-            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+        val look = cellLook(prefs, iconSizePx, rowPx, tile?.fit?.paddingPx ?: 0) { label ->
             if (tile?.fit?.singleLine == true) LabelStyler.capLines(label, 1)
             if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
-            label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
         }
         row.bindLabeled(entries, text, columns, sidePaddingDp = 0, look = look)
+    }
+
+    // A row's cells drawn as the drawer draws its apps.
+    private fun cellLook(
+        prefs: LauncherPrefs,
+        iconPx: Int,
+        rowPx: Int,
+        paddingPx: Int,
+        fitLabel: (FadingTextView) -> Unit = {}
+    ): FrequentAppsRowView.CellLook {
+        val catalog = viewModel.appCatalog()
+        return FrequentAppsRowView.CellLook(
+            iconPx, rowPx, paddingPx, styleIcon = { icon -> CellGeometry.insetIcon(icon, prefs, catalog) }
+        ) { label ->
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            fitLabel(label)
+            label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
+        }
+    }
+
+    // The feed page's rows of apps: the drawer's columns, icons and labels,
+    // in rows of their own height.
+    fun feedRowLook(rowPx: Int): Pair<Int, FrequentAppsRowView.CellLook> {
+        val prefs = viewModel.state.value.prefs
+        val iconPx = (context.dp(TILE_ICON_DP) * drawnIconScale(prefs)).toInt()
+        return columnCount(prefs) to cellLook(prefs, iconPx, rowPx, paddingPx = 0)
     }
 
     // The top row's cells. Long-pressed, each is a drawer icon like any
@@ -2476,7 +2496,7 @@ class DrawerController(
         val chips = refs.mapNotNull { ref ->
             val label = shortcutLabel(ref) ?: return@mapNotNull null
             val app = apps.firstOrNull { it.packageName == ref.packageName && it.userSerial == ref.userSerial }
-            ShortcutChipsRow.Chip(label.toString(), app?.let(catalog::iconFor)) { view -> onShortcutClick(view, ref) }
+            ShortcutChip(label.toString(), app?.let(catalog::iconFor)) { view -> onShortcutClick(view, ref) }
         }.take(MAX_SHORTCUT_CHIPS)
         shortcutsRowFilled = chips.isNotEmpty()
         if (chips.isNotEmpty()) shortcutsRow.bind(chips, style.surface, style.accent, style.text)

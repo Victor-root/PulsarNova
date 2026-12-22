@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.RippleDrawable
@@ -388,16 +389,7 @@ class SearchResultsAdapter(
             if (key != pillsKey || flow.childCount != hit.shortcuts.size) {
                 pillsKey = key
                 flow.removeAllViews()
-                hit.shortcuts.forEach { shortcut ->
-                    flow.addView(
-                        CardViewBinder.pill(
-                            context, shortcut.icon, shortcut.label, cardTextColor,
-                            onLongPress = { view -> callbacks.onShortcutLongPress(view, shortcut) }
-                        ) { view ->
-                            callbacks.onShortcut(view, shortcut)
-                        }
-                    )
-                }
+                hit.shortcuts.forEach { flow.addView(pill(context, it, cardTextColor)) }
             }
             // A pill dragged out was hidden for the drag.
             for (i in 0 until flow.childCount) flow.getChildAt(i).alpha = 1f
@@ -502,14 +494,18 @@ class SearchResultsAdapter(
                 val shortcut = SearchResult.Shortcut(
                     pill.packageName, pill.shortcutId, pill.label, pill.userSerial, pill.icon
                 )
-                flow.addView(
-                    CardViewBinder.pill(
-                        flow.context, pill.icon, pill.label, textColor,
-                        onLongPress = { view -> callbacks.onShortcutLongPress(view, shortcut) }
-                    ) { view ->
-                        callbacks.onShortcut(view, shortcut)
-                    }
-                )
+                flow.addView(pill(flow.context, shortcut, textColor))
+            }
+        }
+    }
+
+    // A shortcut's chip: tapped it opens, held it has its menu and a drag.
+    private fun pill(context: Context, shortcut: SearchResult.Shortcut, color: Int): View {
+        val chip = ShortcutChip(shortcut.label, shortcut.icon) { view -> callbacks.onShortcut(view, shortcut) }
+        return ShortcutChip.view(context, chip, ShortcutChip.veil(color), color).apply {
+            setOnLongClickListener { view ->
+                callbacks.onShortcutLongPress(view, shortcut)
+                true
             }
         }
     }

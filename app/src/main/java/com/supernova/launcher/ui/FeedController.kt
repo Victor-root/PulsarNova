@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.content.res.ColorStateList
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -11,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewFeedPaneBinding
@@ -64,24 +66,22 @@ class FeedController(
     interface Host {
         fun onOpenSearch()
 
-        // The footer's Feed settings: the Feed page section.
+        // The Feed page section of the settings.
         fun openFeedSettings()
+
+        // The rows over the cards: what they show and open.
+        val topRows: FeedTopRows.Host
 
         fun requestCalendarPermission()
 
         fun requestContactsPermission()
 
-        // The media card reads sessions through notification access.
-        fun requestMediaAccess()
-
         fun openCalendarEvent(eventId: Long)
 
         fun openContact(contact: ContactsCardSource.Starred, anchor: View)
 
-        // The empty page goes straight to either kind of card.
-        fun addWidgetCard()
-
-        fun addShortcutsCard()
+        // The add sheet.
+        fun addCard()
     }
 
     enum class TouchResult { PASS, TAKE_OVER, CONSUMED }
@@ -100,10 +100,8 @@ class FeedController(
             onGrantContacts = { host.requestContactsPermission() },
             onOpenEvent = { id -> host.openCalendarEvent(id) },
             onOpenContact = { contact, view -> host.openContact(contact, view) },
-            onFeedSettings = { host.openFeedSettings() },
-            onAddWidget = { host.addWidgetCard() },
-            onAddShortcuts = { host.addShortcutsCard() },
-            onShowBuiltIn = { key -> showBuiltIn(key) }
+            onAddCard = { host.addCard() },
+            onMenu = { holder, key, at -> cardOrder.openMenu(holder, key, at) }
         ),
         cardBinder
     )
@@ -145,6 +143,7 @@ class FeedController(
         isOpen = true
         beginShown()
         pane.visibility = View.VISIBLE
+        showKeyboard()
         pane.doOnLayout {
             if (!isOpen) return@doOnLayout
             if (Animations.enabled(viewModel.state.value.prefs)) {
@@ -161,6 +160,11 @@ class FeedController(
                 applyHomeFade(1f)
             }
         }
+    }
+
+    // "Show keyboard": the page comes with its search open.
+    private fun showKeyboard() {
+        if (viewModel.state.value.prefs.feedShowKeyboard) host.onOpenSearch()
     }
 
     // The search window opened from the feed's bar is see-through wherever the
@@ -387,6 +391,8 @@ class FeedController(
         }
         val duration = settle.durationMs
         if (shouldOpen) {
+            // Dragged back to where it was, it did not open.
+            if (!isOpen) showKeyboard()
             isOpen = true
             if (Animations.enabled(viewModel.state.value.prefs)) {
                 pane.animate()
@@ -526,11 +532,9 @@ class FeedController(
             val card = entry.card
             rows.add(if (card != null) FeedAdapter.Row.Custom(card) else builtIns.getValue(entry.key))
         }
-        // Nothing to show: the page says what it is for, with the
-        // ready-made cards that are off. With cards, the list is the cards
-        // alone - Add card and Feed settings live on the Feed page, which
-        // the search pill's own button opens.
-        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs)))
+        topRows.view(pageLook)?.let { rows.add(0, FeedAdapter.Row.Top(it)) }
+        // Last, under the cards; a full-page card is the end of the page.
+        if (!hasFullPageCard()) rows.add(FeedAdapter.Row.AddCard)
         adapter.submit(rows)
         // The last full-page card may have gone with this rebuild.
         if (!hasFullPageCard()) pageCovered = false
@@ -544,35 +548,15 @@ class FeedController(
         fullscreenCard = fullscreen
     }
 
-    private fun readyMadeOff(prefs: LauncherPrefs): List<String> = listOfNotNull(
-        FeedOrder.MEDIA.takeUnless { prefs.feedShowMedia },
-        FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
-        FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
-    )
+    private val topRows by lazy { FeedTopRows(context, viewModel, host.topRows) }
 
-    // A ready-made card turned on from the empty page; calendar and contacts
-    // ask for their access as they would from settings.
-    private fun showBuiltIn(key: String) {
-        when (key) {
-            FeedOrder.MEDIA -> {
-                viewModel.set(com.supernova.launcher.data.Pref.feedShowMedia, true)
-                host.requestMediaAccess()
-            }
-            FeedOrder.CALENDAR -> {
-                viewModel.set(com.supernova.launcher.data.Pref.feedShowCalendar, true)
-                host.requestCalendarPermission()
-            }
-            FeedOrder.CONTACTS -> {
-                viewModel.set(com.supernova.launcher.data.Pref.feedShowContacts, true)
-                host.requestContactsPermission()
-            }
-        }
-    }
+    // The page's own colours, as last applied.
+    private val pageLook get() = Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.FEED)
 
     private var rebuildPending = false
 
     // Moving cards: a long-press picks one up and a drag moves it.
-    private val cardOrder = FeedCardOrder(adapter, viewModel)
+    private val cardOrder: FeedCardOrder = FeedCardOrder(adapter, viewModel)
     private val cardDrag = FeedCardDrag(adapter, viewModel, cardOrder) { if (rebuildPending) rebuild() }
 
     // ---- Chrome ----------------------------------------------------------
@@ -614,6 +598,8 @@ class FeedController(
         val list = pane.feedRecycler
         list.layoutManager = FeedLayoutManager(context) { list.widgetHolds && !cardDrag.holding }
         cardDrag.attach(pane.feedRecycler)
+        pane.feedMenu.setOnClickListener(::showMenu)
+        pane.feedSearchBar.wide(context.getString(R.string.search_apps))
         pane.feedSearchBar.onTap = { host.onOpenSearch() }
         pane.feedSearchBar.prefs = { viewModel.state.value.prefs }
         // The feed's Settings button opens the Feed page.
@@ -649,7 +635,10 @@ class FeedController(
             appliedHeader = prefs.feedShowSearch
             configureHeader()
         }
-        val rows = listOf(prefs.feedShowMedia, prefs.feedShowCalendar, prefs.feedShowContacts)
+        val rows = listOf(
+            prefs.feedShowMedia, prefs.feedShowCalendar, prefs.feedShowContacts, prefs.feedShowFrequent,
+            prefs.feedFrequentRows, prefs.feedShowShortcuts, prefs.feedShortcutRows, prefs.styleConfig
+        )
         if (rows != appliedRows) {
             appliedRows = rows
             rebuild()
@@ -661,8 +650,6 @@ class FeedController(
 
     private fun applyStyle() {
         val prefs = viewModel.state.value.prefs
-        // The feed's bar wears the desktop bar's styling, so that is part of
-        // the key: restyling the search bar never reached the feed's.
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.searchBarConfig,
             prefs.feedBarButtons, prefs.themedIcons
@@ -671,31 +658,19 @@ class FeedController(
         appliedStyle = key
         val pane = ui ?: return
         val resolved = Styles.resolve(context, prefs)
-        // The pane is a dim over the wallpaper (the feed page look); its
-        // text takes the DRAWER surface's text color, the embedded bar wears
-        // SEARCH_BAR and the cards the CARDS surface (POPUP's colours until
-        // styled), keeping every color user-styleable through the pickers.
-        val paneText = paneTextColor(prefs)
-        pane.root.setBackgroundColor(FEED_DIM)
+        val page = resolved.of(SurfaceId.FEED)
+        pane.root.setBackgroundColor(page.surface)
+        pane.feedMenu.imageTintList = ColorStateList.valueOf(page.text)
         val cards = resolved.of(SurfaceId.CARDS)
-        adapter.setAppearance(cards.surface, cards.text, cards.accent, paneText)
-        // The feed bar borrows the desktop bar's styling (radius, wireframe,
-        // glass) - placement is this pane's own business, and so are its
-        // buttons (feedBarButtons).
+        adapter.setAppearance(cards.surface, cards.text, cards.accent, page.accent)
+        val bar = SearchBarConfig.decode(prefs.searchBarConfig).feed
         val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
         pane.feedSearchBar.apply(
-            SearchBarConfig.decode(prefs.searchBarConfig).desktop.copy(chips = buttons),
-            resolved.of(SurfaceId.SEARCH_BAR)
+            DesktopSearchBarConfig(
+                radius = BAR_HEIGHT_DP * bar.radiusPercent / PERCENT, shadow = bar.shadow, chips = buttons
+            ),
+            resolved.of(SurfaceId.FEED_SEARCH_BAR)
         )
-    }
-
-    // Text drawn straight on the pane (the footer, the empty page) sits on
-    // FEED_DIM, which is always dark: a light drawer theme's
-    // dark text vanished there, so a dark drawer text falls back to white.
-    private fun paneTextColor(prefs: LauncherPrefs): Int {
-        val text = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
-        val dark = androidx.core.graphics.ColorUtils.calculateLuminance(text) < DARK_TEXT_LUMINANCE
-        return if (dark) android.graphics.Color.WHITE else text
     }
 
     // Wallpaper-palette invalidation arrives without a prefs emission.
@@ -704,11 +679,24 @@ class FeedController(
         if (shown) applyStyle()
     }
 
-    // The header is the search pill alone; with it off there is none.
+    // With the search bar off its place stays empty: the menu keeps its own.
     private fun configureHeader() {
         val pane = ui ?: return
-        pane.feedHeaderRow.visibility = if (viewModel.state.value.prefs.feedShowSearch) View.VISIBLE else View.GONE
+        pane.feedSearchBar.visibility =
+            if (viewModel.state.value.prefs.feedShowSearch) View.VISIBLE else View.INVISIBLE
         applyPaneInsets()
+    }
+
+    private fun showMenu(anchor: View) {
+        fun row(label: Int, icon: Int, run: () -> Unit) =
+            ChoiceMenu.Action(context.getString(label), MenuIcon.Glyph(icon), run)
+        ChoiceMenu.showActions(
+            anchor, viewModel.state.value.prefs,
+            listOf(
+                row(R.string.cards_add, R.drawable.ic_menu_add) { host.addCard() },
+                row(R.string.settings, R.drawable.ic_menu_settings) { host.openFeedSettings() }
+            )
+        )
     }
 
     // The system bars the pane last saw, as they are when shown: hiding
@@ -794,14 +782,13 @@ class FeedController(
         const val DIRECTION_BIAS = 2f
         const val EDGE_GUTTER_DP = 24
         // The card list's own padding, inside the system bars.
-        const val LIST_SIDE_DP = 12
-        const val LIST_TOP_DP = 8
+        const val LIST_SIDE_DP = 18
+        const val LIST_TOP_DP = 12
         const val LIST_BOTTOM_DP = 24
         const val OPEN_MS = 220L
         const val CLOSE_MS = 180L
-        // The feed page dims the wallpaper by about half.
-        const val FEED_DIM = 0x80000000.toInt()
-        // Pane text darker than this can't be read on FEED_DIM.
-        const val DARK_TEXT_LUMINANCE = 0.5
+        // As the layout has it.
+        const val BAR_HEIGHT_DP = 52
+        const val PERCENT = 100
     }
 }

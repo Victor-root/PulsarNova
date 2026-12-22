@@ -589,13 +589,16 @@ data class LauncherPrefs(
     // which built-in sections/cards render. Calendar/contacts stay off by
     // default because they are permission-gated. The page itself starts on.
     val feedEnabled: Boolean = true,
-    val feedEdgeSwipe: Boolean = true,
+    val feedEdgeSwipe: Boolean = false,
     val feedShowSearch: Boolean = true,
-    // The buttons at the feed bar's right end, as drawerActionButtons; the
-    // date and Settings (the Feed page) until changed.
-    val feedBarButtons: String = "DATE,SETTINGS",
+    // Opening the page opens its search at once, keyboard up.
+    val feedShowKeyboard: Boolean = false,
+    // The buttons at the feed bar's right end, as drawerActionButtons.
+    val feedBarButtons: String = "",
+    // The apps opened most over the cards, in this many rows, 1..3.
     val feedShowFrequent: Boolean = true,
-    // A strip of app shortcuts pulled from the most-launched apps (D7).
+    val feedFrequentRows: Int = 1,
+    // The shortcuts opened most, under them.
     val feedShowShortcuts: Boolean = true,
     val feedShowMedia: Boolean = true,
     val feedShowCalendar: Boolean = false,

@@ -346,6 +346,8 @@ object EnumLabels {
         SurfaceId.HOME -> R.string.settings_section_home
         SurfaceId.CARDS -> R.string.style_cards
         SurfaceId.SEARCH_WINDOW -> R.string.style_search_window
+        SurfaceId.FEED -> R.string.settings_section_feed
+        SurfaceId.FEED_SEARCH_BAR -> R.string.feed_search_bar
     }
 
     @StringRes

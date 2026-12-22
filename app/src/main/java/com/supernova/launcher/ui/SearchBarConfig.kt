@@ -141,6 +141,17 @@ data class DrawerSearchBarConfig(
     }
 }
 
+@Serializable
+data class FeedSearchBarConfig(
+    val shadow: Boolean = false,
+    // The corners, as a percentage of the bar's height: 50 is a full pill.
+    val radiusPercent: Int = 25
+) {
+    companion object {
+        const val MAX_RADIUS_PERCENT = 50
+    }
+}
+
 // Where the drawer's search field sits (C7).
 enum class DrawerBarPlacement {
     TOP, BOTTOM, HIDDEN;
@@ -159,7 +170,8 @@ enum class DrawerBarPlacement {
 @Serializable
 data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
-    val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig()
+    val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
+    val feed: FeedSearchBarConfig = FeedSearchBarConfig()
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

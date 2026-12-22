@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
+import com.supernova.launcher.R
 import com.supernova.launcher.feed.CardFill
 import com.supernova.launcher.feed.FillSnap
 import com.supernova.launcher.widget.SupernovaWidgetHostView
@@ -40,6 +41,7 @@ class FeedFillPages(
     // takes over the list's top, its gap included.
     private var edgeBottom = 0
     private var headerSpace = 0
+    private val clip = HeaderClip()
     private var attached: RecyclerView? = null
     private var header: View? = null
     // The drag began with the pill in: it ends on the full-page card,
@@ -154,6 +156,7 @@ class FeedFillPages(
         if (headerSpace > 0) {
             val offset = onScreen.minOfOrNull { it.top - headerSpace }?.coerceIn(-headerSpace, 0) ?: 0
             view.translationY = offset.toFloat()
+            list?.let { clip.follow(it, headerSpace + offset) }
         }
         // A full-page card is the bare screen while it has it, and a card
         // like any other once it is pulled off it: as it comes down its
@@ -161,7 +164,7 @@ class FeedFillPages(
         // going back it gives them up again. Driven by where the card
         // stands, so the drag and the snap that follows animate it.
         if (list != null) {
-            val gap = list.context.dp(CardViewBinder.CARD_GAP_DP).toFloat()
+            val gap = list.resources.getDimension(R.dimen.feed_card_gap)
             onScreen.forEach { row ->
                 val widget = widgetIn(row) as? SupernovaWidgetHostView ?: return@forEach
                 val pulled =
@@ -246,7 +249,7 @@ class FeedFillPages(
             // has no margins, so the space is given here.
             outRect.top = when {
                 position == 0 -> headerSpace
-                isFill(position) -> parent.context.dp(CardViewBinder.CARD_GAP_DP)
+                isFill(position) -> parent.resources.getDimensionPixelSize(R.dimen.feed_card_gap)
                 else -> 0
             }
             outRect.bottom = if (position == state.itemCount - 1 && !isFill(position)) edgeBottom else 0
@@ -346,4 +349,21 @@ fun widgetIn(view: View): View? = when {
     view is android.appwidget.AppWidgetHostView -> view
     view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { widgetIn(view.getChildAt(it)) }
     else -> null
+}
+
+// Rows scrolled up end under the header instead of passing behind it. The
+// edge follows the header off the screen.
+private class HeaderClip {
+    private val bounds = Rect()
+
+    // `room` is what the header takes, down to where the first row starts.
+    fun follow(list: RecyclerView, room: Int) {
+        val top = room - list.context.dp(GAP_DP)
+        bounds.set(0, top, list.resources.displayMetrics.widthPixels, Short.MAX_VALUE.toInt())
+        list.clipBounds = bounds.takeIf { top > 0 }
+    }
+
+    private companion object {
+        const val GAP_DP = 4
+    }
 }

@@ -25,18 +25,19 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingHorizontal="@dimen/space_ms" />
+        android:paddingHorizontal="18dp" />
 
-    <!-- Header: the search pill alone, over the list's first rows, which
-         leave room for it; with the pill off there is no header. Neither
+    <!-- Header: the search bar and the page's menu, over the list's first
+         rows, which leave room for them. Neither
          clip is on: the row carries the status bar inset as padding, and
          both would cut the pill's shadow off. -->
     <LinearLayout
         android:id="@+id/feedHeaderRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_ms"
-        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="8dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:gravity="center_vertical"
@@ -45,7 +46,17 @@
         <com.supernova.launcher.ui.SearchBarView
             android:id="@+id/feedSearchBar"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_weight="1" />
+
+        <!-- Add card and the page's settings, beside the bar and not in it. -->
+        <ImageButton
+            android:id="@+id/feedMenu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/feed_menu"
+            android:scaleType="center"
+            android:src="@drawable/ic_more_vert" />
     </LinearLayout>
 </FrameLayout>

@@ -57,10 +57,10 @@ object StylePickerSheet {
     // The home bar's opacity is on its own page, with its radius.
     private val OPACITY_SURFACES = setOf(
         SurfaceId.DRAWER, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.HOME,
-        SurfaceId.CARDS, SurfaceId.SEARCH_WINDOW
+        SurfaceId.CARDS, SurfaceId.SEARCH_WINDOW, SurfaceId.FEED, SurfaceId.FEED_SEARCH_BAR
     )
 
-    private val BAR_SURFACES = setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
+    private val BAR_SURFACES = setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.FEED_SEARCH_BAR)
 
     private fun barGlassOn(surfaceId: SurfaceId, prefs: com.supernova.launcher.data.LauncherPrefs): Boolean {
         val bars = com.supernova.launcher.ui.SearchBarConfig.decode(prefs.searchBarConfig)

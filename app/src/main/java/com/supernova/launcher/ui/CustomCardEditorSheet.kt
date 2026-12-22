@@ -102,12 +102,13 @@ object CustomCardEditorSheet {
         binding.cardFullscreenRow.setOnClickListener { binding.cardFullscreen.toggle() }
 
         // ---- Preview (apps and shortcuts) ----
+        val targets = CardTargets(viewModel)
         val previewBinder = CardViewBinder(
             CardViewBinder.Callbacks(
                 onLaunchTarget = { _, _, _ -> },
                 widgetView = { null },
-                iconForTarget = { target -> iconForTarget(viewModel, target) },
-                labelForTarget = { target -> labelForTarget(viewModel, target) },
+                iconForTarget = targets::icon,
+                labelForTarget = targets::label,
                 onMenu = null
             )
         )
@@ -115,7 +116,8 @@ object CustomCardEditorSheet {
             .resolve(activity, viewModel.state.value.prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.CARDS)
         previewBinder.setAppearance(look.surface, look.text, look.accent)
-        val previewBinding = previewBinder.inflate(binding.cardPreview)
+        val previewBinding = com.supernova.launcher.databinding.ItemFeedCustomBinding
+            .inflate(android.view.LayoutInflater.from(activity), binding.cardPreview, false)
         // The well gives the preview its own margin.
         (previewBinding.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.setMargins(0, 0, 0, 0)
         binding.cardPreview.addView(previewBinding.root)
@@ -186,6 +188,7 @@ object CustomCardEditorSheet {
         draft: Draft,
         onChanged: () -> Unit
     ) {
+        val targets = CardTargets(viewModel)
         val items = draft.items
         lateinit var refresh: () -> Unit
         // One list of apps with their icons: a tap adds the app, or one of
@@ -230,10 +233,10 @@ object CustomCardEditorSheet {
             flow.removeAllViews()
             items.forEachIndexed { index, item ->
                 val label = item.label.ifBlank {
-                    labelForTarget(viewModel, item.target)
+                    targets.fullLabel(item.target)
                         ?: com.supernova.launcher.data.LaunchTarget.split(item.target).first
                 }
-                flow.addView(itemChip(activity, iconForTarget(viewModel, item.target), label,
+                flow.addView(itemChip(activity, targets.icon(item.target), label,
                     onTap = { anchor -> move(index, anchor) },
                     onRemove = {
                         items.removeAt(index)
@@ -307,45 +310,5 @@ object CustomCardEditorSheet {
         setTextColor(context.getColor(R.color.textPrimary))
         textSize = 14f
         setOnClickListener { onTap() }
-    }
-
-    // Preview-side target resolution, mirroring LauncherActivity's routes
-    // without needing the activity.
-    private fun appForTarget(viewModel: LauncherViewModel, target: String): com.supernova.launcher.data.LaunchableApp? {
-        val (body, serial) = com.supernova.launcher.data.LaunchTarget.split(target)
-        val pkg = if (body.contains('|')) body.substringBefore('|') else body.substringBefore('/')
-        val cls = if (body.contains('|')) "" else body.substringAfter('/', "")
-        if (pkg.isEmpty()) return null
-        return viewModel.state.value.apps.firstOrNull {
-            it.packageName == pkg && (cls.isEmpty() || it.className == cls) && it.userSerial == serial
-        } ?: com.supernova.launcher.data.LaunchableApp(pkg, cls, "", serial)
-    }
-
-    internal fun iconForTarget(viewModel: LauncherViewModel, target: String): android.graphics.drawable.Drawable? {
-        val app = appForTarget(viewModel, target) ?: return null
-        val body = com.supernova.launcher.data.LaunchTarget.split(target).first
-        if (body.contains('|')) {
-            val id = body.substringAfter('|')
-            viewModel.shortcutsFor(app.packageName, app.userSerial).firstOrNull { it.id == id }
-                ?.let { shortcut -> viewModel.appCatalog().shortcutIcon(shortcut)?.let { return it } }
-        }
-        return viewModel.appCatalog().iconFor(app)
-    }
-
-    internal fun labelForTarget(viewModel: LauncherViewModel, target: String): String? {
-        val app = appForTarget(viewModel, target) ?: return null
-        val appLabel = app.label.takeIf { it.isNotBlank() }
-            ?: viewModel.state.value.apps.firstOrNull {
-                it.packageName == app.packageName && it.userSerial == app.userSerial
-            }?.label
-        val body = com.supernova.launcher.data.LaunchTarget.split(target).first
-        if (!body.contains('|')) return appLabel
-        val id = body.substringAfter('|')
-        val shortcut = viewModel.shortcutsFor(app.packageName, app.userSerial).firstOrNull { it.id == id }
-        val shortcutLabel = (shortcut?.shortLabel ?: shortcut?.longLabel)?.toString()
-        return when {
-            shortcutLabel != null && appLabel != null -> "$appLabel: $shortcutLabel"
-            else -> shortcutLabel ?: appLabel
-        }
     }
 }

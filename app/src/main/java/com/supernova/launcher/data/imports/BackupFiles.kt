@@ -60,7 +60,7 @@ internal object BackupFiles {
             }
             val tables = LinkedHashMap<String, List<Row>>()
             parts.databases.forEach { file -> tables(file).forEach { (name, rows) -> tables.putIfAbsent(name, rows) } }
-            return BackupContents(tables, parts.prefs, parts.info, parts.settings)
+            return BackupContents(tables, parts.prefs, parts.info, parts.settings, parts.cards)
         } finally {
             dir.listFiles()?.forEach { it.delete() }
             dir.delete()
@@ -73,6 +73,7 @@ internal object BackupFiles {
         val prefs = LinkedHashMap<String, String>()
         var info: ByteArray? = null
         var settings: ByteArray? = null
+        var cards: ByteArray? = null
 
         fun take(name: String, stream: InputStream) {
             when {
@@ -84,6 +85,7 @@ internal object BackupFiles {
                     databases += file
                 }
                 name.endsWith(".xml") -> prefs += PrefsXml.parse(bytes(stream, SMALL_LIMIT).toString(Charsets.UTF_8))
+                name == "cards.datastore" -> cards = bytes(stream, SMALL_LIMIT)
                 name == "info.pb" -> info = bytes(stream, SMALL_LIMIT)
                 name.endsWith(".preferences_pb") -> settings = bytes(stream, SMALL_LIMIT)
             }

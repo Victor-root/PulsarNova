@@ -1078,7 +1078,8 @@ class LauncherRepository(private val context: Context) {
             model = modelFlow.first().let {
                 it.copy(
                     items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage,
-                    appOverrides = it.appOverrides + converted.appOverrides
+                    appOverrides = it.appOverrides + converted.appOverrides,
+                    feedCards = com.supernova.launcher.data.imports.NovaCards.merged(it.feedCards, converted.feedCards)
                 )
             },
             prefs = converted.prefs

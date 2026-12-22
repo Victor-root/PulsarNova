@@ -10,11 +10,12 @@ import kotlinx.serialization.json.Json
 @Serializable
 // HOME is the home screen's own background: a color laid over the wallpaper,
 // transparent unless one is picked. CARDS is the plate of every card (the
-// feed's, the drawer's and search's), which wore POPUP's colours before it
-// had its own and still does until it is styled. SEARCH_WINDOW is the search
-// window's plate, in the drawer's colours until styled.
+// feed's and search's). SEARCH_WINDOW is the search window's plate, in the
+// drawer's colours until styled. FEED is the colour the feed page lays over
+// the wallpaper.
 enum class SurfaceId {
-    DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS, SEARCH_WINDOW
+    DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS, SEARCH_WINDOW,
+    FEED, FEED_SEARCH_BAR
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/accent3/neutral1/

@@ -133,8 +133,8 @@ object Pref {
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439
 
-    // The feed's rows of shortcuts.
-    private const val FEED_SHORTCUT_ROWS_MAX = 3
+    // The feed's rows of apps, and of shortcuts; the settings sliders read it too.
+    const val FEED_ROWS_MAX = 3
 
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
@@ -354,13 +354,15 @@ object Pref {
     val feedEnabled = bool("feed_enabled")
     val feedEdgeSwipe = bool("feed_edge_swipe")
     val feedShowSearch = bool("feed_show_search")
+    val feedShowKeyboard = bool("feed_show_keyboard")
     val feedBarButtons = text("feed_bar_buttons")
     val feedShowFrequent = bool("feed_show_frequent")
+    val feedFrequentRows = int("feed_frequent_rows", 1..FEED_ROWS_MAX)
     val feedShowShortcuts = bool("feed_show_shortcuts")
     val feedShowMedia = bool("feed_show_media")
     val feedShowCalendar = bool("feed_show_calendar")
     val feedShowContacts = bool("feed_show_contacts")
-    val feedShortcutRows = int("feed_shortcut_rows", 1..FEED_SHORTCUT_ROWS_MAX)
+    val feedShortcutRows = int("feed_shortcut_rows", 1..FEED_ROWS_MAX)
     val labsEnabled = bool("labs_enabled")
     val labsShowComponent = bool("labs_show_component")
     val labsExportPng = bool("labs_export_png")
