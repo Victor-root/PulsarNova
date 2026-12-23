@@ -15,6 +15,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import java.text.Collator
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 // One app as the TV home shows it. A TV app (LEANBACK_LAUNCHER) comes with
 // its 16:9 banner; an app made for phones has none and is drawn as a square
@@ -53,19 +56,21 @@ internal object TvApps {
     private const val ADAPTIVE_BLEED = 0.25f
 
     // Every launchable app in alphabetical order, one entry per package (its
-    // TV activity when it has one), ours left out.
-    fun load(context: Context): List<TvApp> {
+    // TV activity when it has one), ours left out. Drawing their pictures is
+    // most of the work, shared among the processor's cores.
+    suspend fun load(context: Context): List<TvApp> = coroutineScope {
         val pm = context.packageManager
         val seen = HashSet<String>()
         val tv = query(pm, Intent.CATEGORY_LEANBACK_LAUNCHER)
         val phone = query(pm, Intent.CATEGORY_LAUNCHER)
         val collator = Collator.getInstance()
-        return (tv.map { it to true } + phone.map { it to false })
+        (tv.map { it to true } + phone.map { it to false })
             .filter { (info, _) ->
                 val pkg = info.activityInfo.packageName
                 pkg != context.packageName && seen.add(pkg)
             }
-            .mapNotNull { (info, leanback) -> runCatching { build(context, pm, info, leanback) }.getOrNull() }
+            .map { (info, leanback) -> async { runCatching { build(context, pm, info, leanback) }.getOrNull() } }
+            .awaitAll().filterNotNull()
             .sortedWith(compareBy(collator) { it.label })
     }
 

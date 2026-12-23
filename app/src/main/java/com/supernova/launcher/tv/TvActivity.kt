@@ -162,9 +162,11 @@ class TvActivity : ComponentActivity() {
     private fun reload() {
         loadJob?.cancel()
         loadJob = lifecycleScope.launch {
-            val apps = withContext(Dispatchers.IO) { TvApps.load(this@TvActivity) }
+            val apps = withContext(Dispatchers.Default) { TvApps.load(this@TvActivity) }
             arts.keepApps(apps.map { it.packageName }.toSet())
             state.apps = apps
+            // Until now the home had no tile to show.
+            reportFullyDrawn()
             state.clampFocus()
         }
         loadChannels()
