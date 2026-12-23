@@ -70,7 +70,6 @@ internal fun TvHomeScreen(
     val tops = remember(heights) { TvLayout.rowTops(heights) }
     val target = TvLayout.rise(tops, heights, focusedRow, programs)
     val rise by animateFloatAsState(-target.toFloat(), TvTheme.move(RISE_MS), label = "rise")
-    val reach by rememberReach()
     val now by rememberNow()
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         TopBar(
@@ -96,7 +95,7 @@ internal fun TvHomeScreen(
         Box(Modifier.graphicsLayer { translationY = rise * density }) {
             rows.forEachIndexed { index, row ->
                 // Rows far off the stage are left out.
-                if (!near(tops[index] - target, TvLayout.STAGE_H, reach)) return@forEachIndexed
+                if (!near(tops[index] - target, TvLayout.STAGE_H, reach = 1)) return@forEachIndexed
                 val alpha = when {
                     focusedRow <= 0 || index >= focusedRow -> 1f
                     programs -> 0f
@@ -104,7 +103,11 @@ internal fun TvHomeScreen(
                     else -> 1f
                 }
                 key(row.key) {
-                    HomeRow(state, posters, index, row, tops[index], tileW, heights[index], alpha, glow, onFocusBounds)
+                    val inSight = near(tops[index] - target, TvLayout.STAGE_H)
+                    HomeRow(
+                        state, posters, index, row, tops[index], tileW, heights[index], alpha,
+                        glow, inSight, onFocusBounds
+                    )
                 }
             }
         }
@@ -215,6 +218,7 @@ private fun HomeRow(
     height: Int,
     alpha: Float,
     glow: () -> Color,
+    inSight: Boolean,
     onFocusBounds: (android.graphics.Rect) -> Unit
 ) {
     val dim by animateFloatAsState(alpha, TvTheme.move(FADE_MS), label = "dim")
@@ -233,7 +237,7 @@ private fun HomeRow(
             TvText(stringResource(row.section?.title ?: R.string.tv_row_all), titleAt, style = TvTheme.rowTitle)
         }
         Box(Modifier.at(0, y + TvLayout.TITLE_TO_CARDS)) {
-            val track = RowTrack(widths, xs, shift, slide)
+            val track = RowTrack(widths, xs, shift, slide, inSight)
             RowCards(state, posters, index, row, height, glow, track, ROW_WINDOW, add = false, onFocusBounds)
         }
     }

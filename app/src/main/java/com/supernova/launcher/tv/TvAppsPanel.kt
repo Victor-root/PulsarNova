@@ -41,7 +41,8 @@ private fun PanelGrid(state: TvHomeState, glow: () -> Color, onFocusBounds: (and
     val target = ((focus?.y ?: 0) - TvLayout.PANEL_FOCUS_Y).coerceAtLeast(0)
     val scroll = animateFloatAsState(-target.toFloat(), TvTheme.move(SCROLL_MS), label = "scroll")
     val height = TvLayout.STAGE_H - TvLayout.PANEL_TOP
-    val reach by rememberReach(after = PANEL_SLIDE_MS)
+    val near = grid.cells.indices.filter { near(grid.cells[it].y - target, height, reach = 1) }
+    val ready = rememberReady(near, after = PANEL_SLIDE_MS) { near(grid.cells[it].y - target, height) }
     val window = {
         Rect(0f, 0f, TvLayout.PANEL_W.toFloat(), height.toFloat())
             .translate(0f, -scroll.value - TvLayout.PANEL_GRID_TOP_PAD)
@@ -64,8 +65,8 @@ private fun PanelGrid(state: TvHomeState, glow: () -> Color, onFocusBounds: (and
                 val empty = stringResource(R.string.tv_pick_empty)
                 TvText(empty, Modifier.at(TvLayout.PANEL_PAD, 0), style = TvTheme.screenSub)
             }
-            grid.cells.forEachIndexed { i, cell ->
-                if (!near(cell.y - target, height, reach)) return@forEachIndexed
+            ready.forEach { i ->
+                val cell = grid.cells[i]
                 val focused = i == state.gridIndex
                 key(cell.app.packageName) {
                     TvCard(

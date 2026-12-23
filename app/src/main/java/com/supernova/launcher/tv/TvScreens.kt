@@ -5,7 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private const val SCREEN_FADE_MS = 300
+internal const val SCREEN_FADE_MS = 300
 
 // The screen shown. The rail style keeps its home under the apps list,
 // which slides over it.

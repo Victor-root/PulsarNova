@@ -55,7 +55,8 @@ internal fun TvAppsScreen(state: TvHomeState, glow: () -> Color, onFocusBounds: 
         val target = ((focus?.y ?: 0) - TvLayout.GRID_FOCUS_Y).coerceAtLeast(0)
         val scroll = animateFloatAsState(-target.toFloat(), TvTheme.move(GRID_SCROLL_MS), label = "scroll")
         val height = TvLayout.STAGE_H - TvLayout.GRID_TOP
-        val reach by rememberReach()
+        val near = grid.cells.indices.filter { near(grid.cells[it].y - target, height, reach = 1) }
+        val ready = rememberReady(near) { near(grid.cells[it].y - target, height) }
         val window = {
             Rect(0f, 0f, TvLayout.STAGE_W.toFloat(), height.toFloat()).translate(0f, -scroll.value)
         }
@@ -76,8 +77,8 @@ internal fun TvAppsScreen(state: TvHomeState, glow: () -> Color, onFocusBounds: 
                         Modifier.within(headExtent(it), window).at(TvLayout.SIDE, it), style = TvTheme.section
                     )
                 }
-                grid.cells.forEachIndexed { i, cell ->
-                    if (!near(cell.y - target, height, reach)) return@forEachIndexed
+                ready.forEach { i ->
+                    val cell = grid.cells[i]
                     val focused = i == state.gridIndex
                     key(cell.app.packageName) {
                         TvCard(

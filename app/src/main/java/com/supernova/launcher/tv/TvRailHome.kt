@@ -68,7 +68,6 @@ internal fun TvRailHome(
     val aside by animateFloatAsState(
         if (controls) TvLayout.RAIL_CONTROLS_SHIFT.toFloat() else 0f, TvTheme.move(SLIDE_MS), label = "aside"
     )
-    val reach by rememberReach()
     val now by rememberNow()
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         RailTopBar(state, now)
@@ -85,11 +84,15 @@ internal fun TvRailHome(
                 rows.forEachIndexed { index, row ->
                     val y = tops[index] - TvLayout.RAIL_VIEW_TOP
                     // Rows far off the stage are left out.
-                    if (!near(tops[index] - shift, TvLayout.STAGE_H, reach)) return@forEachIndexed
+                    if (!near(tops[index] - shift, TvLayout.STAGE_H, reach = 1)) return@forEachIndexed
                     key(row.key) {
                         val alpha = rowAlpha(index, focused)
+                        val inSight = near(tops[index] - shift, TvLayout.STAGE_H)
                         val seen = Modifier.within(rowExtent(y, heights[index]), window)
-                        RailRow(state, posters, index, row, y, tileW, heights[index], alpha, glow, onFocusBounds, seen)
+                        RailRow(
+                            state, posters, index, row, y, tileW, heights[index], alpha,
+                            glow, inSight, onFocusBounds, seen
+                        )
                     }
                 }
                 if (custom) {
@@ -127,6 +130,7 @@ private fun RailRow(
     height: Int,
     alpha: Float,
     glow: () -> Color,
+    inSight: Boolean,
     onFocusBounds: (android.graphics.Rect) -> Unit,
     modifier: Modifier
 ) {
@@ -152,7 +156,7 @@ private fun RailRow(
                 .then(if (slid) Modifier.fadeEdges(left = CLIP_FADE) else Modifier)
         ) {
             Box(Modifier.at(-left, CLIP_ABOVE)) {
-                val track = RowTrack(widths, xs, shift, slide)
+                val track = RowTrack(widths, xs, shift, slide, inSight)
                 RowCards(state, posters, index, row, height, glow, track, window, add = true, onFocusBounds)
             }
         }

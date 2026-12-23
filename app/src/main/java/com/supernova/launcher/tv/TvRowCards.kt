@@ -38,9 +38,16 @@ internal fun rowShift(xs: List<Int>, startX: Int, focusedCol: Int): Int =
 internal val ROW_WINDOW = Rect(0f, 0f, TvLayout.STAGE_W.toFloat(), TvLayout.STAGE_H.toFloat())
 
 // Where a row's cards are: how wide each is, how far along the row, how far
-// the row is to slide and how far it has, on its way there.
+// the row is to slide and how far it has, on its way there, and whether the
+// row is on the screen.
 @Immutable
-internal data class RowTrack(val widths: List<Int>, val xs: List<Int>, val shift: Int, val slide: State<Float>)
+internal data class RowTrack(
+    val widths: List<Int>,
+    val xs: List<Int>,
+    val shift: Int,
+    val slide: State<Float>,
+    val inSight: Boolean
+)
 
 @Composable
 internal fun RowCards(
@@ -59,12 +66,12 @@ internal fun RowCards(
     val focus by remember(index) {
         derivedStateOf { if (state.row == index && !state.onRail) state.col else -1 }
     }
-    val reach by rememberReach()
     val (widths, xs) = track
+    // The cards near the screen; the margin covers a slide still under way.
+    val near = widths.indices.filter { near(xs[it] - track.shift, TvLayout.STAGE_W, reach = 1) }
+    val ready = rememberReady(near) { track.inSight && near(xs[it] - track.shift, TvLayout.STAGE_W) }
     Box(Modifier.graphicsLayer { translationX = track.slide.value * density }) {
-        // Only the cards near the screen are composed; the margin covers a
-        // slide still under way.
-        widths.indices.filter { near(xs[it] - track.shift, TvLayout.STAGE_W, reach) }.forEach { i ->
+        ready.forEach { i ->
             val focused = focus == i
             val seen = Modifier.within(cardExtent(xs[i], 0, widths[i], height)) {
                  window.translate(-track.slide.value, 0f)

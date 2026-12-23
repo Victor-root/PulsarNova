@@ -64,17 +64,22 @@ internal fun TvSettingsScreen(state: TvHomeState) {
     }
     val target = (focusY - FOCUS_Y).coerceAtLeast(0)
     val scroll by animateFloatAsState(-target.toFloat(), TvTheme.move(LIST_SCROLL_MS), label = "prefs")
+    val height = TvLayout.STAGE_H - LIST_Y - LIST_BOTTOM
+    val ready = rememberReady(placed.indices.toList(), after = SCREEN_FADE_MS) {
+        near(placed[it].third - target + ROW_H, height + ROW_H)
+    }
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         TvText(stringResource(R.string.tv_settings_title), Modifier.at(TvLayout.SIDE, 34), style = TvTheme.screenTitle)
         TvText(stringResource(R.string.tv_settings_sub), Modifier.at(TvLayout.SIDE, 68), style = TvTheme.screenSub)
         Box(
             Modifier.at(LIST_X, LIST_Y)
-                .size((TvLayout.STAGE_W - 2 * LIST_X).dp, (TvLayout.STAGE_H - LIST_Y - LIST_BOTTOM).dp)
+                .size((TvLayout.STAGE_W - 2 * LIST_X).dp, height.dp)
                 .fadeEdges(top = FADE_TOP, bottom = FADE_BOTTOM)
                 .padding(horizontal = LIST_PAD.dp)
         ) {
             Box(Modifier.fillMaxWidth().graphicsLayer { translationY = scroll * density }) {
-                placed.forEach { (row, i, top) ->
+                ready.forEach {
+                    val (row, i, top) = placed[it]
                     Box(Modifier.offset(y = top.dp)) {
                         if (row is TvPref.Row) PrefRow(row, i == state.settingsIndex)
                         else Head((row as TvPref.Head).title)
