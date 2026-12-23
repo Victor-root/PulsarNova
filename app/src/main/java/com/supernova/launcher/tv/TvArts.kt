@@ -37,12 +37,14 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
     }
 
     // The background keeps the last art while the next one is made, or while
-    // the focus is on something else than an app or a program.
+    // the focus is on something else than an app or a program. Before the first,
+    // it is plain.
     @Composable
     fun rememberArt(source: Source?): State<TvArt?> {
         LaunchedEffect(source?.key) { source?.let(::prepare) }
-        val wanted = get(source)
+        LaunchedEffect(Unit) { prepare(PLAIN) }
         val art = remember { mutableStateOf<TvArt?>(null) }
+        val wanted = get(source) ?: PLAIN.takeIf { art.value == null }?.let(::get)
         LaunchedEffect(wanted) { if (wanted != null) art.value = wanted }
         return art
     }
