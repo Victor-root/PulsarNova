@@ -62,6 +62,11 @@ internal class TvArts(private val scope: CoroutineScope, private val posters: Tv
         }
     }
 
+    fun clear() {
+        arts.clear()
+        used.clear()
+    }
+
     // Arts of apps gone and of posters no program uses any more are let go.
     fun keepApps(packages: Set<String>) = arts.keys.retainAll { it in packages || ':' in it }
 

@@ -168,7 +168,9 @@ internal object TvSettings {
                 store.appDetails = it
             },
             TvPref.Toggle(R.string.tv_pref_clock, null, store.clock) { store.clock = it }
-        ) + date + web(state)
+        ) + date + web(state) + TvPref.Toggle(
+            R.string.tv_pref_save_memory, R.string.tv_pref_save_memory_note, store.saveMemory
+        ) { store.saveMemory = it }
     }
 
     // Posters that are web addresses, fetched only when allowed.

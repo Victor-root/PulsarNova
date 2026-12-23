@@ -1394,6 +1394,8 @@
     <string name="tv_pref_halos_note">Un alone attorno alla scheda selezionata</string>
     <string name="tv_pref_grain">Sfumature levigate</string>
     <string name="tv_pref_grain_note">Nasconde le bande dello sfondo. Disattivi se la Home non è abbastanza fluida.</string>
+    <string name="tv_pref_save_memory">Risparmia memoria</string>
+    <string name="tv_pref_save_memory_note">Libera la schermata Home mentre un\'app è aperta. Per i box con poca memoria: le immagini ricompaiono dopo un istante.</string>
     <string name="tv_pref_app_details">Dettagli delle app</string>
     <string name="tv_pref_app_details_note">Versione e ultima apertura sotto il nome dell\'app</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>

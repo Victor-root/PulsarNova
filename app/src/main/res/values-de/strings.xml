@@ -1366,6 +1366,8 @@
     <string name="tv_pref_halos_note">Ein Leuchten um die ausgewählte Karte</string>
     <string name="tv_pref_grain">Glatte Verläufe</string>
     <string name="tv_pref_grain_note">Verbirgt die Streifen im Hintergrund. Bei ruckelnder Startseite ausschalten.</string>
+    <string name="tv_pref_save_memory">Speicher sparen</string>
+    <string name="tv_pref_save_memory_note">Gibt die Startseite frei, während eine App geöffnet ist. Für Boxen mit wenig Speicher: Bilder erscheinen kurz verzögert.</string>
     <string name="tv_pref_app_details">App-Details</string>
     <string name="tv_pref_app_details_note">Version und letzte Öffnung unter dem App-Namen</string>
     <string name="tv_program_episode">S%1$s F%2$s</string>

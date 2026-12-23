@@ -1,5 +1,6 @@
 package com.supernova.launcher.tv
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.DrawableRes
@@ -56,6 +57,8 @@ internal class TvStore private constructor(context: Context) {
     var grain by stored(prefs.getBoolean(GRAIN, true)) { putBoolean(GRAIN, it) }
     var halos by stored(prefs.getBoolean(HALOS, true)) { putBoolean(HALOS, it) }
     var appDetails by stored(prefs.getBoolean(APP_DETAILS, true)) { putBoolean(APP_DETAILS, it) }
+    // Whether the home keeps nothing on hand while an app has the screen.
+    var saveMemory by stored(prefs.getBoolean(SAVE_MEMORY, shortOfMemory(context))) { putBoolean(SAVE_MEMORY, it) }
     var logo by stored(enumAt(LOGO, Logo.PULSAR)) { putInt(LOGO, it.ordinal) }
     var dateFull by stored(prefs.getBoolean(DATE_FULL, false)) { putBoolean(DATE_FULL, it) }
     var style by stored(enumAt(STYLE, Style.RAIL)) { putInt(STYLE, it.ordinal) }
@@ -179,12 +182,22 @@ internal class TvStore private constructor(context: Context) {
             shared ?: TvStore(context.applicationContext).also { shared = it }
         }
 
+        // Many cheap boxes do not say they are short of memory: their size does.
+        private const val LITTLE_MEMORY = 1_500_000_000L
+
+        private fun shortOfMemory(context: Context): Boolean {
+            val manager = context.getSystemService(ActivityManager::class.java)
+            val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+            return manager.isLowRamDevice || memory.totalMem < LITTLE_MEMORY
+        }
+
         private const val TILE = "tile_size"
         private const val BACKGROUND = "background"
         private const val CLOCK = "clock"
         private const val WEB_IMAGES = "web_images"
         private const val APP_DETAILS = "app_details"
         private const val HALOS = "halos"
+        private const val SAVE_MEMORY = "save_memory"
         private const val GRAIN = "grain"
         private const val WELCOME_DONE = "welcome_done"
         private const val LOGO = "logo"

@@ -16,7 +16,6 @@ import android.provider.Settings
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -112,7 +111,12 @@ class TvActivity : ComponentActivity() {
                 }
             }
         }
-        setContent { Home() }
+        lifecycle.addObserver(
+            TvView(this, { store.saveMemory }, onLeft = {
+                posters.trim()
+                arts.clear()
+            }) { Home() }
+        )
     }
 
     @Composable

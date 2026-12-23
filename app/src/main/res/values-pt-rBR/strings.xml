@@ -1394,6 +1394,8 @@
     <string name="tv_pref_halos_note">Um brilho ao redor do cartão selecionado</string>
     <string name="tv_pref_grain">Degradês suavizados</string>
     <string name="tv_pref_grain_note">Oculta as faixas do fundo. Desative se o início não estiver fluido.</string>
+    <string name="tv_pref_save_memory">Economizar memória</string>
+    <string name="tv_pref_save_memory_note">Libera a tela inicial enquanto um app está aberto. Para aparelhos com pouca memória: as imagens voltam após um instante.</string>
     <string name="tv_pref_app_details">Detalhes dos apps</string>
     <string name="tv_pref_app_details_note">Versão e última abertura abaixo do nome do app</string>
     <string name="tv_program_episode">T%1$s E%2$s</string>

@@ -1338,6 +1338,8 @@
     <string name="tv_pref_halos_note">所选卡片周围的光晕</string>
     <string name="tv_pref_grain">平滑渐变</string>
     <string name="tv_pref_grain_note">隐藏背景中的色带。若主屏幕不够流畅，请关闭。</string>
+    <string name="tv_pref_save_memory">节省内存</string>
+    <string name="tv_pref_save_memory_note">打开应用时释放主屏幕占用的内存。适用于内存较小的盒子：返回后图片会稍后显示。</string>
     <string name="tv_pref_app_details">应用详情</string>
     <string name="tv_pref_app_details_note">在应用名称下显示版本和上次打开时间</string>
     <string name="tv_program_episode">第 %1$s 季第 %2$s 集</string>

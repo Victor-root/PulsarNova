@@ -1422,6 +1422,8 @@
     <string name="tv_pref_halos_note">Poświata wokół wybranej karty</string>
     <string name="tv_pref_grain">Wygładzone gradienty</string>
     <string name="tv_pref_grain_note">Ukrywa pasy w tle. Proszę wyłączyć, jeśli ekran główny działa niepłynnie.</string>
+    <string name="tv_pref_save_memory">Oszczędzanie pamięci</string>
+    <string name="tv_pref_save_memory_note">Zwalnia ekran główny, gdy otwarta jest aplikacja. Dla urządzeń z małą pamięcią: obrazy wracają po krótkiej chwili.</string>
     <string name="tv_pref_app_details">Szczegóły aplikacji</string>
     <string name="tv_pref_app_details_note">Wersja i ostatnie otwarcie pod nazwą aplikacji</string>
     <string name="tv_program_episode">S%1$s O%2$s</string>

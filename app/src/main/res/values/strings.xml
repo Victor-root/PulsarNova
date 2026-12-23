@@ -1511,6 +1511,8 @@
     <string name="tv_pref_halos_note">A glow around the selected card</string>
     <string name="tv_pref_grain">Smooth gradients</string>
     <string name="tv_pref_grain_note">Hides the bands in the background. Turn off if the home is not smooth enough.</string>
+    <string name="tv_pref_save_memory">Save memory</string>
+    <string name="tv_pref_save_memory_note">Frees the home while an app is open. For boxes short of memory: pictures take a moment to come back.</string>
     <string name="tv_pref_app_details">App details</string>
     <string name="tv_pref_app_details_note">Version and last opening under an app\'s name</string>
     <string name="tv_program_episode">S%1$s E%2$s</string>

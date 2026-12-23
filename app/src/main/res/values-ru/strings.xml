@@ -1422,6 +1422,8 @@
     <string name="tv_pref_halos_note">Свечение вокруг выбранной карточки</string>
     <string name="tv_pref_grain">Сглаженные градиенты</string>
     <string name="tv_pref_grain_note">Скрывает полосы на фоне. Отключите, если главный экран работает рывками.</string>
+    <string name="tv_pref_save_memory">Экономия памяти</string>
+    <string name="tv_pref_save_memory_note">Освобождает главный экран, пока открыто приложение. Для приставок с малым объёмом памяти: изображения появляются с небольшой задержкой.</string>
     <string name="tv_pref_app_details">Сведения о приложениях</string>
     <string name="tv_pref_app_details_note">Версия и последнее открытие под названием приложения</string>
     <string name="tv_program_episode">С%1$s Э%2$s</string>

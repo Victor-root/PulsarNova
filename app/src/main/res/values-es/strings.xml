@@ -1394,6 +1394,8 @@
     <string name="tv_pref_halos_note">Un resplandor alrededor de la tarjeta seleccionada</string>
     <string name="tv_pref_grain">Degradados suavizados</string>
     <string name="tv_pref_grain_note">Oculta las bandas del fondo. Desactívelo si el inicio no va con fluidez.</string>
+    <string name="tv_pref_save_memory">Ahorrar memoria</string>
+    <string name="tv_pref_save_memory_note">Libera el inicio mientras hay una aplicación abierta. Para dispositivos con poca memoria: las imágenes tardan un instante en volver.</string>
     <string name="tv_pref_app_details">Detalles de las apps</string>
     <string name="tv_pref_app_details_note">Versión y última apertura bajo el nombre de la app</string>
     <string name="tv_program_episode">T%1$s E%2$s</string>
