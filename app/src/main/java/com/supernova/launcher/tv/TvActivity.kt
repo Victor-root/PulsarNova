@@ -118,15 +118,9 @@ class TvActivity : ComponentActivity() {
     @Composable
     private fun Home() {
         val branded = state.screen in BRANDED
-        val source = arts.source(state)
-        val art = arts.rememberArt(source)
-        val backdrop = arts.rememberArt(
-            when {
-                branded -> TvArts.BRAND
-                store.background == TvStore.Background.PLAIN -> TvArts.PLAIN
-                else -> source
-            }
-        )
+        val art = arts.rememberArt(if (branded) TvArts.BRAND else arts.source(state))
+        val plain = arts.rememberArt(TvArts.PLAIN)
+        val backdrop = if (store.background == TvStore.Background.PLAIN && !branded) plain else art
         // Read as the halo is drawn, so the focus on another app redraws the
         // halo and nothing else.
         val glow = {
