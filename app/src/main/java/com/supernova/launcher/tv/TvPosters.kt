@@ -15,6 +15,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -36,6 +38,8 @@ internal class TvPosters(
     private val shown = HashMap<Uri, Int>()
     private val spare = LinkedHashSet<Uri>()
     private val reader = Dispatchers.IO.limitedParallelism(PARALLEL)
+    private var retry: Job? = null
+    private var retryMs = RETRY_FIRST_MS
 
     operator fun get(uri: Uri?): ImageBitmap? = uri?.let(images::get)
 
@@ -73,10 +77,26 @@ internal class TvPosters(
         val height = (POSTER_HEIGHT_DP * context.resources.displayMetrics.density).toInt()
         scope.launch {
             withContext(reader) { runCatching { read(context, uri, height) } }
-                // One the app could not give (its server away) is asked again
-                // next time its card comes on screen.
-                .onSuccess { image -> if (image != null && uri in asked) images[uri] = image }
-                .onFailure { asked.remove(uri) }
+                .onSuccess { image ->
+                    retryMs = RETRY_FIRST_MS
+                    if (image != null && uri in asked) images[uri] = image
+                }
+                .onFailure {
+                    asked.remove(uri)
+                    askAgain()
+                }
+        }
+    }
+
+    // A poster can be out of reach for a while (the network not up yet as the
+    // TV starts, the app's server away): those on screen are asked for again,
+    // less and less often.
+    private fun askAgain() {
+        if (retry?.isActive == true) return
+        retry = scope.launch {
+            delay(retryMs)
+            retryMs = minOf(retryMs * 2, RETRY_LAST_MS)
+            shown.keys.toList().forEach(::request)
         }
     }
 
@@ -98,6 +118,9 @@ internal class TvPosters(
         const val WEB = "https"
         const val AGENT = "PulsarNova"
         const val TIMEOUT_MS = 8000
+        val GONE = setOf(HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_GONE)
+        const val RETRY_FIRST_MS = 2000L
+        const val RETRY_LAST_MS = 30_000L
         const val MAX_BYTES = 3 * 1024 * 1024
         const val BUFFER = 16 * 1024
         const val BLANK_SAMPLES = 16
@@ -108,12 +131,14 @@ internal class TvPosters(
         // user allows it) from the web, scaled to [heightPx]; null when there
         // is none to show. Throws when it could not be had, which may work
         // later.
-        fun read(context: Context, uri: Uri, heightPx: Int): ImageBitmap? {
-            val bytes = when (uri.scheme) {
-                WEB -> download(uri)
-                in LOCAL_SCHEMES -> context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                else -> return null
-            } ?: throw IOException("No poster at $uri")
+        fun read(context: Context, uri: Uri, heightPx: Int): ImageBitmap? = when (uri.scheme) {
+            WEB -> download(uri)
+            in LOCAL_SCHEMES -> context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: throw IOException("No poster at $uri")
+            else -> null
+        }?.let { decode(it, heightPx) }
+
+        fun decode(bytes: ByteArray, heightPx: Int): ImageBitmap? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
             var sample = 1
@@ -132,14 +157,15 @@ internal class TvPosters(
         }
 
         // The picture at a web address, with nothing sent but the request
-        // itself: no cookies, no referrer.
-        fun download(uri: Uri): ByteArray {
+        // itself: no cookies, no referrer. Null when it is gone for good.
+        fun download(uri: Uri): ByteArray? {
             val connection = URL(uri.toString()).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
                 connection.setRequestProperty("User-Agent", AGENT)
                 val code = connection.responseCode
+                if (code in GONE) return null
                 if (code != HttpURLConnection.HTTP_OK) throw IOException("HTTP $code")
                 return connection.inputStream.use(::readLimited)
             } finally {
