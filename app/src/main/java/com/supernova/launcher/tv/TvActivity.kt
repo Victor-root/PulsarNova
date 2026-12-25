@@ -222,22 +222,24 @@ class TvActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = keys.handle(event) || super.dispatchKeyEvent(event)
 
     private fun runSetup(method: TvSetup.Method) {
-        if (method == TvSetup.Method.SYSTEM) {
-            setup.systemAsk()?.let(askHome::launch)
-            return
-        }
-        if (method == TvSetup.Method.COMPUTER || setup.held || !setup.begin()) return
-        lifecycleScope.launch {
-            try {
-                val steps = { step: Int -> setup.reached(method, step) }
-                val error = if (method == TvSetup.Method.ROOT) {
-                    TvRoot.run(this@TvActivity, setup.takeOver(), steps)
-                } else {
-                    TvShizuku.run(this@TvActivity, setup.takeOver(), steps)
+        when {
+            method == TvSetup.Method.SYSTEM -> setup.systemAsk()?.let(askHome::launch)
+            method == TvSetup.Method.COMPUTER -> {
+                TvCommand.copy(this, setup.takeOver())
+                state.say(getString(R.string.copied_to_clipboard))
+            }
+            !setup.held && setup.begin() -> lifecycleScope.launch {
+                try {
+                    val steps = { step: Int -> setup.reached(method, step) }
+                    val error = if (method == TvSetup.Method.ROOT) {
+                        TvRoot.run(this@TvActivity, setup.takeOver(), steps)
+                    } else {
+                        TvShizuku.run(this@TvActivity, setup.takeOver(), steps)
+                    }
+                    error?.let { setup.fail(method, it) }
+                } finally {
+                    setup.end()
                 }
-                error?.let { setup.fail(method, it) }
-            } finally {
-                setup.end()
             }
         }
     }
@@ -257,7 +259,8 @@ class TvActivity : ComponentActivity() {
                     val failed = TvShizuku.run(this@TvActivity, commands) {} != null &&
                         TvRoot.run(this@TvActivity, commands) {} != null
                     if (failed) {
-                        state.say(getString(R.string.tv_toast_restore_with_computer, setup.typed(commands)))
+                        TvCommand.copy(this@TvActivity, commands)
+                        state.say(getString(R.string.tv_toast_restore_with_computer, TvCommand.typed(commands)))
                     }
                 } finally {
                     setup.end()
@@ -323,6 +326,11 @@ class TvActivity : ComponentActivity() {
                     setup.end()
                 }
             }
+        }
+
+        override fun copyCommand(access: TvAccess) {
+            TvCommand.copy(this@TvActivity, listOf(access.command(this@TvActivity)))
+            state.say(getString(R.string.copied_to_clipboard))
         }
 
         override fun send(intent: PendingIntent, from: String): Boolean = try {

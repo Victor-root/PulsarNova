@@ -1273,7 +1273,7 @@
     <string name="tv_step_shizuku_allow">在 Shizuku 中允许 PulsarNova</string>
     <string name="tv_step_role">PulsarNova 接管主屏幕按钮</string>
     <string name="tv_method_computer">从电脑</string>
-    <string name="tv_method_computer_note">几条 ADB 命令，无需安装其他东西。</string>
+    <string name="tv_method_computer_note">按 OK 复制 ADB 命令，粘贴到电脑上运行。</string>
     <string name="tv_method_root">Root</string>
     <string name="tv_method_root_note">如果设备已 root，只需一次授权。</string>
     <string name="tv_step_root_allow">在 root 管理器中允许 PulsarNova</string>
@@ -1289,7 +1289,7 @@
     <string name="tv_setup_pause_note">电视自带的主屏幕（%1$s）将被暂停：它仍保持安装，可在设置中恢复。</string>
     <string name="tv_pref_restore_home">恢复电视的主屏幕</string>
     <string name="tv_pref_restore_home_note">通过 Shizuku 或 root 重新启用为 PulsarNova 暂停的主屏幕</string>
-    <string name="tv_toast_restore_with_computer">Shizuku 和 root 均不可用。请在电脑上运行：%1$s</string>
+    <string name="tv_toast_restore_with_computer">Shizuku 和 root 均不可用。已复制命令，请在电脑上运行：%1$s</string>
     <string name="tv_row_continue">接下来</string>
     <string name="tv_pref_channels_allow_note">来自 Jellyfin 和其他视频应用的新内容和下一集</string>
     <string name="tv_pref_continue_note">您的应用接下来推荐的内容</string>
@@ -1399,6 +1399,8 @@
     <string name="tv_access_retry">重试</string>
     <string name="tv_access_retry_note">需要已启动 Shizuku 或拥有 root 权限</string>
     <string name="tv_access_computer">或在电脑上使用 ADB：</string>
+    <string name="tv_access_copy">复制命令</string>
+    <string name="tv_access_copy_note">粘贴到电脑上，例如通过 scrcpy</string>
     <!-- The theme gallery -->
     <string name="themes">主题</string>
     <string name="themes_summary">一键换上现成外观</string>

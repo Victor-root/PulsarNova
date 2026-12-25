@@ -1329,7 +1329,7 @@
     <string name="tv_step_shizuku_allow">Permitir PulsarNova en Shizuku</string>
     <string name="tv_step_role">PulsarNova toma el botón de inicio</string>
     <string name="tv_method_computer">Desde un ordenador</string>
-    <string name="tv_method_computer_note">Unos pocos comandos ADB, nada más que instalar.</string>
+    <string name="tv_method_computer_note">OK copia el comando ADB para pegarlo en un ordenador.</string>
     <string name="tv_method_root">Root</string>
     <string name="tv_method_root_note">Si el dispositivo tiene root, basta una sola autorización.</string>
     <string name="tv_step_root_allow">Permitir PulsarNova en el gestor de root</string>
@@ -1337,7 +1337,7 @@
     <string name="tv_root_refused">Se rechazó el acceso root.</string>
     <string name="tv_step_debugging">Activar la depuración por red</string>
     <string name="tv_step_connect_computer">Conectarse a la TV con adb</string>
-    <string name="tv_step_command">Ejecutar los comandos de abajo</string>
+    <string name="tv_step_command">Ejecutar el comando de abajo</string>
     <string name="tv_shizuku_not_running">Shizuku no está activo. Inícielo y vuelva a intentarlo.</string>
     <string name="tv_shizuku_too_old">Esta versión de Shizuku es demasiado antigua. Actualícela y vuelva a intentarlo.</string>
     <string name="tv_shizuku_refused">Shizuku no ha permitido PulsarNova.</string>
@@ -1345,7 +1345,7 @@
     <string name="tv_setup_pause_note">El inicio propio de la TV (%1$s) quedará en pausa: sigue instalado y puede volver desde los ajustes.</string>
     <string name="tv_pref_restore_home">Recuperar el inicio de la TV</string>
     <string name="tv_pref_restore_home_note">Reactiva el inicio pausado para PulsarNova, con Shizuku o root</string>
-    <string name="tv_toast_restore_with_computer">No hay Shizuku ni root disponibles. Desde un ordenador: %1$s</string>
+    <string name="tv_toast_restore_with_computer">Sin Shizuku ni root. Comando copiado, para un ordenador: %1$s</string>
     <string name="tv_row_continue">A continuación</string>
     <string name="tv_pref_channels_allow_note">Novedades y próximos episodios de Jellyfin y otras apps de vídeo</string>
     <string name="tv_pref_continue_note">Lo que sus apps proponen a continuación</string>
@@ -1457,6 +1457,8 @@
     <string name="tv_access_retry">Reintentar</string>
     <string name="tv_access_retry_note">Con Shizuku iniciado o acceso root</string>
     <string name="tv_access_computer">O desde un ordenador, con ADB:</string>
+    <string name="tv_access_copy">Copiar el comando</string>
+    <string name="tv_access_copy_note">Para pegarlo en el ordenador, con scrcpy por ejemplo</string>
     <!-- The theme gallery -->
     <string name="themes">Temas</string>
     <string name="themes_summary">Estilos listos con un toque</string>

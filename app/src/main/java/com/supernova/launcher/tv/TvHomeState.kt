@@ -25,6 +25,7 @@ internal interface TvHost {
     fun openAndroidSettings()
     fun openAssistant()
     fun ask(access: TvAccess)
+    fun copyCommand(access: TvAccess)
     // False when what [from] had left to do can't be done any more.
     fun send(intent: android.app.PendingIntent, from: String): Boolean
     fun showSamplePopup()
@@ -341,6 +342,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             screen == TvScreen.NOTICES -> center.move(dx, dy)
             screen == TvScreen.NOTICE_APPS -> noticeApps.move(dx, dy)
             screen == TvScreen.WELCOME -> welcome.move(dy)
+            screen == TvScreen.ACCESS -> accessHelp.move(dy)
             else -> Unit
         }
     }
@@ -499,7 +501,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             screen == TvScreen.CUSTOM -> custom.activate()
             screen == TvScreen.NOTICES -> center.activate()
             screen == TvScreen.NOTICE_APPS -> noticeApps.activate()
-            screen == TvScreen.ACCESS -> host.ask(accessHelp.access)
+            screen == TvScreen.ACCESS -> accessHelp.activate()
             screen == TvScreen.WELCOME -> welcome.activate()
             screen == TvScreen.APPS ->
                 if (gridIndex < 0) startTyping() else grid.cells.getOrNull(gridIndex)?.let { chosen(it.app) }

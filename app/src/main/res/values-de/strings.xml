@@ -1301,7 +1301,7 @@
     <string name="tv_step_shizuku_allow">PulsarNova in Shizuku erlauben</string>
     <string name="tv_step_role">PulsarNova übernimmt die Home-Taste</string>
     <string name="tv_method_computer">Von einem Computer</string>
-    <string name="tv_method_computer_note">Ein paar ADB-Befehle, sonst nichts zu installieren.</string>
+    <string name="tv_method_computer_note">OK kopiert den ADB-Befehl für einen Computer.</string>
     <string name="tv_method_root">Root</string>
     <string name="tv_method_root_note">Bei einem gerooteten Gerät genügt eine einzige Freigabe.</string>
     <string name="tv_step_root_allow">PulsarNova im Root-Manager zulassen</string>
@@ -1309,7 +1309,7 @@
     <string name="tv_root_refused">Root-Zugriff wurde abgelehnt.</string>
     <string name="tv_step_debugging">Netzwerk-Debugging aktivieren</string>
     <string name="tv_step_connect_computer">Mit adb mit dem Fernseher verbinden</string>
-    <string name="tv_step_command">Die Befehle unten ausführen</string>
+    <string name="tv_step_command">Den Befehl unten ausführen</string>
     <string name="tv_shizuku_not_running">Shizuku läuft nicht. Starten Sie es und versuchen Sie es erneut.</string>
     <string name="tv_shizuku_too_old">Diese Shizuku-Version ist zu alt. Aktualisieren Sie sie und versuchen Sie es erneut.</string>
     <string name="tv_shizuku_refused">Shizuku hat PulsarNova nicht erlaubt.</string>
@@ -1317,7 +1317,7 @@
     <string name="tv_setup_pause_note">Die eigene Startseite des Fernsehers (%1$s) wird pausiert: Sie bleibt installiert und lässt sich in den Einstellungen zurückholen.</string>
     <string name="tv_pref_restore_home">Startseite des Fernsehers zurückholen</string>
     <string name="tv_pref_restore_home_note">Reaktiviert die für PulsarNova pausierte Startseite, mit Shizuku oder Root</string>
-    <string name="tv_toast_restore_with_computer">Weder Shizuku noch Root sind verfügbar. Von einem Computer: %1$s</string>
+    <string name="tv_toast_restore_with_computer">Weder Shizuku noch Root. Befehl kopiert, für einen Computer: %1$s</string>
     <string name="tv_row_continue">Als Nächstes</string>
     <string name="tv_pref_channels_allow_note">Neuheiten und nächste Folgen aus Jellyfin und anderen Video-Apps</string>
     <string name="tv_pref_continue_note">Was Ihre Apps als Nächstes vorschlagen</string>
@@ -1428,6 +1428,8 @@
     <string name="tv_access_retry">Erneut versuchen</string>
     <string name="tv_access_retry_note">Mit gestartetem Shizuku oder Root-Zugriff</string>
     <string name="tv_access_computer">Oder von einem Computer aus, mit ADB:</string>
+    <string name="tv_access_copy">Befehl kopieren</string>
+    <string name="tv_access_copy_note">Zum Einfügen am Computer, zum Beispiel mit scrcpy</string>
     <!-- The theme gallery -->
     <string name="themes">Designs</string>
     <string name="themes_summary">Fertige Looks mit einem Fingertipp</string>

@@ -200,6 +200,8 @@ private fun MenuRow(item: TvMenuItem, favourite: Boolean, appName: String, focus
 private const val TOAST_MS = 1800L
 private const val TOAST_FADE_MS = 200
 private const val TOAST_RISE = 12
+private const val TOAST_BOTTOM = 48
+private const val TOAST_LOW = 24
 
 // The short line at the bottom of the screen.
 @Composable
@@ -214,7 +216,9 @@ internal fun TvToastLine(state: TvHomeState) {
         }
     }
     val rise = with(LocalDensity.current) { TOAST_RISE.dp.roundToPx() }
-    Box(Modifier.fillMaxSize().padding(bottom = 48.dp), contentAlignment = Alignment.BottomCenter) {
+    // Lower under the ways to become the home, which reach further down.
+    val bottom = if (state.screen == TvScreen.SETUP) TOAST_LOW else TOAST_BOTTOM
+    Box(Modifier.fillMaxSize().padding(bottom = bottom.dp), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             toast != null,
             enter = fadeIn(tween(TOAST_FADE_MS)) + slideInVertically(tween(TOAST_FADE_MS)) { rise },

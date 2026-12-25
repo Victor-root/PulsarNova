@@ -123,8 +123,4 @@ internal class TvSetup(private val context: Context) {
             overriding.map { listOf("pm", "disable-user", "--user", "0", it.packageName) }
 
     fun giveBack(): List<List<String>> = paused.map { listOf("pm", "enable", it.packageName) }
-
-    // The same, typed on a computer.
-    fun typed(commands: List<List<String>>): String =
-        commands.joinToString("\n") { "adb shell " + it.joinToString(" ") }
 }

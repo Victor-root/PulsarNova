@@ -53,7 +53,7 @@ internal fun TvSetupScreen(state: TvHomeState, setup: TvSetup) {
                 Step(stringResource(step), i < done)
             }
             if (method == TvSetup.Method.COMPUTER) {
-                CommandBox(setup.typed(setup.takeOver()), Modifier.padding(top = 10.dp))
+                CommandBox(setup.takeOver(), Modifier.padding(top = 10.dp))
             }
             if (!setup.held && setup.overriding.isNotEmpty()) {
                 TvText(

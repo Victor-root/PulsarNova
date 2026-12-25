@@ -6,17 +6,13 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -64,13 +60,23 @@ internal class TvAccessHelp(private val state: TvHomeState) {
         private set
     var from by mutableStateOf(TvScreen.HOME)
         private set
+    // The focus: on copying the command, or on trying again.
+    var onCopy by mutableStateOf(false)
+        private set
 
     fun show(access: TvAccess, error: String) {
         if (state.screen != TvScreen.ACCESS) from = state.screen
         this.access = access
         this.error = error
+        onCopy = false
         state.open(TvScreen.ACCESS)
     }
+
+    fun move(dy: Int) {
+        if (dy != 0) onCopy = dy > 0
+    }
+
+    fun activate() = if (onCopy) state.host.copyCommand(access) else state.host.ask(access)
 
     // Waits for a command typed on a computer, which can come at any time.
     suspend fun watch(context: Context) {
@@ -86,7 +92,7 @@ private const val POLL_MS = 1500L
 private const val PAD = 14
 
 // What is left when neither the settings nor a shell gave the access: try
-// again, or the command for a computer. It closes by itself once given.
+// again, or the command for a computer, to copy or type. It closes by itself once given.
 @Composable
 internal fun TvAccessPanel(state: TvHomeState) {
     val help = state.accessHelp
@@ -95,7 +101,7 @@ internal fun TvAccessPanel(state: TvHomeState) {
     TvSidePanel(state.screen == TvScreen.ACCESS, state.store.grain, head) {
         TvPanelList {
             Column(Modifier.padding(horizontal = (TvLayout.PANEL_PAD - PAD).dp).padding(top = PAD.dp)) {
-                EntryRow(retryEntry, focused = true)
+                EntryRow(retryEntry, focused = !help.onCopy)
                 TvText(
                     help.error, Modifier.padding(start = PAD.dp, end = PAD.dp, top = 8.dp),
                     style = TvTheme.step.copy(color = TvTheme.accent), maxLines = Int.MAX_VALUE
@@ -106,9 +112,10 @@ internal fun TvAccessPanel(state: TvHomeState) {
                     style = TvTheme.screenSub, maxLines = Int.MAX_VALUE
                 )
                 CommandBox(
-                    state.setup.typed(listOf(access.command(LocalContext.current))),
-                    Modifier.padding(horizontal = PAD.dp)
+                    listOf(access.command(LocalContext.current)),
+                    Modifier.padding(start = PAD.dp, end = PAD.dp, bottom = PAD.dp)
                 )
+                EntryRow(copyEntry, focused = help.onCopy)
             }
         }
     }
@@ -117,14 +124,6 @@ internal fun TvAccessPanel(state: TvHomeState) {
 private val retryEntry = TvCustomEntry(
     TvLabel.Res(R.string.tv_access_retry), TvLabel.Res(R.string.tv_access_retry_note), null, null
 ) {}
-
-// A command to type on a computer.
-@Composable
-internal fun CommandBox(command: String, modifier: Modifier) {
-    TvText(
-        command,
-        modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        style = TvTheme.command, maxLines = Int.MAX_VALUE
-    )
-}
+private val copyEntry = TvCustomEntry(
+    TvLabel.Res(R.string.tv_access_copy), TvLabel.Res(R.string.tv_access_copy_note), null, null
+) {}

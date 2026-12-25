@@ -1357,7 +1357,7 @@
     <string name="tv_step_shizuku_allow">Разрешить PulsarNova в Shizuku</string>
     <string name="tv_step_role">PulsarNova получает кнопку «Домой»</string>
     <string name="tv_method_computer">С компьютера</string>
-    <string name="tv_method_computer_note">Несколько команд ADB, больше ничего устанавливать не нужно.</string>
+    <string name="tv_method_computer_note">OK копирует команду ADB для вставки на компьютере.</string>
     <string name="tv_method_root">Root</string>
     <string name="tv_method_root_note">Если на устройстве есть root, достаточно одного разрешения.</string>
     <string name="tv_step_root_allow">Разрешить PulsarNova в менеджере root</string>
@@ -1365,7 +1365,7 @@
     <string name="tv_root_refused">В root-доступе отказано.</string>
     <string name="tv_step_debugging">Включить отладку по сети</string>
     <string name="tv_step_connect_computer">Подключиться к телевизору через adb</string>
-    <string name="tv_step_command">Выполнить команды ниже</string>
+    <string name="tv_step_command">Выполнить команду ниже</string>
     <string name="tv_shizuku_not_running">Shizuku не запущен. Запустите его и повторите попытку.</string>
     <string name="tv_shizuku_too_old">Эта версия Shizuku слишком старая. Обновите её и повторите попытку.</string>
     <string name="tv_shizuku_refused">Shizuku не разрешил PulsarNova.</string>
@@ -1373,7 +1373,7 @@
     <string name="tv_setup_pause_note">Собственный главный экран телевизора (%1$s) будет приостановлен: он останется установленным, и его можно вернуть в настройках.</string>
     <string name="tv_pref_restore_home">Вернуть главный экран телевизора</string>
     <string name="tv_pref_restore_home_note">Включает главный экран, отключённый для PulsarNova, через Shizuku или root</string>
-    <string name="tv_toast_restore_with_computer">Shizuku и root недоступны. С компьютера: %1$s</string>
+    <string name="tv_toast_restore_with_computer">Нет ни Shizuku, ни root. Команда для компьютера скопирована: %1$s</string>
     <string name="tv_row_continue">Далее</string>
     <string name="tv_pref_channels_allow_note">Новинки и следующие серии из Jellyfin и других видеоприложений</string>
     <string name="tv_pref_continue_note">То, что приложения предлагают далее</string>
@@ -1486,6 +1486,8 @@
     <string name="tv_access_retry">Повторить</string>
     <string name="tv_access_retry_note">При запущенном Shizuku или с root-доступом</string>
     <string name="tv_access_computer">Или с компьютера, через ADB:</string>
+    <string name="tv_access_copy">Скопировать команду</string>
+    <string name="tv_access_copy_note">Чтобы вставить на компьютере, например через scrcpy</string>
     <!-- The theme gallery -->
     <string name="themes">Темы</string>
     <string name="themes_summary">Готовое оформление в одно касание</string>
