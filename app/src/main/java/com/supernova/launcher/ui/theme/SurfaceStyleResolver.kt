@@ -211,7 +211,10 @@ object Styles {
                 SurfaceId.FEED_SEARCH_BAR to
                     onFeed(SurfaceId.FEED_SEARCH_BAR, PaletteRole.SECONDARY, FEED_PLATE_TONE),
                 SurfaceId.SEARCH_WINDOW to resolved(
-                    SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null
+                    SurfaceId.SEARCH_WINDOW, drawer.surface, drawer.text, null,
+                    // On a colour of its own, the drawer's text may not suit.
+                    textFor = readOff(onWallpaper)
+                        .takeUnless { config.styleFor(SurfaceId.SEARCH_WINDOW).surface.isDefault }
                 ),
                 SurfaceId.SEARCH_BAR to resolved(
                     SurfaceId.SEARCH_BAR, colors.desktopBar, themeText, null, textFor = readOff(onWallpaper)

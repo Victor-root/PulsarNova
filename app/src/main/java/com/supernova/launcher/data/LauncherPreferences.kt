@@ -373,6 +373,17 @@ class LauncherPreferences(private val context: Context) {
         }
     }
 
+    // Once, so a dark window picked for the day later on stays.
+    suspend fun lightenSearchWindowOnce() {
+        context.supernovaStore.edit { values ->
+            if (values[StoreKeys.lightSearchWindowGiven] == true) return@edit
+            values[Pref.styleConfig.key]?.let {
+                values[Pref.styleConfig.key] = StartingSetup.withLightSearchWindow(it)
+            }
+            values[StoreKeys.lightSearchWindowGiven] = true
+        }
+    }
+
     // Onboarding gate twin of homePromptShown: device-local, never backed up.
     suspend fun onboardingDone(): Boolean {
         return context.supernovaStore.data.first()[StoreKeys.onboardingDone] ?: false

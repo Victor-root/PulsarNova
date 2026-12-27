@@ -112,9 +112,19 @@ object StartingSetup {
         ).encode()
     )
 
+    // The setup used to start with the search window as dark by day as by
+    // night. One still wearing that plate gets today's; any other stays.
+    fun withLightSearchWindow(styleConfig: String): String {
+        val styles = StyleConfig.decode(styleConfig)
+        val worn = styles.styleFor(SurfaceId.SEARCH_WINDOW)
+        if (worn.copy(cornerRadii = null) != plate(INK)) return styleConfig
+        return styles.with(SurfaceId.SEARCH_WINDOW, plate(WHITE).copy(cornerRadii = worn.cornerRadii)).encode()
+    }
+
     private const val RED = "#FFD64526"
     private const val INK = "#FF0A0A0A"
     private const val SLATE = "#FF303030"
+    private const val WHITE = "#FFFFFFFF"
     private const val MIN_CONTRAST = 40
     private const val LIGHT_TONE = 90
     private const val HOME_TONE = 40
@@ -126,9 +136,8 @@ object StartingSetup {
 
     private fun plate(color: String, alpha: Float = 1f) = plate(ColorSpec(fixed = color), alpha = alpha)
 
-    private val shared: Map<SurfaceId, SurfaceStyle> = ColorSpec(fixed = "#FFFFFFFF").let { white ->
+    private val shared: Map<SurfaceId, SurfaceStyle> = ColorSpec(fixed = WHITE).let { white ->
         mapOf(
-            SurfaceId.SEARCH_WINDOW to plate(INK),
             SurfaceId.SEARCH_BAR to plate(SLATE),
             SurfaceId.DOCK to plate(ColorSpec(fixed = "#FF3F51B5"), accent = white).copy(text = white),
             SurfaceId.HOME to SurfaceStyle(accent = ColorSpec(PaletteRole.PRIMARY, HOME_TONE))
@@ -139,13 +148,15 @@ object StartingSetup {
         SurfaceId.FOLDER to ColorSpec(PaletteRole.PRIMARY, LIGHT_TONE).let { plate(it, accent = it) },
         SurfaceId.DRAWER to plate("#59000000", DRAWER_ALPHA),
         SurfaceId.DRAWER_SEARCH_BAR to plate("#33FFFFFF", DRAWER_FIELD_ALPHA),
-        SurfaceId.POPUP to plate(ColorSpec(fixed = "#FFFFFFFF"), accent = ColorSpec())
+        SurfaceId.POPUP to plate(ColorSpec(fixed = WHITE), accent = ColorSpec()),
+        SurfaceId.SEARCH_WINDOW to plate(WHITE)
     )
 
     private val night: Map<SurfaceId, SurfaceStyle> = shared + mapOf(
         SurfaceId.FOLDER to plate(SLATE),
         SurfaceId.DRAWER to plate(SLATE),
-        SurfaceId.DRAWER_SEARCH_BAR to plate("#FFFFFFFF"),
-        SurfaceId.POPUP to plate(SLATE)
+        SurfaceId.DRAWER_SEARCH_BAR to plate(WHITE),
+        SurfaceId.POPUP to plate(SLATE),
+        SurfaceId.SEARCH_WINDOW to plate(INK)
     )
 }

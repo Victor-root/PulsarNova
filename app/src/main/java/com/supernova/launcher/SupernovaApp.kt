@@ -74,6 +74,7 @@ class SupernovaApp : Application() {
                 // already on the grid this screen deserves.
                 preferences.applyDeviceProfileOnce(DeviceProfile.forDevice(this@SupernovaApp))
                 preferences.keepTabBarForStoredTabs()
+                preferences.lightenSearchWindowOnce()
                 // An unreadable store came back empty: the newest automatic
                 // backup goes in before anything reads the settings.
                 com.supernova.launcher.data.StoreRecovery.recover(

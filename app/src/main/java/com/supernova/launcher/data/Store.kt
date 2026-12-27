@@ -44,6 +44,10 @@ object StoreKeys {
     // restored backup never brings it back. See DefaultLayoutBuilder.
     val defaultLayoutSeeded: Preferences.Key<Boolean> = booleanPreferencesKey("default_layout_seeded")
 
+    // Set once a search window left dark by day by an older StartingSetup has
+    // had its light plate.
+    val lightSearchWindowGiven: Preferences.Key<Boolean> = booleanPreferencesKey("light_search_window_given")
+
     // Settings > Folders "Sort apps A-Z", retired (#156): it showed every
     // folder A-Z without changing its order, and kept apps from being
     // dragged into an order of their own. Read only to sort the folders of

@@ -33,6 +33,16 @@ class StartingSetupTest {
     }
 
     @Test
+    fun `a search window dark by day as the setup had it turns light, one picked stays`() {
+        val today = StyleConfig.decode(phone.styleConfig)
+        val dark = today.styleFor(SurfaceId.SEARCH_WINDOW, night = true)
+        val before = today.with(SurfaceId.SEARCH_WINDOW, dark)
+        assertEquals(today, StyleConfig.decode(StartingSetup.withLightSearchWindow(before.encode())))
+        val picked = today.with(SurfaceId.SEARCH_WINDOW, dark.copy(alpha = 0.5f)).encode()
+        assertEquals(picked, StartingSetup.withLightSearchWindow(picked))
+    }
+
+    @Test
     fun `no app of anyone's is in it`() {
         assertEquals(emptySet<String>(), phone.hiddenApps + phone.badgeApps + phone.drawerGroups)
         assertEquals("", phone.iconPack)
