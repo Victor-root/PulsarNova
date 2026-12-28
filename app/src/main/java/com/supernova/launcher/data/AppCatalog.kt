@@ -829,11 +829,21 @@ class AppCatalog(
 
     // A home item's app shortcut from its stored picture, in its app's icon
     // shape.
-    fun renderShortcutItem(item: LauncherItem, picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
-        runLogged("render shortcut item") {
-            iconRenderer.renderShortcutItem(picture, shortcutShape(item), customShapeSpec)
-        }.getOrNull()
+    fun renderShortcutItem(item: LauncherItem, picture: android.graphics.Bitmap): Drawable? {
+        val badge = shortcutBadge(item)
+        return synchronized(renderLock) {
+            runLogged("render shortcut item") {
+                iconRenderer.renderShortcutItem(picture, badge, shortcutShape(item), customShapeSpec)
+            }.getOrNull()
+        }
     }
+
+    // The icon of the app a shortcut is from, its badge unless its Edit
+    // hides it.
+    private fun shortcutBadge(item: LauncherItem): Drawable? =
+        item.packageName?.takeIf { item.shortcutEdit?.hideBadge != true }
+            ?.let { mainActivityFor(it, item.userSerial, item.className?.takeIf(String::isNotEmpty)) }
+            ?.let(::iconFor)
 
     // The shape a shortcut's icon takes unless its own Edit picks one: its
     // app's. One that isn't an app's has the launcher's.

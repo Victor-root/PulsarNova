@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withScale
 import kotlin.math.roundToInt
 
 // An app shortcut's picture as a home icon holds it, measured beside the
@@ -36,11 +37,14 @@ object PinnedShortcutPicture {
     // The stored picture with the app's icon as its badge.
     fun withBadge(stored: Bitmap, appIcon: Drawable): Bitmap {
         val picture = stored.copy(Bitmap.Config.ARGB_8888, true)
-        val scale = picture.width / SIDE_PX.toFloat()
-        val canvas = Canvas(picture)
-        canvas.scale(scale, scale)
-        draw(canvas, appIcon, BADGE_CENTER, BADGE_SIZE)
+        drawBadge(Canvas(picture), appIcon, picture.width)
         return picture
+    }
+
+    // The badge alone, over an icon `side` px across.
+    fun drawBadge(canvas: Canvas, appIcon: Drawable, side: Int) {
+        val scale = side / SIDE_PX.toFloat()
+        canvas.withScale(scale, scale) { draw(this, appIcon, BADGE_CENTER, BADGE_SIZE) }
     }
 
     // The drawable, a copy of it where it can be: the bounds are set on

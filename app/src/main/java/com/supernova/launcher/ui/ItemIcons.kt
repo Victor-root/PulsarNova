@@ -17,7 +17,6 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.PinnedShortcutPicture
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.notification.BadgeTarget
@@ -450,20 +449,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val stored = item.iconBase64?.takeIf { it.isNotEmpty() }
             ?.let { GalleryIconCodec.decode(it) } ?: return null
         return if (item.shortcutId != null) {
-            catalog.renderShortcutItem(item, badged(item, stored))
+            catalog.renderShortcutItem(item, stored)
         } else {
             catalog.renderThemedDrawable(stored.toDrawable(context.resources))
         }
-    }
-
-    // The picture of an app shortcut with its app's icon as a badge, unless
-    // its Edit hides it.
-    private fun badged(item: LauncherItem, stored: Bitmap): Bitmap {
-        val catalog = viewModel.appCatalog()
-        val icon = item.packageName?.takeIf { item.shortcutEdit?.hideBadge != true }
-            ?.let { catalog.mainActivityFor(it, item.userSerial, item.className?.takeIf(String::isNotEmpty)) }
-            ?.let(catalog::iconFor)
-        return icon?.let { PinnedShortcutPicture.withBadge(stored, it) } ?: stored
     }
 
     private companion object {

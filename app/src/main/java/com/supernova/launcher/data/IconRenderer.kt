@@ -376,10 +376,37 @@ class IconRenderer(context: Context) {
     // An app shortcut's picture as a home icon. One that fills its frame (a
     // Fossify contact's photo) is drawn across the shape the same way every
     // time; through glass it came out whole, small or half cleared,
-    // depending on the photo.
-    fun renderShortcutItem(picture: Bitmap, shape: IconShape, customShape: CustomShapeSpec?): Drawable =
-        renderPicture(picture, shape, customShape)
-            ?: render(picture.toDrawable(resources), null, shape, customShape)
+    // depending on the photo. With Reshape legacy a web app's flat picture
+    // takes the icons' shape as an app's own icon does, and the badge, its
+    // app's icon, goes over the result: on the picture it was cut and
+    // resized with it.
+    fun renderShortcutItem(
+        picture: Bitmap,
+        badge: Drawable?,
+        shape: IconShape,
+        customShape: CustomShapeSpec?
+    ): Drawable {
+        if (reshapeLegacy == ReshapeLegacy.OFF || glass != IconGlass.OFF) {
+            val whole = badge?.let { PinnedShortcutPicture.withBadge(picture, it) } ?: picture
+            return renderPicture(whole, shape, customShape)
+                ?: render(whole.toDrawable(resources), null, shape, customShape)
+        }
+        val icon = renderPicture(picture, shape, customShape)
+            ?: renderOwnIcon(picture.toDrawable(resources), shape, customShape, glass)
+        return badge?.let { withBadge(icon, it) } ?: icon
+    }
+
+    private fun withBadge(icon: Drawable, badge: Drawable): Drawable {
+        val size = iconSizePx
+        val margin = (icon as? ShadowedIconDrawable)?.margin ?: 0
+        val bitmap = createBitmap(size + 2 * margin, size + 2 * margin)
+        Canvas(bitmap).withTranslation(margin.toFloat(), margin.toFloat()) {
+            icon.setBounds(0, 0, size, size)
+            icon.draw(this)
+            PinnedShortcutPicture.drawBadge(this, badge, size)
+        }
+        return if (margin > 0) ShadowedIconDrawable(bitmap, margin) else bitmap.toDrawable(resources)
+    }
 
     // An app shortcut's icon in its app's shape, for the places that list
     // shortcuts beside text: without the shadow, which their rows have no
