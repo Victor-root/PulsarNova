@@ -23,14 +23,17 @@ import kotlinx.coroutines.delay
 // A special access the notifications need. Android gives it from a page of
 // its settings; a TV without that page takes a shell command instead, run
 // through Shizuku or root, or typed on a computer.
-internal enum class TvAccess(@param:StringRes val title: Int) {
+internal enum class TvAccess(
+    @param:StringRes val title: Int,
+    @param:StringRes val sub: Int = R.string.tv_access_sub
+) {
 
     NOTICES(R.string.tv_notices_access) {
         override fun page(context: Context) = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
 
-        override fun command(context: Context): List<String> {
+        override fun commands(context: Context): List<List<String>> {
             val listener = ComponentName(context, SupernovaNotificationListener::class.java)
-            return listOf("cmd", "notification", "allow_listener", listener.flattenToString())
+            return listOf(listOf("cmd", "notification", "allow_listener", listener.flattenToString()))
         }
 
         override fun given(context: Context) = SupernovaNotificationListener.isEnabled(context)
@@ -39,14 +42,22 @@ internal enum class TvAccess(@param:StringRes val title: Int) {
         override fun page(context: Context) =
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
 
-        override fun command(context: Context) =
-            listOf("appops", "set", context.packageName, "SYSTEM_ALERT_WINDOW", "allow")
+        override fun commands(context: Context) =
+            listOf(listOf("appops", "set", context.packageName, "SYSTEM_ALERT_WINDOW", "allow"))
 
         override fun given(context: Context) = Settings.canDrawOverlays(context)
+    },
+    // Some TVs have it in their settings, but no way straight to it.
+    KEYS(R.string.tv_access_keys, R.string.tv_access_keys_sub) {
+        override fun page(context: Context) = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
+        override fun commands(context: Context) = TvKeyService.turnOn(context)
+
+        override fun given(context: Context) = TvKeyService.isEnabled(context)
     };
 
     abstract fun page(context: Context): Intent
-    abstract fun command(context: Context): List<String>
+    abstract fun commands(context: Context): List<List<String>>
     abstract fun given(context: Context): Boolean
 }
 
@@ -97,7 +108,7 @@ private const val PAD = 14
 internal fun TvAccessPanel(state: TvHomeState) {
     val help = state.accessHelp
     val access = help.access
-    val head = @Composable { stringResource(access.title) to stringResource(R.string.tv_access_sub) }
+    val head = @Composable { stringResource(access.title) to stringResource(access.sub) }
     TvSidePanel(state.screen == TvScreen.ACCESS, state.store.grain, head) {
         TvPanelList {
             Column(Modifier.padding(horizontal = (TvLayout.PANEL_PAD - PAD).dp).padding(top = PAD.dp)) {
@@ -112,7 +123,7 @@ internal fun TvAccessPanel(state: TvHomeState) {
                     style = TvTheme.screenSub, maxLines = Int.MAX_VALUE
                 )
                 CommandBox(
-                    listOf(access.command(LocalContext.current)),
+                    access.commands(LocalContext.current),
                     Modifier.padding(start = PAD.dp, end = PAD.dp, bottom = PAD.dp)
                 )
                 EntryRow(copyEntry, focused = help.onCopy)

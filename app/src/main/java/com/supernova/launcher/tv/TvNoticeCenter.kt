@@ -1,5 +1,6 @@
 package com.supernova.launcher.tv
 
+import android.app.PendingIntent
 import android.content.Context
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -16,18 +17,34 @@ internal sealed interface TvNoticeButton {
     data object Dismiss : TvNoticeButton
 }
 
+// What the panel asks of the screen it is on.
+internal interface TvNoticeHost {
+    fun ask(access: TvAccess)
+    // False when what [from] had left to do can't be done any more.
+    fun send(intent: PendingIntent, from: String): Boolean
+}
+
 // The notifications panel: what it lists, and where the focus is in it.
-internal class TvNoticeCenter(private val state: TvHomeState, private val host: TvHost) {
+// [onOpened] once one of them has opened its app.
+internal class TvNoticeCenter(
+    private val store: TvStore,
+    private val host: TvNoticeHost,
+    private val onOpened: () -> Unit
+) {
 
     // Android lets PulsarNova read the notifications, and draw over apps.
     var allowed by mutableStateOf(false)
         private set
     var overlayAllowed by mutableStateOf(false)
         private set
+    // And hear the remote's keys whatever is on screen.
+    var keysAllowed by mutableStateOf(false)
+        private set
 
     fun refresh(context: Context) {
         allowed = TvAccess.NOTICES.given(context)
         overlayAllowed = TvAccess.OVERLAY.given(context)
+        keysAllowed = TvAccess.KEYS.given(context)
     }
 
     // The ones that can be dismissed, then the lasting ones.
@@ -97,7 +114,7 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
             // Android leaves it to who shows a notification to clear it once opened.
             TvNoticeButton.Open -> if (notice.open != null && host.send(notice.open, notice.app.label)) {
                 if (notice.autoCancel) TvNotices.dismiss(listOf(notice))
-                state.back()
+                onOpened()
             }
             is TvNoticeButton.Act -> host.send(button.action.intent, notice.app.label)
             TvNoticeButton.Dismiss -> TvNotices.dismiss(listOf(notice))
@@ -107,14 +124,26 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
 
     // Popups need both permissions: turning them on asks for the first one
     // missing.
-    val popupsOn get() = state.store.popups && allowed && overlayAllowed
+    val popupsOn get() = store.popups && allowed && overlayAllowed
 
     fun setPopups(on: Boolean) {
-        state.store.popups = on
+        store.popups = on
         when {
             !on -> Unit
             !allowed -> host.ask(TvAccess.NOTICES)
             !overlayAllowed -> host.ask(TvAccess.OVERLAY)
+        }
+    }
+
+    // The same for the key that opens the panel over any app.
+    val anywhereOn get() = store.noticesAnywhere && allowed && keysAllowed
+
+    fun setAnywhere(on: Boolean) {
+        store.noticesAnywhere = on
+        when {
+            !on -> Unit
+            !allowed -> host.ask(TvAccess.NOTICES)
+            !keysAllowed -> host.ask(TvAccess.KEYS)
         }
     }
 }

@@ -171,6 +171,22 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <!-- TVs only: tv/TvMode turns it on. The key of the remote that opens
+             the notifications over any app. -->
+        <service
+            android:name=".tv.TvKeyService"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/tv_key_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/tv_key_service" />
+        </service>
+
         <!-- configChanges: rotation and window resizes are handled in place
              by onConfigurationChanged. A launcher that is torn down and
              rebuilt on every rotation re-queries the app list, re-creates

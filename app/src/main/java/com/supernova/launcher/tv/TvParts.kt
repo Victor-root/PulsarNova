@@ -36,9 +36,9 @@ import androidx.compose.ui.unit.dp
 // The home is laid out on a 960 x 540 dp stage, the size Android TV gives a
 // 1080p or 4K screen; a TV that reports another size gets it scaled to fit.
 @Composable
-internal fun TvStage(content: @Composable BoxScope.() -> Unit) {
+internal fun TvStage(ground: Color = TvTheme.ground, content: @Composable BoxScope.() -> Unit) {
     val density = LocalDensity.current
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(TvTheme.ground)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(ground)) {
         val scale = minOf(maxWidth.value / TvLayout.STAGE_W, maxHeight.value / TvLayout.STAGE_H)
         CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale)) {
             Box(

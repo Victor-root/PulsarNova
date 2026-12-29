@@ -33,9 +33,8 @@ class SupernovaAccessibilityService : AccessibilityService() {
                 context.contentResolver,
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
             ).orEmpty()
-            return flat.split(':').any {
-                android.content.ComponentName.unflattenFromString(it)?.packageName == context.packageName
-            }
+            val own = android.content.ComponentName(context, SupernovaAccessibilityService::class.java)
+            return flat.split(':').any { android.content.ComponentName.unflattenFromString(it) == own }
         }
 
         fun lockScreen(): Boolean = perform(GLOBAL_ACTION_LOCK_SCREEN)

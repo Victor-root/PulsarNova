@@ -17,15 +17,25 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
     // search field while typing, volume keys).
     fun handle(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
-        return if (state.typing) typing(event, down) else remote(event, down)
+        return when {
+            // Something else took the keys during the press.
+            event.isCanceled -> {
+                okDown = false
+                true
+            }
+            state.typing -> typing(event, down)
+            state.screen == TvScreen.KEY && event.keyCode !in TvRemote.BACK_KEYS ->
+                state.noticeKey.pressed(event.keyCode, down)
+            else -> remote(event, down)
+        }
     }
 
     private fun remote(event: KeyEvent, down: Boolean): Boolean {
-        val step = ARROWS[event.keyCode]
+        val step = TvRemote.ARROWS[event.keyCode]
         when {
             step != null -> if (down) arrow(step.first, step.second)
-            event.keyCode in OK_KEYS -> ok(event)
-            event.keyCode in BACK_KEYS -> if (!down) state.back()
+            event.keyCode in TvRemote.OK_KEYS -> ok(event)
+            event.keyCode in TvRemote.BACK_KEYS -> if (!down) state.back()
             event.keyCode == KeyEvent.KEYCODE_MENU -> if (!down) state.optionsKey()
             else -> return false
         }
@@ -82,17 +92,6 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
     }
 
     private companion object {
-        val ARROWS = mapOf(
-            KeyEvent.KEYCODE_DPAD_LEFT to (-1 to 0),
-            KeyEvent.KEYCODE_DPAD_RIGHT to (1 to 0),
-            KeyEvent.KEYCODE_DPAD_UP to (0 to -1),
-            KeyEvent.KEYCODE_DPAD_DOWN to (0 to 1)
-        )
-        val OK_KEYS = setOf(
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,
-            KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A
-        )
-        val BACK_KEYS = setOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B)
         val HOLD_MS = ViewConfiguration.getLongPressTimeout()
     }
 }
