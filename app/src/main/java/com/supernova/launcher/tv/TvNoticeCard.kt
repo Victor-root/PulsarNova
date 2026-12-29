@@ -47,6 +47,9 @@ private const val BODY_LINES = 4
 private const val PROGRESS_H = 4
 private const val PROGRESS_GAP = 8
 private const val BUTTON_GAP = 12
+// The focused button's name, under buttons that are icons.
+private const val NAME_GAP = 8
+private const val NAME_H = 18
 private const val CARD_CORNER = 16
 private const val TRACK_ALPHA = 0.2f
 private const val FOCUSED_ALPHA = 0.12f
@@ -75,7 +78,8 @@ internal fun noticeHeight(notice: TvNotice, lines: Int, open: Boolean): Int {
     val text = if (open) lines * LINE_H else if (notice.text.isEmpty()) 0 else LINE_H
     val progress = if (notice.progress != null) PROGRESS_GAP + PROGRESS_H else 0
     val hasButtons = notice.open != null || notice.actions.isNotEmpty() || !notice.lasting
-    return 2 * CARD_PAD + WORDS_H + text + progress + if (open && hasButtons) BUTTON_GAP + PILL_H else 0
+    val name = if (notice.hasIconButtons) NAME_GAP + NAME_H else 0
+    return 2 * CARD_PAD + WORDS_H + text + progress + if (open && hasButtons) BUTTON_GAP + PILL_H + name else 0
 }
 
 // A notification of the panel; [button] is the focused one of its buttons, -1
@@ -117,7 +121,7 @@ internal fun NoticeCard(notice: TvNotice, buttons: List<TvNoticeButton>, button:
                     }
                 }
                 notice.progress?.let { Progress(it) }
-                if (focused) Buttons(buttons, button, Modifier.graphicsLayer { alpha = lift })
+                if (focused) Buttons(notice, buttons, button, Modifier.graphicsLayer { alpha = lift })
             }
         }
     }
@@ -139,17 +143,34 @@ private fun Progress(done: Float) {
 }
 
 @Composable
-private fun Buttons(buttons: List<TvNoticeButton>, focused: Int, modifier: Modifier) {
-    FittedRow(modifier.padding(top = BUTTON_GAP.dp)) {
-        buttons.forEachIndexed { i, button ->
-            val label = when (button) {
-                TvNoticeButton.Open -> stringResource(R.string.tv_menu_open)
-                is TvNoticeButton.Act -> button.action.title
-                TvNoticeButton.Dismiss -> stringResource(R.string.tv_notices_dismiss)
+private fun Buttons(notice: TvNotice, buttons: List<TvNoticeButton>, focused: Int, modifier: Modifier) {
+    Column(modifier.padding(top = BUTTON_GAP.dp)) {
+        FittedRow(Modifier) {
+            buttons.forEachIndexed { i, button ->
+                val icon = (button as? TvNoticeButton.Act)?.action?.icon.takeIf { notice.hasIconButtons }
+                if (icon == null) PillButton(button.label(), i == focused, Modifier)
+                else PillIcon(icon, button.label(), i == focused)
             }
-            PillButton(label, i == focused, Modifier)
+        }
+        if (notice.hasIconButtons) {
+            TvText(
+                when (val button = buttons.getOrNull(focused)) {
+                    null -> ""
+                    TvNoticeButton.Open -> stringResource(R.string.tv_menu_open_app, notice.app.label)
+                    else -> button.label()
+                },
+                Modifier.padding(top = NAME_GAP.dp).height(NAME_H.dp), style = TvTheme.noticeText,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
         }
     }
+}
+
+@Composable
+private fun TvNoticeButton.label(): String = when (this) {
+    TvNoticeButton.Open -> stringResource(R.string.tv_menu_open)
+    is TvNoticeButton.Act -> action.title
+    TvNoticeButton.Dismiss -> stringResource(R.string.tv_notices_dismiss)
 }
 
 // "now", "5 min ago", "yesterday", after the app's name.

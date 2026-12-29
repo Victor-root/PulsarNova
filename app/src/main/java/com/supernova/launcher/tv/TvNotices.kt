@@ -16,7 +16,13 @@ internal class TvNoticeApp(
 )
 
 @Immutable
-internal class TvNoticeAction(val title: String, val intent: PendingIntent)
+internal class TvNoticeAction(
+    val title: String,
+    val intent: PendingIntent,
+    // Only for a player's: Android shows those as icons, up to five of them,
+    // and the others as words.
+    val icon: ImageBitmap? = null
+)
 
 // One notification as the TV home shows it. [body] is its long text, shown
 // once it has the focus. A [lasting] one (a VPN, a cast) can't be dismissed.
@@ -36,7 +42,9 @@ internal class TvNotice(
     val open: PendingIntent? = null,
     val autoCancel: Boolean = false,
     val actions: List<TvNoticeAction> = emptyList()
-)
+) {
+    val hasIconButtons = actions.isNotEmpty() && actions.all { it.icon != null }
+}
 
 // The notifications of the TV, between the listener service that reads them
 // (TvNoticeFeed) and the home that shows them.

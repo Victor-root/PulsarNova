@@ -17,6 +17,7 @@ internal class TvNoticeReader(private val context: Context) {
 
     private val apps = ConcurrentHashMap<String, TvNoticeApp>()
     private val pictureSize = (PICTURE_DP * context.resources.displayMetrics.density).toInt()
+    private val actionSize = (PILL_ICON * context.resources.displayMetrics.density).toInt()
 
     fun read(sbn: StatusBarNotification): TvNotice? {
         val app = appOf(sbn.packageName) ?: return null
@@ -39,11 +40,28 @@ internal class TvNoticeReader(private val context: Context) {
             progress = extras.progress(),
             open = notification.contentIntent,
             autoCancel = notification.has(Notification.FLAG_AUTO_CANCEL),
-            // An answer to type has no place here: only the plain buttons.
-            actions = notification.actions.orEmpty()
-                .filter { it.actionIntent != null && !it.title.isNullOrBlank() && it.remoteInputs.isNullOrEmpty() }
-                .map { TvNoticeAction(it.title.toString().trim(), it.actionIntent) }
+            actions = actions(sbn)
         )
+    }
+
+    // An answer to type has no place here: only the plain buttons.
+    private fun actions(sbn: StatusBarNotification): List<TvNoticeAction> {
+        val notification = sbn.notification
+        // An icon known by its number alone is one of its app's.
+        val owner = if (notification.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) {
+            runCatching { context.createPackageContext(sbn.packageName, 0) }.getOrNull()
+        } else {
+            null
+        }
+        return notification.actions.orEmpty()
+            .filter { it.actionIntent != null && !it.title.isNullOrBlank() && it.remoteInputs.isNullOrEmpty() }
+            .map { action ->
+                val icon = owner?.let { runCatching { action.getIcon()?.loadDrawable(it) }.getOrNull() }
+                TvNoticeAction(
+                    action.title.toString().trim(), action.actionIntent,
+                    icon?.let { TvApps.render(it, actionSize, actionSize).asImageBitmap() }
+                )
+            }
     }
 
     // At its own proportions, its short side as large as the square it fills.

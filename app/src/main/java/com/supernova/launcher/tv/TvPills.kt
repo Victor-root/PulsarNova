@@ -1,6 +1,7 @@
 package com.supernova.launcher.tv
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -12,12 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
 internal const val PILL_H = 34
+internal const val PILL_ICON = 20
+private const val PILL_ICON_W = 48
 private const val PILL_GAP = 8
 
 // A rounded button with words: white once focused.
@@ -32,6 +37,17 @@ internal fun PillButton(label: String, focused: Boolean, modifier: Modifier) {
     ) {
         TvText(label, style = TvTheme.search.copy(color = ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+// The same with an icon alone, for a list of them too long for words.
+@Composable
+internal fun PillIcon(icon: ImageBitmap, label: String, focused: Boolean) {
+    val fill by animateColorAsState(if (focused) TvTheme.focusFill else TvTheme.faint8, label = "pillFill")
+    val ink by animateColorAsState(if (focused) TvTheme.focusInk else TvTheme.text, label = "pillInk")
+    Box(
+        Modifier.size(PILL_ICON_W.dp, PILL_H.dp).background(fill, RoundedCornerShape((PILL_H / 2).dp)),
+        contentAlignment = Alignment.Center
+    ) { Image(icon, label, Modifier.size(PILL_ICON.dp), colorFilter = ColorFilter.tint(ink)) }
 }
 
 // The buttons side by side; when they don't all fit, only the longest ones
