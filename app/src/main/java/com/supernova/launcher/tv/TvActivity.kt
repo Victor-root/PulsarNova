@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Bundle
@@ -45,6 +46,7 @@ class TvActivity : ComponentActivity() {
     private lateinit var setup: TvSetup
     private lateinit var posters: TvPosters
     private lateinit var arts: TvArts
+    private lateinit var shortcuts: TvShortcuts
     private val popup by lazy { TvNoticePopup(applicationContext) }
     private var focusBounds: android.graphics.Rect? = null
     private var loadJob: Job? = null
@@ -76,6 +78,8 @@ class TvActivity : ComponentActivity() {
         override fun onPackageChanged(packageName: String, user: UserHandle) = reload()
         override fun onPackagesAvailable(packages: Array<out String>, user: UserHandle, replacing: Boolean) =
             reload()
+        override fun onShortcutsChanged(packageName: String, changed: List<ShortcutInfo>, user: UserHandle) =
+            shortcuts.load()
         override fun onPackagesUnavailable(packages: Array<out String>, user: UserHandle, replacing: Boolean) =
             reload()
     }
@@ -92,6 +96,7 @@ class TvActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) { state.back() }
         posters = TvPosters(this, lifecycleScope) { store.webImages }
         arts = TvArts(lifecycleScope, posters)
+        shortcuts = TvShortcuts(this, lifecycleScope) { state.menu.shortcuts = it }
         getSystemService(LauncherApps::class.java).registerCallback(packageCallback)
         state.channelsAvailable = TvChannels.available(this)
         state.assistantAvailable = hasAssistant()
@@ -193,8 +198,10 @@ class TvActivity : ComponentActivity() {
         SupernovaNotificationListener.rebindIfDropped(applicationContext)
         // Back on the home (after a video, from the system's settings): read
         // the apps' rows again, as an app can have changed them while this
-        // process was cached, when no change notice reaches it.
+        // process was cached, when no change notice reaches it. The same goes
+        // for their shortcuts, given only once this is the default home.
         loadChannels()
+        shortcuts.load()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -280,6 +287,14 @@ class TvActivity : ComponentActivity() {
             val intent = program.intent() ?: return openApp(program.packageName, null)
             if (start(intent, program.title, growFromFocus)) {
                 store.markOpened(program.packageName, System.currentTimeMillis())
+            }
+        }
+
+        override fun openShortcut(shortcut: TvShortcut, app: TvApp) {
+            if (shortcuts.start(shortcut, focusBounds, growFromFocus)) {
+                store.markOpened(app.packageName, System.currentTimeMillis())
+            } else {
+                state.say(getString(R.string.tv_toast_cant_open, shortcut.label))
             }
         }
 
