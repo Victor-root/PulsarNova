@@ -86,7 +86,7 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
     fun activate() {
         val notice = notices.getOrNull(index)
         when {
-            !allowed -> host.ask(TvAccess.NOTICES)
+            !allowed -> host.ask(listOf(TvAccess.NOTICES))
             index < 0 -> TvNotices.dismiss(notices.filter { !it.lasting })
             notice != null -> press(notice, buttons(notice).getOrNull(button))
         }
@@ -113,8 +113,8 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
         state.store.popups = on
         when {
             !on -> Unit
-            !allowed -> host.ask(TvAccess.NOTICES)
-            !overlayAllowed -> host.ask(TvAccess.OVERLAY)
+            !allowed -> host.ask(listOf(TvAccess.NOTICES))
+            !overlayAllowed -> host.ask(listOf(TvAccess.OVERLAY))
         }
     }
 }

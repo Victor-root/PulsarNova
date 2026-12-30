@@ -16,13 +16,14 @@ internal class TvRecentsSwitch(private val state: TvHomeState) {
         NO_SHIZUKU(R.string.tv_pref_shots_no_shizuku)
     }
 
-    private var available by mutableStateOf(false)
-    private var allowed by mutableStateOf(false)
+    // Set where the TV has a list of its own.
+    private var instead by mutableStateOf(false)
+    private var missing by mutableStateOf(emptyList<TvAccess>())
     private var pictures by mutableStateOf(Pictures.NO_SHIZUKU)
 
     fun refresh(context: Context) {
-        available = TvRecents.available(context)
-        allowed = TvAccess.USAGE.given(context)
+        instead = TvRecents.needsHomeService(context)
+        missing = TvRecents.missing(context)
         pictures = when {
             TvShizuku.allowed() -> Pictures.ON
             TvShizuku.running() -> Pictures.TO_ALLOW
@@ -30,18 +31,29 @@ internal class TvRecentsSwitch(private val state: TvHomeState) {
         }
     }
 
-    private val on get() = state.store.recents && allowed
+    private val on get() = state.store.recents && missing.isEmpty()
 
     fun set(on: Boolean) {
         state.store.recents = on
-        if (on && !allowed) state.host.ask(TvAccess.USAGE)
-        if (!on) state.host.forgetShots()
+        if (on && missing.isNotEmpty()) state.host.ask(missing)
+        if (!on) {
+            state.host.forgetShots()
+            TvHomeService.turnOff()
+            if (instead) missing = missing + TvAccess.HOME_KEY
+        }
+    }
+
+    private fun note(): Int = when {
+        instead && !state.store.recents -> R.string.tv_pref_recents_own
+        TvAccess.USAGE in missing -> R.string.tv_pref_recents_needs_access
+        TvAccess.HOME_KEY in missing -> R.string.tv_pref_recents_needs_home_key
+        instead -> R.string.tv_pref_recents_instead
+        else -> R.string.tv_pref_recents_note
     }
 
     fun rows(): List<TvPref> {
-        if (!available) return emptyList()
-        val note = if (allowed) R.string.tv_pref_recents_note else R.string.tv_pref_recents_needs_access
-        val toggle = TvPref.Toggle(R.string.tv_recents_title, note, on, ::set)
+        if (!TvRecents.available()) return emptyList()
+        val toggle = TvPref.Toggle(R.string.tv_recents_title, note(), on, ::set)
         val shots = TvPref.Link(R.string.tv_pref_shots, pictures.note, state.host::allowShizuku)
         return if (on) listOf(toggle, shots) else listOf(toggle)
     }

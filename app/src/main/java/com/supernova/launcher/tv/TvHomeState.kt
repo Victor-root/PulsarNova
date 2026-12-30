@@ -25,7 +25,7 @@ internal interface TvHost {
     fun showInfo(app: TvApp)
     fun openAndroidSettings()
     fun openAssistant()
-    fun ask(access: TvAccess)
+    fun ask(access: List<TvAccess>)
     fun copyCommand(access: TvAccess)
     // False when what [from] had left to do can't be done any more.
     fun send(intent: android.app.PendingIntent, from: String): Boolean

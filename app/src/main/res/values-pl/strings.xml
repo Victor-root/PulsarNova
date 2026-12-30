@@ -1334,6 +1334,13 @@
     <string name="tv_pref_ok_hold_note">Podstawowy gest, na każdym pilocie</string>
     <string name="tv_recents_title">Ostatnie aplikacje</string>
     <string name="tv_pref_recents_note">Dwa naciśnięcia Home otwierają je nad każdą aplikacją</string>
+    <string name="tv_pref_recents_own">Niezalecane: ten telewizor ma już własną listę. Zamiast niej otwierałaby się lista PulsarNova.</string>
+    <string name="tv_pref_recents_instead">Dwa naciśnięcia Home otwierają je nad każdą aplikacją, zamiast listy telewizora</string>
+    <string name="tv_pref_recents_needs_home_key">Wymaga usługi ułatwień dostępu PulsarNova, aby odebrać drugie naciśnięcie przed telewizorem</string>
+    <string name="tv_home_service_label">PulsarNova: ostatnie aplikacje</string>
+    <string name="tv_home_service_description">Otwiera ostatnie aplikacje PulsarNova po dwukrotnym naciśnięciu przycisku Home, zamiast listy telewizora. Android przekazuje przez tę usługę wszystkie przyciski pilota: PulsarNova szuka tylko przycisku Home, niczego nie zapisuje ani nie wysyła. Nie odczytuje ekranu.</string>
+    <string name="tv_access_home_key">Przycisk Home</string>
+    <string name="tv_access_home_key_sub">W ustawieniach Androida, w sekcji Ułatwienia dostępu, lub tutaj</string>
     <string name="tv_pref_recents_needs_access">Wymaga dostępu do danych o użyciu, aby wiedzieć, które aplikacje były używane ostatnio</string>
     <string name="tv_pref_shots">Obrazy aplikacji</string>
     <string name="tv_pref_shots_on">Wykonywane przez Shizuku przy wyjściu z aplikacji przyciskiem Home</string>

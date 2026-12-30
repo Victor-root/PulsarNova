@@ -1307,6 +1307,13 @@
     <string name="tv_pref_ok_hold_note">Le geste de base, sur toutes les télécommandes</string>
     <string name="tv_recents_title">Applis récentes</string>
     <string name="tv_pref_recents_note">Deux appuis sur Accueil les ouvrent par-dessus n\'importe quelle appli</string>
+    <string name="tv_pref_recents_own">Déconseillé : cette TV a déjà sa propre liste. Celle de PulsarNova s\'ouvrirait à sa place.</string>
+    <string name="tv_pref_recents_instead">Deux appuis sur Accueil les ouvrent par-dessus n\'importe quelle appli, à la place de la liste de la TV</string>
+    <string name="tv_pref_recents_needs_home_key">Nécessite le service d\'accessibilité de PulsarNova, pour recevoir le deuxième appui avant la TV</string>
+    <string name="tv_home_service_label">PulsarNova : applis récentes</string>
+    <string name="tv_home_service_description">Ouvre les applis récentes de PulsarNova sur deux appuis de la touche Accueil, à la place de la liste de la TV. Android fait passer toutes les touches de la télécommande par ce service : PulsarNova ne cherche que la touche Accueil, n\'enregistre rien et n\'envoie rien. Il ne lit pas l\'écran.</string>
+    <string name="tv_access_home_key">Touche Accueil</string>
+    <string name="tv_access_home_key_sub">Dans les réglages d\'Android, rubrique Accessibilité, ou ici</string>
     <string name="tv_pref_recents_needs_access">Nécessite l\'accès aux données d\'utilisation, pour savoir quelles applis ont servi en dernier</string>
     <string name="tv_pref_shots">Images des applis</string>
     <string name="tv_pref_shots_on">Prises avec Shizuku quand une appli est quittée avec la touche Accueil</string>

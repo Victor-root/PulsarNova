@@ -1278,6 +1278,13 @@
     <string name="tv_pref_ok_hold_note">Die Grundgeste, auf jeder Fernbedienung</string>
     <string name="tv_recents_title">Letzte Apps</string>
     <string name="tv_pref_recents_note">Zweimal Home drücken öffnet sie über jeder App</string>
+    <string name="tv_pref_recents_own">Nicht empfohlen: Dieser Fernseher hat bereits eine eigene Liste. Stattdessen würde sich die von PulsarNova öffnen.</string>
+    <string name="tv_pref_recents_instead">Zweimal Home drücken öffnet sie über jeder App, anstelle der Liste des Fernsehers</string>
+    <string name="tv_pref_recents_needs_home_key">Benötigt den Bedienungshilfendienst von PulsarNova, um das zweite Drücken vor dem Fernseher zu empfangen</string>
+    <string name="tv_home_service_label">PulsarNova: Letzte Apps</string>
+    <string name="tv_home_service_description">Öffnet die letzten Apps von PulsarNova durch zweimaliges Drücken der Home-Taste, anstelle der Liste des Fernsehers. Android leitet alle Tasten der Fernbedienung durch diesen Dienst: PulsarNova achtet nur auf die Home-Taste, zeichnet nichts auf und sendet nichts. Der Bildschirm wird nicht gelesen.</string>
+    <string name="tv_access_home_key">Home-Taste</string>
+    <string name="tv_access_home_key_sub">In den Android-Einstellungen unter Bedienungshilfen oder hier</string>
     <string name="tv_pref_recents_needs_access">Benötigt den Nutzungsdatenzugriff, um die zuletzt verwendeten Apps zu kennen</string>
     <string name="tv_pref_shots">Bilder der Apps</string>
     <string name="tv_pref_shots_on">Werden mit Shizuku aufgenommen, wenn eine App über die Home-Taste verlassen wird</string>

@@ -1423,6 +1423,13 @@
     <string name="tv_pref_ok_hold_note">The basic gesture, on every remote</string>
     <string name="tv_recents_title">Recent apps</string>
     <string name="tv_pref_recents_note">Pressing Home twice opens them over any app</string>
+    <string name="tv_pref_recents_own">Not recommended: this TV already has its own list. PulsarNova\'s would open in its place.</string>
+    <string name="tv_pref_recents_instead">Pressing Home twice opens them over any app, instead of the TV\'s own list</string>
+    <string name="tv_pref_recents_needs_home_key">Needs PulsarNova\'s accessibility service, to receive the second press before the TV</string>
+    <string name="tv_home_service_label">PulsarNova: recent apps</string>
+    <string name="tv_home_service_description">Opens PulsarNova\'s recent apps on two presses of the Home key, in place of the TV\'s own list. Android passes every key of the remote through this service: PulsarNova only looks for the Home key, and neither records nor sends anything. It does not read the screen.</string>
+    <string name="tv_access_home_key">Home key</string>
+    <string name="tv_access_home_key_sub">In Android\'s settings, under Accessibility, or from here</string>
     <string name="tv_pref_recents_needs_access">Needs usage access, to know which apps were used last</string>
     <string name="tv_pref_shots">Pictures of the apps</string>
     <string name="tv_pref_shots_on">Taken with Shizuku as an app is left with the Home key</string>

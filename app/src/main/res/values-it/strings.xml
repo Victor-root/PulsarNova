@@ -1306,6 +1306,13 @@
     <string name="tv_pref_ok_hold_note">Il gesto di base, su tutti i telecomandi</string>
     <string name="tv_recents_title">App recenti</string>
     <string name="tv_pref_recents_note">Due pressioni di Home le aprono sopra qualsiasi app</string>
+    <string name="tv_pref_recents_own">Sconsigliato: questa TV ha già un proprio elenco. Al suo posto si aprirebbe quello di PulsarNova.</string>
+    <string name="tv_pref_recents_instead">Due pressioni di Home le aprono sopra qualsiasi app, al posto dell\'elenco della TV</string>
+    <string name="tv_pref_recents_needs_home_key">Richiede il servizio di accessibilità di PulsarNova, per ricevere la seconda pressione prima della TV</string>
+    <string name="tv_home_service_label">PulsarNova: app recenti</string>
+    <string name="tv_home_service_description">Apre le app recenti di PulsarNova premendo due volte il tasto Home, al posto dell\'elenco della TV. Android fa passare tutti i tasti del telecomando da questo servizio: PulsarNova cerca solo il tasto Home, non registra e non invia nulla. Non legge lo schermo.</string>
+    <string name="tv_access_home_key">Tasto Home</string>
+    <string name="tv_access_home_key_sub">Nelle impostazioni di Android, in Accessibilità, oppure da qui</string>
     <string name="tv_pref_recents_needs_access">Richiede l\'accesso ai dati di utilizzo, per sapere quali app sono state usate per ultime</string>
     <string name="tv_pref_shots">Immagini delle app</string>
     <string name="tv_pref_shots_on">Acquisite con Shizuku quando si lascia un\'app con il tasto Home</string>

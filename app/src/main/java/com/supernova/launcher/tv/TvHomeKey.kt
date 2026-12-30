@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 // home in front, but see-through, and Android draws a home under the apps: the
 // app stays on screen, only paused. A second press opens the recent apps over
 // it; without one the home shows, as late as Android itself makes it on a TV
-// that has such a list.
+// that has such a list. On such a TV, Android does the waiting: the home comes
+// once, and TvHomeService has told of a second press.
 internal class TvHomeKey(private val activity: ComponentActivity, private val show: () -> Unit) :
     DefaultLifecycleObserver {
 
@@ -38,14 +39,20 @@ internal class TvHomeKey(private val activity: ComponentActivity, private val sh
     private var shownAt = 0L
     private val main = Handler(Looper.getMainLooper())
 
+    // An app has the screen.
+    val behind get() = place == Place.BEHIND
+
     // The Home key, whatever was on screen.
     fun pressed() {
+        val heard = TvHomeService.answered()
+        val again = heard?.twice == true
+        left = heard?.app ?: left
         when {
             !TvRecents.on(activity) -> reveal()
-            place == Place.BEHIND -> comeUnseen()
+            behind && (again || !TvRecents.needsHomeService(activity)) -> comeUnseen(again)
             place == Place.WAITING -> list(left)
             // Twice on the home itself: the same list, over the home.
-            place == Place.SHOWN && SystemClock.uptimeMillis() - shownAt < WAIT_MS -> list(null)
+            place == Place.SHOWN && (again || SystemClock.uptimeMillis() - shownAt < WAIT_MS) -> list(null)
             else -> reveal()
         }
     }
@@ -58,11 +65,12 @@ internal class TvHomeKey(private val activity: ComponentActivity, private val sh
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun comeUnseen() {
+    private fun comeUnseen(again: Boolean) {
         if (!activity.setTranslucent(true)) return reveal()
         place = Place.WAITING
         unseen = true
-        val app = TvLeftApp(activity.applicationContext)
+        val app = left ?: TvLeftApp(activity.applicationContext)
+        if (again) return list(app)
         left = app
         main.postDelayed(::reveal, WAIT_MS)
         // Drawn under the app itself until then: the one gives way to the

@@ -1306,6 +1306,13 @@
     <string name="tv_pref_ok_hold_note">O gesto básico, em todos os controles</string>
     <string name="tv_recents_title">Apps recentes</string>
     <string name="tv_pref_recents_note">Dois toques em Início os abrem sobre qualquer app</string>
+    <string name="tv_pref_recents_own">Não recomendado: esta TV já tem sua própria lista. A do PulsarNova abriria no lugar dela.</string>
+    <string name="tv_pref_recents_instead">Dois toques em Início os abrem sobre qualquer app, no lugar da lista da TV</string>
+    <string name="tv_pref_recents_needs_home_key">Requer o serviço de acessibilidade do PulsarNova, para receber o segundo toque antes da TV</string>
+    <string name="tv_home_service_label">PulsarNova: apps recentes</string>
+    <string name="tv_home_service_description">Abre os apps recentes do PulsarNova com dois toques na tecla Início, no lugar da lista da TV. O Android passa todas as teclas do controle por este serviço: o PulsarNova procura apenas a tecla Início, não registra nem envia nada. Ele não lê a tela.</string>
+    <string name="tv_access_home_key">Tecla Início</string>
+    <string name="tv_access_home_key_sub">Nas configurações do Android, em Acessibilidade, ou aqui</string>
     <string name="tv_pref_recents_needs_access">Precisa de acesso aos dados de uso, para saber quais apps foram usados por último</string>
     <string name="tv_pref_shots">Imagens dos apps</string>
     <string name="tv_pref_shots_on">Capturadas com o Shizuku ao sair de um app com a tecla Início</string>

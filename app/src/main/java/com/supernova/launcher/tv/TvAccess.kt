@@ -26,14 +26,17 @@ import kotlinx.coroutines.delay
 // A special access the notifications or the recent apps need. Android gives it from a page of
 // its settings; a TV without that page takes a shell command instead, run
 // through Shizuku or root, or typed on a computer.
-internal enum class TvAccess(@param:StringRes val title: Int) {
+internal enum class TvAccess(
+    @param:StringRes val title: Int,
+    @param:StringRes val sub: Int = R.string.tv_access_sub
+) {
 
     NOTICES(R.string.tv_notices_access) {
         override fun page(context: Context) = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
 
-        override fun command(context: Context): List<String> {
+        override fun commands(context: Context): List<List<String>> {
             val listener = ComponentName(context, SupernovaNotificationListener::class.java)
-            return listOf("cmd", "notification", "allow_listener", listener.flattenToString())
+            return listOf(listOf("cmd", "notification", "allow_listener", listener.flattenToString()))
         }
 
         override fun given(context: Context) = SupernovaNotificationListener.isEnabled(context)
@@ -42,26 +45,34 @@ internal enum class TvAccess(@param:StringRes val title: Int) {
         override fun page(context: Context) =
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
 
-        override fun command(context: Context) =
-            listOf("appops", "set", context.packageName, "SYSTEM_ALERT_WINDOW", "allow")
+        override fun commands(context: Context) =
+            listOf(listOf("appops", "set", context.packageName, "SYSTEM_ALERT_WINDOW", "allow"))
 
         override fun given(context: Context) = Settings.canDrawOverlays(context)
     },
     USAGE(R.string.tv_access_usage) {
         override fun page(context: Context) = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
 
-        override fun command(context: Context) =
-            listOf("appops", "set", context.packageName, "GET_USAGE_STATS", "allow")
+        override fun commands(context: Context) =
+            listOf(listOf("appops", "set", context.packageName, "GET_USAGE_STATS", "allow"))
 
         // Asked for by the recent apps alone, from Android 11 on.
         override fun given(context: Context) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             context.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(
                 AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName
             ) == AppOpsManager.MODE_ALLOWED
+    },
+    // Some TVs have it in their settings, but no way straight to it.
+    HOME_KEY(R.string.tv_access_home_key, R.string.tv_access_home_key_sub) {
+        override fun page(context: Context) = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
+        override fun commands(context: Context) = TvHomeService.turnOn(context)
+
+        override fun given(context: Context) = TvHomeService.isEnabled(context)
     };
 
     abstract fun page(context: Context): Intent
-    abstract fun command(context: Context): List<String>
+    abstract fun commands(context: Context): List<List<String>>
     abstract fun given(context: Context): Boolean
 }
 
@@ -91,7 +102,7 @@ internal class TvAccessHelp(private val state: TvHomeState) {
         if (dy != 0) onCopy = dy > 0
     }
 
-    fun activate() = if (onCopy) state.host.copyCommand(access) else state.host.ask(access)
+    fun activate() = if (onCopy) state.host.copyCommand(access) else state.host.ask(listOf(access))
 
     // Waits for a command typed on a computer, which can come at any time.
     suspend fun watch(context: Context) {
@@ -113,7 +124,7 @@ private const val PAD = 14
 internal fun TvAccessPanel(state: TvHomeState) {
     val help = state.accessHelp
     val access = help.access
-    val head = @Composable { stringResource(access.title) to stringResource(R.string.tv_access_sub) }
+    val head = @Composable { stringResource(access.title) to stringResource(access.sub) }
     TvSidePanel(state.screen == TvScreen.ACCESS, state.store.grain, head) {
         TvPanelList {
             Column(Modifier.padding(horizontal = (TvLayout.PANEL_PAD - PAD).dp).padding(top = PAD.dp)) {
@@ -128,7 +139,7 @@ internal fun TvAccessPanel(state: TvHomeState) {
                     style = TvTheme.screenSub, maxLines = Int.MAX_VALUE
                 )
                 CommandBox(
-                    listOf(access.command(LocalContext.current)),
+                    access.commands(LocalContext.current),
                     Modifier.padding(start = PAD.dp, end = PAD.dp, bottom = PAD.dp)
                 )
                 EntryRow(copyEntry, focused = help.onCopy)

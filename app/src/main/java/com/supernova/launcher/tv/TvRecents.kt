@@ -24,21 +24,26 @@ internal object TvRecents {
     // An app is still seen leaving the screen a moment after it was closed.
     private const val CLOSING_MS = 3000L
 
-    // The home can wait unseen behind an app from Android 11 on. A TV whose
-    // system already has a list of its own on two presses keeps that one.
+    // The home can wait unseen behind an app from Android 11 on.
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.R)
-    fun available(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !systemHasOne(context)
+    fun available(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
+    // Some TVs have a list of their own on two presses, that this one then
+    // takes the place of (TvHomeService).
     @SuppressLint("DiscouragedApi")
-    private fun systemHasOne(context: Context): Boolean {
+    fun needsHomeService(context: Context): Boolean {
         val setting = context.resources.getIdentifier("config_doubleTapOnHomeBehavior", "integer", "android")
-        return setting != 0 && context.resources.getInteger(setting) == SYSTEM_LIST
+        return available() && setting != 0 && context.resources.getInteger(setting) == SYSTEM_LIST
     }
+
+    // What it still has to be given.
+    fun missing(context: Context): List<TvAccess> =
+        (if (needsHomeService(context)) listOf(TvAccess.USAGE, TvAccess.HOME_KEY) else listOf(TvAccess.USAGE))
+            .filterNot { it.given(context) }
 
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.R)
     fun on(context: Context): Boolean =
-        TvStore.of(context).recents && available(context) && TvAccess.USAGE.given(context)
+        available() && TvStore.of(context).recents && missing(context).isEmpty()
 
     // Everything seen on screen these last days, the latest first: apps, but
     // system screens too.

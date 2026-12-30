@@ -1334,6 +1334,13 @@
     <string name="tv_pref_ok_hold_note">Основной жест, на любом пульте</string>
     <string name="tv_recents_title">Недавние приложения</string>
     <string name="tv_pref_recents_note">Двойное нажатие «Домой» открывает их поверх любого приложения</string>
+    <string name="tv_pref_recents_own">Не рекомендуется: у этого телевизора уже есть свой список. Вместо него открывался бы список PulsarNova.</string>
+    <string name="tv_pref_recents_instead">Двойное нажатие «Домой» открывает их поверх любого приложения вместо списка телевизора</string>
+    <string name="tv_pref_recents_needs_home_key">Требуется служба специальных возможностей PulsarNova, чтобы получать второе нажатие раньше телевизора</string>
+    <string name="tv_home_service_label">PulsarNova: недавние приложения</string>
+    <string name="tv_home_service_description">Открывает недавние приложения PulsarNova двойным нажатием кнопки «Домой» вместо списка телевизора. Android пропускает через эту службу все нажатия пульта: PulsarNova ищет только кнопку «Домой», ничего не записывает и не отправляет. Экран не считывается.</string>
+    <string name="tv_access_home_key">Кнопка «Домой»</string>
+    <string name="tv_access_home_key_sub">В настройках Android, раздел «Специальные возможности», или здесь</string>
     <string name="tv_pref_recents_needs_access">Нужен доступ к истории использования, чтобы знать, какие приложения открывались последними</string>
     <string name="tv_pref_shots">Снимки приложений</string>
     <string name="tv_pref_shots_on">Делаются через Shizuku при выходе из приложения кнопкой «Домой»</string>

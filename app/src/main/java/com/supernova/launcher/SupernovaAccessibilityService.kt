@@ -28,15 +28,20 @@ class SupernovaAccessibilityService : AccessibilityService() {
 
         // Switched on in the system's accessibility settings; the service
         // may not be connected yet even so.
-        fun isEnabled(context: android.content.Context): Boolean {
-            val flat = android.provider.Settings.Secure.getString(
+        fun isEnabled(
+            context: android.content.Context,
+            service: Class<out AccessibilityService> = SupernovaAccessibilityService::class.java
+        ): Boolean {
+            val own = android.content.ComponentName(context, service)
+            return enabled(context).any { android.content.ComponentName.unflattenFromString(it) == own }
+        }
+
+        // The services switched on there, whichever app they are from.
+        fun enabled(context: android.content.Context): List<String> =
+            android.provider.Settings.Secure.getString(
                 context.contentResolver,
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            ).orEmpty()
-            return flat.split(':').any {
-                android.content.ComponentName.unflattenFromString(it)?.packageName == context.packageName
-            }
-        }
+            ).orEmpty().split(':').filter { it.isNotEmpty() }
 
         fun lockScreen(): Boolean = perform(GLOBAL_ACTION_LOCK_SCREEN)
 

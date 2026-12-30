@@ -92,7 +92,8 @@ class TvActivity : ComponentActivity() {
         setup = TvSetup(this)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
-        if (TvRecents.available(this)) homeKey = TvHomeKey(this, state::reset).also(lifecycle::addObserver)
+        if (TvRecents.available()) homeKey = TvHomeKey(this, state::reset).also(lifecycle::addObserver)
+        TvHomeService.home = homeKey
         // From Android 16 the Back key reaches the app only as a back gesture,
         // not as a key event: on a home, it steps back inside the home and
         // never leaves it.
@@ -225,6 +226,7 @@ class TvActivity : ComponentActivity() {
     override fun onDestroy() {
         getSystemService(LauncherApps::class.java).unregisterCallback(packageCallback)
         contentResolver.unregisterContentObserver(channelsObserver)
+        if (TvHomeService.home === homeKey) TvHomeService.home = null
         super.onDestroy()
     }
 
@@ -335,23 +337,32 @@ class TvActivity : ComponentActivity() {
         // Shizuku where it runs, as it needs nothing more from the user, then
         // Android's page for it, then root; with none of them, the command
         // for a computer. Given already, its page, to take it back.
-        override fun ask(access: TvAccess) {
-            val given = { access.given(this@TvActivity) }
-            if (given()) opens(access.page(this@TvActivity))
-            if (given() || !setup.begin()) return
+        override fun ask(access: List<TvAccess>) {
+            val missing = { access.filterNot { it.given(this@TvActivity) } }
+            if (missing().isEmpty()) opensPage(access.first())
+            if (missing().isEmpty() || !setup.begin()) return
             lifecycleScope.launch {
                 try {
-                    val commands = listOf(access.command(this@TvActivity))
+                    val commands = missing().flatMap { it.commands(this@TvActivity) }
                     val error = TvShizuku.run(this@TvActivity, commands) {}
-                    if (given() || opens(access.page(this@TvActivity))) return@launch
+                    val next = missing().firstOrNull() ?: return@launch
+                    if (opensPage(next)) return@launch
                     TvRoot.run(this@TvActivity, commands) {}
-                    if (!given()) state.accessHelp.show(access, error.orEmpty())
+                    missing().firstOrNull()?.let { state.accessHelp.show(it, error.orEmpty()) }
                 } finally {
                     state.center.refresh(this@TvActivity)
                     state.recents.refresh(this@TvActivity)
                     setup.end()
                 }
             }
+        }
+
+        // Some TVs answer for a page they don't have with a stand-in, that
+        // only says so.
+        private fun opensPage(access: TvAccess): Boolean {
+            val page = access.page(this@TvActivity)
+            val standIn = page.resolveActivity(packageManager)?.packageName?.endsWith(STAND_IN) == true
+            return !standIn && opens(page)
         }
 
         override fun allowShizuku() {
@@ -366,7 +377,7 @@ class TvActivity : ComponentActivity() {
         }
 
         override fun copyCommand(access: TvAccess) {
-            TvCommand.copy(this@TvActivity, listOf(access.command(this@TvActivity)))
+            TvCommand.copy(this@TvActivity, access.commands(this@TvActivity))
             state.say(getString(R.string.copied_to_clipboard))
         }
 
@@ -442,6 +453,7 @@ class TvActivity : ComponentActivity() {
         val BRANDED = setOf(TvScreen.SETTINGS, TvScreen.SETUP, TvScreen.WELCOME)
         const val SAMPLE_ICON_PX = 192
         const val SETUP_POLL_MS = 2000L
+        const val STAND_IN = "frameworkpackagestubs"
         const val CHANNELS_SETTLE_MS = 600L
     }
 }
