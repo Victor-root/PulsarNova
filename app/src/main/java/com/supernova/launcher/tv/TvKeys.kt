@@ -81,7 +81,7 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
         }
     }
 
-    private companion object {
+    companion object {
         val ARROWS = mapOf(
             KeyEvent.KEYCODE_DPAD_LEFT to (-1 to 0),
             KeyEvent.KEYCODE_DPAD_RIGHT to (1 to 0),
@@ -93,6 +93,6 @@ internal class TvKeys(private val state: TvHomeState, private val runSetup: (TvS
             KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A
         )
         val BACK_KEYS = setOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B)
-        val HOLD_MS = ViewConfiguration.getLongPressTimeout()
+        private val HOLD_MS = ViewConfiguration.getLongPressTimeout()
     }
 }

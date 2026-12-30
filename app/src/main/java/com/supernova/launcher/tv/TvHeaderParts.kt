@@ -1,19 +1,28 @@
 package com.supernova.launcher.tv
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
 import kotlinx.coroutines.delay
 
-private const val MINUTE_MS = 60_000L
+internal const val MINUTE_MS = 60_000L
 // "Sat 12 Dec", in the order and words of the language shown.
 private const val DATE_SHORT = "EEEdMMM"
 private const val DATE_FULL = "EEEEdMMMM"
@@ -39,11 +48,39 @@ internal fun Clock(now: Long, full: Boolean) {
     }
 }
 
+// The top of a screen: the logo, its title, what [buttons] it has, the clock.
+@Composable
+internal fun TvTopBar(store: TvStore, title: String, now: Long, buttons: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.at(TvLayout.RAIL_TEXT_X, TvLayout.TOP)
+            .width((TvLayout.STAGE_W - TvLayout.RAIL_TEXT_X - TvLayout.RAIL_RIGHT).dp).height(40.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(store.logo.drawable), null, Modifier.size(34.dp))
+        Spacer(Modifier.width(12.dp))
+        TvText(title, style = TvTheme.brand)
+        Spacer(Modifier.weight(1f))
+        buttons()
+        if (store.clock) {
+            Spacer(Modifier.width(12.dp))
+            Clock(now, store.dateFull)
+        }
+    }
+}
 
 // What shows under an app's name, unless the user turned the details off.
 @Composable
 internal fun appMeta(state: TvHomeState, app: TvApp, now: Long): String =
     if (state.store.appDetails) details(state, app, now) else ""
+
+// "5 min ago", "yesterday", to go inside a sentence.
+@Composable
+internal fun ago(time: Long, now: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return DateUtils.getRelativeTimeSpanString(
+        time, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE
+    ).toString().replaceFirstChar { it.lowercase(locale) }
+}
 
 // "Video · v0.20.1 · opened yesterday": what Android says about the app, and
 // when it was last opened from this home.
@@ -53,12 +90,7 @@ internal fun details(state: TvHomeState, app: TvApp, now: Long): String {
     val last = when {
         opened == null -> stringResource(R.string.tv_never_opened)
         now - opened < MINUTE_MS -> stringResource(R.string.tv_opened_now)
-        else -> stringResource(
-            R.string.tv_opened,
-            DateUtils.getRelativeTimeSpanString(
-                opened, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE
-            ).toString().replaceFirstChar { it.lowercase(LocalConfiguration.current.locales[0]) }
-        )
+        else -> stringResource(R.string.tv_opened, ago(opened, now))
     }
     return listOfNotNull(app.category, app.version?.let { stringResource(R.string.tv_version, it) }, last)
         .joinToString(" · ")

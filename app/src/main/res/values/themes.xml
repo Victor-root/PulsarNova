@@ -605,4 +605,12 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
     </style>
+
+    <!-- The TV home's recent apps, over whatever is on screen: nothing of it
+         shows until it draws itself in. -->
+    <style name="Theme.Supernova.Tv.Over">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

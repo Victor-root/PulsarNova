@@ -34,6 +34,8 @@ internal interface TvHost {
     fun uninstall(app: TvApp)
     fun message(kind: TvMessage, app: TvApp? = null)
     fun restoreHome()
+    fun allowShizuku()
+    fun forgetShots()
 }
 
 // A short line at the bottom of the screen; [id] tells two equal lines apart.
@@ -138,6 +140,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     val custom = TvCustomizer(this)
     val welcome = TvWelcome(this, host)
     val center = TvNoticeCenter(this, host)
+    val recents = TvRecentsSwitch(this)
     val noticeApps = TvNoticeApps(this)
     val accessHelp = TvAccessHelp(this)
 

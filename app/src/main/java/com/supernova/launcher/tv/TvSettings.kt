@@ -120,7 +120,8 @@ internal object TvSettings {
             TvPref.Choice(
                 R.string.tv_pref_ok_hold, R.string.tv_pref_ok_hold_note,
                 okHoldLabels, store.okHold.ordinal
-            ) { store.okHold = TvStore.OkHold.entries[it] },
+            ) { store.okHold = TvStore.OkHold.entries[it] }
+        ) + state.recents.rows() + listOf(
             TvPref.Head(R.string.tv_pref_apps),
             TvPref.Count(R.string.tv_pref_hidden, R.string.tv_pref_hidden_note, state.hiddenCount, state::showAllApps),
             TvPref.Head(R.string.tv_pref_default),

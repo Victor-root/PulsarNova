@@ -68,10 +68,12 @@ class TvActivity : ComponentActivity() {
     }
 
     private lateinit var keys: TvKeys
+    private var homeKey: TvHomeKey? = null
 
     private val packageCallback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
             store.forget(packageName)
+            TvRecents.forget(this@TvActivity, packageName)
             reload()
         }
         override fun onPackageAdded(packageName: String, user: UserHandle) = reload()
@@ -90,6 +92,7 @@ class TvActivity : ComponentActivity() {
         setup = TvSetup(this)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
+        if (TvRecents.available(this)) homeKey = TvHomeKey(this, state::reset).also(lifecycle::addObserver)
         // From Android 16 the Back key reaches the app only as a back gesture,
         // not as a key event: on a home, it steps back inside the home and
         // never leaves it.
@@ -141,14 +144,16 @@ class TvActivity : ComponentActivity() {
             // installed): the focus stays with its app.
             snapshotFlow { state.rows }.collect { state.follow() }
         }
-        TvStage {
-            Box(Modifier.under(LocalTvCover.current)) {
-                TvBackdrop(backdrop.value?.backdrop, store.grain)
-                TvShownScreen(state, posters, glow, onFocusBounds)
+        TvComing(homeKey) { coming ->
+            TvStage(coming) {
+                Box(Modifier.under(LocalTvCover.current)) {
+                    TvBackdrop(backdrop.value?.backdrop, store.grain)
+                    TvShownScreen(state, posters, glow, onFocusBounds)
+                }
+                TvPanels(state, glow, onFocusBounds)
+                TvMenu(state, posters)
+                TvToastLine(state)
             }
-            TvPanels(state, glow, onFocusBounds)
-            TvMenu(state, posters)
-            TvToastLine(state)
         }
         LaunchedEffect(state.screen) {
             state.accessHelp.watch(this@TvActivity)
@@ -195,6 +200,7 @@ class TvActivity : ComponentActivity() {
         state.assistantAvailable = hasAssistant()
         setup.refresh()
         state.center.refresh(this)
+        state.recents.refresh(this)
         SupernovaNotificationListener.rebindIfDropped(applicationContext)
         // Back on the home (after a video, from the system's settings): read
         // the apps' rows again, as an app can have changed them while this
@@ -207,9 +213,8 @@ class TvActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // The Home key, from an app or from the home's own screens: back to
-        // the start of the home. (Android pauses the activity before handing
-        // it the intent, so it can't tell the two apart anyway.)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) state.reset()
+        // the start of the home, or on to the recent apps.
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeKey?.pressed() ?: state.reset()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -226,7 +231,8 @@ class TvActivity : ComponentActivity() {
     // The remote's keys go to the home before any view. (Lint takes the
     // super call for one into androidx.core's restricted API.)
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean = keys.handle(event) || super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        homeKey?.handle(event) == true || keys.handle(event) || super.dispatchKeyEvent(event)
 
     private fun runSetup(method: TvSetup.Method) {
         when {
@@ -326,21 +332,37 @@ class TvActivity : ComponentActivity() {
             start(intent, getString(R.string.tv_action_android_settings))
         }
 
-        // Android's page for it, then Shizuku, then root; with none of them,
-        // the command for a computer.
+        // Shizuku where it runs, as it needs nothing more from the user, then
+        // Android's page for it, then root; with none of them, the command
+        // for a computer. Given already, its page, to take it back.
         override fun ask(access: TvAccess) {
-            if (opens(access.page(this@TvActivity)) || access.given(this@TvActivity) || !setup.begin()) return
+            val given = { access.given(this@TvActivity) }
+            if (given()) opens(access.page(this@TvActivity))
+            if (given() || !setup.begin()) return
             lifecycleScope.launch {
                 try {
                     val commands = listOf(access.command(this@TvActivity))
                     val error = TvShizuku.run(this@TvActivity, commands) {}
-                    if (error != null) TvRoot.run(this@TvActivity, commands) {}
-                    state.center.refresh(this@TvActivity)
-                    if (!access.given(this@TvActivity)) state.accessHelp.show(access, error.orEmpty())
+                    if (given() || opens(access.page(this@TvActivity))) return@launch
+                    TvRoot.run(this@TvActivity, commands) {}
+                    if (!given()) state.accessHelp.show(access, error.orEmpty())
                 } finally {
+                    state.center.refresh(this@TvActivity)
+                    state.recents.refresh(this@TvActivity)
                     setup.end()
                 }
             }
+        }
+
+        override fun allowShizuku() {
+            lifecycleScope.launch {
+                TvShizuku.allow(this@TvActivity)?.let(state::say)
+                state.recents.refresh(this@TvActivity)
+            }
+        }
+
+        override fun forgetShots() {
+            lifecycleScope.launch(Dispatchers.IO) { TvShots.keep(applicationContext, emptySet()) }
         }
 
         override fun copyCommand(access: TvAccess) {
@@ -388,7 +410,10 @@ class TvActivity : ComponentActivity() {
         }
 
         private fun opens(intent: Intent, options: Bundle? = null): Boolean = try {
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
+            // Left with Back, an app gives way to the home: the recent apps
+            // can have put another one right behind it.
+            val behind = if (TvRecents.on(this@TvActivity)) Intent.FLAG_ACTIVITY_TASK_ON_HOME else 0
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or behind), options)
             true
         } catch (ignored: ActivityNotFoundException) {
             false

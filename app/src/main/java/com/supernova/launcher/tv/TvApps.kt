@@ -15,9 +15,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import java.text.Collator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 
 // One app as the TV home shows it. A TV app (LEANBACK_LAUNCHER) comes with
 // its 16:9 banner; an app made for phones has none and is drawn as a square
@@ -55,6 +57,14 @@ internal object TvApps {
     // An adaptive icon's layers are 108 units for a 72-unit visible area.
     private const val ADAPTIVE_BLEED = 0.25f
 
+    // The apps as last read, for the recent apps: read again for them, they
+    // would come late.
+    @Volatile
+    private var last: List<TvApp> = emptyList()
+
+    suspend fun known(context: Context): List<TvApp> =
+        last.ifEmpty { withContext(Dispatchers.Default) { load(context) } }
+
     // Every launchable app in alphabetical order, one entry per package (its
     // TV activity when it has one), ours left out. Drawing their pictures is
     // most of the work, shared among the processor's cores.
@@ -71,7 +81,7 @@ internal object TvApps {
             }
             .map { (info, leanback) -> async { runCatching { build(context, pm, info, leanback) }.getOrNull() } }
             .awaitAll().filterNotNull()
-            .sortedWith(compareBy(collator) { it.label })
+            .sortedWith(compareBy(collator) { it.label }).also { last = it }
     }
 
     private fun query(pm: PackageManager, category: String): List<ResolveInfo> =

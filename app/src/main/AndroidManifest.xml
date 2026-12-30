@@ -53,6 +53,11 @@
          apps, off until the user turns them on and allows it
          (tv/TvNoticePopup). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- TV home, only when "Recent apps" is turned on (off by default) and
+         the user allows it: which apps were used last (tv/TvRecents). -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <queries>
         <intent>
@@ -231,6 +236,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The TV home's recent apps, over the app they are called from
+             (tv/TvHomeKey starts it): a task of its own, above that app. -->
+        <activity
+            android:name=".tv.TvRecentsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.recents"
+            android:theme="@style/Theme.Supernova.Tv.Over" />
 
         <!-- Shizuku hands the TV home its binder through this, for the
              "Set as home" screen (tv/TvShizuku). -->

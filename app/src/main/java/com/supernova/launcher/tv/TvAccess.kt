@@ -1,9 +1,12 @@
 package com.supernova.launcher.tv
 
+import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Process
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -20,7 +23,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import kotlinx.coroutines.delay
 
-// A special access the notifications need. Android gives it from a page of
+// A special access the notifications or the recent apps need. Android gives it from a page of
 // its settings; a TV without that page takes a shell command instead, run
 // through Shizuku or root, or typed on a computer.
 internal enum class TvAccess(@param:StringRes val title: Int) {
@@ -43,6 +46,18 @@ internal enum class TvAccess(@param:StringRes val title: Int) {
             listOf("appops", "set", context.packageName, "SYSTEM_ALERT_WINDOW", "allow")
 
         override fun given(context: Context) = Settings.canDrawOverlays(context)
+    },
+    USAGE(R.string.tv_access_usage) {
+        override fun page(context: Context) = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+
+        override fun command(context: Context) =
+            listOf("appops", "set", context.packageName, "GET_USAGE_STATS", "allow")
+
+        // Asked for by the recent apps alone, from Android 11 on.
+        override fun given(context: Context) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            context.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName
+            ) == AppOpsManager.MODE_ALLOWED
     };
 
     abstract fun page(context: Context): Intent
@@ -82,6 +97,7 @@ internal class TvAccessHelp(private val state: TvHomeState) {
     suspend fun watch(context: Context) {
         while (state.screen == TvScreen.ACCESS) {
             state.center.refresh(context)
+            state.recents.refresh(context)
             if (access.given(context)) state.back()
             delay(POLL_MS)
         }

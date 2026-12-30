@@ -53,7 +53,6 @@ private const val NAME_H = 18
 private const val CARD_CORNER = 16
 private const val TRACK_ALPHA = 0.2f
 private const val FOCUSED_ALPHA = 0.12f
-private const val MINUTE_MS = 60_000L
 
 private fun textWidth(notice: TvNotice) =
     NOTICE_CARD_W - 2 * CARD_PAD - ICON - ICON_GAP - if (notice.picture != null) PICTURE + ICON_GAP else 0
