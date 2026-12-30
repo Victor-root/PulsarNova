@@ -28,9 +28,12 @@ class TvHomeService : AccessibilityService() {
     // Any other press in that time, whose release must not reach Android alone.
     private var taken = false
 
+    // On while nothing uses it, it would only cost the other apps: Compose
+    // ones do more work as soon as any accessibility service is on.
     override fun onServiceConnected() {
         super.onServiceConnected()
         connected = this
+        if (!TvStore.of(this).recents) disableSelf()
     }
 
     override fun onDestroy() {
@@ -58,7 +61,9 @@ class TvHomeService : AccessibilityService() {
     private fun released(event: KeyEvent): Boolean {
         if (taken) return true.also { taken = false }
         val short = !event.isCanceled && event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout()
-        if (short && TvRecents.on(this) && HomeRole.defaultHomePackage(this) == packageName) {
+        if (HomeRole.defaultHomePackage(this) != packageName) {
+            disableSelf()
+        } else if (short && TvRecents.on(this)) {
             releasedAt = event.eventTime
             heard = Heard(if (home?.behind == true) TvLeftApp(applicationContext) else null)
         }
