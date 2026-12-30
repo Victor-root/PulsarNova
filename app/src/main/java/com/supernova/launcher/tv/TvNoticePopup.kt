@@ -1,5 +1,6 @@
 package com.supernova.launcher.tv
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Outline
@@ -89,6 +90,7 @@ internal class TvNoticePopup(private val context: Context) {
         }
     }
 
+    @SuppressLint("RtlHardcoded") // A side of the screen, whatever the language.
     private fun place(scaled: Context, corner: TvStore.Corner) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,

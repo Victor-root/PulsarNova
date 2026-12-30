@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
 import android.os.UserManager
+import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
 import com.supernova.launcher.data.SearchBarItem
 import com.supernova.launcher.data.WorkProfiles
@@ -332,7 +333,7 @@ object WidgetPickerGroups {
                 spanY = SearchBarItem.SPAN_Y,
                 widthPx = Int.MAX_VALUE,
                 heightPx = 0,
-                preview = context.getDrawable(R.drawable.preview_search_bar)
+                preview = AppCompatResources.getDrawable(context, R.drawable.preview_search_bar)
             )
             WidgetPickerContents(listOf(searchBar), actions + activities)
         }

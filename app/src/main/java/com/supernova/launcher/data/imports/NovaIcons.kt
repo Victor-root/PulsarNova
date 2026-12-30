@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import androidx.core.graphics.createBitmap
 import java.io.ByteArrayOutputStream
 
 // The pictures a .novabackup keeps for its folders and shortcuts are that
@@ -36,7 +37,7 @@ internal object NovaIcons {
         val under = BitmapFactory.decodeByteArray(back, 0, back.size)
         val shown = (top.width * SHOWN_PART).toInt()
         val bleed = (top.width - shown) / 2
-        val out = Bitmap.createBitmap(shown, shown, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(shown, shown)
         val layer = Rect(-bleed, -bleed, shown + bleed, shown + bleed)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         Canvas(out).apply {

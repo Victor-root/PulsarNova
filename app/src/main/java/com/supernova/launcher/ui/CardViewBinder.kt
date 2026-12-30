@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
@@ -82,7 +83,7 @@ class CardViewBinder(
     // the hairline is between the two only.
     private fun spaceBlocks(binding: ItemFeedCustomBinding, card: FeedCard, featured: Boolean, actions: Boolean) {
         val context = binding.root.context
-        val named = binding.cardHeader.root.visibility == View.VISIBLE
+        val named = binding.cardHeader.root.isVisible
         val framed = card.showFrame
         fun gap(view: View, top: Int, bottom: Int) = view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = context.dp(top)

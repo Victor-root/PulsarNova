@@ -10,6 +10,7 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
 // The drawer sheet's background. Full screen it is a plain fill. As a panel
@@ -72,10 +73,9 @@ internal class DrawerSheetBackground : Drawable() {
         rect.set(b.left.toFloat(), (b.top + top).toFloat(), b.right.toFloat(), b.bottom + radius)
         path.rewind()
         path.addRoundRect(rect, radius, radius, Path.Direction.CW)
-        canvas.save()
-        canvas.clipRect(b)
-        canvas.drawPath(path, fill)
-        canvas.restore()
+        canvas.withClip(b) {
+            drawPath(path, fill)
+        }
         if (gripWidth > 0f) {
             val left = b.exactCenterX() - gripWidth / 2
             val y = b.top + top + gripTop

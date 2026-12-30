@@ -115,7 +115,7 @@ class LauncherPreviewActivity : LauncherActivity() {
     }
 
     private fun addBadge() {
-        badge = layoutInflater.inflate(R.layout.preview_badge, null) as TextView
+        badge = layoutInflater.inflate(R.layout.preview_badge, findViewById(android.R.id.content), false) as TextView
         badge.setOnClickListener { backToSettings() }
         addContentView(
             badge,

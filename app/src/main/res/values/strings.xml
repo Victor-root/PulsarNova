@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">PulsarNova</string>
     <!-- The name the system shows (drawers, the default-home chooser, the
          accessibility and notification-access lists); debug builds rename it. -->
@@ -1529,7 +1529,7 @@
     <string name="tv_custom_none">No app publishes any row at the moment</string>
     <string name="tv_pref_custom">Rows of the apps</string>
     <string name="tv_pref_custom_note">Add, remove or hide the rows apps publish</string>
-    <string name="tv_custom_shown">%1$d of %2$d shown</string>
+    <string name="tv_custom_shown" tools:ignore="PluralsCandidate">%1$d of %2$d shown</string>
     <string name="tv_pref_logo">Header logo</string>
     <string name="tv_pref_logo_note">The logo at the top left of the home</string>
     <string name="tv_logo_pulsar">PulsarNova</string>

@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 
 // The search overlay's room: the window is adjustNothing and edge-to-edge, so
@@ -62,7 +63,7 @@ object SearchPanelInsets {
 
     private fun tabsPx(ui: ViewSearchOverlayBinding): Int {
         val room = ui.searchTabs.layoutParams as ViewGroup.MarginLayoutParams
-        return if (ui.searchTabs.visibility == View.VISIBLE) room.height + room.topMargin else 0
+        return if (ui.searchTabs.isVisible) room.height + room.topMargin else 0
     }
 
     private const val WINDOW_BOTTOM_DP = 160f

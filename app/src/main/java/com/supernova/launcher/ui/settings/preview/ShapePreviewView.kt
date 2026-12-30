@@ -30,6 +30,7 @@ class ShapePreviewView @JvmOverloads constructor(
     // than the icon's square.
     var dock = false
 
+    private val plate = RectF()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = resolveAccent()
     }
@@ -51,7 +52,8 @@ class ShapePreviewView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val size = min(width, height).toFloat()
         if (dock) {
-            canvas.drawPath(DockBackgroundDrawable.shape(spec, RectF(0f, 0f, width.toFloat(), height.toFloat())), paint)
+            plate.set(0f, 0f, width.toFloat(), height.toFloat())
+            canvas.drawPath(DockBackgroundDrawable.shape(spec, plate), paint)
         } else if (size > 0f) {
             val path = IconShape.CUSTOM.pathFor(size, spec) ?: return
             canvas.save()

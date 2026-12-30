@@ -87,7 +87,8 @@ internal class DrawerListStrip(
         tiles.setHeader(row.takeIf { rowOverTabs == null })
     }
 
-    // iconScale: the size the drawer draws at.
+    // iconScale: the size the drawer draws at. Any setting can change every tile.
+    @SuppressLint("NotifyDataSetChanged")
     fun update(prefs: LauncherPrefs, iconScale: Float, top: Int) {
         val side = context.dp(prefs.drawerSideDp())
         if (paddingLeft != side || paddingTop != top) setPadding(side, top, side, 0)

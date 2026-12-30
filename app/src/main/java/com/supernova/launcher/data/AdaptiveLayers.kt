@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
 // An app's adaptive icon with its two layers kept apart, cut to the icon
@@ -49,12 +50,11 @@ class AdaptiveLayers(
     }
 
     override fun draw(canvas: Canvas) {
-        val saved = canvas.save()
-        canvas.clipPath(clip)
-        icon.background?.draw(canvas)
-        canvas.translate(shiftX, shiftY)
-        icon.foreground?.draw(canvas)
-        canvas.restoreToCount(saved)
+        canvas.withClip(clip) {
+            icon.background?.draw(canvas)
+            canvas.translate(shiftX, shiftY)
+            icon.foreground?.draw(canvas)
+        }
     }
 
     // The picture is only ever faded or tinted as a whole, by its view.

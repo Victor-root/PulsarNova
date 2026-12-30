@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.LinearLayout
+import androidx.core.view.isNotEmpty
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -41,7 +42,7 @@ class FeedTopRows(
         rows.removeAllViews()
         if (prefs.feedShowFrequent) addApps(prefs.feedFrequentRows, page)
         if (prefs.feedShowShortcuts) addShortcuts(prefs.feedShortcutRows, page)
-        return rows.takeIf { it.childCount > 0 }
+        return rows.takeIf { it.isNotEmpty() }
     }
 
     private fun addApps(count: Int, page: ResolvedSurface) {
@@ -84,7 +85,7 @@ class FeedTopRows(
             horizontalGap = context.dp(ShortcutChip.GAP_DP)
             verticalGap = context.dp(ShortcutChip.GAP_DP)
             maxLines = count
-            if (rows.childCount > 0) setPadding(0, context.dp(CHIPS_TOP_DP), 0, 0)
+            if (rows.isNotEmpty()) setPadding(0, context.dp(CHIPS_TOP_DP), 0, 0)
         }
         val fill = ShortcutChip.veil(page.accent)
         chips.forEach { flow.addView(ShortcutChip.view(context, it, fill, page.text)) }

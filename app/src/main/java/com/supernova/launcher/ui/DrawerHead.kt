@@ -10,12 +10,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 
 // What stands over the drawer's list on every tab: the top rows, which go up
 // with the list, then the tab bar when it is at the top, which stops under
 // the search field and stays there. The list keeps its height free at its own
 // top, and a drag that starts on the rows scrolls the list.
+@SuppressLint("ViewConstructor") // Made by code alone.
 internal class DrawerHead(
     context: Context,
     private val list: RecyclerView,
@@ -43,7 +45,7 @@ internal class DrawerHead(
     // How far the list scrolls before nothing more of the head goes up.
     val collapse: Int get() = if (hasBar) rows.height - rows.paddingTop else 0
 
-    private val hasBar: Boolean get() = (1 until childCount).any { getChildAt(it).visibility == VISIBLE }
+    private val hasBar: Boolean get() = (1 until childCount).any { getChildAt(it).isVisible }
 
     // Under this line of the list's room, the list shows; 0 with no bar.
     private val listTop: Int get() = if (hasBar) restTop + height - collapse - underBar else 0

@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.graphics.withTranslation
 import com.supernova.launcher.data.WorkspaceGeometry
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -109,10 +110,9 @@ class DragSparklesView @JvmOverloads constructor(
         // fade with the sparkle: a translucent shadow colour is not scaled by
         // the paint's alpha.
         paint.setShadowLayer(shadowRadius, 0f, 0f, Color.argb((strength * SHADOW_ALPHA).toInt(), 0, 0, 0))
-        canvas.save()
-        canvas.translate(x, y)
-        canvas.drawPath(sparkle, paint)
-        canvas.restore()
+        canvas.withTranslation(x, y) {
+            drawPath(sparkle, paint)
+        }
     }
 
     private companion object {

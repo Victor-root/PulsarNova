@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import androidx.core.graphics.withScale
 import kotlin.math.hypot
 
 // The icon a dragged one would join in a folder: while the hover stays on it,
@@ -62,10 +63,9 @@ internal class FolderJoin(private val plate: () -> Drawable, private val duratio
         }
 
         override fun draw(canvas: Canvas) {
-            val saved = canvas.save()
-            canvas.scale(size, size, plate.bounds.exactCenterX(), plate.bounds.exactCenterY())
-            plate.draw(canvas)
-            canvas.restoreToCount(saved)
+            canvas.withScale(size, size, plate.bounds.exactCenterX(), plate.bounds.exactCenterY()) {
+                plate.draw(canvas)
+            }
         }
 
         override fun setAlpha(alpha: Int) = Unit

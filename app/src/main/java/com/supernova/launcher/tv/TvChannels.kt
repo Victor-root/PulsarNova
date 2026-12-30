@@ -11,6 +11,7 @@ import android.media.tv.TvContract.PreviewPrograms
 import android.media.tv.TvContract.WatchNextPrograms
 import android.net.Uri
 import androidx.compose.runtime.Immutable
+import androidx.core.net.toUri
 
 // What a video app shows on the TV's home: a program of one of its rows (a
 // film, an episode), or of the "continue watching" row.
@@ -69,7 +70,7 @@ internal class TvListings(val channels: List<TvChannel>, val watchNext: List<TvP
 internal object TvChannels {
 
     const val PERMISSION = "android.permission.READ_TV_LISTINGS"
-    val ROOT: Uri = Uri.parse("content://" + TvContract.AUTHORITY)
+    val ROOT: Uri = ("content://" + TvContract.AUTHORITY).toUri()
 
     // Width over height for each of the provider's aspect ratios.
     @Suppress("MagicNumber")

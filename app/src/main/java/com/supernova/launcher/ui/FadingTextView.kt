@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -113,6 +114,8 @@ class FadingTextView @JvmOverloads constructor(
         drawText(canvas)
     }
 
+    // Part of onDraw, once for each shadow.
+    @SuppressLint("WrongCall")
     private fun drawText(canvas: Canvas) {
         val layout = layout
         val room = width - compoundPaddingLeft - compoundPaddingRight

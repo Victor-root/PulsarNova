@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.graphics.Rect
+import androidx.core.view.isVisible
 import com.supernova.launcher.widget.SupernovaWidgetHostView
 import kotlin.math.hypot
 
@@ -89,7 +90,7 @@ class LongPressTimer {
     // The view that takes a press at this point: the topmost, deepest one
     // that is clickable. A widget's host keeps time by itself.
     private fun handlerAt(view: View, x: Int, y: Int): View? {
-        val under = view.visibility == View.VISIBLE && view !is SupernovaWidgetHostView &&
+        val under = view.isVisible && view !is SupernovaWidgetHostView &&
             view.getGlobalVisibleRect(rect) && rect.contains(x, y)
         if (!under) return null
         val inside = (view as? ViewGroup)?.let { group ->

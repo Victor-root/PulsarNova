@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 
@@ -39,10 +40,9 @@ class EmptyListNote(private val list: RecyclerView) : RecyclerView.ItemDecoratio
         val layout = StaticLayout.Builder.obtain(line, 0, line.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .build()
-        canvas.save()
-        canvas.translate(side.toFloat(), (parent.height - layout.height) / 2f)
-        layout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(side.toFloat(), (parent.height - layout.height) / 2f) {
+            layout.draw(this)
+        }
     }
 
     private companion object {

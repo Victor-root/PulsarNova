@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import com.supernova.launcher.data.LauncherPrefs
@@ -19,7 +20,7 @@ internal class WorkPauseButton(private val view: TextView) {
 
     // What the list keeps under its last row for it.
     val roomPx: Int
-        get() = if (view.visibility == View.VISIBLE) view.context.dp(HEIGHT_DP + 2 * MARGIN_DP) else 0
+        get() = if (view.isVisible) view.context.dp(HEIGHT_DP + 2 * MARGIN_DP) else 0
 
     // Shown or not; true when that changed.
     fun show(shown: Boolean): Boolean {

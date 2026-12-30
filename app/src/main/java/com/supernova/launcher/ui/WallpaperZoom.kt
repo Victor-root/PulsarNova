@@ -33,7 +33,7 @@ object WallpaperZoom {
     // The runtime keeps a list of hidden calls open to the process, with a
     // setter that apps can't look up; the animation framework, which looks
     // setters up by name, can. Nothing is animated.
-    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "Recycle")
     private fun exempt() {
         val runtime = Class.forName("dalvik.system.VMRuntime").getDeclaredMethod("getRuntime").invoke(null)
         val allowed = arrayOf(SIGNATURE)

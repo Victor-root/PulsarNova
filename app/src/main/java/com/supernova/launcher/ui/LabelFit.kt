@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.graphics.Paint
 import android.graphics.text.LineBreaker
 import android.text.Layout
@@ -34,6 +35,8 @@ object LabelFit {
     // spacing it was last given.
     private val measure = TextPaint()
 
+    // A plain number, built in: older Android knows the value too.
+    @SuppressLint("InlinedApi")
     fun style(view: TextView) {
         if (on(view)) return
         view.setTag(R.id.tag_label_fit, true)

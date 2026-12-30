@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -16,7 +15,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
@@ -34,7 +33,6 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
-import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.Styles
@@ -229,7 +227,7 @@ class DrawerController(
     private fun tabSwipeable(): Boolean =
         currentStyle != DrawerStyle.PAGED_GRID &&
             !viewModel.state.value.prefs.drawerTabsNoSwipe &&
-            binding.drawerTabs.visibility == View.VISIBLE && binding.drawerTabs.tabCount >= 2
+            binding.drawerTabs.isVisible && binding.drawerTabs.tabCount >= 2
 
     // A sideways swipe on the list moves to the neighbouring group tab (not
     // for the paged grid, which uses horizontal scroll for its pages).
@@ -664,7 +662,7 @@ class DrawerController(
         binding.drawerSearchResults.visibility = if (show) View.VISIBLE else View.GONE
         applyListVisibility()
         if (show) {
-            if (binding.drawerTabs.visibility == View.VISIBLE) {
+            if (binding.drawerTabs.isVisible) {
                 tabsHiddenForSearch = true
                 binding.drawerTabs.visibility = View.GONE
             }
@@ -800,7 +798,7 @@ class DrawerController(
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
         val tabsLast = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
-        val pagesOverTabs = tabsLast && binding.drawerTabs.visibility == View.VISIBLE
+        val pagesOverTabs = tabsLast && binding.drawerTabs.isVisible
         binding.drawerPager.setPadding(0, topPad, 0, (if (pagesOverTabs) 0 else listInset) + bottomPad + overRow)
         padFastScroller(underBar, topPad, listInset + bottomPad)
         padSearchRow(rowOnNavBar)
@@ -860,13 +858,13 @@ class DrawerController(
     }
 
     private fun tabsOverPages(): Boolean =
-        currentStyle == DrawerStyle.PAGED_GRID && !tabsAtBottom() && binding.drawerTabs.visibility == View.VISIBLE
+        currentStyle == DrawerStyle.PAGED_GRID && !tabsAtBottom() && binding.drawerTabs.isVisible
 
     private fun tabsOverList(): Boolean =
-        binding.drawerTabs.parent === head && binding.drawerTabs.visibility == View.VISIBLE
+        binding.drawerTabs.parent === head && binding.drawerTabs.isVisible
 
     private fun listGap(): Int =
-        if (tabsAtBottom() && binding.drawerTabs.visibility == View.VISIBLE) context.dp(OVER_TABS_DP) else 0
+        if (tabsAtBottom() && binding.drawerTabs.isVisible) context.dp(OVER_TABS_DP) else 0
 
     private fun padFastScroller(underBar: Boolean, topPad: Int, bottomPad: Int) {
         val edge = context.dp(12)
@@ -899,18 +897,18 @@ class DrawerController(
 
     // The rows scroll right down to a field at the bottom with no tab bar over it.
     private fun listMeetsRow(): Boolean {
-        val tabsBetween = binding.drawerTabs.visibility == View.VISIBLE && tabsAtBottom()
+        val tabsBetween = binding.drawerTabs.isVisible && tabsAtBottom()
         return searchFieldVisible && searchAtBottom && !searchRowLifted && !tabsBetween
     }
 
     // Nothing above the grid or the pages: no search field at the top and no tab bar.
     private fun isGridUnderBar(): Boolean {
-        val tabsAbove = binding.drawerTabs.visibility == View.VISIBLE && !tabsAtBottom()
+        val tabsAbove = binding.drawerTabs.isVisible && !tabsAtBottom()
         return !panel && !fieldAtTop() && !tabsAbove
     }
 
     // Rows scrolled under the status bar are dimmed there, more as they go up.
-    private val statusScrim = ColorDrawable(DARK_SCRIM_COLOR)
+    private val statusScrim = DARK_SCRIM_COLOR.toDrawable()
 
     private var scrimShown = false
 
@@ -934,7 +932,7 @@ class DrawerController(
     // the list's top and bottom padding.
     private fun placeTabsInPadding(endPad: Int): Pair<Int, Int> {
         val tabs = binding.drawerTabs
-        val shown = tabs.visibility == View.VISIBLE
+        val shown = tabs.isVisible
         val below = tabsAtBottom()
         (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val gap = if (fieldAtTop()) context.dp(FIELD_GAP_DP) else 0
@@ -1007,7 +1005,7 @@ class DrawerController(
         // counts read its width), then it waits expanded-and-GONE for the
         // first open or pull.
         binding.drawerSheet.doOnLayout {
-            if (!isVisible && !isPulling && binding.drawerSheet.visibility == View.VISIBLE) parkSheet()
+            if (!isVisible && !isPulling && binding.drawerSheet.isVisible) parkSheet()
         }
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSheet) { _, insets ->
             val bars = insets.getInsets(
@@ -1315,7 +1313,7 @@ class DrawerController(
     // The in-place transitions leave the sheet at STATE_EXPANDED while it is
     // closed, so both accessors gate on the view being on screen as well.
     val isExpanded: Boolean
-        get() = binding.drawerSheet.visibility == View.VISIBLE &&
+        get() = binding.drawerSheet.isVisible &&
             behavior.state == BottomSheetBehavior.STATE_EXPANDED
 
     // True while the sheet is on screen AT ALL, including drag/settle
@@ -1324,7 +1322,7 @@ class DrawerController(
     // and the swipe-down binding would fire the notification shade over a
     // half-closed drawer.
     val isVisible: Boolean
-        get() = binding.drawerSheet.visibility == View.VISIBLE &&
+        get() = binding.drawerSheet.isVisible &&
             behavior.state != BottomSheetBehavior.STATE_HIDDEN
 
     // The list or the pages a finger scrolls.
@@ -1453,7 +1451,7 @@ class DrawerController(
         isPulling = false
         hideKeyboard()
         val sheet = binding.drawerSheet
-        if (sheet.visibility == View.VISIBLE && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
+        if (sheet.isVisible && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
             when (transition) {
                 DrawerTransition.SLIDE_UP -> slideOut(viewModel.state.value.prefs, instant)
                 DrawerTransition.ZOOM, DrawerTransition.FADE ->
@@ -2570,7 +2568,7 @@ class DrawerController(
 
     private fun placeListStrip() {
         val strip = sortBars.listBar
-        val shown = strip.visibility == View.VISIBLE
+        val shown = strip.isVisible
         val inList = tabsOverList() && shown
         listStrip = strip.takeIf { inList }
         if (inList) {
@@ -3205,7 +3203,7 @@ class DrawerController(
     // The line under a page's top row.
     private fun topRowRule(): Drawable {
         val color = ColorUtils.setAlphaComponent(topRowText(viewModel.state.value.prefs), TOP_ROWS_RULE_ALPHA)
-        return LayerDrawable(arrayOf(ColorDrawable(color))).apply {
+        return LayerDrawable(arrayOf(color.toDrawable())).apply {
             setLayerHeight(0, context.dp(1))
             setLayerGravity(0, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
             val side = context.dp(PAGE_RULE_INSET_DP)
@@ -3450,7 +3448,7 @@ class DrawerController(
     private fun nominalGridHeight(): Int {
         val sheet = binding.drawerSheet
         if (sheet.height <= 0) return 0
-        val tabs = binding.drawerTabs.visibility == View.VISIBLE
+        val tabs = binding.drawerTabs.isVisible
         val fieldZone = when {
             !searchFieldVisible -> context.dp(SEARCH_ZONE_DP)
             tabs -> -context.dp(TABS_ZONE_DP)

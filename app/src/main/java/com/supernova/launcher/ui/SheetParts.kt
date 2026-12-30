@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 
@@ -83,7 +84,7 @@ internal object SheetParts {
     private fun ripple(context: Context): Drawable? {
         val value = TypedValue()
         context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
-        return if (value.resourceId != 0) context.getDrawable(value.resourceId) else null
+        return if (value.resourceId != 0) AppCompatResources.getDrawable(context, value.resourceId) else null
     }
 
     fun wash(textColor: Int): Int = ColorUtils.setAlphaComponent(textColor, TILE_WASH_ALPHA)

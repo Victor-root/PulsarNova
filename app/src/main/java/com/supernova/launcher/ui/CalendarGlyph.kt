@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
@@ -11,6 +10,8 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withClip
 import com.supernova.launcher.AppFormat
 
 // The Date button as a calendar page showing today's day of the month: a red
@@ -48,10 +49,9 @@ class CalendarGlyph(private val context: Context, private val single: Int?) : Dr
             paint.color = PAGE
             canvas.drawRoundRect(page, radius, radius, paint)
             paint.color = BAND
-            canvas.save()
-            canvas.clipRect(page.left, page.top, page.right, page.top + side * BAND_HEIGHT)
-            canvas.drawRoundRect(page, radius, radius, paint)
-            canvas.restore()
+            canvas.withClip(page.left, page.top, page.right, page.top + side * BAND_HEIGHT) {
+                drawRoundRect(page, radius, radius, paint)
+            }
             text.color = DIGITS
             canvas.drawText(day, page.centerX(), baseline, text)
         }
@@ -74,8 +74,8 @@ class CalendarGlyph(private val context: Context, private val single: Int?) : Dr
         const val TEXT = 0.5f
         const val BASELINE = 0.14f
         const val BAND_HEIGHT = 0.28f
-        val PAGE = Color.parseColor("#F1F3F4")
-        val BAND = Color.parseColor("#EA4335")
-        val DIGITS = Color.parseColor("#3C4043")
+        val PAGE = "#F1F3F4".toColorInt()
+        val BAND = "#EA4335".toColorInt()
+        val DIGITS = "#3C4043".toColorInt()
     }
 }

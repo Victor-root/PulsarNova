@@ -22,7 +22,8 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/search_card_pad"
-        android:paddingTop="@dimen/search_card_pad">
+        android:paddingTop="@dimen/search_card_pad"
+        android:paddingEnd="0dp">
 
         <ImageView
             android:id="@+id/topHitIcon"

@@ -4,7 +4,6 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.net.Uri
 import android.provider.CalendarContract
 import android.util.TypedValue
 import android.view.Gravity
@@ -14,6 +13,7 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.net.toUri
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
@@ -135,7 +135,7 @@ object SearchBarButtons {
             SearchBarChip.PLAY_STORE -> AppStores.open(anchor, prefs)
             SearchBarChip.SETTINGS -> context.startActivity(Intent(context, SettingsActivity::class.java))
             SearchBarChip.LENS ->
-                runLogged("open lens") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LENS_LINK))) }
+                runLogged("open lens") { context.startActivity(Intent(Intent.ACTION_VIEW, LENS_LINK.toUri())) }
             // The drawer and the search window belong to the home screen.
             SearchBarChip.APP_DRAWER, SearchBarChip.APP_SEARCH -> Unit
         }

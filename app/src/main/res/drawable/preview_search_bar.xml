@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- As wide as the bar it shows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:width="254dp"
     android:height="42dp"
     android:viewportWidth="304"
-    android:viewportHeight="50">
+    android:viewportHeight="50"
+    tools:ignore="VectorRaster">
     <path
         android:fillColor="#F7F7F7"
         android:pathData="M25,0H279a25,25 0,0 1,0 50H25a25,25 0,0 1,0 -50z" />

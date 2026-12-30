@@ -26,8 +26,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
+import androidx.core.view.isNotEmpty
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
@@ -384,7 +386,7 @@ class SupernovaPopupMenu(
                     cornerRadius = context.dp(cornerRadiusDp).toFloat()
                 }
             } else {
-                ColorDrawable(barColor)
+                barColor.toDrawable()
             }
             if (bubbles) elevation = this@SupernovaPopupMenu.elevation
             rows.forEach { row ->
@@ -482,7 +484,7 @@ class SupernovaPopupMenu(
             parent.addView(row)
             return
         }
-        row.background = ColorDrawable(ColorUtils.setAlphaComponent(textColor, TILE_WASH_ALPHA))
+        row.background = ColorUtils.setAlphaComponent(textColor, TILE_WASH_ALPHA).toDrawable()
         (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.childCount > 0) context.dp(2) else 0
         tiles.addView(row)
     }
@@ -525,12 +527,12 @@ class SupernovaPopupMenu(
             listOf(Group.NOTIFICATION, Group.MAIN, Group.SHORTCUT)
         }
         var previous: Group? = null
-        order.filter { sections.getValue(it).childCount > 0 }.forEach { group ->
+        order.filter { sections.getValue(it).isNotEmpty() }.forEach { group ->
             val section = sections.getValue(group)
             previous?.let { separator(it, group) }?.let(content::addView)
             section.layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { if (bubbles && content.childCount > 0) topMargin = rowGap }
+            ).apply { if (bubbles && content.isNotEmpty()) topMargin = rowGap }
             content.addView(section)
             previous = group
         }
@@ -742,7 +744,7 @@ class SupernovaPopupMenu(
             sections.getValue(Group.NOTIFICATION),
             tiles.takeIf { it.isNotEmpty() }?.let { SheetParts.grid(context, it) },
             sections.getValue(Group.SHORTCUT)
-        ).filter { it !is ViewGroup || it.childCount > 0 }
+        ).filter { it !is ViewGroup || it.isNotEmpty() }
         var first = true
         blocks.forEach {
             it.layoutParams = LinearLayout.LayoutParams(

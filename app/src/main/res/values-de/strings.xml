@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="settings">Einstellungen</string>
     <string name="default_launcher">Standard-Launcher</string>
     <string name="add_page">Seite hinzufügen</string>
@@ -1203,7 +1203,7 @@
     <string name="prime_reply_1">Ausgezeichnete Wahl. Prime behalten Sie trotzdem.</string>
     <string name="prime_reply_2">Kauf erfolgreich nicht getätigt. 0,00 € nicht abgebucht.</string>
     <string name="prime_reply_3">Sie haben 0,00 € gespart. Schon wieder.</string>
-    <string name="prime_reply_4">Sie können es gar nicht nicht haben: Prime ist schon da. Vielleicht dem Projekt einen Stern geben?</string>
+    <string name="prime_reply_4" tools:ignore="Typos">Sie können es gar nicht nicht haben: Prime ist schon da. Vielleicht dem Projekt einen Stern geben?</string>
     <string name="prime_footer">PulsarNova ist freie Software (AGPL-3.0). Die Basisversion ist bereits die Premiumversion.</string>
 
     <!-- Android TV home. -->

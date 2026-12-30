@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
@@ -15,6 +16,7 @@ import kotlin.math.roundToInt
 // other edge, for a top one), and the grid has the window's height to itself.
 // Distances are from the dock's edge ("near") or the one facing it ("far"), in
 // pixels, as measured on the reference.
+@SuppressLint("RtlHardcoded") // A side of the screen, whatever the language.
 internal object SideChrome {
 
     class Spec(

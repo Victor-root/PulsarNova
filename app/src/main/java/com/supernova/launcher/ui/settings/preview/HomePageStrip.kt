@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Rect
@@ -34,6 +35,7 @@ import kotlin.math.roundToInt
 // screen's canvas at its real size, shrunk to the strip's width and shown
 // through it, two rows or so tall. It shows the rows with the most icons, or
 // a widget while the widget settings move. Only to look at: it takes no touch.
+@SuppressLint("ViewConstructor") // Made by code alone.
 internal class HomePageStrip(
     context: Context,
     private val viewModel: LauncherViewModel,
@@ -43,6 +45,7 @@ internal class HomePageStrip(
 ) : ViewGroup(context) {
 
     private val canvas = WorkspaceCanvas(context).apply { recordsRoom = false }
+    private val window = Rect()
     private val look = HomeIconLook(context, viewModel.appCatalog())
     private val icons = mutableListOf<Pair<LauncherItem, ItemIconBinding>>()
     private val widgets = mutableListOf<Pair<LauncherItem, View>>()
@@ -217,7 +220,8 @@ internal class HomePageStrip(
         val tall = drawn.last - drawn.first
         val above = if (tall > shown) context.dp(TALL_TOP_DP).toFloat() else (shown - tall) / 2
         canvas.offsetTopAndBottom(((above - drawn.first) * scale).roundToInt())
-        clipBounds = Rect(0, 0, width, height)
+        window.set(0, 0, width, height)
+        clipBounds = window
     }
 
     // Leaves only the items in `band`, and says from where to where in the

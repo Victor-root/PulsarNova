@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
@@ -15,6 +16,7 @@ internal object EditChips {
 
     // Over the sheet, which starts at `sheetTop`. Returns where the page has to
     // end.
+    @SuppressLint("RtlHardcoded") // A side of the screen, whatever the language.
     fun place(binding: ActivityLauncherBinding, chips: LinearLayout, sheetTop: Int, leftInset: Int): Int {
         val context = chips.context
         val upright = binding.dockBar.orientation == LinearLayout.VERTICAL

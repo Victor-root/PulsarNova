@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
@@ -15,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toDrawable
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.tabs.TabLayout
 
@@ -61,7 +61,7 @@ internal object DrawerTabPills {
 
     private fun rule(tabs: TabLayout, text: Int): Drawable {
         val density = tabs.resources.displayMetrics.density
-        return LayerDrawable(arrayOf<Drawable>(ColorDrawable(ColorUtils.setAlphaComponent(text, RULE_ALPHA)))).apply {
+        return LayerDrawable(arrayOf<Drawable>(ColorUtils.setAlphaComponent(text, RULE_ALPHA).toDrawable())).apply {
             setLayerHeight(0, density.toInt())
             setLayerGravity(0, Gravity.TOP)
         }

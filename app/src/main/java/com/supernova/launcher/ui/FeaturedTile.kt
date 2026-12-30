@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
 
 // What a card features, large. An app: its icon, then its name. A shortcut:
@@ -15,7 +16,7 @@ object FeaturedTile {
         LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            foreground = context.getDrawable(R.drawable.focus_icon)
+            foreground = AppCompatResources.getDrawable(context, R.drawable.focus_icon)
             // The icon's shadow falls below it, past the tile.
             clipChildren = false
             contentDescription = entry.label

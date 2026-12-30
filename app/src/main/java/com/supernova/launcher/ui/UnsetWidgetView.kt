@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
@@ -10,11 +11,13 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isGone
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ResolvedSurface
 
 // A widget with nothing to draw: its app's icon on a card, over the line that
 // says a tap finishes its setup, or over its name when there is none to finish.
+@SuppressLint("ViewConstructor") // Made by code alone.
 class UnsetWidgetView(context: Context, look: ResolvedSurface, radiusPx: Float) : FrameLayout(context) {
 
     private val card = FrameLayout(context)
@@ -66,7 +69,7 @@ class UnsetWidgetView(context: Context, look: ResolvedSurface, radiusPx: Float) 
         val height = MeasureSpec.getSize(heightMeasureSpec)
         val roomy = minOf(width, height) >= context.dp(ROOMY_DP)
         gear.alpha = if (roomy) 1f else 0f
-        line.visibility = if (roomy || icon.visibility == View.GONE) View.VISIBLE else View.GONE
+        line.visibility = if (roomy || icon.isGone) View.VISIBLE else View.GONE
         val side = (minOf(width, height) - context.dp(ROOM_DP) * 2).coerceIn(0, context.dp(ICON_DP))
         icon.layoutParams.width = side
         icon.layoutParams.height = side

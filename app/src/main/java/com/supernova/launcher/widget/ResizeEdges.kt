@@ -1,5 +1,6 @@
 package com.supernova.launcher.widget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
@@ -112,6 +113,7 @@ private fun nearEnd(position: Float, size: Float, band: Float): Boolean? = when 
 }
 
 // The frame's button for the widget's own settings.
+@SuppressLint("RtlHardcoded") // A side of the screen, whatever the language.
 internal fun resizeSettingsButton(
     context: Context,
     look: WidgetResizeFrame.Look,

@@ -8,6 +8,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withSave
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.min
@@ -75,20 +76,21 @@ class FolderDotsView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         if (pages <= 1) return
-        canvas.save()
-        if (upright) {
-            // Drawn as a row, stood on its end: the first page's dot on top.
-            canvas.rotate(QUARTER_TURN)
-            canvas.translate(0f, -width.toFloat())
-        } else if (layoutDirection == LAYOUT_DIRECTION_RTL) {
-            canvas.scale(-1f, 1f, width / 2f, 0f)
-        }
         val length = if (upright) height else width
-        val middle = (if (upright) width else height) / 2f
+        val across = if (upright) width else height
+        val middle = across / 2f
         val natural = SPACING_DP * density
         val spacing = min(natural, (length - 2 * RADIUS_DP * density) / (pages - 1))
-        drawRow(canvas, (length - spacing * (pages - 1)) / 2f, middle, spacing)
-        canvas.restore()
+        canvas.withSave {
+            if (upright) {
+                // Drawn as a row, stood on its end: the first page's dot on top.
+                rotate(QUARTER_TURN)
+                translate(0f, -across.toFloat())
+            } else if (layoutDirection == LAYOUT_DIRECTION_RTL) {
+                scale(-1f, 1f, length / 2f, 0f)
+            }
+            drawRow(this, (length - spacing * (pages - 1)) / 2f, middle, spacing)
+        }
     }
 
     private fun drawRow(canvas: Canvas, first: Float, middle: Float, spacing: Float) {
