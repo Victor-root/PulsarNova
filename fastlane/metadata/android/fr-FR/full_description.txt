@@ -1,4 +1,4 @@
-<p>PulsarNova est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
+<p>PulsarNova est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Aucun compte, aucun pistage, aucune publicité. Sur téléphone, il ne se connecte jamais à Internet ; sur Android TV, seulement si vous activez les images venues du web.</p>
 
 <p><b>Écran d’accueil et dock</b></p>
 <ul>
@@ -28,6 +28,9 @@
 
 <p><b>Flux et cartes</b></p>
 <p>Une page facultative à côté de l’écran d’accueil, avec votre calendrier, les commandes multimédia, vos contacts favoris et vos propres cartes. Les cartes contiennent des applis et des raccourcis ou un widget ; vous pouvez les réordonner, les redimensionner et changer leur couleur.</p>
+
+<p><b>Android TV</b></p>
+<p>La même appli est un vrai accueil pour la télévision, pensé pour la télécommande : applis en bannières, lectures à reprendre, rangées des applis vidéo, notifications et applis récentes.</p>
 
 <p><b>Sauvegarde</b></p>
 <p>Exportez et restaurez toute votre configuration, y compris la disposition et les réglages, dans un fichier, ou importez votre écran d’accueil depuis la sauvegarde d’un autre lanceur.</p>

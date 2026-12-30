@@ -1,0 +1,17 @@
+name: Idea or question
+description: Something you would like in PulsarNova, a question, or a translation to send.
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: Your idea or question
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Is it about the phone or the TV? (optional)
+      options:
+        - Phone or tablet
+        - Android TV
+        - Both

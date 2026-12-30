@@ -1,4 +1,4 @@
-<p>PulsarNova è una schermata Home che puoi modellare in base a come usi il telefono. Funziona completamente offline: nessun account, nessun tracciamento, nessuna pubblicità e nessuna autorizzazione di accesso a Internet.</p>
+<p>PulsarNova è una schermata Home che si adatta a ogni modo di usare il telefono. Nessun account, nessun tracciamento, nessuna pubblicità. Sul telefono non si connette mai a Internet; su Android TV solo se si attivano le immagini dal web.</p>
 
 <p><b>Schermata Home e dock</b></p>
 <ul>
@@ -27,10 +27,13 @@
 <p>Scorrimenti, doppio tocco, pizzico e gesti con due dita possono aprire app, scorciatoie, il cassetto, le notifiche o la ricerca, oppure bloccare lo schermo.</p>
 
 <p><b>Feed e card</b></p>
-<p>Una pagina facoltativa accanto alla schermata Home con il calendario, i controlli multimediali, i contatti preferiti e le tue card. Le card contengono app e scorciatoie oppure un widget, e puoi riordinarle, ridimensionarle e cambiarne il colore.</p>
+<p>Una pagina facoltativa accanto alla schermata Home con il calendario, i controlli multimediali, i contatti preferiti e card personalizzate. Le card contengono app e scorciatoie oppure un widget, e si possono riordinare, ridimensionare e colorare.</p>
+
+<p><b>Android TV</b></p>
+<p>La stessa app è anche una vera Home per la TV, pensata per il telecomando: app come banner, contenuti da riprendere, righe delle app video, notifiche e app recenti.</p>
 
 <p><b>Backup</b></p>
-<p>Esporta in un file e ripristina l’intera configurazione, compresi layout e impostazioni, oppure importa la tua schermata Home dal backup di un altro launcher.</p>
+<p>L’intera configurazione, compresi layout e impostazioni, si può esportare in un file e ripristinare. È anche possibile importare la schermata Home dal backup di un altro launcher.</p>
 
 <p><b>Autorizzazioni</b></p>
 <p>Ogni autorizzazione è facoltativa e viene usata solo per la funzione che la richiede: i contatti per la ricerca e il feed, il calendario per la card del calendario, il telefono per le scorciatoie di chiamata diretta, l’accesso alle notifiche per i badge e la card multimediale, e il servizio di accessibilità o l’amministrazione del dispositivo per i gesti che bloccano lo schermo o aprono le app recenti e le impostazioni rapide.</p>

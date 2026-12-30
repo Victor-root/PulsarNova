@@ -1,4 +1,4 @@
-<p>PulsarNova es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
+<p>PulsarNova es una pantalla de inicio que se adapta a cada forma de usar el teléfono. Sin cuenta, sin rastreo y sin anuncios. En el teléfono nunca se conecta a internet; en Android TV, solo si se activan las imágenes de la web.</p>
 
 <p><b>Pantalla de inicio y dock</b></p>
 <ul>
@@ -24,13 +24,16 @@
 </ul>
 
 <p><b>Gestos</b></p>
-<p>Desliza, toca dos veces, pellizca o usa gestos con dos dedos para abrir apps, accesos directos, el cajón, las notificaciones o la búsqueda, o para bloquear la pantalla.</p>
+<p>Deslizar, tocar dos veces, pellizcar o usar dos dedos puede abrir apps, accesos directos, el cajón, las notificaciones o la búsqueda, o bloquear la pantalla.</p>
 
 <p><b>Feed y tarjetas</b></p>
-<p>Una página opcional junto a la pantalla de inicio con tu calendario, los controles multimedia, los contactos destacados y tus propias tarjetas. Las tarjetas contienen apps y accesos directos o un widget, y puedes reordenarlas, cambiar su tamaño y cambiarles el color.</p>
+<p>Una página opcional junto a la pantalla de inicio con el calendario, los controles multimedia, los contactos destacados y tarjetas propias. Las tarjetas contienen apps y accesos directos o un widget, y se pueden reordenar y cambiar de tamaño y de color.</p>
+
+<p><b>Android TV</b></p>
+<p>La misma app es también un verdadero inicio para el televisor, pensado para el mando: apps en banners, lo que se dejó a medias, las filas de las apps de vídeo, notificaciones y aplicaciones recientes.</p>
 
 <p><b>Copia de seguridad</b></p>
-<p>Exporta toda tu configuración, incluidos el diseño y los ajustes, a un archivo y restáurala cuando quieras, o trae tu pantalla de inicio desde la copia de seguridad de otro launcher.</p>
+<p>Toda la configuración, incluidos el diseño y los ajustes, se puede exportar a un archivo y restaurar en cualquier momento. También se puede traer la pantalla de inicio desde la copia de seguridad de otro launcher.</p>
 
 <p><b>Permisos</b></p>
 <p>Todos los permisos son opcionales y solo se usan para la función que los pide: contactos para la búsqueda y el feed, calendario para la tarjeta de calendario, teléfono para los accesos directos de llamada, acceso a notificaciones para las insignias y la tarjeta multimedia, y el servicio de accesibilidad o el administrador de dispositivos para los gestos que bloquean la pantalla o abren las aplicaciones recientes y los ajustes rápidos.</p>

@@ -1,4 +1,4 @@
-<p>PulsarNova is a home screen you can shape to fit the way you use your phone. It works fully offline: no account, no tracking, no ads and no internet permission.</p>
+<p>PulsarNova is a home screen you can shape to fit the way you use your phone. It has no account, no tracking and no ads. On a phone it never connects to the internet; on Android TV it does so only if you turn on pictures from the web.</p>
 
 <p><b>Home screen and dock</b></p>
 <ul>
@@ -28,6 +28,9 @@
 
 <p><b>Feed and cards</b></p>
 <p>An optional page beside the home screen with your calendar, media controls, starred contacts and your own cards. Cards hold apps and shortcuts or a widget, and you can reorder, resize and recolour them.</p>
+
+<p><b>Android TV</b></p>
+<p>The same app is a real home for the TV, made for the remote: apps as banners, what to continue watching, the rows of video apps, notifications and recent apps.</p>
 
 <p><b>Backup</b></p>
 <p>Export and restore your whole setup, including layout and settings, to a file, or bring your home screen over from another launcher's backup.</p>

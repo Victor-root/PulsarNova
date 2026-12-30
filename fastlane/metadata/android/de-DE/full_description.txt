@@ -1,4 +1,4 @@
-<p>PulsarNova ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
+<p>PulsarNova ist ein Startbildschirm, der sich ganz an die eigene Nutzung anpassen lässt. Kein Konto, kein Tracking, keine Werbung. Auf dem Smartphone stellt er nie eine Internetverbindung her, auf Android TV nur, wenn Bilder aus dem Web eingeschaltet werden.</p>
 
 <p><b>Startbildschirm und Dock</b></p>
 <ul>
@@ -27,10 +27,13 @@
 <p>Wischen, Doppeltippen, Zusammen- und Auseinanderziehen sowie Zwei-Finger-Gesten können Apps, Verknüpfungen, den Drawer, Benachrichtigungen oder die Suche öffnen oder den Bildschirm sperren.</p>
 
 <p><b>Feed und Karten</b></p>
-<p>Auf Wunsch gibt es neben dem Startbildschirm eine Seite mit deinem Kalender, einer Mediensteuerung, favorisierten Kontakten und deinen eigenen Karten. Karten enthalten Apps und Verknüpfungen oder ein Widget, und du kannst ihre Reihenfolge, Größe und Farbe ändern.</p>
+<p>Auf Wunsch gibt es neben dem Startbildschirm eine Seite mit Kalender, Mediensteuerung, favorisierten Kontakten und eigenen Karten. Karten enthalten Apps und Verknüpfungen oder ein Widget; Reihenfolge, Größe und Farbe lassen sich ändern.</p>
+
+<p><b>Android TV</b></p>
+<p>Dieselbe App ist auch eine echte Startseite für den Fernseher, gemacht für die Fernbedienung: Apps als Banner, Weiterschauen, Reihen der Video-Apps, Benachrichtigungen und letzte Apps.</p>
 
 <p><b>Sicherung</b></p>
-<p>Exportiere deine gesamte Konfiguration mit Layout und Einstellungen in eine Datei und stelle sie wieder her. Oder übernimm deinen Startbildschirm aus der Sicherung eines anderen Launchers.</p>
+<p>Die gesamte Konfiguration mit Layout und Einstellungen lässt sich in eine Datei exportieren und wiederherstellen. Auch der Startbildschirm aus der Sicherung eines anderen Launchers kann übernommen werden.</p>
 
 <p><b>Berechtigungen</b></p>
 <p>Alle Berechtigungen sind optional und werden nur für die Funktion verwendet, die danach fragt: Kontakte für die Suche und den Feed, Kalender für die Kalenderkarte, Telefon für Direktwahl-Verknüpfungen, der Benachrichtigungszugriff für Badges und die Medienkarte und der Bedienungshilfen-Dienst oder Geräteadministrator für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen.</p>

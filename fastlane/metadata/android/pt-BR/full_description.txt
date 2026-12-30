@@ -1,4 +1,4 @@
-<p>O PulsarNova é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
+<p>O PulsarNova é uma tela inicial que você molda ao seu jeito de usar o celular. Sem conta, sem rastreamento e sem anúncios. No celular, ele nunca se conecta à Internet; no Android TV, só se as imagens da web forem ativadas.</p>
 
 <p><b>Tela inicial e dock</b></p>
 <ul>
@@ -28,6 +28,9 @@
 
 <p><b>Feed e cartões</b></p>
 <p>Uma página opcional ao lado da tela inicial, com sua agenda, controles de mídia, contatos favoritos e seus próprios cartões. Os cartões contêm apps e atalhos ou um widget, e você pode reordenar, redimensionar e mudar a cor deles.</p>
+
+<p><b>Android TV</b></p>
+<p>O mesmo app é também uma verdadeira tela inicial para a TV, feita para o controle remoto: apps em banners, o que continuar assistindo, fileiras dos apps de vídeo, notificações e apps recentes.</p>
 
 <p><b>Backup</b></p>
 <p>Exporte toda a sua configuração, incluindo o layout, para um arquivo e restaure-a quando quiser. Você também pode trazer sua tela inicial do backup de outro launcher.</p>

@@ -7,13 +7,13 @@ Thank you for helping! Every language is one file:
 | App | `app/src/main/res/values/strings.xml` | `app/src/main/res/values-de/strings.xml` |
 | Store listing | `fastlane/metadata/android/en-US/` | `fastlane/metadata/android/de-DE/` |
 
-Text that isn't translated yet shows in English, so a part of a language is welcome too. A new language ships once about 90% of it is translated and someone fluent has read it through. Right-to-left languages need work on the layouts first: please open an issue before starting one.
+Text that isn't translated yet shows in English, so a part of a language is welcome too. A new language ships once about 90% of it is translated and someone fluent has read it through. Right-to-left languages need work on the layouts first: please [open an issue](https://github.com/Victor-root/PulsarNova/issues) before starting one.
 
 ## How to send a translation
 
-Send one language at a time, based on the **`dev` branch**. To start a new language, copy the English file into a new `values-xx` folder (`values-it`, or `values-pt-rBR` with a region) and translate it. The app offers the language by itself.
+Send one language at a time, based on the **`main` branch**. To start a new language, copy the English file into a new `values-xx` folder (`values-it`, or `values-pt-rBR` with a region) and translate it. The app offers the language by itself.
 
-Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub won't take `.xml`), or link to the commit in your fork. Say which language it is and whether it's new or a fix. If you can open a pull request to `dev`, that works too.
+Then open a pull request to `main`. If you don't use Git, [open an issue](https://github.com/Victor-root/PulsarNova/issues) and attach the file (zip it or rename it to `.txt` if GitHub won't take `.xml`). Say which language it is and whether it's new or a fix.
 
 ## Rules
 
@@ -22,6 +22,7 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 * **Escape** apostrophes and straight quotes: `\'` and `\"`. Keep `\n` (a new line) and tags such as `<u>`.
 * **Plurals** need the forms your language has, which may not be the ones English has. Polish and Russian have `one`, `few`, `many` and `other`; French, Italian, Spanish and Portuguese have `one`, `many` and `other`; Chinese only has `other`. Keep the number in every form.
 * **Keep it short.** Most texts are buttons, menu rows or settings. If a translation is much longer than the English, look for a shorter one.
+* **Stay formal.** Never the familiar form (du, tú, ty, tu, 你): the last line of the table below says how each language speaks to the user.
 * **Use Android's own words** for things Android has: recent apps, quick settings, notification access, private space, work profile.
 * **Use one word for one thing**, as below. A text that names a setting or a page uses that setting's own translation.
 * **Read the comments** above the English texts. They say where short ones are shown ("Clear" is a kind of glass in one place and a button in another).
@@ -46,7 +47,7 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 | Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 |
 | Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 |
 | Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 |
-| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 |
+| Speaks to the user as | Sie | usted | vous | no one (można, należy) | você | вы | no one (toccare, è possibile) | 您 |
 
 ## For maintainers
 
@@ -63,7 +64,7 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 
 Pick the language in Android's settings, under PulsarNova's app info (Android 13 and later; before that PulsarNova follows the phone). Close PulsarNova's own settings first: on Android 13, seen on a Samsung, the system refuses the change ("Can't change activity type once set") while they are open, even in the background.
 
-**Weblate**: translations can also be made in the browser with [Weblate](https://weblate.org), which sends them as pull requests. Point it at the `dev` branch, with pull requests as the way to send changes (never pushes to a branch), and set up two components:
+**Weblate**: translations can also be made in the browser with [Weblate](https://weblate.org), which sends them as pull requests. Point it at the `main` branch, with pull requests as the way to send changes (never pushes to a branch), and set up two components:
 
 | | App | Store listing |
 |---|---|---|
