@@ -116,19 +116,6 @@ class TvActivity : ComponentActivity() {
                 }
             }
         }
-        lifecycleScope.launch {
-            // The service sees the key to pick first: some never get as far
-            // as the home.
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                try {
-                    snapshotFlow { state.screen == TvScreen.KEY }.collect { picking ->
-                        TvKeyService.picker = if (picking) state.noticeKey::pressed else null
-                    }
-                } finally {
-                    TvKeyService.picker = null
-                }
-            }
-        }
         lifecycle.addObserver(
             TvView(this, { store.saveMemory }, onLeft = {
                 posters.trim()
@@ -342,31 +329,22 @@ class TvActivity : ComponentActivity() {
         // Android's page for it, then Shizuku, then root; with none of them,
         // the command for a computer.
         override fun ask(access: TvAccess) {
+            if (opens(access.page(this@TvActivity)) || access.given(this@TvActivity) || !setup.begin()) return
             lifecycleScope.launch {
-                val given = { access.given(this@TvActivity) }
-                if (stays(access.page(this@TvActivity)) || given() || !setup.begin()) return@launch
                 try {
-                    val commands = access.commands(this@TvActivity)
+                    val commands = listOf(access.command(this@TvActivity))
                     val error = TvShizuku.run(this@TvActivity, commands) {}
                     if (error != null) TvRoot.run(this@TvActivity, commands) {}
                     state.center.refresh(this@TvActivity)
-                    if (!given()) state.accessHelp.show(access, error.orEmpty())
+                    if (!access.given(this@TvActivity)) state.accessHelp.show(access, error.orEmpty())
                 } finally {
                     setup.end()
                 }
             }
         }
 
-        // Some TVs answer for a page they don't have with an empty screen,
-        // gone at once: a real one still has the screen a moment later.
-        private suspend fun stays(page: Intent): Boolean {
-            if (!opens(page)) return false
-            delay(PAGE_SHOWN_MS)
-            return !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-        }
-
         override fun copyCommand(access: TvAccess) {
-            TvCommand.copy(this@TvActivity, access.commands(this@TvActivity))
+            TvCommand.copy(this@TvActivity, listOf(access.command(this@TvActivity)))
             state.say(getString(R.string.copied_to_clipboard))
         }
 
@@ -439,7 +417,6 @@ class TvActivity : ComponentActivity() {
         val BRANDED = setOf(TvScreen.SETTINGS, TvScreen.SETUP, TvScreen.WELCOME)
         const val SAMPLE_ICON_PX = 192
         const val SETUP_POLL_MS = 2000L
-        const val PAGE_SHOWN_MS = 1500L
         const val CHANNELS_SETTLE_MS = 600L
     }
 }

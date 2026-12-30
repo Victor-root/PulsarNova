@@ -26,7 +26,7 @@ private const val SUB_GAP = 34
 internal fun screenUnder(state: TvHomeState, screen: TvScreen): TvScreen = when (screen) {
     TvScreen.APPS -> if (state.rail) TvScreen.HOME else TvScreen.APPS
     TvScreen.CUSTOM, TvScreen.NOTICES -> TvScreen.HOME
-    TvScreen.NOTICE_APPS, TvScreen.KEY -> TvScreen.SETTINGS
+    TvScreen.NOTICE_APPS -> TvScreen.SETTINGS
     TvScreen.ACCESS -> screenUnder(state, state.accessHelp.from)
     else -> screen
 }

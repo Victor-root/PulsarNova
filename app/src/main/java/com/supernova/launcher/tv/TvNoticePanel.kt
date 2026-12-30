@@ -33,7 +33,8 @@ internal const val NOTICE_CARD_W = TvLayout.PANEL_W - 2 * (TvLayout.PANEL_PAD - 
 // The notifications: a panel that slides in from the right. The focused one
 // opens up with its whole text and its buttons, left and right between them.
 @Composable
-internal fun TvNoticePanel(center: TvNoticeCenter, open: Boolean, grain: Boolean) {
+internal fun TvNoticePanel(state: TvHomeState) {
+    val center = state.center
     val head = @Composable {
         stringResource(R.string.tv_notices_title) to when {
             !center.allowed -> stringResource(R.string.tv_notices_locked)
@@ -41,7 +42,7 @@ internal fun TvNoticePanel(center: TvNoticeCenter, open: Boolean, grain: Boolean
             else -> stringResource(R.string.tv_notices_none)
         }
     }
-    TvSidePanel(open, grain, head) {
+    TvSidePanel(state.screen == TvScreen.NOTICES, state.store.grain, head) {
         when {
             !center.allowed -> TvPanelList {
                 Box(Modifier.padding(horizontal = (TvLayout.PANEL_PAD - LIST_PAD).dp).padding(top = LIST_PAD.dp)) {

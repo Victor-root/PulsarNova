@@ -8,7 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.text.Normalizer
 
-internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME, NOTICES, NOTICE_APPS, ACCESS, KEY }
+internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME, NOTICES, NOTICE_APPS, ACCESS }
 
 // What the focus is on in the rail, for an app's row: its icon, or, to the
 // left of it, the controls that move the row and hide it.
@@ -16,7 +16,7 @@ internal enum class RailControl { ICON, REORDER, REMOVE }
 
 // What a menu or a key asks the activity to do outside the home itself.
 @Suppress("TooManyFunctions")
-internal interface TvHost : TvNoticeHost {
+internal interface TvHost {
     fun launch(app: TvApp)
     fun play(program: TvProgram)
     fun openShortcut(shortcut: TvShortcut, app: TvApp)
@@ -25,7 +25,10 @@ internal interface TvHost : TvNoticeHost {
     fun showInfo(app: TvApp)
     fun openAndroidSettings()
     fun openAssistant()
+    fun ask(access: TvAccess)
     fun copyCommand(access: TvAccess)
+    // False when what [from] had left to do can't be done any more.
+    fun send(intent: android.app.PendingIntent, from: String): Boolean
     fun showSamplePopup()
     fun requestHome()
     fun uninstall(app: TvApp)
@@ -134,10 +137,9 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     // The apps' rows to customize.
     val custom = TvCustomizer(this)
     val welcome = TvWelcome(this, host)
-    val center = TvNoticeCenter(store, host) { back() }
+    val center = TvNoticeCenter(this, host)
     val noticeApps = TvNoticeApps(this)
     val accessHelp = TvAccessHelp(this)
-    val noticeKey = TvNoticeKey(this)
 
     var settingsIndex by mutableIntStateOf(0)
     var setupIndex by mutableIntStateOf(0)
@@ -317,7 +319,6 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             TvScreen.CUSTOM -> custom.reset()
             TvScreen.NOTICES -> center.reset()
             TvScreen.NOTICE_APPS -> noticeApps.reset()
-            TvScreen.KEY -> noticeKey.reset()
             TvScreen.HOME, TvScreen.WELCOME, TvScreen.ACCESS -> Unit
         }
     }
@@ -759,7 +760,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
 
     companion object {
         const val RECENT_COUNT = 10
-        private val FROM_SETTINGS = setOf(TvScreen.SETUP, TvScreen.NOTICE_APPS, TvScreen.KEY)
+        private val FROM_SETTINGS = setOf(TvScreen.SETUP, TvScreen.NOTICE_APPS)
         private val PROGRAM_KEYS = setOf(TvStore.OptionsKey.MENU, TvStore.OptionsKey.HIDE)
 
         // Case and accents left out, so "eco" finds "Écoute".

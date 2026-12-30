@@ -20,31 +20,15 @@ internal object TvMode {
         if (!isTv(context)) return
         enable(context, "com.supernova.launcher.tv.TvHome", true)
         enable(context, "com.supernova.launcher.LauncherActivity", false)
-        if (enable(context, TvKeyService::class.java.name, true)) relistServices(context)
     }
 
-    // Android lists the accessibility services anew when an app as a whole
-    // changes, not for one of its parts: until a restart it would not know
-    // the one just turned on. The two states mean the same for the app.
-    private fun relistServices(context: Context) {
-        val pm = context.packageManager
-        val now = pm.getApplicationEnabledSetting(context.packageName)
-        val other = if (now == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        } else {
-            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-        }
-        pm.setApplicationEnabledSetting(context.packageName, other, PackageManager.DONT_KILL_APP)
-    }
-
-    // True when it was not already so.
-    private fun enable(context: Context, className: String, on: Boolean): Boolean {
+    private fun enable(context: Context, className: String, on: Boolean) {
         val pm = context.packageManager
         val component = ComponentName(context.packageName, className)
         val wanted = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        if (pm.getComponentEnabledSetting(component) == wanted) return false
-        pm.setComponentEnabledSetting(component, wanted, PackageManager.DONT_KILL_APP)
-        return true
+        if (pm.getComponentEnabledSetting(component) != wanted) {
+            pm.setComponentEnabledSetting(component, wanted, PackageManager.DONT_KILL_APP)
+        }
     }
 }

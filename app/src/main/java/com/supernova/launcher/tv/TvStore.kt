@@ -3,7 +3,6 @@ package com.supernova.launcher.tv
 import android.app.ActivityManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.view.KeyEvent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
@@ -70,10 +69,6 @@ internal class TvStore private constructor(context: Context) {
     var bell by stored(prefs.getBoolean(BELL, true)) { putBoolean(BELL, it) }
     var popups by stored(prefs.getBoolean(POPUPS, false)) { putBoolean(POPUPS, it) }
     var popupCorner by stored(enumAt(POPUP_CORNER, Corner.TOP_RIGHT)) { putInt(POPUP_CORNER, it.ordinal) }
-    // The panel opened over any app with a key of the remote, held or not.
-    var noticesAnywhere by stored(prefs.getBoolean(ANYWHERE, false)) { putBoolean(ANYWHERE, it) }
-    var noticeKeyHold by stored(prefs.getBoolean(ANYWHERE_HOLD, true)) { putBoolean(ANYWHERE_HOLD, it) }
-    var noticeKey by stored(prefs.getInt(ANYWHERE_KEY, KeyEvent.KEYCODE_MENU)) { putInt(ANYWHERE_KEY, it) }
     // The apps kept from popping up, and every app seen posting something.
     var popupsMuted by stored(prefs.getStringSet(POPUPS_MUTED, emptySet())!!.toSet()) { putStringSet(POPUPS_MUTED, it) }
     var noticeApps by stored(prefs.getStringSet(NOTICE_APPS, emptySet())!!.toSet()) { putStringSet(NOTICE_APPS, it) }
@@ -218,9 +213,6 @@ internal class TvStore private constructor(context: Context) {
         private const val CHANNELS_HIDDEN = "channels_hidden"
         private const val BELL = "bell"
         private const val POPUPS = "popups"
-        private const val ANYWHERE = "notices_anywhere"
-        private const val ANYWHERE_HOLD = "notices_anywhere_hold"
-        private const val ANYWHERE_KEY = "notices_anywhere_key"
         private const val POPUP_CORNER = "popup_corner"
         private const val POPUPS_MUTED = "popups_muted"
         private const val NOTICE_APPS = "notice_apps"

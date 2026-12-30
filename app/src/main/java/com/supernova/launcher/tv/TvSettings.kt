@@ -21,10 +21,6 @@ internal sealed interface TvLabel {
     @Immutable
     data class Date(val skeleton: String) : TvLabel
 
-    // A key of the remote.
-    @Immutable
-    data class Key(val keyCode: Int) : TvLabel
-
     // How many of an app's rows are shown.
     @Immutable
     data class Shown(val shown: Int, val total: Int) : TvLabel
@@ -35,7 +31,6 @@ internal fun TvLabel.text(): String = when (this) {
     is TvLabel.Res -> stringResource(id)
     is TvLabel.Text -> text
     is TvLabel.Date -> AppFormat.date(LocalContext.current, System.currentTimeMillis(), skeleton)
-    is TvLabel.Key -> TvNoticeKey.name(LocalContext.current, keyCode)
     is TvLabel.Shown -> stringResource(R.string.tv_custom_shown, shown, total)
 }
 
@@ -215,29 +210,7 @@ internal object TvSettings {
             TvPref.Toggle(R.string.tv_pref_bell, R.string.tv_pref_bell_note, store.bell) { store.bell = it },
             access,
             TvPref.Toggle(R.string.tv_pref_popups, popupsNote, center.popupsOn, center::setPopups)
-        ) + popups + anywhere(state)
-    }
-
-    // The panel over any app, then the key that opens it.
-    private fun anywhere(state: TvHomeState): List<TvPref> {
-        val store = state.store
-        val center = state.center
-        val note = when {
-            !center.allowed -> R.string.tv_pref_popups_needs_access
-            !center.keysAllowed -> R.string.tv_pref_anywhere_needs_keys
-            else -> R.string.tv_pref_anywhere_note
-        }
-        val toggle = TvPref.Toggle(R.string.tv_pref_anywhere, note, center.anywhereOn, center::setAnywhere)
-        return listOf(toggle) + if (!center.anywhereOn) emptyList() else listOf(
-            TvPref.Link(TvLabel.Res(R.string.tv_pref_anywhere_key), TvLabel.Key(store.noticeKey)) {
-                state.open(TvScreen.KEY)
-            },
-            TvPref.Choice(
-                R.string.tv_pref_anywhere_press,
-                if (store.noticeKeyHold) R.string.tv_pref_anywhere_hold_note else R.string.tv_pref_anywhere_short_note,
-                listOf(R.string.tv_press_hold, R.string.tv_press_short), if (store.noticeKeyHold) 0 else 1
-            ) { store.noticeKeyHold = it == 0 }
-        )
+        ) + popups
     }
 
     // The home's own rows (the rail style has its favourites, the classic one

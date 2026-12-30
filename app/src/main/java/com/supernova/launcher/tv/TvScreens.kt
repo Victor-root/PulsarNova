@@ -25,7 +25,7 @@ internal fun TvShownScreen(
             TvScreen.SETTINGS -> TvSettingsScreen(state)
             TvScreen.SETUP -> TvSetupScreen(state, state.setup)
             TvScreen.WELCOME -> TvWelcomeScreen(state)
-            TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS, TvScreen.ACCESS, TvScreen.KEY -> Unit
+            TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS, TvScreen.ACCESS -> Unit
         }
     }
 }
@@ -34,8 +34,7 @@ internal fun TvShownScreen(
 internal fun TvPanels(state: TvHomeState, glow: () -> Color, onFocusBounds: (android.graphics.Rect) -> Unit) {
     if (state.rail) TvAppsPanel(state, glow, onFocusBounds)
     TvCustomPanel(state)
-    TvNoticePanel(state.center, state.screen == TvScreen.NOTICES, state.store.grain)
+    TvNoticePanel(state)
     TvNoticeAppsPanel(state)
     TvAccessPanel(state)
-    TvNoticeKeyPanel(state)
 }
