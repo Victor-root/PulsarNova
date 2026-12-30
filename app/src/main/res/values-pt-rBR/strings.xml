@@ -1285,6 +1285,14 @@
     <string name="tv_toast_cant_open">Não é possível abrir %1$s</string>
     <string name="tv_settings_title">Configurações do início</string>
     <string name="tv_settings_sub">Tudo se ajusta aqui, nada é fixo</string>
+    <string name="tv_page_display_note">Estilo, blocos, fundo, hora</string>
+    <string name="tv_page_rows">Fileiras e apps</string>
+    <string name="tv_page_rows_note">Conteúdo da tela inicial, apps ocultos</string>
+    <string name="tv_page_notices_note">Botão, exibição na tela, acesso</string>
+    <string name="tv_page_remote_note">Tecla Opções, toque longo, apps recentes</string>
+    <string name="tv_page_remote_note_keys">Tecla Opções, toque longo</string>
+    <string name="tv_page_performance">Desempenho</string>
+    <string name="tv_page_performance_note">Para aparelhos com pouca potência ou memória</string>
     <string name="tv_pref_display">Exibição</string>
     <string name="tv_pref_tile_size">Tamanho dos blocos de apps</string>
     <string name="tv_pref_tile_size_note">Muito pequeno 124 × 70 dp, pequeno 144 × 81, médio 176 × 99, grande 208 × 117</string>
@@ -1306,8 +1314,8 @@
     <string name="tv_pref_ok_hold_note">O gesto básico, em todos os controles</string>
     <string name="tv_recents_title">Apps recentes</string>
     <string name="tv_pref_recents_note">Dois toques em Início os abrem sobre qualquer app</string>
-    <string name="tv_pref_recents_own">Não recomendado: esta TV já tem sua própria lista. A do PulsarNova abriria no lugar dela.</string>
-    <string name="tv_pref_recents_instead">Dois toques em Início os abrem sobre qualquer app, no lugar da lista da TV</string>
+    <string name="tv_pref_recents_own">Não recomendado: esta TV já tem sua própria lista. Substituí-la usa um serviço de acessibilidade, que pode deixar alguns apps mais lentos.</string>
+    <string name="tv_pref_recents_instead">Dois toques em Início os abrem no lugar da lista da TV. Pode deixar alguns apps mais lentos.</string>
     <string name="tv_pref_recents_needs_home_key">Requer o serviço de acessibilidade do PulsarNova, para receber o segundo toque antes da TV</string>
     <string name="tv_home_service_label">PulsarNova: apps recentes</string>
     <string name="tv_home_service_description">Abre os apps recentes do PulsarNova com dois toques na tecla Início, no lugar da lista da TV. O Android passa todas as teclas do controle por este serviço: o PulsarNova procura apenas a tecla Início, não registra nem envia nada. Ele não lê a tela.</string>

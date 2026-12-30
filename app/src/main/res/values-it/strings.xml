@@ -1285,6 +1285,14 @@
     <string name="tv_toast_cant_open">Impossibile aprire %1$s</string>
     <string name="tv_settings_title">Impostazioni della Home</string>
     <string name="tv_settings_sub">Qui si regola tutto, niente è fisso</string>
+    <string name="tv_page_display_note">Stile, riquadri, sfondo, ora</string>
+    <string name="tv_page_rows">Righe e app</string>
+    <string name="tv_page_rows_note">Contenuto della home, app nascoste</string>
+    <string name="tv_page_notices_note">Pulsante, visualizzazione sullo schermo, accesso</string>
+    <string name="tv_page_remote_note">Tasto Opzioni, pressione lunga, app recenti</string>
+    <string name="tv_page_remote_note_keys">Tasto Opzioni, pressione lunga</string>
+    <string name="tv_page_performance">Prestazioni</string>
+    <string name="tv_page_performance_note">Per i dispositivi con poca potenza o memoria</string>
     <string name="tv_pref_display">Visualizzazione</string>
     <string name="tv_pref_tile_size">Dimensione dei riquadri delle app</string>
     <string name="tv_pref_tile_size_note">Molto piccola 124 × 70 dp, piccola 144 × 81, media 176 × 99, grande 208 × 117</string>
@@ -1306,8 +1314,8 @@
     <string name="tv_pref_ok_hold_note">Il gesto di base, su tutti i telecomandi</string>
     <string name="tv_recents_title">App recenti</string>
     <string name="tv_pref_recents_note">Due pressioni di Home le aprono sopra qualsiasi app</string>
-    <string name="tv_pref_recents_own">Sconsigliato: questa TV ha già un proprio elenco. Al suo posto si aprirebbe quello di PulsarNova.</string>
-    <string name="tv_pref_recents_instead">Due pressioni di Home le aprono sopra qualsiasi app, al posto dell\'elenco della TV</string>
+    <string name="tv_pref_recents_own">Sconsigliato: questa TV ha già un proprio elenco. Sostituirlo usa un servizio di accessibilità, che può rallentare alcune app.</string>
+    <string name="tv_pref_recents_instead">Due pressioni di Home le aprono al posto dell\'elenco della TV. Può rallentare alcune app.</string>
     <string name="tv_pref_recents_needs_home_key">Richiede il servizio di accessibilità di PulsarNova, per ricevere la seconda pressione prima della TV</string>
     <string name="tv_home_service_label">PulsarNova: app recenti</string>
     <string name="tv_home_service_description">Apre le app recenti di PulsarNova premendo due volte il tasto Home, al posto dell\'elenco della TV. Android fa passare tutti i tasti del telecomando da questo servizio: PulsarNova cerca solo il tasto Home, non registra e non invia nulla. Non legge lo schermo.</string>

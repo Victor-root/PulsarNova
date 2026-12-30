@@ -1402,6 +1402,14 @@
     <string name="tv_toast_cant_open">%1$s can\'t be opened</string>
     <string name="tv_settings_title">Home settings</string>
     <string name="tv_settings_sub">Everything is set here, nothing is fixed</string>
+    <string name="tv_page_display_note">Style, tiles, background, time</string>
+    <string name="tv_page_rows">Rows and apps</string>
+    <string name="tv_page_rows_note">What the home shows, hidden apps</string>
+    <string name="tv_page_notices_note">Button, display on screen, access</string>
+    <string name="tv_page_remote_note">Options key, holding OK, recent apps</string>
+    <string name="tv_page_remote_note_keys">Options key, holding OK</string>
+    <string name="tv_page_performance">Performance</string>
+    <string name="tv_page_performance_note">For boxes short of power or memory</string>
     <string name="tv_pref_display">Display</string>
     <string name="tv_pref_tile_size">App tile size</string>
     <string name="tv_pref_tile_size_note">Extra small 124 × 70 dp, small 144 × 81, medium 176 × 99, large 208 × 117</string>
@@ -1423,8 +1431,8 @@
     <string name="tv_pref_ok_hold_note">The basic gesture, on every remote</string>
     <string name="tv_recents_title">Recent apps</string>
     <string name="tv_pref_recents_note">Pressing Home twice opens them over any app</string>
-    <string name="tv_pref_recents_own">Not recommended: this TV already has its own list. PulsarNova\'s would open in its place.</string>
-    <string name="tv_pref_recents_instead">Pressing Home twice opens them over any app, instead of the TV\'s own list</string>
+    <string name="tv_pref_recents_own">Not recommended: this TV already has its own list. Replacing it uses an accessibility service, which can slow some apps down.</string>
+    <string name="tv_pref_recents_instead">Pressing Home twice opens them in place of the TV\'s own list. Can slow some apps down.</string>
     <string name="tv_pref_recents_needs_home_key">Needs PulsarNova\'s accessibility service, to receive the second press before the TV</string>
     <string name="tv_home_service_label">PulsarNova: recent apps</string>
     <string name="tv_home_service_description">Opens PulsarNova\'s recent apps on two presses of the Home key, in place of the TV\'s own list. Android passes every key of the remote through this service: PulsarNova only looks for the Home key, and neither records nor sends anything. It does not read the screen.</string>

@@ -1286,6 +1286,14 @@
     <string name="tv_toast_cant_open">Impossible d\'ouvrir %1$s</string>
     <string name="tv_settings_title">Réglages de l\'accueil</string>
     <string name="tv_settings_sub">Tout se règle ici, rien n\'est figé</string>
+    <string name="tv_page_display_note">Style, tuiles, fond, heure</string>
+    <string name="tv_page_rows">Rangées et applis</string>
+    <string name="tv_page_rows_note">Contenu de l\'accueil, applis masquées</string>
+    <string name="tv_page_notices_note">Bouton, affichage à l\'écran, accès</string>
+    <string name="tv_page_remote_note">Touche Options, appui long, applis récentes</string>
+    <string name="tv_page_remote_note_keys">Touche Options, appui long</string>
+    <string name="tv_page_performance">Performances</string>
+    <string name="tv_page_performance_note">Pour les box peu puissantes ou à faible mémoire</string>
     <string name="tv_pref_display">Affichage</string>
     <string name="tv_pref_tile_size">Taille des tuiles d\'applis</string>
     <string name="tv_pref_tile_size_note">Très petite 124 × 70 dp, petite 144 × 81, moyenne 176 × 99, grande 208 × 117</string>
@@ -1307,8 +1315,8 @@
     <string name="tv_pref_ok_hold_note">Le geste de base, sur toutes les télécommandes</string>
     <string name="tv_recents_title">Applis récentes</string>
     <string name="tv_pref_recents_note">Deux appuis sur Accueil les ouvrent par-dessus n\'importe quelle appli</string>
-    <string name="tv_pref_recents_own">Déconseillé : cette TV a déjà sa propre liste. Celle de PulsarNova s\'ouvrirait à sa place.</string>
-    <string name="tv_pref_recents_instead">Deux appuis sur Accueil les ouvrent par-dessus n\'importe quelle appli, à la place de la liste de la TV</string>
+    <string name="tv_pref_recents_own">Déconseillé : cette TV a déjà sa propre liste. La remplacer passe par un service d\'accessibilité, qui peut ralentir certaines applis.</string>
+    <string name="tv_pref_recents_instead">Deux appuis sur Accueil les ouvrent à la place de la liste de la TV. Peut ralentir certaines applis.</string>
     <string name="tv_pref_recents_needs_home_key">Nécessite le service d\'accessibilité de PulsarNova, pour recevoir le deuxième appui avant la TV</string>
     <string name="tv_home_service_label">PulsarNova : applis récentes</string>
     <string name="tv_home_service_description">Ouvre les applis récentes de PulsarNova sur deux appuis de la touche Accueil, à la place de la liste de la TV. Android fait passer toutes les touches de la télécommande par ce service : PulsarNova ne cherche que la touche Accueil, n\'enregistre rien et n\'envoie rien. Il ne lit pas l\'écran.</string>

@@ -1285,6 +1285,14 @@
     <string name="tv_toast_cant_open">No se puede abrir %1$s</string>
     <string name="tv_settings_title">Ajustes del inicio</string>
     <string name="tv_settings_sub">Todo se ajusta aquí, nada es fijo</string>
+    <string name="tv_page_display_note">Estilo, mosaicos, fondo, hora</string>
+    <string name="tv_page_rows">Filas y aplicaciones</string>
+    <string name="tv_page_rows_note">Contenido del inicio, aplicaciones ocultas</string>
+    <string name="tv_page_notices_note">Botón, avisos en pantalla, acceso</string>
+    <string name="tv_page_remote_note">Tecla Opciones, pulsación larga, aplicaciones recientes</string>
+    <string name="tv_page_remote_note_keys">Tecla Opciones, pulsación larga</string>
+    <string name="tv_page_performance">Rendimiento</string>
+    <string name="tv_page_performance_note">Para dispositivos con poca potencia o memoria</string>
     <string name="tv_pref_display">Pantalla</string>
     <string name="tv_pref_tile_size">Tamaño de los mosaicos de apps</string>
     <string name="tv_pref_tile_size_note">Muy pequeño 124 × 70 dp, pequeño 144 × 81, mediano 176 × 99, grande 208 × 117</string>
@@ -1306,8 +1314,8 @@
     <string name="tv_pref_ok_hold_note">El gesto básico, en todos los mandos</string>
     <string name="tv_recents_title">Aplicaciones recientes</string>
     <string name="tv_pref_recents_note">Dos pulsaciones de Inicio las abren sobre cualquier aplicación</string>
-    <string name="tv_pref_recents_own">No recomendado: este televisor ya tiene su propia lista. La de PulsarNova se abriría en su lugar.</string>
-    <string name="tv_pref_recents_instead">Dos pulsaciones de Inicio las abren sobre cualquier aplicación, en lugar de la lista del televisor</string>
+    <string name="tv_pref_recents_own">No recomendado: este televisor ya tiene su propia lista. Sustituirla usa un servicio de accesibilidad, que puede ralentizar algunas aplicaciones.</string>
+    <string name="tv_pref_recents_instead">Dos pulsaciones de Inicio las abren en lugar de la lista del televisor. Puede ralentizar algunas aplicaciones.</string>
     <string name="tv_pref_recents_needs_home_key">Necesita el servicio de accesibilidad de PulsarNova, para recibir la segunda pulsación antes que el televisor</string>
     <string name="tv_home_service_label">PulsarNova: aplicaciones recientes</string>
     <string name="tv_home_service_description">Abre las aplicaciones recientes de PulsarNova al pulsar dos veces la tecla Inicio, en lugar de la lista del televisor. Android pasa todas las teclas del mando por este servicio: PulsarNova solo busca la tecla Inicio, no guarda ni envía nada. No lee la pantalla.</string>

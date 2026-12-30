@@ -1257,6 +1257,14 @@
     <string name="tv_toast_cant_open">%1$s lässt sich nicht öffnen</string>
     <string name="tv_settings_title">Einstellungen der Startseite</string>
     <string name="tv_settings_sub">Alles lässt sich hier einstellen, nichts ist fest</string>
+    <string name="tv_page_display_note">Stil, Kacheln, Hintergrund, Uhrzeit</string>
+    <string name="tv_page_rows">Reihen und Apps</string>
+    <string name="tv_page_rows_note">Inhalt der Startseite, ausgeblendete Apps</string>
+    <string name="tv_page_notices_note">Schaltfläche, Anzeige auf dem Bildschirm, Zugriff</string>
+    <string name="tv_page_remote_note">Optionstaste, langes Drücken, letzte Apps</string>
+    <string name="tv_page_remote_note_keys">Optionstaste, langes Drücken</string>
+    <string name="tv_page_performance">Leistung</string>
+    <string name="tv_page_performance_note">Für Geräte mit wenig Leistung oder Speicher</string>
     <string name="tv_pref_display">Anzeige</string>
     <string name="tv_pref_tile_size">Größe der App-Kacheln</string>
     <string name="tv_pref_tile_size_note">Sehr klein 124 × 70 dp, klein 144 × 81, mittel 176 × 99, groß 208 × 117</string>
@@ -1278,8 +1286,8 @@
     <string name="tv_pref_ok_hold_note">Die Grundgeste, auf jeder Fernbedienung</string>
     <string name="tv_recents_title">Letzte Apps</string>
     <string name="tv_pref_recents_note">Zweimal Home drücken öffnet sie über jeder App</string>
-    <string name="tv_pref_recents_own">Nicht empfohlen: Dieser Fernseher hat bereits eine eigene Liste. Stattdessen würde sich die von PulsarNova öffnen.</string>
-    <string name="tv_pref_recents_instead">Zweimal Home drücken öffnet sie über jeder App, anstelle der Liste des Fernsehers</string>
+    <string name="tv_pref_recents_own">Nicht empfohlen: Dieser Fernseher hat bereits eine eigene Liste. Der Ersatz nutzt einen Bedienungshilfendienst, der manche Apps verlangsamen kann.</string>
+    <string name="tv_pref_recents_instead">Zweimal Home drücken öffnet sie anstelle der Liste des Fernsehers. Kann manche Apps verlangsamen.</string>
     <string name="tv_pref_recents_needs_home_key">Benötigt den Bedienungshilfendienst von PulsarNova, um das zweite Drücken vor dem Fernseher zu empfangen</string>
     <string name="tv_home_service_label">PulsarNova: Letzte Apps</string>
     <string name="tv_home_service_description">Öffnet die letzten Apps von PulsarNova durch zweimaliges Drücken der Home-Taste, anstelle der Liste des Fernsehers. Android leitet alle Tasten der Fernbedienung durch diesen Dienst: PulsarNova achtet nur auf die Home-Taste, zeichnet nichts auf und sendet nichts. Der Bildschirm wird nicht gelesen.</string>

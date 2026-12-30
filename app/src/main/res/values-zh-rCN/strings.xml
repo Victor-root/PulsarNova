@@ -1229,6 +1229,14 @@
     <string name="tv_toast_cant_open">无法打开%1$s</string>
     <string name="tv_settings_title">主屏幕设置</string>
     <string name="tv_settings_sub">一切都可在这里设置，没有固定不变的</string>
+    <string name="tv_page_display_note">样式、磁贴、背景、时间</string>
+    <string name="tv_page_rows">行与应用</string>
+    <string name="tv_page_rows_note">主屏幕内容、隐藏的应用</string>
+    <string name="tv_page_notices_note">按钮、屏幕显示、访问权限</string>
+    <string name="tv_page_remote_note">选项键、长按、最近使用的应用</string>
+    <string name="tv_page_remote_note_keys">选项键、长按</string>
+    <string name="tv_page_performance">性能</string>
+    <string name="tv_page_performance_note">适用于性能或内存较低的盒子</string>
     <string name="tv_pref_display">显示</string>
     <string name="tv_pref_tile_size">应用磁贴大小</string>
     <string name="tv_pref_tile_size_note">特小 124 × 70 dp，小 144 × 81，中 176 × 99，大 208 × 117</string>
@@ -1250,8 +1258,8 @@
     <string name="tv_pref_ok_hold_note">基本手势，所有遥控器都适用</string>
     <string name="tv_recents_title">最近使用的应用</string>
     <string name="tv_pref_recents_note">按两次主页键，即可在任何应用之上打开</string>
-    <string name="tv_pref_recents_own">不推荐：此电视已有自带的列表。开启后将改为打开 PulsarNova 的列表。</string>
-    <string name="tv_pref_recents_instead">按两次主页键，即可在任何应用之上打开，取代电视自带的列表</string>
+    <string name="tv_pref_recents_own">不推荐：此电视已有自带的列表。取代它需要使用无障碍服务，可能会使部分应用变慢。</string>
+    <string name="tv_pref_recents_instead">按两次主页键即可打开，取代电视自带的列表。可能会使部分应用变慢。</string>
     <string name="tv_pref_recents_needs_home_key">需要 PulsarNova 的无障碍服务，以便先于电视接收第二次按键</string>
     <string name="tv_home_service_label">PulsarNova：最近使用的应用</string>
     <string name="tv_home_service_description">按两次主页键时打开 PulsarNova 的最近使用的应用，取代电视自带的列表。Android 会将遥控器的所有按键经由此服务传递：PulsarNova 只查找主页键，不记录也不发送任何内容，也不读取屏幕。</string>

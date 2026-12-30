@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.supernova.launcher.R
 
@@ -38,7 +39,7 @@ internal fun TvSetupScreen(state: TvHomeState, setup: TvSetup) {
         Status(setup.held, Modifier.at(TvLayout.SIDE, 78))
         Column(Modifier.at(TvLayout.SIDE, METHODS_Y).width(420.dp)) {
             setup.methods.forEachIndexed { i, method ->
-                MethodCard(method, i == state.setupIndex)
+                MethodCard(method, i == state.setupIndex, method == setup.used)
             }
         }
         val method = setup.methods[state.setupIndex.coerceIn(0, setup.methods.lastIndex)]
@@ -92,7 +93,7 @@ private fun Status(held: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun MethodCard(method: TvSetup.Method, focused: Boolean) {
+private fun MethodCard(method: TvSetup.Method, focused: Boolean, used: Boolean) {
     val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(METHOD_MS), label = "method")
     val fill by animateColorAsState(if (focused) TvTheme.focusFill else TvTheme.faint6, label = "methodFill")
     val ink by animateColorAsState(if (focused) TvTheme.focusInk else TvTheme.text, label = "methodInk")
@@ -108,7 +109,10 @@ private fun MethodCard(method: TvSetup.Method, focused: Boolean) {
             .background(fill, RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        TvText(stringResource(method.title), style = TvTheme.methodName.copy(color = ink))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TvText(stringResource(method.title), Modifier.weight(1f), style = TvTheme.methodName.copy(color = ink))
+            if (used) Tick(done = true, size = 22.dp)
+        }
         TvText(
             stringResource(method.note), Modifier.padding(top = 4.dp),
             style = TvTheme.methodNote.copy(color = noteInk), maxLines = Int.MAX_VALUE
@@ -118,18 +122,23 @@ private fun MethodCard(method: TvSetup.Method, focused: Boolean) {
 
 @Composable
 private fun Step(text: String, done: Boolean) {
-    val tick by animateFloatAsState(if (done) 1f else 0f, TvTheme.move(STEP_MS), label = "step")
     Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
-        Box(
-            Modifier.size(24.dp)
-                .background(TvTheme.good.copy(alpha = tick), CircleShape)
-                .border(2.dp, if (done) TvTheme.good else TvTheme.switchOff, CircleShape),
-            contentAlignment = Alignment.Center
-        ) { TvIcon(R.drawable.ic_tv_check, 14.dp, TvTheme.goodInk.copy(alpha = tick)) }
+        Tick(done)
         Spacer(Modifier.width(12.dp))
         TvText(
             text, style = TvTheme.step.copy(color = if (done) TvTheme.text else TvTheme.muted),
             maxLines = Int.MAX_VALUE
         )
     }
+}
+
+@Composable
+private fun Tick(done: Boolean, size: Dp = 24.dp) {
+    val tick by animateFloatAsState(if (done) 1f else 0f, TvTheme.move(STEP_MS), label = "tick")
+    Box(
+        Modifier.size(size)
+            .background(TvTheme.good.copy(alpha = tick), CircleShape)
+            .border(2.dp, if (done) TvTheme.good else TvTheme.switchOff, CircleShape),
+        contentAlignment = Alignment.Center
+    ) { TvIcon(R.drawable.ic_tv_check, 14.dp, TvTheme.goodInk.copy(alpha = tick)) }
 }

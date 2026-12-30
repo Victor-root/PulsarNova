@@ -64,6 +64,8 @@ internal class TvStore private constructor(context: Context) {
     var style by stored(enumAt(STYLE, Style.RAIL)) { putInt(STYLE, it.ordinal) }
     var optionsKey by stored(enumAt(OPTIONS, OptionsKey.MENU)) { putInt(OPTIONS, it.ordinal) }
     var okHold by stored(enumAt(OK_HOLD, OkHold.MENU)) { putInt(OK_HOLD, it.ordinal) }
+    // The way that made this the home (TvSetup), null when never noted.
+    var homeMethod by stored(prefs.getString(HOME_METHOD, null)) { putString(HOME_METHOD, it) }
     // Two presses of Home open the apps used last.
     var recents by stored(prefs.getBoolean(RECENTS, false)) { putBoolean(RECENTS, it) }
     // The bell at the top of the home, and the notifications that pop up over
@@ -216,6 +218,7 @@ internal class TvStore private constructor(context: Context) {
         private const val BELL = "bell"
         private const val POPUPS = "popups"
         private const val RECENTS = "recents"
+        private const val HOME_METHOD = "home_method"
         private const val POPUP_CORNER = "popup_corner"
         private const val POPUPS_MUTED = "popups_muted"
         private const val NOTICE_APPS = "notice_apps"

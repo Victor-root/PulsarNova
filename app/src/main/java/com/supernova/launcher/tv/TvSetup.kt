@@ -15,7 +15,7 @@ import com.supernova.launcher.R
 // a home the system ships with a higher priority (the TV's own launcher)
 // keeps the Home key even when the role is given away: it has to be paused
 // too. Both take shell commands, run through one of these ways.
-internal class TvSetup(private val context: Context) {
+internal class TvSetup(private val context: Context, private val store: TvStore) {
 
     enum class Method(
         @param:StringRes val title: Int,
@@ -48,6 +48,11 @@ internal class TvSetup(private val context: Context) {
 
     var held by mutableStateOf(false)
         private set
+    // The way that made this the home. Null when it is not, or when that was
+    // before a note was kept of it.
+    val used: Method? get() = if (held) Method.entries.find { it.name == store.homeMethod } else null
+    // The one last tried here, until it fails.
+    var tried: Method? = null
     // The ways this TV offers: the system's own window only where it has one.
     val methods: List<Method> = Method.entries.filter { it != Method.SYSTEM || systemAsk() != null }
     // The system homes that would keep the Home key from us, and the ones
@@ -68,8 +73,11 @@ internal class TvSetup(private val context: Context) {
         refresh()
     }
 
-    fun refresh() {
+    // [shown]: the way whose steps are on screen, if any.
+    fun refresh(shown: Method? = null) {
         held = HomeRole.defaultHomePackage(context) == context.packageName
+        val noted = noted(held, store.homeMethod, tried ?: shown.takeIf { it == Method.COMPUTER }, methods)
+        if (noted != store.homeMethod) store.homeMethod = noted
         val pm = context.packageManager
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         overriding = pm.queryIntentActivities(home, 0)
@@ -92,8 +100,13 @@ internal class TvSetup(private val context: Context) {
     fun systemAsk(): Intent? =
         HomeRole.requestIntent(context)?.takeIf { it.resolveActivity(context.packageManager) != null }
 
-    // Every step is done once the Home key is ours, whichever way gave it.
-    fun stepsDone(method: Method): Int = if (held) method.steps.size else progress[method] ?: 0
+    fun stepsDone(method: Method): Int = if (method == used) method.steps.size else progress[method] ?: 0
+
+    // Android's window was closed, whatever was chosen there.
+    fun asked() {
+        refresh()
+        tried = null
+    }
 
     fun reached(method: Method, steps: Int) {
         progress = progress + (method to steps)
@@ -102,6 +115,7 @@ internal class TvSetup(private val context: Context) {
     fun fail(method: Method, message: String) {
         error = message
         errorMethod = method
+        tried = null
     }
 
     fun begin(): Boolean {
@@ -123,4 +137,17 @@ internal class TvSetup(private val context: Context) {
             overriding.map { listOf("pm", "disable-user", "--user", "0", it.packageName) }
 
     fun giveBack(): List<List<String>> = paused.map { listOf("pm", "enable", it.packageName) }
+
+    companion object {
+        private const val NOT_HOME = ""
+
+        // What to note of how this became the home, given the [note] so far.
+        // Made so from outside, it was with Android's window where the TV has
+        // one, and from a computer elsewhere.
+        fun noted(held: Boolean, note: String?, tried: Method?, methods: List<Method>): String? = when {
+            !held -> NOT_HOME
+            note != NOT_HOME -> note
+            else -> (tried ?: if (Method.SYSTEM in methods) Method.SYSTEM else Method.COMPUTER).name
+        }
+    }
 }

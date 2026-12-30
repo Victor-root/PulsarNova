@@ -64,7 +64,7 @@ class TvActivity : ComponentActivity() {
 
     // Android's own window for choosing the home, where the TV has one.
     private val askHome = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        setup.refresh()
+        setup.asked()
     }
 
     private lateinit var keys: TvKeys
@@ -89,7 +89,7 @@ class TvActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = TvStore.of(this)
-        setup = TvSetup(this)
+        setup = TvSetup(this, store)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
         if (TvRecents.available()) homeKey = TvHomeKey(this, state::reset).also(lifecycle::addObserver)
@@ -161,7 +161,7 @@ class TvActivity : ComponentActivity() {
             if (state.screen == TvScreen.SETUP) {
                 // The role can be given from a computer at any time.
                 while (true) {
-                    setup.refresh()
+                    setup.refresh(setup.methods.getOrNull(state.setupIndex))
                     delay(SETUP_POLL_MS)
                 }
             }
@@ -237,6 +237,7 @@ class TvActivity : ComponentActivity() {
         homeKey?.handle(event) == true || keys.handle(event) || super.dispatchKeyEvent(event)
 
     private fun runSetup(method: TvSetup.Method) {
+        if (!setup.held) setup.tried = method
         when {
             method == TvSetup.Method.SYSTEM -> setup.systemAsk()?.let(askHome::launch)
             method == TvSetup.Method.COMPUTER -> {

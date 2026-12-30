@@ -1313,6 +1313,14 @@
     <string name="tv_toast_cant_open">Не удаётся открыть %1$s</string>
     <string name="tv_settings_title">Настройки главного экрана</string>
     <string name="tv_settings_sub">Здесь настраивается всё, ничего не зафиксировано</string>
+    <string name="tv_page_display_note">Стиль, плитки, фон, время</string>
+    <string name="tv_page_rows">Ряды и приложения</string>
+    <string name="tv_page_rows_note">Содержимое главного экрана, скрытые приложения</string>
+    <string name="tv_page_notices_note">Кнопка, показ на экране, доступ</string>
+    <string name="tv_page_remote_note">Кнопка параметров, долгое нажатие, недавние приложения</string>
+    <string name="tv_page_remote_note_keys">Кнопка параметров, долгое нажатие</string>
+    <string name="tv_page_performance">Производительность</string>
+    <string name="tv_page_performance_note">Для слабых приставок и приставок с малым объёмом памяти</string>
     <string name="tv_pref_display">Вид</string>
     <string name="tv_pref_tile_size">Размер плиток приложений</string>
     <string name="tv_pref_tile_size_note">Очень маленький 124 × 70 dp, маленький 144 × 81, средний 176 × 99, большой 208 × 117</string>
@@ -1334,8 +1342,8 @@
     <string name="tv_pref_ok_hold_note">Основной жест, на любом пульте</string>
     <string name="tv_recents_title">Недавние приложения</string>
     <string name="tv_pref_recents_note">Двойное нажатие «Домой» открывает их поверх любого приложения</string>
-    <string name="tv_pref_recents_own">Не рекомендуется: у этого телевизора уже есть свой список. Вместо него открывался бы список PulsarNova.</string>
-    <string name="tv_pref_recents_instead">Двойное нажатие «Домой» открывает их поверх любого приложения вместо списка телевизора</string>
+    <string name="tv_pref_recents_own">Не рекомендуется: у телевизора уже есть свой список. Для замены нужна служба специальных возможностей, она может замедлить некоторые приложения.</string>
+    <string name="tv_pref_recents_instead">Двойное нажатие «Домой» открывает их вместо списка телевизора. Может замедлить некоторые приложения.</string>
     <string name="tv_pref_recents_needs_home_key">Требуется служба специальных возможностей PulsarNova, чтобы получать второе нажатие раньше телевизора</string>
     <string name="tv_home_service_label">PulsarNova: недавние приложения</string>
     <string name="tv_home_service_description">Открывает недавние приложения PulsarNova двойным нажатием кнопки «Домой» вместо списка телевизора. Android пропускает через эту службу все нажатия пульта: PulsarNova ищет только кнопку «Домой», ничего не записывает и не отправляет. Экран не считывается.</string>
