@@ -175,7 +175,10 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             .let { own -> own.none { it.browsable } && own.firstOrNull() === channel }
     }
 
-    val rail get() = store.style == TvStore.Style.RAIL
+    // Under the welcome, the home shows small on the steps that shape it.
+    private val previewed get() = screen == TvScreen.WELCOME
+    private val rowsShown get() = screen == TvScreen.HOME || previewed
+    val rail get() = (welcome.styleShown.takeIf { previewed } ?: store.style) == TvStore.Style.RAIL
 
     val rows by derivedStateOf { if (rail) railRows() else classicRows() }
 
@@ -223,7 +226,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     val focusedApp: TvApp?
         get() = when {
             menuOpen -> menu.of?.app
-            screen == TvScreen.HOME -> if (onRail || onCustomize) null else rows.getOrNull(row)?.apps?.getOrNull(col)
+            rowsShown -> if (onRail || onCustomize) null else rows.getOrNull(row)?.apps?.getOrNull(col)
             screen == TvScreen.APPS -> grid.cells.getOrNull(gridIndex)?.app
             else -> null
         }
@@ -232,7 +235,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     val focusedProgram: TvProgram?
         get() = when {
             menuOpen -> menu.of?.program
-            screen == TvScreen.HOME && !onRail && !onCustomize ->
+            rowsShown && !onRail && !onCustomize ->
                 rows.getOrNull(row)?.programs?.getOrNull(col)
             else -> null
         }
@@ -356,7 +359,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             screen == TvScreen.CUSTOM -> custom.move(dx, dy)
             screen == TvScreen.NOTICES -> center.move(dx, dy)
             screen == TvScreen.NOTICE_APPS -> noticeApps.move(dx, dy)
-            screen == TvScreen.WELCOME -> welcome.move(dy)
+            screen == TvScreen.WELCOME -> welcome.move(dx, dy)
             screen == TvScreen.ACCESS -> accessHelp.move(dy)
             else -> Unit
         }
@@ -647,7 +650,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     // OK held down: the action chosen in the settings.
     // On a program, its menu.
     fun hold() {
-        if (menuOpen || moving) return
+        if (menuOpen || moving || previewed) return
         val program = focusedProgram
         val app = focusedApp
         when {
@@ -662,7 +665,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
 
     // The remote's menu key, for remotes that have one.
     fun optionsKey() {
-        if (menuOpen) {
+        if (menuOpen || previewed) {
             menu.close()
             return
         }

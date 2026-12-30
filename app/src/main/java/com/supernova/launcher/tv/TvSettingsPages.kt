@@ -69,9 +69,6 @@ internal object TvSettingsPages {
         R.string.tv_action_menu, R.string.tv_action_info, R.string.tv_action_hide,
         R.string.tv_action_search, R.string.tv_action_settings, R.string.tv_action_android_settings
     )
-    private val tileSizeLabels = listOf(
-        R.string.tv_size_xsmall, R.string.tv_size_small, R.string.tv_size_medium, R.string.tv_size_large
-    )
     private val cornerLabels = listOf(
         R.string.tv_corner_top_right, R.string.tv_corner_top_left,
         R.string.tv_corner_bottom_right, R.string.tv_corner_bottom_left
@@ -115,16 +112,8 @@ internal object TvSettingsPages {
                 R.string.tv_pref_style, R.string.tv_pref_style_note,
                 listOf(R.string.tv_style_rail, R.string.tv_style_classic), store.style.ordinal
             ) { state.setStyle(TvStore.Style.entries[it]) },
-            TvPref.Choice(
-                R.string.tv_pref_tile_size, R.string.tv_pref_tile_size_note,
-                tileSizeLabels,
-                store.tileSize.ordinal
-            ) { store.tileSize = TvStore.TileSize.entries[it] },
-            TvPref.Choice(
-                R.string.tv_pref_background, R.string.tv_pref_background_note,
-                listOf(R.string.tv_background_app, R.string.tv_background_plain),
-                store.background.ordinal
-            ) { store.background = TvStore.Background.entries[it] },
+            TvSharedPrefs.tileSize(store),
+            TvSharedPrefs.background(store),
             TvPref.Choice(
                 R.string.tv_pref_logo, R.string.tv_pref_logo_note,
                 listOf(R.string.tv_logo_pulsar, R.string.tv_logo_android, R.string.tv_logo_home), store.logo.ordinal
@@ -133,7 +122,7 @@ internal object TvSettingsPages {
             TvPref.Toggle(R.string.tv_pref_app_details, R.string.tv_pref_app_details_note, store.appDetails) {
                 store.appDetails = it
             },
-            TvPref.Toggle(R.string.tv_pref_clock, null, store.clock) { store.clock = it }
+            TvSharedPrefs.clock(store)
         ) + date
     }
 
@@ -144,17 +133,6 @@ internal object TvSettingsPages {
         },
         TvPref.Toggle(R.string.tv_pref_grain, R.string.tv_pref_grain_note, store.grain) { store.grain = it }
     )
-
-    // Posters that are web addresses, fetched only when allowed.
-    private fun web(state: TvHomeState): List<TvPref> = if (state.channelsAvailable) {
-        listOf(
-            TvPref.Toggle(R.string.tv_pref_web_images, R.string.tv_pref_web_images_note, state.store.webImages) {
-                state.store.webImages = it
-            }
-        )
-    } else {
-        emptyList()
-    }
 
     // The bell, then the popups: what they need is said until they have it.
     private fun notices(state: TvHomeState): List<TvPref> {
@@ -169,11 +147,6 @@ internal object TvSettingsPages {
                 state.host.ask(listOf(TvAccess.NOTICES))
             }
         }
-        val popupsNote = when {
-            !center.allowed -> R.string.tv_pref_popups_needs_access
-            !center.overlayAllowed -> R.string.tv_pref_popups_needs_overlay
-            else -> R.string.tv_pref_popups_note
-        }
         val popups = if (!center.popupsOn) emptyList() else listOf(
             TvPref.Choice(
                 R.string.tv_pref_popup_corner, null, cornerLabels, store.popupCorner.ordinal
@@ -184,7 +157,7 @@ internal object TvSettingsPages {
         return listOf(
             TvPref.Toggle(R.string.tv_pref_bell, R.string.tv_pref_bell_note, store.bell) { store.bell = it },
             access,
-            TvPref.Toggle(R.string.tv_pref_popups, popupsNote, center.popupsOn, center::setPopups)
+            TvSharedPrefs.popups(center)
         ) + popups
     }
 
@@ -224,7 +197,7 @@ internal object TvSettingsPages {
         return own + (if (state.channelsAvailable) listOf(custom) else emptyList()) + listOf(
             TvPref.Head(R.string.tv_pref_apps),
             TvPref.Count(R.string.tv_pref_hidden, R.string.tv_pref_hidden_note, state.hiddenCount, state::showAllApps)
-        ) + web(state)
+        ) + TvSharedPrefs.web(state)
     }
 
     private fun section(state: TvHomeState, section: TvStore.Section, note: Int?) =

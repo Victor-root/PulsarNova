@@ -3,6 +3,7 @@ package com.supernova.launcher.tv
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
 internal const val SCREEN_FADE_MS = 300
@@ -14,7 +15,8 @@ internal fun TvShownScreen(
     state: TvHomeState,
     posters: TvPosters,
     glow: () -> Color,
-    onFocusBounds: (android.graphics.Rect) -> Unit
+    onFocusBounds: (android.graphics.Rect) -> Unit,
+    preview: @Composable (Modifier) -> Unit
 ) {
     Crossfade(screenUnder(state, state.screen), animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
         when (screen) {
@@ -24,7 +26,7 @@ internal fun TvShownScreen(
             TvScreen.APPS -> TvAppsScreen(state, glow, onFocusBounds)
             TvScreen.SETTINGS -> TvSettingsScreen(state)
             TvScreen.SETUP -> TvSetupScreen(state, state.setup)
-            TvScreen.WELCOME -> TvWelcomeScreen(state)
+            TvScreen.WELCOME -> TvWelcomeScreen(state, preview)
             TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS, TvScreen.ACCESS -> Unit
         }
     }

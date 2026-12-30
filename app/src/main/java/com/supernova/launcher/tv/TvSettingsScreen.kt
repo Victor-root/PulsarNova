@@ -178,18 +178,25 @@ private fun PrefRow(row: TvPref.Row, focused: Boolean) {
             row.note?.let { TvText(it.text(), style = TvTheme.prefNote.copy(color = noteInk)) }
         }
         when (row) {
-            is TvPref.Choice -> Row(verticalAlignment = Alignment.CenterVertically) {
-                TvIcon(R.drawable.ic_tv_chevron_left, 20.dp, ink.copy(alpha = CHEVRON_ALPHA * lift))
-                Spacer(Modifier.width(12.dp))
-                TvText(row.values[row.index].text(), style = TvTheme.prefValue.copy(color = ink))
-                Spacer(Modifier.width(12.dp))
-                TvIcon(R.drawable.ic_tv_chevron_right, 20.dp, ink.copy(alpha = CHEVRON_ALPHA * lift))
-            }
+            is TvPref.Choice -> PrefValue(row, ink) { lift }
             is TvPref.Toggle -> Switch(row.on)
             is TvPref.Count -> TvText(row.count.toString(), style = TvTheme.prefValue.copy(color = ink))
             is TvPref.Link -> TvIcon(R.drawable.ic_tv_chevron_right, 20.dp, ink.copy(alpha = CHEVRON_ALPHA * lift))
             is TvPref.Page -> TvIcon(R.drawable.ic_tv_chevron_right, 20.dp, ink.copy(alpha = CHEVRON_ALPHA))
         }
+    }
+}
+
+// The value chosen, between the arrows that change it under the focus.
+@Composable
+internal fun PrefValue(row: TvPref.Choice, ink: Color, lift: () -> Float) {
+    val arrow = ink.copy(alpha = CHEVRON_ALPHA * lift())
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TvIcon(R.drawable.ic_tv_chevron_left, 20.dp, arrow)
+        Spacer(Modifier.width(12.dp))
+        TvText(row.values[row.index].text(), style = TvTheme.prefValue.copy(color = ink))
+        Spacer(Modifier.width(12.dp))
+        TvIcon(R.drawable.ic_tv_chevron_right, 20.dp, arrow)
     }
 }
 

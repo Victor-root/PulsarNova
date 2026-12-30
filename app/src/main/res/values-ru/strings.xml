@@ -1466,7 +1466,13 @@
     <string name="tv_welcome_skip">Пропустить знакомство</string>
     <string name="tv_welcome_continue">Продолжить</string>
     <string name="tv_welcome_style_title">Стиль главного экрана</string>
-    <string name="tv_welcome_style_text">Выберите, как показывать приложения и ряды.</string>
+    <string name="tv_welcome_style_text">Предпросмотр показывает главный экран с приложениями этого телевизора.</string>
+    <string name="tv_style_rail_note">Столбец значков слева, по ряду на каждое приложение</string>
+    <string name="tv_style_classic_note">Выбранное приложение крупно, затем избранные, недавние и все приложения</string>
+    <string name="tv_welcome_look_title">Внешний вид</string>
+    <string name="tv_welcome_look_text">Кнопки «влево» и «вправо» меняют значение.</string>
+    <string name="tv_welcome_extras_title">Дополнительные возможности</string>
+    <string name="tv_welcome_extras_text">Для этих функций нужно разрешение. Если Shizuku запущен, PulsarNova получает его напрямую, иначе открывает нужную страницу Android.</string>
     <string name="tv_welcome_rows_title">Ряды видеоприложений</string>
     <string name="tv_welcome_rows_text">Видеоприложения могут публиковать новинки и начатые просмотры. PulsarNova покажет их на главном экране, если вы это разрешите.</string>
     <string name="tv_welcome_home_title">Главный экран по умолчанию</string>

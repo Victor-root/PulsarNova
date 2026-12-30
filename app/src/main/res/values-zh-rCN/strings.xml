@@ -1382,7 +1382,13 @@
     <string name="tv_welcome_skip">跳过介绍</string>
     <string name="tv_welcome_continue">继续</string>
     <string name="tv_welcome_style_title">主屏幕样式</string>
-    <string name="tv_welcome_style_text">请选择应用和行的显示方式。</string>
+    <string name="tv_welcome_style_text">预览会显示包含此电视应用的主屏幕。</string>
+    <string name="tv_style_rail_note">左侧一列图标，每个应用一行</string>
+    <string name="tv_style_classic_note">大幅显示所选应用，下方依次为收藏、最近和全部应用</string>
+    <string name="tv_welcome_look_title">外观</string>
+    <string name="tv_welcome_look_text">按左右键可更改数值。</string>
+    <string name="tv_welcome_extras_title">更多功能</string>
+    <string name="tv_welcome_extras_text">这些选项需要权限。Shizuku 运行时，PulsarNova 可直接获取；否则会打开相应的 Android 页面。</string>
     <string name="tv_welcome_rows_title">视频应用的行</string>
     <string name="tv_welcome_rows_text">视频应用可以发布新内容和您正在观看的内容。若您允许，PulsarNova 会将它们显示在主屏幕上。</string>
     <string name="tv_welcome_home_title">默认主屏幕</string>

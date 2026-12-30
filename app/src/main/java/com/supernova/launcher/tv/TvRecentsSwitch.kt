@@ -51,9 +51,13 @@ internal class TvRecentsSwitch(private val state: TvHomeState) {
         else -> R.string.tv_pref_recents_note
     }
 
+    private val toggle get() = TvPref.Toggle(R.string.tv_recents_title, note(), on, ::set)
+
+    // For the welcome: not where the TV has a list of its own.
+    val offered: TvPref.Toggle? get() = if (TvRecents.available() && !instead) toggle else null
+
     fun rows(): List<TvPref> {
         if (!TvRecents.available()) return emptyList()
-        val toggle = TvPref.Toggle(R.string.tv_recents_title, note(), on, ::set)
         val shots = TvPref.Link(R.string.tv_pref_shots, pictures.note, state.host::allowShizuku)
         return if (on) listOf(toggle, shots) else listOf(toggle)
     }

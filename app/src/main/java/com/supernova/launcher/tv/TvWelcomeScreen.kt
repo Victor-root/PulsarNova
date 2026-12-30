@@ -30,21 +30,29 @@ import com.supernova.launcher.R
 private const val ENTRY_MS = 200
 private const val ENTRY_GROW = 0.03f
 private const val LOGO = 64
-private const val TEXT_W = 340
+private const val TEXT_W = 392
+private const val TEXT_Y = 110
+private const val TEXT_HIGH_Y = 64
+private const val PREVIEW_W = 392
+private const val PREVIEW_H = 220
+private const val PREVIEW_Y = 226
 private const val ENTRIES_X = 500
 private const val ENTRIES_Y = 150
 private const val DOT = 8
 private const val DOTS_Y = 470
 
-// The first start: the step's words on the left, its choices on the right.
+// The first start: the step's words on the left, with the home as it will be
+// under them where the step shapes it, and its choices on the right.
 @Composable
-internal fun TvWelcomeScreen(state: TvHomeState) {
+internal fun TvWelcomeScreen(state: TvHomeState, preview: @Composable (Modifier) -> Unit) {
     val welcome = state.welcome
     val step = welcome.step
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
-        Column(Modifier.at(TvLayout.SIDE, 110).width(TEXT_W.dp)) {
-            Image(painterResource(state.store.logo.drawable), null, Modifier.size(LOGO.dp))
-            Spacer(Modifier.height(24.dp))
+        Column(Modifier.at(TvLayout.SIDE, if (step.preview) TEXT_HIGH_Y else TEXT_Y).width(TEXT_W.dp)) {
+            if (!step.preview) {
+                Image(painterResource(state.store.logo.drawable), null, Modifier.size(LOGO.dp))
+                Spacer(Modifier.height(24.dp))
+            }
             TvText(
                 stringResource(step.title), style = TvTheme.screenTitle, maxLines = 3
             )
@@ -53,8 +61,13 @@ internal fun TvWelcomeScreen(state: TvHomeState) {
                 style = TvTheme.screenSub, maxLines = Int.MAX_VALUE
             )
         }
+        // Kept from one step to the next.
+        if (step.preview) preview(Modifier.at(TvLayout.SIDE, PREVIEW_Y).size(PREVIEW_W.dp, PREVIEW_H.dp))
         Dots(welcome.steps.size, welcome.position, Modifier.at(TvLayout.SIDE, DOTS_Y))
-        Column(Modifier.at(ENTRIES_X, ENTRIES_Y).width((TvLayout.STAGE_W - ENTRIES_X - TvLayout.SIDE).dp)) {
+        Column(
+            Modifier.at(ENTRIES_X, if (step.preview) TEXT_HIGH_Y else ENTRIES_Y)
+                .width((TvLayout.STAGE_W - ENTRIES_X - TvLayout.SIDE).dp)
+        ) {
             welcome.entries().forEachIndexed { i, entry -> Entry(entry, i == welcome.index) }
         }
     }
@@ -92,18 +105,20 @@ private fun Entry(entry: TvWelcomeEntry, focused: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            TvText(stringResource(entry.label), style = TvTheme.methodName.copy(color = ink), maxLines = 2)
+            TvText(entry.label.text(), style = TvTheme.methodName.copy(color = ink), maxLines = 2)
             entry.note?.let {
                 TvText(
-                    stringResource(it), Modifier.padding(top = 4.dp),
+                    it.text(), Modifier.padding(top = 4.dp),
                     style = TvTheme.methodNote.copy(color = noteInk), maxLines = Int.MAX_VALUE
                 )
             }
         }
-        val on = entry.on
-        if (on != null) {
-            Spacer(Modifier.width(12.dp))
-            if (entry.radio) Radio(on, ink) else Switch(on)
+        val row = entry.row
+        if (entry.radio != null || row != null) Spacer(Modifier.width(12.dp))
+        when {
+            entry.radio != null -> Radio(entry.radio, ink)
+            row is TvPref.Toggle -> Switch(row.on)
+            row is TvPref.Choice -> PrefValue(row, ink) { lift }
         }
     }
 }

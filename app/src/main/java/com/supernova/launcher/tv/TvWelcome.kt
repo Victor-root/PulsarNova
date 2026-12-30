@@ -6,26 +6,37 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import com.supernova.launcher.R
 
-// One choice of the welcome: a way on, a radio (on or off) or a switch.
+// One choice of the welcome: a way on, a radio (on or off), or a row of the
+// settings as it is there.
 @Immutable
 internal class TvWelcomeEntry(
-    @param:androidx.annotation.StringRes val label: Int,
-    @param:androidx.annotation.StringRes val note: Int?,
-    val on: Boolean?,
-    val radio: Boolean,
+    val label: TvLabel,
+    val note: TvLabel?,
+    val radio: Boolean? = null,
+    val row: TvPref.Row? = null,
     val action: () -> Unit
 )
 
-// The first start of the TV home: what it is, how it looks, the rows of the
-// video apps, the home key. Each step is a few entries the remote moves
-// through; everything it sets is in the settings too.
+// The preview says what a choice does.
+private fun setting(row: TvPref.Row) =
+    TvWelcomeEntry(row.name, row.note.takeIf { row !is TvPref.Choice }, row = row) { TvSettings.press(row) }
+
+private fun entry(label: Int, note: Int?, action: () -> Unit) =
+    TvWelcomeEntry(TvLabel.Res(label), note?.let(TvLabel::Res), action = action)
+
+// The first start of the TV home: what it is, how it looks, what it shows, the
+// home key. Each step is a few entries the remote moves through; everything it
+// sets is in the settings too.
 internal class TvWelcome(private val state: TvHomeState, private val host: TvHost) {
 
-    enum class Step(val title: Int, val text: Int) {
-        WELCOME(R.string.tv_welcome_title, R.string.tv_welcome_intro),
-        STYLE(R.string.tv_welcome_style_title, R.string.tv_welcome_style_text),
-        ROWS(R.string.tv_welcome_rows_title, R.string.tv_welcome_rows_text),
-        HOME(R.string.tv_welcome_home_title, R.string.tv_welcome_home_text)
+    // [preview]: the home itself, small, follows the choices.
+    enum class Step(val title: Int, val text: Int, val preview: Boolean) {
+        WELCOME(R.string.tv_welcome_title, R.string.tv_welcome_intro, false),
+        STYLE(R.string.tv_welcome_style_title, R.string.tv_welcome_style_text, true),
+        LOOK(R.string.tv_welcome_look_title, R.string.tv_welcome_look_text, true),
+        ROWS(R.string.tv_welcome_rows_title, R.string.tv_welcome_rows_text, true),
+        EXTRAS(R.string.tv_welcome_extras_title, R.string.tv_welcome_extras_text, false),
+        HOME(R.string.tv_welcome_home_title, R.string.tv_welcome_home_text, false)
     }
 
     var position by mutableIntStateOf(0)
@@ -37,6 +48,10 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
     val steps: List<Step> get() = Step.entries.filter { it != Step.ROWS || state.channelsAvailable }
     val step: Step get() = steps[position.coerceIn(0, steps.lastIndex)]
 
+    // The style under the focus, that the preview shows before it is chosen.
+    val styleShown: TvStore.Style?
+        get() = if (step == Step.STYLE) TvStore.Style.entries.getOrNull(index) else null
+
     fun entries(): List<TvWelcomeEntry> {
         val store = state.store
         return when (step) {
@@ -44,19 +59,26 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
                 entry(R.string.tv_welcome_start, null, ::next),
                 entry(R.string.tv_welcome_skip, null, ::finish)
             )
-            Step.STYLE -> TvStore.Style.entries.map { style ->
-                val label = if (style == TvStore.Style.RAIL) R.string.tv_style_rail else R.string.tv_style_classic
-                TvWelcomeEntry(label, null, store.style == style, true) { store.style = style }
-            } + entry(R.string.tv_welcome_continue, null, ::next)
+            Step.STYLE -> listOf(
+                style(TvStore.Style.RAIL, R.string.tv_style_rail, R.string.tv_style_rail_note),
+                style(TvStore.Style.CLASSIC, R.string.tv_style_classic, R.string.tv_style_classic_note)
+            ) + onward()
+            Step.LOOK -> listOf(
+                setting(TvSharedPrefs.tileSize(store)),
+                setting(TvSharedPrefs.background(store)),
+                setting(TvSharedPrefs.clock(store))
+            ) + onward()
             Step.ROWS -> listOf(
-                TvWelcomeEntry(R.string.tv_custom_allow, null, state.channelsAllowed, false) {
-                    if (!state.channelsAllowed) state.host.allowChannels()
-                },
-                TvWelcomeEntry(
-                    R.string.tv_pref_web_images, R.string.tv_pref_web_images_note, store.webImages, false
-                ) { store.webImages = !store.webImages },
-                entry(R.string.tv_welcome_continue, null, ::next)
-            )
+                setting(
+                    TvPref.Toggle(R.string.tv_custom_allow, null, state.channelsAllowed) {
+                        if (!state.channelsAllowed) host.allowChannels()
+                    }
+                )
+            ) + TvSharedPrefs.web(state).map(::setting) + onward()
+            Step.EXTRAS -> listOfNotNull(
+                setting(TvSharedPrefs.popups(state.center)),
+                state.recents.offered?.let(::setting)
+            ) + onward()
             Step.HOME -> listOf(
                 entry(R.string.tv_welcome_home_set, null, ::chooseHome),
                 entry(R.string.tv_welcome_later, R.string.tv_welcome_later_note, ::finish)
@@ -64,10 +86,17 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
         }
     }
 
-    private fun entry(label: Int, note: Int?, action: () -> Unit) = TvWelcomeEntry(label, note, null, false, action)
+    private fun style(style: TvStore.Style, label: Int, note: Int) =
+        TvWelcomeEntry(TvLabel.Res(label), TvLabel.Res(note), radio = state.store.style == style) {
+            state.store.style = style
+        }
 
-    fun move(dy: Int) {
-        index = (index + dy).coerceIn(0, entries().lastIndex)
+    private fun onward() = entry(R.string.tv_welcome_continue, null, ::next)
+
+    fun move(dx: Int, dy: Int) {
+        val entries = entries()
+        if (dy != 0) index = (index + dy).coerceIn(0, entries.lastIndex)
+        else TvSettings.turn(entries.getOrNull(index)?.row, dx)
     }
 
     fun activate() {

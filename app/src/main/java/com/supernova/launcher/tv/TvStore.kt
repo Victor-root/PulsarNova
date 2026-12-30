@@ -47,7 +47,7 @@ internal class TvStore private constructor(context: Context) {
     }
     var welcomeDone by stored(prefs.getBoolean(WELCOME_DONE, true)) { putBoolean(WELCOME_DONE, it) }
 
-    var tileSize by stored(enumAt(TILE, TileSize.MEDIUM)) { putInt(TILE, it.ordinal) }
+    var tileSize by stored(enumAt(TILE, TileSize.EXTRA_SMALL)) { putInt(TILE, it.ordinal) }
     var background by stored(enumAt(BACKGROUND, Background.APP)) { putInt(BACKGROUND, it.ordinal) }
     var clock by stored(prefs.getBoolean(CLOCK, true)) { putBoolean(CLOCK, it) }
     // Posters that are web addresses are fetched only when the user allows it.

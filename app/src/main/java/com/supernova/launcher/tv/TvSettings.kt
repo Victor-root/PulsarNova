@@ -115,9 +115,17 @@ internal object TvSettings {
         val rows = focusable(rows(state, state.settings.page))
         if (dy != 0) {
             state.settings.index = (state.settings.index + dy).coerceIn(0, rows.lastIndex)
-            return
+        } else {
+            turn(rows.getOrNull(state.settings.index), dx)
         }
-        when (val row = rows.getOrNull(state.settings.index)) {
+    }
+
+    fun activate(state: TvHomeState) =
+        press(focusable(rows(state, state.settings.page)).getOrNull(state.settings.index))
+
+    // Left or right on a row.
+    fun turn(row: TvPref.Row?, dx: Int) {
+        when (row) {
             is TvPref.Choice -> row.set(Math.floorMod(row.index + dx, row.values.size))
             is TvPref.Toggle -> row.set(!row.on)
             is TvPref.Page -> if (dx > 0) row.run()
@@ -125,8 +133,9 @@ internal object TvSettings {
         }
     }
 
-    fun activate(state: TvHomeState) {
-        when (val row = focusable(rows(state, state.settings.page)).getOrNull(state.settings.index)) {
+    // OK on a row.
+    fun press(row: TvPref.Row?) {
+        when (row) {
             is TvPref.Choice -> row.set((row.index + 1) % row.values.size)
             is TvPref.Toggle -> row.set(!row.on)
             is TvPref.Count -> row.run()

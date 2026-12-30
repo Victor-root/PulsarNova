@@ -1410,7 +1410,13 @@
     <string name="tv_welcome_skip">Einführung überspringen</string>
     <string name="tv_welcome_continue">Weiter</string>
     <string name="tv_welcome_style_title">Stil der Startseite</string>
-    <string name="tv_welcome_style_text">Wählen Sie die Darstellung der Apps und Reihen.</string>
+    <string name="tv_welcome_style_text">Die Vorschau zeigt die Startseite mit den Apps dieses Fernsehers.</string>
+    <string name="tv_style_rail_note">Eine Symbolspalte links, eine Reihe pro App</string>
+    <string name="tv_style_classic_note">Die gewählte App groß, darunter Favoriten, letzte und alle Apps</string>
+    <string name="tv_welcome_look_title">Aussehen</string>
+    <string name="tv_welcome_look_text">Links und rechts ändern einen Wert.</string>
+    <string name="tv_welcome_extras_title">Weitere Möglichkeiten</string>
+    <string name="tv_welcome_extras_text">Diese Optionen benötigen eine Berechtigung. Läuft Shizuku, erhält PulsarNova sie direkt; andernfalls öffnet es die passende Android-Seite.</string>
     <string name="tv_welcome_rows_title">Reihen der Video-Apps</string>
     <string name="tv_welcome_rows_text">Video-Apps können Neuheiten und begonnene Wiedergaben veröffentlichen. PulsarNova zeigt sie auf der Startseite an, sofern Sie es erlauben.</string>
     <string name="tv_welcome_home_title">Standard-Startseite</string>

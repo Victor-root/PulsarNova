@@ -150,7 +150,7 @@ class TvActivity : ComponentActivity() {
             TvStage(coming) {
                 Box(Modifier.under(LocalTvCover.current)) {
                     TvBackdrop(backdrop.value?.backdrop, store.grain)
-                    TvShownScreen(state, posters, glow, onFocusBounds)
+                    TvShownScreen(state, posters, glow, onFocusBounds) { TvPreview(state, posters, arts, it) }
                 }
                 TvPanels(state, glow, onFocusBounds)
                 TvMenu(state, posters)

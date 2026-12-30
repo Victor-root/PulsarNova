@@ -111,11 +111,7 @@ internal class TvNoticeCenter(private val state: TvHomeState, private val host: 
 
     fun setPopups(on: Boolean) {
         state.store.popups = on
-        when {
-            !on -> Unit
-            !allowed -> host.ask(listOf(TvAccess.NOTICES))
-            !overlayAllowed -> host.ask(listOf(TvAccess.OVERLAY))
-        }
+        if (on && !(allowed && overlayAllowed)) host.ask(listOf(TvAccess.NOTICES, TvAccess.OVERLAY))
     }
 }
 
