@@ -117,7 +117,7 @@
     <string name="backup_import_failed">Import nie powiódł się: %1$s</string>
     <string name="import_not_a_backup">to nie jest kopia zapasowa launchera</string>
     <string name="import_nothing_to_bring">w kopii zapasowej nie ma nic do przeniesienia</string>
-    <string name="import_cant_open">nie można otworzyć pliku; spróbuj otworzyć jego kopię z folderu Pobrane</string>
+    <string name="import_cant_open">nie można otworzyć pliku; może się udać z jego kopią w folderze Pobrane</string>
     <string name="import_no_layout">w pliku nie ma układu ekranu głównego</string>
     <string name="import_too_many_files">za dużo plików w kopii zapasowej</string>
     <string name="import_too_big">plik jest za duży jak na kopię zapasową</string>
@@ -744,7 +744,7 @@
     <string name="reshape_legacy_on">Zmień rozmiar i dodaj tło</string>
     <string name="normalize_icon_size">Ujednolicaj rozmiar ikon</string>
     <string name="normalize_icon_size_summary">Zmniejsza duże ikony zgodnie z wytycznymi Material</string>
-    <string name="drawer_pull_to_search">Przeciągnij, aby wyszukać</string>
+    <string name="drawer_pull_to_search">Przeciągnięcie otwiera wyszukiwanie</string>
     <string name="folder_prioritize_first">Priorytet dla pierwszej ikony</string>
     <string name="folder_prioritize_first_summary">Pierwsza aplikacja na ikonie folderu jest duża, a pozostałe są małe</string>
     <string name="label_customize">Dostosuj etykiety</string>
@@ -983,7 +983,7 @@
     <string name="lock_method_accessibility">Usługa ułatwień dostępu</string>
     <string name="lock_method_device_admin">Administrator urządzenia</string>
     <string name="lock_admin_explanation">Umożliwia aplikacji PulsarNova blokowanie ekranu. Nigdy nie usuwa danych ani nie zarządza hasłami.</string>
-    <string name="lock_admin_note">Blokada metodą administratora działa natychmiastowo, ale wyłącza odblokowywanie biometryczne bezpośrednio po jej użyciu; wyłącz uprawnienia administratora przed odinstalowaniem aplikacji.</string>
+    <string name="lock_admin_note">Blokada metodą administratora działa natychmiastowo, ale wyłącza odblokowywanie biometryczne bezpośrednio po jej użyciu; przed odinstalowaniem PulsarNova należy wyłączyć uprawnienia administratora.</string>
     <string name="voice_search_unavailable">Nie znaleziono aplikacji do wyszukiwania głosowego</string>
     <string name="page_number">Strona %1$d</string>
     <string name="launch_animation">Animacja aplikacji</string>
@@ -1418,7 +1418,7 @@
     <string name="tv_pref_date_note">Krótki lub pełny</string>
     <string name="tv_pref_rows">Rzędy ekranu głównego</string>
     <string name="tv_rail_apps">Aplikacje</string>
-    <string name="tv_hint_open_apps">Aby otworzyć wszystkie aplikacje, naciśnij OK</string>
+    <string name="tv_hint_open_apps">OK otwiera wszystkie aplikacje</string>
     <string name="tv_hint_browse_row">W prawo, aby przeglądać rząd</string>
     <string name="tv_search_title">Szukaj</string>
     <string name="tv_search_note">Wyszukiwanie w aplikacjach klawiaturą telewizora</string>
