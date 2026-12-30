@@ -38,6 +38,7 @@ internal class TvApp(
     val adaptiveIcon: Boolean,
     val version: String?,
     val category: String?,
+    val video: Boolean,
     val system: Boolean
 ) {
     val launchIntent: Intent
@@ -109,6 +110,7 @@ internal object TvApps {
             adaptiveIcon = adaptive,
             version = packageInfo?.versionName,
             category = categoryOf(context, app),
+            video = app.category == ApplicationInfo.CATEGORY_VIDEO,
             system = app.flags and ApplicationInfo.FLAG_SYSTEM != 0
         )
     }

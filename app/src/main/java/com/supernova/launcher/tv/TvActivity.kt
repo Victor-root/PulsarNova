@@ -174,6 +174,7 @@ class TvActivity : ComponentActivity() {
         loadJob = lifecycleScope.launch {
             val apps = withContext(Dispatchers.Default) { TvApps.load(this@TvActivity) }
             arts.keepApps(apps.map { it.packageName }.toSet())
+            TvStarters.fill(this@TvActivity, store, apps)
             state.apps = apps
             // Until now the home had no tile to show.
             reportFullyDrawn()

@@ -150,6 +150,9 @@ internal class TvStore private constructor(context: Context) {
         saveFavourites(if (pkg in favourites) favourites - pkg else favourites + pkg)
     }
 
+    // Whether the favourites were ever set, be it to none.
+    val favouritesSet get() = prefs.contains(FAVOURITES)
+
     fun saveFavourites(list: List<String>) {
         favourites = list
         prefs.edit { putString(FAVOURITES, list.joinToString(",")) }
