@@ -58,7 +58,7 @@ private const val SWITCH_MS = 200
 @Composable
 internal fun TvSettingsScreen(state: TvHomeState) {
     AnimatedContent(
-        state.settingsPage,
+        state.settings.page,
         transitionSpec = {
             val way = if (targetState != null) 1 else -1
             val comes = slideInHorizontally(TvTheme.move(PAGE_MS)) { way * it / PAGE_SLIDE }
@@ -73,10 +73,10 @@ internal fun TvSettingsScreen(state: TvHomeState) {
 @Composable
 private fun Page(state: TvHomeState, page: TvSettingsPage?) {
     val rows = TvSettings.rows(state, page)
-    val focus = state.settingsIndexOn(page)
+    val focus = state.settings.indexOn(page)
     // A row can go away under the focus (the one bringing the TV's home back).
     val last = TvSettings.focusable(rows).lastIndex
-    if (page == state.settingsPage && focus > last) SideEffect { state.settingsIndex = last }
+    if (page == state.settings.page && focus > last) SideEffect { state.settings.index = last }
     // Each row with its index among the focusable ones (-1 for a heading)
     // and its top.
     val placed = ArrayList<Triple<TvPref, Int, Int>>(rows.size)

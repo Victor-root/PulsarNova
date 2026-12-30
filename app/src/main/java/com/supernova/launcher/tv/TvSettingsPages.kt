@@ -2,6 +2,10 @@ package com.supernova.launcher.tv
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.supernova.launcher.R
 
 // The settings' pages, in the order they are listed.
@@ -20,6 +24,41 @@ internal enum class TvSettingsPage(@param:StringRes val title: Int, @param:Drawa
         REMOTE -> if (TvRecents.available()) R.string.tv_page_remote_note else R.string.tv_page_remote_note_keys
         PERFORMANCE -> R.string.tv_page_performance_note
         HOME -> if (state.setup.held) R.string.tv_setup_done else R.string.tv_setup_not_yet
+    }
+}
+
+// Where the settings are: the page on screen, null on the list of them, and
+// the focus on each.
+internal class TvSettingsPlace {
+
+    var page by mutableStateOf<TvSettingsPage?>(null)
+        private set
+    private val focus = mutableStateMapOf<Int, Int>()
+    var index: Int
+        get() = indexOn(page)
+        set(value) {
+            focus[page?.ordinal ?: LIST] = value
+        }
+
+    fun indexOn(page: TvSettingsPage?): Int = focus[page?.ordinal ?: LIST] ?: 0
+
+    fun reset() {
+        focus.clear()
+        page = null
+    }
+
+    fun open(next: TvSettingsPage) {
+        page = next
+        index = 0
+    }
+
+    // Back to the list, on the page just left.
+    fun leavePage() {
+        page = null
+    }
+
+    private companion object {
+        const val LIST = -1
     }
 }
 
@@ -46,7 +85,7 @@ internal object TvSettingsPages {
     fun all(state: TvHomeState): List<TvPref> = TvSettingsPage.entries.map { page ->
         val direct = page == TvSettingsPage.HOME && state.setup.paused.isEmpty()
         TvPref.Page(TvLabel.Res(page.title), TvLabel.Res(page.note(state)), page.icon) {
-            if (direct) state.open(TvScreen.SETUP) else state.openSettings(page)
+            if (direct) state.open(TvScreen.SETUP) else state.settings.open(page)
         }
     }
 

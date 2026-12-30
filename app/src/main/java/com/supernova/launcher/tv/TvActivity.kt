@@ -68,7 +68,7 @@ class TvActivity : ComponentActivity() {
     }
 
     private lateinit var keys: TvKeys
-    private var homeKey: TvHomeKey? = null
+    private lateinit var homeKey: TvHomeKey
 
     private val packageCallback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
@@ -92,7 +92,8 @@ class TvActivity : ComponentActivity() {
         setup = TvSetup(this, store)
         state = TvHomeState(store, setup, host)
         keys = TvKeys(state, ::runSetup)
-        if (TvRecents.available()) homeKey = TvHomeKey(this, state::reset).also(lifecycle::addObserver)
+        homeKey = TvHomeKey(this) { over -> if (over) state.comeBack() else state.reset() }
+        lifecycle.addObserver(homeKey)
         TvHomeService.home = homeKey
         // From Android 16 the Back key reaches the app only as a back gesture,
         // not as a key event: on a home, it steps back inside the home and
@@ -145,7 +146,7 @@ class TvActivity : ComponentActivity() {
             // installed): the focus stays with its app.
             snapshotFlow { state.rows }.collect { state.follow() }
         }
-        TvComing(homeKey) { coming ->
+        TvComing(homeKey.takeIf { TvRecents.available() }) { coming ->
             TvStage(coming) {
                 Box(Modifier.under(LocalTvCover.current)) {
                     TvBackdrop(backdrop.value?.backdrop, store.grain)
@@ -215,7 +216,7 @@ class TvActivity : ComponentActivity() {
         super.onNewIntent(intent)
         // The Home key, from an app or from the home's own screens: back to
         // the start of the home, or on to the recent apps.
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeKey?.pressed() ?: state.reset()
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeKey.pressed()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -234,7 +235,7 @@ class TvActivity : ComponentActivity() {
     // super call for one into androidx.core's restricted API.)
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        homeKey?.handle(event) == true || keys.handle(event) || super.dispatchKeyEvent(event)
+        homeKey.handle(event) || keys.handle(event) || super.dispatchKeyEvent(event)
 
     private fun runSetup(method: TvSetup.Method) {
         if (!setup.held) setup.tried = method
@@ -422,6 +423,7 @@ class TvActivity : ComponentActivity() {
         }
 
         private fun opens(intent: Intent, options: Bundle? = null): Boolean = try {
+            store.away = null
             // Left with Back, an app gives way to the home: the recent apps
             // can have put another one right behind it.
             val behind = if (TvRecents.on(this@TvActivity)) Intent.FLAG_ACTIVITY_TASK_ON_HOME else 0

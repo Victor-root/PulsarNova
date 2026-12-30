@@ -159,7 +159,11 @@ internal class TvStore private constructor(context: Context) {
         if (!noticeApps.containsAll(packages)) noticeApps = noticeApps + packages
     }
 
+    // The app last opened from here, while nothing else was since.
+    var away: String? = null
+
     fun markOpened(pkg: String, time: Long) {
+        away = pkg
         opened[pkg] = time
         openedPrefs.edit { putLong(pkg, time) }
     }

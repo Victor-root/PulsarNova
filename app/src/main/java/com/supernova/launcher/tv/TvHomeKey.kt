@@ -23,8 +23,11 @@ import kotlinx.coroutines.launch
 // it; without one the home shows, as late as Android itself makes it on a TV
 // that has such a list. On such a TV, Android does the waiting: the home comes
 // once, and TvHomeService has told of a second press.
-internal class TvHomeKey(private val activity: ComponentActivity, private val show: () -> Unit) :
-    DefaultLifecycleObserver {
+internal class TvHomeKey(
+    private val activity: ComponentActivity,
+    // Told whether the key was pressed over something else than the home.
+    private val show: (over: Boolean) -> Unit
+) : DefaultLifecycleObserver {
 
     private enum class Place { SHOWN, BEHIND, WAITING, UNDER_LIST }
 
@@ -85,11 +88,13 @@ internal class TvHomeKey(private val activity: ComponentActivity, private val sh
         main.removeCallbacksAndMessages(null)
         left?.cover()
         left = null
+        // Android's own settings are a panel over the home, that stays in sight.
+        val over = place != Place.SHOWN || !activity.hasWindowFocus()
         if (place != Place.SHOWN) opaque()
         place = Place.SHOWN
         unseen = false
         shownAt = SystemClock.uptimeMillis()
-        show()
+        show(over)
     }
 
     // The home stays right under the list, see-through, so that no older app

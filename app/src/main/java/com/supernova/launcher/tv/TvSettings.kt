@@ -112,12 +112,12 @@ internal object TvSettings {
 
     // Up and down move along the rows; left and right change the value.
     fun move(state: TvHomeState, dx: Int, dy: Int) {
-        val rows = focusable(rows(state, state.settingsPage))
+        val rows = focusable(rows(state, state.settings.page))
         if (dy != 0) {
-            state.settingsIndex = (state.settingsIndex + dy).coerceIn(0, rows.lastIndex)
+            state.settings.index = (state.settings.index + dy).coerceIn(0, rows.lastIndex)
             return
         }
-        when (val row = rows.getOrNull(state.settingsIndex)) {
+        when (val row = rows.getOrNull(state.settings.index)) {
             is TvPref.Choice -> row.set(Math.floorMod(row.index + dx, row.values.size))
             is TvPref.Toggle -> row.set(!row.on)
             is TvPref.Page -> if (dx > 0) row.run()
@@ -126,7 +126,7 @@ internal object TvSettings {
     }
 
     fun activate(state: TvHomeState) {
-        when (val row = focusable(rows(state, state.settingsPage)).getOrNull(state.settingsIndex)) {
+        when (val row = focusable(rows(state, state.settings.page)).getOrNull(state.settings.index)) {
             is TvPref.Choice -> row.set((row.index + 1) % row.values.size)
             is TvPref.Toggle -> row.set(!row.on)
             is TvPref.Count -> row.run()

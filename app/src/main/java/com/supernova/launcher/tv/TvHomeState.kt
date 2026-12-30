@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.text.Normalizer
@@ -145,16 +144,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     val noticeApps = TvNoticeApps(this)
     val accessHelp = TvAccessHelp(this)
 
-    // The page of the settings on screen, null on the list of them, and the
-    // focus on each.
-    var settingsPage by mutableStateOf<TvSettingsPage?>(null)
-        private set
-    private val settingsFocus = mutableStateMapOf<Int, Int>()
-    var settingsIndex: Int
-        get() = settingsIndexOn(settingsPage)
-        set(value) {
-            settingsFocus[settingsPage?.ordinal ?: LIST] = value
-        }
+    val settings = TvSettingsPlace()
     var setupIndex by mutableIntStateOf(0)
 
     var toast by mutableStateOf<TvToast?>(null)
@@ -303,20 +293,41 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     // The Home key while the home is shown: back to its start.
     fun reset() {
         if (screen == TvScreen.WELCOME) return
+        toRows()
+        onCustomize = false
+        colMemory.clear()
+        onRail = false
+        row = 0
+        col = 0
+        anchorFocus()
+    }
+
+    // The Home key over an app: the home's rows, on the app that was left. An
+    // app with no card there leaves the focus where it was.
+    fun comeBack() {
+        if (screen == TvScreen.WELCOME) return
+        toRows()
+        val left = store.away
+        val focused = focusedApp?.packageName ?: focusedProgram?.packageName ?: railRow?.owner?.packageName
+        val target = rows.indexOfFirst { r -> r.apps.any { it.packageName == left } }
+        if (focused != left && target >= 0) {
+            remember()
+            enterRow(target)
+            col = rows[target].apps.indexOfFirst { it.packageName == left }
+            anchorFocus()
+        }
+    }
+
+    // Whatever is open over the rows closes.
+    private fun toRows() {
         menu.close()
         picking = false
         reordering = false
-        onCustomize = false
         railControl = RailControl.ICON
-        colMemory.clear()
-        onRail = false
         moving = false
         typing = false
         query = ""
         screen = TvScreen.HOME
-        row = 0
-        col = 0
-        anchorFocus()
     }
 
     fun open(next: TvScreen) {
@@ -327,10 +338,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
                 query = ""
                 gridIndex = 0
             }
-            TvScreen.SETTINGS -> {
-                settingsFocus.clear()
-                settingsPage = null
-            }
+            TvScreen.SETTINGS -> settings.reset()
             TvScreen.SETUP -> setupIndex = setup.methods.indexOf(setup.used).coerceAtLeast(0)
             TvScreen.CUSTOM -> custom.reset()
             TvScreen.NOTICES -> center.reset()
@@ -338,13 +346,6 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
             TvScreen.HOME, TvScreen.WELCOME, TvScreen.ACCESS -> Unit
         }
     }
-
-    fun openSettings(page: TvSettingsPage) {
-        settingsPage = page
-        settingsIndex = 0
-    }
-
-    fun settingsIndexOn(page: TvSettingsPage?): Int = settingsFocus[page?.ordinal ?: LIST] ?: 0
 
     fun move(dx: Int, dy: Int) {
         when {
@@ -612,7 +613,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     private fun backFromScreen() {
         when {
             screen in FROM_SETTINGS -> screen = TvScreen.SETTINGS
-            screen == TvScreen.SETTINGS && settingsPage != null -> settingsPage = null
+            screen == TvScreen.SETTINGS && settings.page != null -> settings.leavePage()
             screen == TvScreen.WELCOME -> welcome.back()
             screen == TvScreen.CUSTOM && custom.app != null -> custom.up()
             else -> {
@@ -790,8 +791,6 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
 
     companion object {
         const val RECENT_COUNT = 10
-        // The list of the settings' pages, among them.
-        private const val LIST = -1
         private val FROM_SETTINGS = setOf(TvScreen.SETUP, TvScreen.NOTICE_APPS)
         private val PROGRAM_KEYS = setOf(TvStore.OptionsKey.MENU, TvStore.OptionsKey.HIDE)
 
