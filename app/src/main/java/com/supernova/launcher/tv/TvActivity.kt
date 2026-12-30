@@ -150,7 +150,7 @@ class TvActivity : ComponentActivity() {
             TvStage(coming) {
                 Box(Modifier.under(LocalTvCover.current)) {
                     TvBackdrop(backdrop.value?.backdrop, store.grain)
-                    TvShownScreen(state, posters, glow, onFocusBounds) { TvPreview(state, posters, arts, it) }
+                    TvShownScreen(state, posters, glow, onFocusBounds) { TvPreview(state, arts, it) }
                 }
                 TvPanels(state, glow, onFocusBounds)
                 TvMenu(state, posters)
@@ -162,7 +162,7 @@ class TvActivity : ComponentActivity() {
             if (state.screen == TvScreen.SETUP) {
                 // The role can be given from a computer at any time.
                 while (true) {
-                    setup.refresh(setup.methods.getOrNull(state.setupIndex))
+                    setup.refresh(state.setupPlace.method)
                     delay(SETUP_POLL_MS)
                 }
             }
@@ -175,6 +175,7 @@ class TvActivity : ComponentActivity() {
             val apps = withContext(Dispatchers.Default) { TvApps.load(this@TvActivity) }
             arts.keepApps(apps.map { it.packageName }.toSet())
             TvStarters.fill(this@TvActivity, store, apps)
+            if (!store.welcomeDone && state.channelsAvailable) state.samples = TvSamples.rows(this@TvActivity)
             state.apps = apps
             // Until now the home had no tile to show.
             reportFullyDrawn()

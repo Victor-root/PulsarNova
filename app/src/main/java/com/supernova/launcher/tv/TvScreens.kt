@@ -25,7 +25,7 @@ internal fun TvShownScreen(
                 else TvHomeScreen(state, posters, glow, onFocusBounds)
             TvScreen.APPS -> TvAppsScreen(state, glow, onFocusBounds)
             TvScreen.SETTINGS -> TvSettingsScreen(state)
-            TvScreen.SETUP -> TvSetupScreen(state, state.setup)
+            TvScreen.SETUP -> TvSetupScreen(state.setupPlace, state.setup)
             TvScreen.WELCOME -> TvWelcomeScreen(state, preview)
             TvScreen.CUSTOM, TvScreen.NOTICES, TvScreen.NOTICE_APPS, TvScreen.ACCESS -> Unit
         }

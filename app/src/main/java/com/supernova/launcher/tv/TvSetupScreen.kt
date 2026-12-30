@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,41 +35,57 @@ private const val STEP_MS = 300
 // Making PulsarNova the TV's home: the ways to do it on the left, the steps
 // of the selected one on the right, ticked as they happen.
 @Composable
-internal fun TvSetupScreen(state: TvHomeState, setup: TvSetup) {
+internal fun TvSetupScreen(place: TvSetupPlace, setup: TvSetup) {
+    LaunchedEffect(place.done) { place.arrive() }
     Box(Modifier.size(TvLayout.STAGE_W.dp, TvLayout.STAGE_H.dp)) {
         TvText(stringResource(R.string.tv_setup_title), Modifier.at(TvLayout.SIDE, 34), style = TvTheme.screenTitle)
         Status(setup.held, Modifier.at(TvLayout.SIDE, 78))
         Column(Modifier.at(TvLayout.SIDE, METHODS_Y).width(420.dp)) {
             setup.methods.forEachIndexed { i, method ->
-                MethodCard(method, i == state.setupIndex, method == setup.used)
+                MethodCard(method, i == place.index && !place.onContinue, method == setup.used)
             }
         }
-        val method = setup.methods[state.setupIndex.coerceIn(0, setup.methods.lastIndex)]
-        Column(
-            Modifier.at(STEPS_X, METHODS_Y).width((TvLayout.STAGE_W - STEPS_X - TvLayout.SIDE).dp)
-                .background(TvTheme.faint, RoundedCornerShape(14.dp))
-                .padding(horizontal = 22.dp, vertical = 20.dp)
-        ) {
-            TvText(stringResource(method.title), Modifier.padding(bottom = 14.dp), style = TvTheme.stepsTitle)
-            val done = setup.stepsDone(method)
-            method.steps.forEachIndexed { i, step ->
-                Step(stringResource(step), i < done)
+        Column(Modifier.at(STEPS_X, METHODS_Y).width((TvLayout.STAGE_W - STEPS_X - TvLayout.SIDE).dp)) {
+            Steps(setup, place.method)
+            if (place.done) {
+                Spacer(Modifier.height(16.dp))
+                TvEntryCard(place.onContinue) { ink ->
+                    TvText(
+                        stringResource(R.string.tv_welcome_continue), style = TvTheme.methodName.copy(color = ink)
+                    )
+                }
             }
-            if (method == TvSetup.Method.COMPUTER) {
-                CommandBox(setup.takeOver(), Modifier.padding(top = 10.dp))
-            }
-            if (!setup.held && setup.overriding.isNotEmpty()) {
-                TvText(
-                    stringResource(R.string.tv_setup_pause_note, setup.overriding.joinToString { it.label }),
-                    Modifier.padding(top = 10.dp), style = TvTheme.methodNote, maxLines = Int.MAX_VALUE
-                )
-            }
-            setup.error?.takeIf { setup.errorMethod == method }?.let {
-                TvText(
-                    it, Modifier.padding(top = 10.dp),
-                    style = TvTheme.step.copy(color = TvTheme.accent), maxLines = Int.MAX_VALUE
-                )
-            }
+        }
+    }
+}
+
+// What the selected way takes, step by step.
+@Composable
+private fun Steps(setup: TvSetup, method: TvSetup.Method) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(TvTheme.faint, RoundedCornerShape(14.dp))
+            .padding(horizontal = 22.dp, vertical = 20.dp)
+    ) {
+        TvText(stringResource(method.title), Modifier.padding(bottom = 14.dp), style = TvTheme.stepsTitle)
+        val done = setup.stepsDone(method)
+        method.steps.forEachIndexed { i, step ->
+            Step(stringResource(step), i < done)
+        }
+        if (method == TvSetup.Method.COMPUTER) {
+            CommandBox(setup.takeOver(), Modifier.padding(top = 10.dp))
+        }
+        if (!setup.held && setup.overriding.isNotEmpty()) {
+            TvText(
+                stringResource(R.string.tv_setup_pause_note, setup.overriding.joinToString { it.label }),
+                Modifier.padding(top = 10.dp), style = TvTheme.methodNote, maxLines = Int.MAX_VALUE
+            )
+        }
+        setup.error?.takeIf { setup.errorMethod == method }?.let {
+            TvText(
+                it, Modifier.padding(top = 10.dp),
+                style = TvTheme.step.copy(color = TvTheme.accent), maxLines = Int.MAX_VALUE
+            )
         }
     }
 }

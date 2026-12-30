@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon of the made-up films app of the welcome's preview. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:pathData="M0,0h96v96h-96z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#1B9BB8"
+                android:endX="96"
+                android:endY="96"
+                android:startColor="#6A4BE0"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,30c0,-3 3,-5 6,-3l26,17c3,2 3,6 0,8l-26,17c-3,2 -6,0 -6,-3z" />
+</vector>

@@ -4,19 +4,25 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 private val SHAPE = RoundedCornerShape(12.dp)
 private const val EDGE = 0.18f
 
-// The home itself, small, with the apps of this TV: the welcome's choices show
-// as they are made.
+// The home itself, small, with the apps of this TV and made-up films
+// (TvSamples): the welcome's choices show as they are made.
 @Composable
-internal fun TvPreview(state: TvHomeState, posters: TvPosters, arts: TvArts, modifier: Modifier) {
+internal fun TvPreview(state: TvHomeState, arts: TvArts, modifier: Modifier) {
     val store = state.store
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val posters = remember { TvPosters(context, scope) { false } }
     val app = arts.rememberArt(arts.source(state))
     val plain = arts.rememberArt(TvArts.PLAIN)
     val backdrop = if (store.background == TvStore.Background.PLAIN) plain else app

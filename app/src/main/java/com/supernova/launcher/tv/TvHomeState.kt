@@ -145,7 +145,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     val accessHelp = TvAccessHelp(this)
 
     val settings = TvSettingsPlace()
-    var setupIndex by mutableIntStateOf(0)
+    val setupPlace = TvSetupPlace(setup)
 
     var toast by mutableStateOf<TvToast?>(null)
         private set
@@ -184,10 +184,15 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
 
     // The rail style: the favourites with an "add" card (which opens the apps
     // list), then what the apps published. One row always stays.
+    // The rows of the apps, or the made-up ones of the welcome's preview.
+    var samples by mutableStateOf<List<TvRow>>(emptyList())
+    private fun published() =
+        if (previewed) samples else programRows(store, listings, ::appOf, ::channelShown)
+
     private fun railRows(): List<TvRow> {
         val result = ArrayList<TvRow>()
         if (TvStore.Section.FAVOURITES in store.sections) result += favouritesRow()
-        result += programRows(store, listings, ::appOf, ::channelShown)
+        result += published()
         return result.ifEmpty { listOf(favouritesRow()) }
     }
 
@@ -205,7 +210,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
                 .mapNotNull { byPackage[it.key] }.take(RECENT_COUNT)
             if (recent.isNotEmpty()) result += TvRow(TvStore.Section.RECENT, recent, false)
         }
-        result += programRows(store, listings, ::appOf, ::channelShown)
+        result += published()
         if (TvStore.Section.ALL in store.sections && visible.isNotEmpty()) {
             result += TvRow(TvStore.Section.ALL, visible, true)
         }
@@ -342,7 +347,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
                 gridIndex = 0
             }
             TvScreen.SETTINGS -> settings.reset()
-            TvScreen.SETUP -> setupIndex = setup.methods.indexOf(setup.used).coerceAtLeast(0)
+            TvScreen.SETUP -> setupPlace.reset()
             TvScreen.CUSTOM -> custom.reset()
             TvScreen.NOTICES -> center.reset()
             TvScreen.NOTICE_APPS -> noticeApps.reset()
@@ -615,6 +620,7 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
 
     private fun backFromScreen() {
         when {
+            screen == TvScreen.SETUP && setupPlace.welcoming -> reset()
             screen in FROM_SETTINGS -> screen = TvScreen.SETTINGS
             screen == TvScreen.SETTINGS && settings.page != null -> settings.leavePage()
             screen == TvScreen.WELCOME -> welcome.back()

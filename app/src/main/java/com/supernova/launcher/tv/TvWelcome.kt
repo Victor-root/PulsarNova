@@ -34,7 +34,6 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
         WELCOME(R.string.tv_welcome_title, R.string.tv_welcome_intro, false),
         STYLE(R.string.tv_welcome_style_title, R.string.tv_welcome_style_text, true),
         LOOK(R.string.tv_welcome_look_title, R.string.tv_welcome_look_text, true),
-        ROWS(R.string.tv_welcome_rows_title, R.string.tv_welcome_rows_text, true),
         EXTRAS(R.string.tv_welcome_extras_title, R.string.tv_welcome_extras_text, false),
         HOME(R.string.tv_welcome_home_title, R.string.tv_welcome_home_text, false)
     }
@@ -44,9 +43,7 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
     var index by mutableIntStateOf(0)
         private set
 
-    // The rows step only where apps can publish rows.
-    val steps: List<Step> get() = Step.entries.filter { it != Step.ROWS || state.channelsAvailable }
-    val step: Step get() = steps[position.coerceIn(0, steps.lastIndex)]
+    val step: Step get() = Step.entries[position]
 
     // The style under the focus, that the preview shows before it is chosen.
     val styleShown: TvStore.Style?
@@ -62,19 +59,12 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
             Step.STYLE -> listOf(
                 style(TvStore.Style.RAIL, R.string.tv_style_rail, R.string.tv_style_rail_note),
                 style(TvStore.Style.CLASSIC, R.string.tv_style_classic, R.string.tv_style_classic_note)
-            ) + onward()
+            ) + rows() + onward()
             Step.LOOK -> listOf(
                 setting(TvSharedPrefs.tileSize(store)),
                 setting(TvSharedPrefs.background(store)),
                 setting(TvSharedPrefs.clock(store))
             ) + onward()
-            Step.ROWS -> listOf(
-                setting(
-                    TvPref.Toggle(R.string.tv_custom_allow, null, state.channelsAllowed) {
-                        if (!state.channelsAllowed) host.allowChannels()
-                    }
-                )
-            ) + TvSharedPrefs.web(state).map(::setting) + onward()
             Step.EXTRAS -> listOfNotNull(
                 setting(TvSharedPrefs.popups(state.center)),
                 state.recents.offered?.let(::setting)
@@ -90,6 +80,18 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
         TvWelcomeEntry(TvLabel.Res(label), TvLabel.Res(note), radio = state.store.style == style) {
             state.store.style = style
         }
+
+    // The rows of the video apps, that both styles are made for, only where
+    // apps can publish some.
+    private fun rows(): List<TvWelcomeEntry> {
+        if (!state.channelsAvailable) return emptyList()
+        val allow = TvPref.Toggle(
+            R.string.tv_welcome_rows_title, R.string.tv_welcome_rows_note, state.channelsAllowed
+        ) {
+            if (!state.channelsAllowed) host.allowChannels()
+        }
+        return (listOf(allow) + TvSharedPrefs.web(state)).map(::setting)
+    }
 
     private fun onward() = entry(R.string.tv_welcome_continue, null, ::next)
 
@@ -112,12 +114,13 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
     }
 
     private fun next() {
-        position = (position + 1).coerceAtMost(steps.lastIndex)
+        position = (position + 1).coerceAtMost(Step.entries.lastIndex)
         index = 0
     }
 
     private fun finish() {
         state.store.welcomeDone = true
+        state.samples = emptyList()
         state.open(TvScreen.HOME)
         state.reset()
     }
@@ -131,6 +134,7 @@ internal class TvWelcome(private val state: TvHomeState, private val host: TvHos
             host.requestHome()
         } else {
             state.open(TvScreen.SETUP)
+            state.setupPlace.welcoming = true
         }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,7 +34,7 @@ private const val ENTRY_GROW = 0.03f
 private const val LOGO = 64
 private const val TEXT_W = 392
 private const val TEXT_Y = 110
-private const val TEXT_HIGH_Y = 64
+private const val TEXT_HIGH_Y = 52
 private const val PREVIEW_W = 392
 private const val PREVIEW_H = 220
 private const val PREVIEW_Y = 226
@@ -63,7 +65,7 @@ internal fun TvWelcomeScreen(state: TvHomeState, preview: @Composable (Modifier)
         }
         // Kept from one step to the next.
         if (step.preview) preview(Modifier.at(TvLayout.SIDE, PREVIEW_Y).size(PREVIEW_W.dp, PREVIEW_H.dp))
-        Dots(welcome.steps.size, welcome.position, Modifier.at(TvLayout.SIDE, DOTS_Y))
+        Dots(TvWelcome.Step.entries.size, welcome.position, Modifier.at(TvLayout.SIDE, DOTS_Y))
         Column(
             Modifier.at(ENTRIES_X, if (step.preview) TEXT_HIGH_Y else ENTRIES_Y)
                 .width((TvLayout.STAGE_W - ENTRIES_X - TvLayout.SIDE).dp)
@@ -88,25 +90,11 @@ private fun Dots(count: Int, at: Int, modifier: Modifier) {
 
 @Composable
 private fun Entry(entry: TvWelcomeEntry, focused: Boolean) {
-    val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(ENTRY_MS), label = "entry")
-    val fill by animateColorAsState(if (focused) TvTheme.focusFill else TvTheme.faint6, label = "entryFill")
-    val ink by animateColorAsState(if (focused) TvTheme.focusInk else TvTheme.text, label = "entryInk")
-    val noteInk by animateColorAsState(if (focused) TvTheme.focusMuted else TvTheme.muted, label = "entryNote")
-    Row(
-        Modifier.padding(bottom = 10.dp).fillMaxWidth()
-            .graphicsLayer {
-                val s = 1f + ENTRY_GROW * lift
-                scaleX = s
-                scaleY = s
-            }
-            .focusRing({ lift }, 12.dp)
-            .background(fill, RoundedCornerShape(12.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    TvEntryCard(focused, Modifier.padding(bottom = 10.dp)) { ink ->
         Column(Modifier.weight(1f)) {
             TvText(entry.label.text(), style = TvTheme.methodName.copy(color = ink), maxLines = 2)
             entry.note?.let {
+                val noteInk = if (focused) TvTheme.focusMuted else TvTheme.muted
                 TvText(
                     it.text(), Modifier.padding(top = 4.dp),
                     style = TvTheme.methodNote.copy(color = noteInk), maxLines = Int.MAX_VALUE
@@ -118,13 +106,37 @@ private fun Entry(entry: TvWelcomeEntry, focused: Boolean) {
         when {
             entry.radio != null -> Radio(entry.radio, ink)
             row is TvPref.Toggle -> Switch(row.on)
-            row is TvPref.Choice -> PrefValue(row, ink) { lift }
+            row is TvPref.Choice -> PrefValue(row, ink) { if (focused) 1f else 0f }
         }
     }
 }
 
+// A card to press, that grows and lights up under the focus.
 @Composable
-private fun Radio(on: Boolean, ink: androidx.compose.ui.graphics.Color) {
+internal fun TvEntryCard(
+    focused: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.(Color) -> Unit
+) {
+    val lift by animateFloatAsState(if (focused) 1f else 0f, TvTheme.move(ENTRY_MS), label = "entry")
+    val fill by animateColorAsState(if (focused) TvTheme.focusFill else TvTheme.faint6, label = "entryFill")
+    val ink by animateColorAsState(if (focused) TvTheme.focusInk else TvTheme.text, label = "entryInk")
+    Row(
+        modifier.fillMaxWidth()
+            .graphicsLayer {
+                val s = 1f + ENTRY_GROW * lift
+                scaleX = s
+                scaleY = s
+            }
+            .focusRing({ lift }, 12.dp)
+            .background(fill, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) { content(ink) }
+}
+
+@Composable
+private fun Radio(on: Boolean, ink: Color) {
     val tick by animateFloatAsState(if (on) 1f else 0f, TvTheme.move(ENTRY_MS), label = "radio")
     Box(
         Modifier.size(24.dp)
