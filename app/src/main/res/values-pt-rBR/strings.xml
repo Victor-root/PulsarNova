@@ -728,7 +728,6 @@
     <string name="drawer_pull_to_search">Puxar para pesquisar</string>
     <string name="folder_prioritize_first">Destacar o primeiro ícone</string>
     <string name="folder_prioritize_first_summary">No ícone da pasta, o primeiro app fica grande, e os outros, pequenos</string>
-    <string name="label_customize">Personalizar rótulos</string>
     <string name="folder_icon_scale">Tamanho dos ícones</string>
     <string name="effect_none">Nenhum</string>
     <string name="effect_simple">Simples</string>
@@ -767,7 +766,6 @@
     <string name="label_group">Rótulos dos ícones</string>
     <string name="label_card_size">Tamanho</string>
     <string name="label_card_font">Fonte</string>
-    <string name="label_group_summary">%1$s · Fonte: %2$s</string>
     <string name="label_card_shadow">Sombra</string>
     <string name="label_card_single_line">Uma linha</string>
     <string name="font_default">Padrão</string>
@@ -931,7 +929,6 @@
     <string name="needs_swipe_up_drawer">Requer que Deslizar para cima abra a gaveta de apps, em Gestos</string>
     <string name="needs_dock">Requer o dock, em Dock</string>
     <string name="needs_badges">Requer Emblemas de notificação, em Ícones e rótulos</string>
-    <string name="needs_two_line_labels">Os rótulos em uma linha estão ativados, em Tela inicial</string>
     <string name="needs_animations">As animações estão desativadas, em Tela inicial</string>
     <string name="infinite_scroll_summary">Deslize além da última página para voltar à primeira. Desativa os gestos de deslizar para a esquerda/direita</string>
     <string name="settings_search_no_matches">Nenhuma configuração encontrada para “%1$s”</string>

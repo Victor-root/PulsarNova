@@ -38,25 +38,17 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- A switch with rows nested under it: the Label group's chevron and
-         divider, set by the adapter (#227). -->
+    <!-- A switch with rows nested under it: the triangle that opens them
+         (#227). -->
     <ImageView
-        android:id="@+id/settingChevron"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:id="@+id/settingFold"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
         android:layout_marginStart="@dimen/space_sm"
-        android:layout_marginEnd="@dimen/space_sm"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_chevron_down"
+        android:src="@drawable/ic_fold_triangle"
         android:visibility="gone"
-        app:tint="@color/settingsTextSecondary" />
-
-    <View
-        android:id="@+id/settingDivider"
-        android:layout_width="1dp"
-        android:layout_height="32dp"
-        android:background="@color/settingsPageDivider"
-        android:visibility="gone" />
+        app:tint="@color/settingsText" />
 
     <!-- The id stays so the adapter's CompoundButton handling is untouched. -->
     <androidx.appcompat.widget.SwitchCompat
@@ -67,6 +59,20 @@
         android:layout_marginEnd="@dimen/space_ms"
         android:clickable="false"
         android:focusable="false" />
+
+    <!-- An option that refines another: a box in the control column, where
+         the steppers' plus sits. -->
+    <CheckBox
+        android:id="@+id/settingCheck"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginEnd="13dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="gone" />
 
     <!-- A row among others the user puts in order: its handle. -->
     <ImageView

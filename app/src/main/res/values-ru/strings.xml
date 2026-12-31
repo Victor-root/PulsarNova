@@ -747,7 +747,6 @@
     <string name="drawer_pull_to_search">Поиск при свайпе за конец списка</string>
     <string name="folder_prioritize_first">Выделять первую иконку</string>
     <string name="folder_prioritize_first_summary">На иконке папки первое приложение крупное, остальные мелкие</string>
-    <string name="label_customize">Настроить подписи</string>
     <string name="folder_icon_scale">Размер иконок</string>
     <string name="effect_none">Нет</string>
     <string name="effect_simple">Простой</string>
@@ -786,7 +785,6 @@
     <string name="label_group">Подписи иконок</string>
     <string name="label_card_size">Размер</string>
     <string name="label_card_font">Шрифт</string>
-    <string name="label_group_summary">%1$s · шрифт: %2$s</string>
     <string name="label_card_shadow">Тень</string>
     <string name="label_card_single_line">Одна строка</string>
     <string name="font_default">По умолчанию</string>
@@ -951,7 +949,6 @@
     <string name="needs_swipe_up_drawer">Нужно, чтобы «Свайп вверх» открывал меню приложений (раздел «Жесты»)</string>
     <string name="needs_dock">Нужна док-панель (раздел «Док-панель»)</string>
     <string name="needs_badges">Нужны бейджи уведомлений (раздел «Иконки и подписи»)</string>
-    <string name="needs_two_line_labels">Включены «Подписи в одну строку» (раздел «Главный экран»)</string>
     <string name="needs_animations">Анимации отключены (раздел «Главный экран»)</string>
     <string name="infinite_scroll_summary">После последней страницы свайп открывает первую; жесты свайпа влево и вправо отключаются</string>
     <string name="settings_search_no_matches">Нет настроек по запросу «%1$s»</string>

@@ -110,25 +110,13 @@ object LabelStyler {
         // on the view so single-line can be undone on a recycled bind.
         val surfaceMax = view.getTag(R.id.tag_default_max_lines) as? Int
             ?: view.maxLines.also { view.setTag(R.id.tag_default_max_lines, it) }
-        val targetMax = if (singleLineFor(context, prefs)) 1 else surfaceMax
+        val targetMax = if (labelSingleLine(context, prefs)) 1 else surfaceMax
         if (view.maxLines != targetMax) view.maxLines = targetMax
         reserveLines(view, if (inGrid && evenRows(context, prefs)) targetMax else 0)
         if (inGrid) LabelFit.style(view)
         if (context == LabelContext.FOLDER) LabelFit.uncap(view)
         if (context == LabelContext.DOCK) LabelFit.widen(view)
     }
-
-    // Whether a surface draws its labels on one line. The dock is a row of
-    // narrow slots sized to fit however many icons the dockCount pref asks
-    // for, so a wrapped label there reads as a broken word ("Chro" over "me")
-    // and doubles the dock's height; it defaults to one line while
-    // every other surface follows the global labelSingleLine pref. An explicit
-    // per-context override still wins over both, so the two-line dock is a
-    // switch away. Settings reads the same function, so the toggle it shows is
-    // the value the dock actually renders with.
-    fun singleLineFor(context: LabelContext, prefs: LauncherPrefs): Boolean =
-        LabelConfig.decode(prefs.labelConfig).of(context).singleLine
-            ?: (context == LabelContext.DOCK || prefs.labelSingleLine)
 
     // Whether a surface's grid rows keep room for every label line it allows
     // (#347): rows of short names otherwise sit closer together than rows

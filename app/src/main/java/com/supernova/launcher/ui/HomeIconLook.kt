@@ -119,7 +119,7 @@ internal fun homeLabelRoomPx(context: Context, prefs: LauncherPrefs): Int {
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
         typeface = LabelStyler.typefaceFor(prefs.labelFont)
     }
-    val lines = if (LabelStyler.singleLineFor(LabelContext.DESKTOP, prefs)) 1 else LABEL_LINES
+    val lines = if (labelSingleLine(LabelContext.DESKTOP, prefs)) 1 else LABEL_LINES
     return lines * paint.getFontMetricsInt(null) - (LINES_SLACK_DP * metrics.density).roundToInt()
 }
 

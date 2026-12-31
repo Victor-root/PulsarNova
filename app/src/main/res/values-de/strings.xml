@@ -709,7 +709,6 @@
     <string name="drawer_pull_to_search">Am Listenende zum Suchen ziehen</string>
     <string name="folder_prioritize_first">Erstes Icon hervorheben</string>
     <string name="folder_prioritize_first_summary">Die erste App groß im Ordner-Icon, die übrigen klein</string>
-    <string name="label_customize">Beschriftungen anpassen</string>
     <string name="folder_icon_scale">Icon-Größe</string>
     <string name="effect_none">Keiner</string>
     <string name="effect_simple">Einfach</string>
@@ -748,7 +747,6 @@
     <string name="label_group">Icon-Beschriftungen</string>
     <string name="label_card_size">Größe</string>
     <string name="label_card_font">Schrift</string>
-    <string name="label_group_summary">%1$s · Schrift: %2$s</string>
     <string name="label_card_shadow">Schatten</string>
     <string name="label_card_single_line">Einzeilig</string>
     <string name="font_default">Standard</string>
@@ -911,7 +909,6 @@
     <string name="needs_swipe_up_drawer">„Nach oben wischen“ muss unter „Gesten“ auf „App-Drawer öffnen“ eingestellt sein</string>
     <string name="needs_dock">Erfordert das Dock (unter „Dock“)</string>
     <string name="needs_badges">Erfordert Benachrichtigungs-Badges (unter „Icons &amp; Beschriftungen“)</string>
-    <string name="needs_two_line_labels">„Einzeilige Beschriftungen“ ist an (unter „Startbildschirm“)</string>
     <string name="needs_animations">Animationen sind deaktiviert (unter „Startbildschirm“)</string>
     <string name="infinite_scroll_summary">Von der letzten Seite weiter zur ersten wischen; schaltet die Gesten „Nach links/rechts wischen“ aus</string>
     <string name="settings_search_no_matches">Keine Einstellungen für „%1$s“ gefunden</string>

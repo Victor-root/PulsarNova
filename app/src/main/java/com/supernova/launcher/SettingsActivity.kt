@@ -808,6 +808,9 @@ class SettingsActivity : AppCompatActivity() {
                 androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_LIGHT)
             else -> androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
         }
+        groupCards.panelColor = androidx.core.graphics.ColorUtils.blendARGB(
+            groupCards.cardColor, com.supernova.launcher.ui.theme.CustomAccent.of(binding.root), PANEL_WASH
+        )
         groupCards.dividerColor = getColor(R.color.settingsPageDivider)
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
@@ -2761,6 +2764,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val TAB_TEXT_ALPHA = 0xB3
         private const val CARD_LIFT_LIGHT = 0.7f
         private const val CARD_LIFT_DARK = 0.06f
+        private const val PANEL_WASH = 0.14f
         // The icon pack sheet: its rows' text inset, the preview icons, and
         // the current pack's accent wash.
         private const val PACK_TEXT_START_DP = 24

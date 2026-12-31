@@ -151,9 +151,9 @@ object SettingsCatalogue {
     // itself is the activity's (Actions.pickChoice), shown as a menu under
     // the row; what the row offers, what it shows as current and what a
     // pick writes all live here with the row.
-    private class Rows(
-        private val context: Context,
-        private val viewModel: LauncherViewModel,
+    internal class Rows(
+        val context: Context,
+        val viewModel: LauncherViewModel,
         private val actions: Actions
     ) {
         // Under a switch that needs notification access: shown while the
@@ -311,19 +311,14 @@ object SettingsCatalogue {
         R.string.needs_animations.takeIf { _ -> it.disableAnimations }
     }
 
-    // The settings rows hide behind (SettingItem.hiddenWhen), shared by
-    // every row that waits on them.
-    private val dockBgHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
-        needsOn(R.string.dock_bg_style, it.dockBgStyle == DockBgStyle.NONE)
-    }
-
     // A whole feature off, by its switch or its None: the rows it governs
     // stay listed, greyed, and a tap on one leads to it (SettingItem.waitsOn;
-    // blockedWhen gives the reason when it is on another page). A row that
-    // doesn't apply to the choice made, or only refines a switch that is
-    // off, is hidden instead (hiddenWhen) (#406).
+    // blockedWhen gives the reason when it is on another page), as do the rows
+    // a switch opens while it is off. A row that doesn't apply to the choice
+    // made is hidden instead (hiddenWhen) (#406).
     private val noAnimations: (LauncherPrefs) -> Boolean = { it.disableAnimations }
     private val dockOff: (LauncherPrefs) -> Boolean = { !it.dockEnabled }
+    private val dockBgOff: (LauncherPrefs) -> Boolean = { it.dockBgStyle == DockBgStyle.NONE }
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { it.pageIndicatorStyle == IndicatorStyle.NONE }
@@ -442,30 +437,7 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(iconScale = v / 100f) },
                     note = { fitHint.desktop(it) }
                 ),
-                SettingItem.LabelGroup(
-                    R.string.label_group,
-                    shown = { it.showLabels },
-                    setShown = { viewModel.set(Pref.showLabels, it) },
-                    sizeMin = 9, sizeMax = 18,
-                    size = { it.labelSize },
-                    setSize = { viewModel.set(Pref.labelSize, it) },
-                    sizeDisplay = { context.getString(R.string.label_size_value, it) },
-                    font = { context.getString(EnumLabels.of(it.labelFont)) },
-                    pickFont = {
-                        rows.fontPick(viewModel.state.value.prefs.labelFont) {
-                            viewModel.set(Pref.labelFont, it)
-                        }
-                    },
-                    shadow = { it.labelShadow },
-                    setShadow = { viewModel.set(Pref.labelShadow, it) },
-                    singleLine = { it.labelSingleLine },
-                    setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
-                    previewSize = { p, v -> p.copy(labelSize = v) },
-                    searchTitles = listOf(
-                        R.string.show_labels, R.string.label_size, R.string.label_font,
-                        R.string.label_shadow, R.string.label_single_line
-                    )
-                ),
+                desktopLabels(rows),
                 SettingItem.Row(
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridRows, it.gridCols) },
@@ -697,7 +669,7 @@ object SettingsCatalogue {
                     set = { SurfaceOpacity.set(context, viewModel, SurfaceId.DOCK, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SurfaceOpacity.preview(context, p, SurfaceId.DOCK, v) }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                ).waitsOn(R.string.dock_enabled, dockOff).waitsOn(R.string.dock_bg_style, dockBgOff).nested(),
                 SettingItem.Row(
                     R.string.dock_bg_corners,
                     subtitle = { prefs ->
@@ -705,47 +677,43 @@ object SettingsCatalogue {
                             .joinToString { context.getString(R.string.opacity_percent, it) }
                     },
                     onClick = actions.editDockCorners
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                ).waitsOn(R.string.dock_enabled, dockOff).waitsOn(R.string.dock_bg_style, dockBgOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,
                     get = { it.dockBgBehindNav },
                     set = { viewModel.set(Pref.dockBgBehindNav, it) }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                ).boxed().waitsOn(R.string.dock_enabled, dockOff).waitsOn(R.string.dock_bg_style, dockBgOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_padding,
                     get = { it.dockBgPadding },
-                    set = { viewModel.set(Pref.dockBgPadding, it) },
+                    set = { viewModel.set(Pref.dockBgPadding, it) }
                     // Behind-nav already forces the slab full-bleed, so the
                     // inset choice only means something without it.
-                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                ).boxed().waitsOn(R.string.dock_enabled, dockOff).waitsOn(R.string.dock_bg_style, dockBgOff)
+                    .waitsOn(R.string.dock_bg_behind_nav) { it.dockBgBehindNav }.nested(),
                 // Size before labels, as the other pages have them (#269).
-                SettingItem.Toggle(
-                    R.string.dock_match_desktop,
-                    get = { it.dockMatchDesktop },
-                    set = { viewModel.set(Pref.dockMatchDesktop, it) }
-                ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
                     min = 70, max = 200,
                     step = 5,
-                    get = { (it.dockIconScale * 100f).roundToInt() },
+                    get = { ((if (it.dockMatchDesktop) it.iconScale else it.dockIconScale) * 100f).roundToInt() },
                     set = { viewModel.set(Pref.dockIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(dockIconScale = v / 100f) }
-                ).hiddenWhen { needsOff(R.string.dock_match_desktop, it.dockMatchDesktop) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                ).waitsOn(R.string.dock_enabled, dockOff)
+                    .waitsOn(R.string.dock_match_desktop) { it.dockMatchDesktop },
                 SettingItem.Toggle(
-                    R.string.dock_labels,
-                    get = { it.dockLabels },
-                    set = { viewModel.set(Pref.dockLabels, it) },
-                    // Not tied to the desktop's labels: the dock shows its
-                    // own whatever those are, and hiding the switch with
-                    // them left no way to turn the dock's off.
+                    R.string.dock_match_desktop,
+                    get = { it.dockMatchDesktop },
+                    set = { viewModel.set(Pref.dockMatchDesktop, it) }
+                ).boxed().waitsOn(R.string.dock_enabled, dockOff),
+                // Not tied to the desktop's labels: the dock shows its own
+                // whatever those are, and hiding the switch with them left
+                // no way to turn the dock's off.
+                surfaceLabels(
+                    rows, LabelContext.DOCK, R.string.dock_labels,
+                    shown = { it.dockLabels }, setShown = { viewModel.set(Pref.dockLabels, it) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
-                    needsOn(R.string.dock_labels, !it.dockLabels)
-                }.map { it.waitsOn(R.string.dock_enabled, dockOff) }.toTypedArray(),
                 SettingItem.Slider(
                     R.string.dock_padding_h,
                     min = 0, max = 48,
@@ -789,8 +757,7 @@ object SettingsCatalogue {
                     set = { on ->
                         viewModel.setAll(listOf(PrefWrite(Pref.dockAutoClose, on), PrefWrite(Pref.dockClosed, false)))
                     }
-                ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested()
+                ).waitsOn(R.string.dock_enabled, dockOff).waitsOn(R.string.dock_overlay) { !it.dockOverlay }
             )
         ),
         SettingsSection(
@@ -907,21 +874,21 @@ object SettingsCatalogue {
                     dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID)
                 },
                 SettingItem.Header(R.string.group_layout),
-                SettingItem.Toggle(
-                    R.string.dock_match_desktop,
-                    get = { it.drawerMatchDesktop },
-                    set = { viewModel.set(Pref.drawerMatchDesktop, it) }
-                ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
                     min = 70, max = 200,
                     step = 5,
-                    get = { (it.drawerIconScale * 100f).roundToInt() },
+                    get = { ((if (it.drawerMatchDesktop) it.iconScale else it.drawerIconScale) * 100f).roundToInt() },
                     set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(drawerIconScale = v / 100f) },
                     note = { fitHint.drawer(it) }
-                ).hiddenWhen { needsOff(R.string.dock_match_desktop, it.drawerMatchDesktop) }.nested(),
+                ).waitsOn(R.string.dock_match_desktop) { it.drawerMatchDesktop },
+                SettingItem.Toggle(
+                    R.string.dock_match_desktop,
+                    get = { it.drawerMatchDesktop },
+                    set = { viewModel.set(Pref.drawerMatchDesktop, it) }
+                ).boxed(),
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
                     min = 0, max = 48,
@@ -949,21 +916,13 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SurfaceOpacity.preview(context, p, SurfaceId.DRAWER, v) }
                 ),
-                SettingItem.Toggle(
-                    R.string.drawer_labels,
-                    get = { it.drawerLabels },
-                    set = { viewModel.set(Pref.drawerLabels, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 // The list style always shows its labels, and has no grid rows.
-                *labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
-                    needsOn(
-                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
-                    )
-                }.toTypedArray(),
-                evenRowsItem(viewModel, LabelContext.DRAWER) {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
-                        ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
-                },
+                surfaceLabels(
+                    rows, LabelContext.DRAWER, R.string.drawer_labels,
+                    shown = { it.drawerLabels }, setShown = { viewModel.set(Pref.drawerLabels, it) }
+                ).alwaysShownWhen { it.drawerStyle == DrawerStyle.VERTICAL_LIST },
+                evenRowsItem(viewModel, LabelContext.DRAWER, R.string.drawer_labels) { it.drawerLabels }
+                    .hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 SettingItem.Toggle(
                     R.string.drawer_panel,
                     get = { it.drawerPanel },
@@ -981,8 +940,7 @@ object SettingsCatalogue {
                     // As the scroller's own switch, none in the paged style.
                 ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                        ?: needsOn(R.string.drawer_fast_scroller, !it.drawerFastScroller)
-                }.nested(),
+                }.waitsOn(R.string.drawer_fast_scroller) { !it.drawerFastScroller }.nested(),
                 SettingItem.Toggle(
                     R.string.drawer_pull_to_search,
                     get = { it.drawerPullToSearch },
@@ -1522,29 +1480,25 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderRows, it) },
                     display = { it.toString() }
                 ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode != FolderMode.IMMERSIVE) },
-                SettingItem.Toggle(
-                    R.string.dock_match_desktop,
-                    get = { it.folderMatchDesktop },
-                    set = { viewModel.set(Pref.folderMatchDesktop, it) }
-                ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
                     min = 70, max = 200,
                     step = 5,
-                    get = { (it.folderIconScale * 100f).roundToInt() },
+                    get = { ((if (it.folderMatchDesktop) it.iconScale else it.folderIconScale) * 100f).roundToInt() },
                     set = { viewModel.set(Pref.folderIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(folderIconScale = v / 100f) }
-                ).hiddenWhen { needsOff(R.string.dock_match_desktop, it.folderMatchDesktop) }.nested(),
+                ).waitsOn(R.string.dock_match_desktop) { it.folderMatchDesktop },
                 SettingItem.Toggle(
-                    R.string.folder_labels,
-                    get = { it.folderLabels },
-                    set = { viewModel.set(Pref.folderLabels, it) }
+                    R.string.dock_match_desktop,
+                    get = { it.folderMatchDesktop },
+                    set = { viewModel.set(Pref.folderMatchDesktop, it) }
+                ).boxed(),
+                surfaceLabels(
+                    rows, LabelContext.FOLDER, R.string.folder_labels,
+                    shown = { it.folderLabels }, setShown = { viewModel.set(Pref.folderLabels, it) }
                 ),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
-                    needsOn(R.string.folder_labels, !it.folderLabels)
-                }.toTypedArray(),
-                evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
+                evenRowsItem(viewModel, LabelContext.FOLDER, R.string.folder_labels) { it.folderLabels },
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,
                     get = { it.folderCloseOnLaunch },
@@ -1560,7 +1514,7 @@ object SettingsCatalogue {
                     R.string.folder_show_count,
                     get = { it.folderShowCount },
                     set = { viewModel.setFolderShowCount(it) }
-                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
+                ).boxed().waitsOn(R.string.folder_show_name) { !it.folderShowName }.nested(),
                 SettingItem.Slider(
                     R.string.folder_window_radius,
                     min = 0, max = 48,
@@ -1669,7 +1623,7 @@ object SettingsCatalogue {
                     get = { it.themedIconsAutogen },
                     set = { viewModel.set(Pref.themedIconsAutogen, it) },
                     visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU }
-                ).hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested(),
+                ).boxed().waitsOn(R.string.themed_icons) { !it.themedIcons }.nested(),
                 SettingItem.Row(
                     R.string.icon_pack,
                     // The pack's own label, not the package name the pref
@@ -1687,7 +1641,7 @@ object SettingsCatalogue {
                     get = { it.iconPackAutogen },
                     set = { viewModel.set(Pref.iconPackAutogen, it) },
                     subtitle = R.string.icon_pack_autogen_summary
-                ).hiddenWhen { dependsOn(R.string.icon_pack, it.iconPack.isEmpty()) }.nested(),
+                ).hiddenWhen { dependsOn(R.string.icon_pack, it.iconPack.isEmpty()) },
                 SettingItem.Row(
                     R.string.icon_shape,
                     subtitle = { context.getString(EnumLabels.of(it.iconShape)) },
@@ -2245,78 +2199,6 @@ object SettingsCatalogue {
         return com.supernova.launcher.AppFormat.time(context, time.timeInMillis)
     }
 
-    // The per-context label block (B3/B4): a customize toggle plus the four
-    // override fields, spliced into the Dock / App drawer / Folders sections.
-    // Enabling seeds the override from the current desktop values so nothing
-    // visibly changes until a field is edited; disabling goes back to inherit
-    // but keeps the values, which the next enable brings back.
-    // It follows each page's labels switch, so it nests a level under it.
-    private fun labelOverrideItems(
-        context: Context,
-        viewModel: LauncherViewModel,
-        actions: Actions,
-        labelContext: LabelContext,
-        sectionHidden: (LauncherPrefs) -> SettingItem.HiddenBy?
-    ): List<SettingItem> {
-        fun override(prefs: LauncherPrefs): LabelOverride =
-            LabelConfig.decode(prefs.labelConfig).stored(labelContext)
-
-        fun customized(prefs: LauncherPrefs): Boolean = override(prefs).active()
-        val rows = Rows(context, viewModel, actions)
-
-        return listOf(
-            SettingItem.Toggle(
-                R.string.label_customize,
-                get = ::customized,
-                set = { on ->
-                    // Off keeps the values for the next time it goes on (#254).
-                    viewModel.updateLabelOverride(labelContext) {
-                        when {
-                            !on -> it.copy(off = true)
-                            !it.isEmpty() -> it.copy(off = false)
-                            else -> {
-                                val p = viewModel.state.value.prefs
-                                LabelOverride(
-                                    p.labelSize, p.labelFont.name,
-                                    labelShadowed(labelContext, p), p.labelSingleLine
-                                )
-                            }
-                        }
-                    }
-                }
-            ).hiddenWhen(sectionHidden).nested(),
-            SettingItem.Slider(
-                R.string.label_size,
-                min = 9, max = 18,
-                get = { override(it).size ?: it.labelSize },
-                set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(size = v) } },
-                display = { context.getString(R.string.label_size_value, it) }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
-            SettingItem.Row(
-                R.string.label_font,
-                subtitle = {
-                    context.getString(EnumLabels.of(override(it).font?.let(LabelFont::fromName) ?: it.labelFont))
-                },
-                onClick = {
-                    val prefs = viewModel.state.value.prefs
-                    rows.fontPick(override(prefs).font?.let(LabelFont::fromName) ?: prefs.labelFont) { font ->
-                        viewModel.updateLabelOverride(labelContext) { it.copy(font = font.name) }
-                    }
-                }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
-            SettingItem.Toggle(
-                R.string.label_shadow,
-                get = { labelShadowed(labelContext, it) },
-                set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(shadow = v) } }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
-            SettingItem.Toggle(
-                R.string.label_single_line,
-                get = { LabelStyler.singleLineFor(labelContext, it) },
-                set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(singleLine = v) } }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2)
-        )
-    }
-
     // One-line description of a custom card for its settings row: what it
     // holds, then whether it is pinned.
     fun cardSummary(context: Context, card: com.supernova.launcher.feed.FeedCard): CharSequence {
@@ -2366,32 +2248,6 @@ private fun dependsOn(@StringRes setting: Int, unmet: Boolean) =
 private val drawerFieldOff: (LauncherPrefs) -> Boolean = { !SearchBarPrefs.drawerFieldShown(it) }
 private val desktopBarOff: (LauncherPrefs) -> Boolean = {
     SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement) == SearchBarPlacement.NONE
-}
-
-// The page's even row spacing (#347), under its labels: it only does
-// something where labels may take two lines, so it greys while they are
-// single-line - led to this page's own switch when its labels are
-// customized, else told it's the Home screen's.
-private fun evenRowsItem(
-    viewModel: LauncherViewModel,
-    labelContext: LabelContext,
-    sectionHidden: (LauncherPrefs) -> SettingItem.HiddenBy?
-): SettingItem {
-    fun customized(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(labelContext).active()
-    return SettingItem.Toggle(
-        R.string.label_even_rows,
-        get = { LabelStyler.evenRows(labelContext, it) },
-        set = { on ->
-            viewModel.setAll(LabelStyler.evenRowsWrites(labelContext, on, viewModel.state.value.prefs))
-        },
-        subtitle = R.string.label_even_rows_summary
-    ).hiddenWhen(sectionHidden).nested().waitsOn(R.string.label_single_line) {
-        customized(it) && LabelStyler.singleLineFor(labelContext, it)
-    }.blockedWhen {
-        R.string.needs_two_line_labels.takeIf { _ ->
-            !customized(it) && LabelStyler.singleLineFor(labelContext, it)
-        }
-    }
 }
 
 private fun SettingItem.waitsOnDrawerField() = waitsOn(R.string.search_bar_placement, drawerFieldOff)

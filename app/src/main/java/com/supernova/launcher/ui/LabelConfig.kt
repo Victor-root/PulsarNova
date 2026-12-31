@@ -21,11 +21,11 @@ data class LabelOverride(
     val font: String? = null,
     val shadow: Boolean? = null,
     val singleLine: Boolean? = null,
-    // Customize labels switched off: the values stay for the next time it
-    // goes on, but the labels inherit the desktop's meanwhile (#254).
+    // From setups saved while a page had a switch over its own label
+    // options: values kept while it was off, which draw nothing.
     val off: Boolean = false
 ) {
-    // No values kept, whether or not it is switched on.
+    // No values kept, whether or not they are in use.
     fun isEmpty(): Boolean = size == null && font == null && shadow == null && singleLine == null
 
     // Whether it changes how labels draw.
@@ -44,8 +44,7 @@ data class LabelConfig(
     // The override labels draw with: an empty one while switched off.
     fun of(context: LabelContext): LabelOverride = stored(context).takeIf { it.active() } ?: EMPTY_OVERRIDE
 
-    // The override as kept, values and off flag both: for the settings rows.
-    fun stored(context: LabelContext): LabelOverride = when (context) {
+    private fun stored(context: LabelContext): LabelOverride = when (context) {
         LabelContext.DESKTOP -> EMPTY_OVERRIDE
         LabelContext.DOCK -> dock
         LabelContext.DRAWER -> drawer
@@ -93,8 +92,40 @@ data class LabelConfig(
     }
 }
 
-// Whether a surface's labels have a shadow. The home screen's setting is for
-// labels on the wallpaper; the drawer and folders, on a colour of their own,
-// have one only when asked.
+// Whether a surface's labels have a shadow, and whether they keep to one line.
 fun labelShadowed(context: LabelContext, prefs: LauncherPrefs): Boolean =
-    LabelConfig.decode(prefs.labelConfig).of(context).shadow ?: (prefs.labelShadow && context.onWallpaper)
+    LabelConfig.decode(prefs.labelConfig).of(context).shadow ?: inheritedShadow(context, prefs)
+
+fun labelSingleLine(context: LabelContext, prefs: LauncherPrefs): Boolean =
+    LabelConfig.decode(prefs.labelConfig).of(context).singleLine ?: inheritedSingleLine(context, prefs)
+
+// The home screen's setting is for labels on the wallpaper; the drawer and
+// folders, on a colour of their own, have a shadow only when asked.
+private fun inheritedShadow(context: LabelContext, prefs: LauncherPrefs): Boolean =
+    prefs.labelShadow && context.onWallpaper
+
+// The dock is a row of narrow slots sized to fit however many icons the
+// dockCount pref asks for, so a wrapped label there reads as a broken word
+// ("Chro" over "me") and doubles the dock's height: it keeps to one line
+// unless told otherwise, while every other surface follows the home screen.
+private fun inheritedSingleLine(context: LabelContext, prefs: LauncherPrefs): Boolean =
+    context == LabelContext.DOCK || prefs.labelSingleLine
+
+// The label document after one surface's options change. A value set back to
+// what the surface would inherit is dropped, so it follows the home screen
+// again.
+fun labelConfigWith(
+    prefs: LauncherPrefs,
+    context: LabelContext,
+    change: (LabelOverride) -> LabelOverride
+): LabelConfig {
+    val config = LabelConfig.decode(prefs.labelConfig)
+    val changed = change(config.of(context))
+    val own = LabelOverride(
+        size = changed.size?.takeIf { it != prefs.labelSize },
+        font = changed.font?.takeIf { it != prefs.labelFont.name },
+        shadow = changed.shadow?.takeIf { it != inheritedShadow(context, prefs) },
+        singleLine = changed.singleLine?.takeIf { it != inheritedSingleLine(context, prefs) }
+    )
+    return config.with(context, own)
+}

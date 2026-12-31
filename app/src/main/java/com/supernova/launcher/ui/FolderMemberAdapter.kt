@@ -40,7 +40,7 @@ class FolderMemberAdapter(
     // of them.
     val labelLines: Int = when {
         !showLabels -> 0
-        labelPrefs != null && LabelStyler.singleLineFor(LabelContext.FOLDER, labelPrefs) -> 1
+        labelPrefs != null && labelSingleLine(LabelContext.FOLDER, labelPrefs) -> 1
         else -> 2
     }
 

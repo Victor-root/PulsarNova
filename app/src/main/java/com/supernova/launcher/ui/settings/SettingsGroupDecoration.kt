@@ -18,7 +18,8 @@ import com.supernova.launcher.ui.dp
 // the edge. 24dp separates a card from the next group's label, or from the
 // card an Accordion heads; the label sits 8dp over its card (its own
 // padding); the Cards page's entries stand 12dp apart, and from the
-// card beside them. Each row draws its
+// card beside them. An open switch or accordion and its rows sit on a tinted
+// panel inside the card, 4dp in from it, with no hairlines. Each row draws its
 // own slice of the card, so a card scrolled half off screen still draws
 // right.
 class SettingsGroupDecoration(context: Context, private val adapter: SettingsAdapter) :
@@ -36,6 +37,14 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             dividerPaint.color = value
         }
 
+    // The card's colour washed with the accent: an open switch or accordion
+    // with its rows.
+    var panelColor: Int
+        get() = panelPaint.color
+        set(value) {
+            panelPaint.color = value
+        }
+
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val inset = context.dp(INSET_DP)
     private val groupGap = context.dp(GROUP_GAP_DP)
@@ -44,11 +53,13 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     // starts under its toolbar or its preview card.
     private val tiledFirstGap = context.dp(GROUP_GAP_DP - SEARCH_PADDING_DP)
     private val radius = context.dp(CORNER_DP).toFloat()
+    private val panelRadius = radius - inset
     private val tiledDividerStart = context.dp(TILED_DIVIDER_START_DP)
     private val dividerStart = context.dp(DIVIDER_START_DP)
     private val dividerHeight = context.dp(DIVIDER_DP).coerceAtLeast(1)
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dividerPaint = Paint()
+    private val panelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val slice = RectF()
     private val path = Path()
     private val radii = FloatArray(RADII_SIZE)
@@ -60,12 +71,21 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         outRect.right = gutter
         val firstGap = if (adapter.tiled) tiledFirstGap else groupGap
         if (adapter.isGroupCard(position)) {
-            if (adapter.startsCard(position)) outRect.top = inset + gapAbove(position, firstGap)
-            if (adapter.endsCard(position)) outRect.bottom = inset
+            val gap = if (adapter.startsCard(position)) gapAbove(position, firstGap) else 0
+            outRect.top = gap + insetAbove(position)
+            outRect.bottom = insetBelow(position)
         } else {
             outRect.top = if (position == 0) firstGap else groupGap
         }
     }
+
+    // The room a row keeps over and under it, inside its card: at the card's
+    // own ends, and around a panel.
+    private fun insetAbove(position: Int): Int =
+        if (adapter.startsCard(position) || adapter.startsPanel(position)) inset else 0
+
+    private fun insetBelow(position: Int): Int =
+        if (adapter.endsCard(position) || adapter.endsPanel(position)) inset else 0
 
     // A card under its label sits 8dp under it (the label's padding); one
     // that follows another card stands clear of it.
@@ -82,37 +102,32 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             val child = parent.getChildAt(i)
             val position = parent.getChildAdapterPosition(child)
             if (position == RecyclerView.NO_POSITION || !adapter.isGroupCard(position)) continue
-            val first = adapter.startsCard(position)
             val last = adapter.endsCard(position)
             val top = child.top + child.translationY
             val bottom = child.bottom + child.translationY
             slice.set(
-                child.left.toFloat(), if (first) top - inset else top,
-                child.right.toFloat(), if (last) bottom + inset else bottom
+                child.left.toFloat(), top - insetAbove(position),
+                child.right.toFloat(), bottom + insetBelow(position)
             )
-            val upper = if (first) radius else 0f
-            val lower = if (last) radius else 0f
-            // Corner pairs (x, y) clockwise from top left: the top two,
-            // then the bottom two.
-            radii.fill(upper, 0, RADII_TOP_END)
-            radii.fill(lower, RADII_TOP_END, RADII_SIZE)
-            path.reset()
-            path.addRoundRect(slice, radii, Path.Direction.CW)
-            canvas.drawPath(path, cardPaint)
-            if (!last && !adapter.isBand(position)) drawDivider(canvas, child, dividerStart)
+            drawSlice(canvas, if (adapter.startsCard(position)) radius else 0f, if (last) radius else 0f, cardPaint)
+            if (adapter.inPanel(position)) {
+                slice.set(child.left.toFloat() + inset, top, child.right.toFloat() - inset, bottom)
+                val upper = if (adapter.startsPanel(position)) panelRadius else 0f
+                drawSlice(canvas, upper, if (adapter.endsPanel(position)) panelRadius else 0f, panelPaint)
+            } else if (!last && !adapter.startsPanel(position + 1)) {
+                drawDivider(canvas, child, dividerStart)
+            }
         }
     }
 
-    // Nested rows' hairlines go on top, over anything the row draws (the
-    // search-landing wash).
-    override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-        val dividerStart = if (adapter.tiled) tiledDividerStart else dividerStart
-        for (i in 0 until parent.childCount) {
-            val child = parent.getChildAt(i)
-            val position = parent.getChildAdapterPosition(child)
-            if (position == RecyclerView.NO_POSITION || !adapter.isBand(position)) continue
-            if (!adapter.endsCard(position)) drawDivider(canvas, child, dividerStart)
-        }
+    private fun drawSlice(canvas: Canvas, upper: Float, lower: Float, paint: Paint) {
+        // Corner pairs (x, y) clockwise from top left: the top two, then the
+        // bottom two.
+        radii.fill(upper, 0, RADII_TOP_END)
+        radii.fill(lower, RADII_TOP_END, RADII_SIZE)
+        path.reset()
+        path.addRoundRect(slice, radii, Path.Direction.CW)
+        canvas.drawPath(path, paint)
     }
 
     private fun drawDivider(canvas: Canvas, child: View, start: Int) {

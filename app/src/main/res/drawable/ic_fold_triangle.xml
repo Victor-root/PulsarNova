@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row that opens and closes the rows under it: activated while open. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_triangle_up" android:state_activated="true" />
+    <item android:drawable="@drawable/ic_triangle_down" />
+</selector>

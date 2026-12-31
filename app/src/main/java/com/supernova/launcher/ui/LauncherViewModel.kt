@@ -1078,13 +1078,9 @@ class LauncherViewModel(
         }
     }
 
-    // Rewrites one context's slice of the labelConfig document. The transform
-    // sees the stored override (values kept while switched off); an all-null
-    // or switched-off one inherits the desktop labels.
-    fun updateLabelOverride(context: LabelContext, transform: (LabelOverride) -> LabelOverride) {
-        val prefs = state.value.prefs
-        val config = LabelConfig.decode(prefs.labelConfig)
-        val updated = config.with(context, transform(config.stored(context)))
+    // Changes one surface's own label options, from those in use there.
+    fun updateLabelOverride(context: LabelContext, change: (LabelOverride) -> LabelOverride) {
+        val updated = labelConfigWith(state.value.prefs, context, change)
         viewModelScope.launch { preferences.set(Pref.labelConfig, updated.encode()) }
     }
 

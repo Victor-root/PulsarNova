@@ -774,7 +774,6 @@
     <string name="drawer_pull_to_search">Pull to search</string>
     <string name="folder_prioritize_first">Prioritize first icon</string>
     <string name="folder_prioritize_first_summary">The first app large in the folder icon, the rest small</string>
-    <string name="label_customize">Customize labels</string>
     <string name="folder_icon_scale">Icon size</string>
 
     <!-- Animations for moving between pages, named for what they look like. -->
@@ -820,8 +819,6 @@
     <string name="label_group">Icon labels</string>
     <string name="label_card_size">Size</string>
     <string name="label_card_font">Font</string>
-    <!-- Under the Label row: its size, then its font. -->
-    <string name="label_group_summary">%1$s · %2$s font</string>
     <string name="label_card_shadow">Shadow</string>
     <string name="label_card_single_line">Single line</string>
     <string name="font_default">Default</string>
@@ -1004,7 +1001,6 @@
     <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, in Gestures</string>
     <string name="needs_dock">Needs the dock, in Dock</string>
     <string name="needs_badges">Needs notification badges, in Icons &amp; labels</string>
-    <string name="needs_two_line_labels">Single-line labels are on, in Home screen</string>
     <string name="needs_animations">Animations are off, in Home screen</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>

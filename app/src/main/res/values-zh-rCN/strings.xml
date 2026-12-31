@@ -690,7 +690,6 @@
     <string name="drawer_pull_to_search">在列表末尾上拉以搜索</string>
     <string name="folder_prioritize_first">突出第一个图标</string>
     <string name="folder_prioritize_first_summary">在文件夹图标中，第一个应用显示得较大，其余较小</string>
-    <string name="label_customize">自定义名称样式</string>
     <string name="folder_icon_scale">图标大小</string>
     <string name="effect_none">无</string>
     <string name="effect_simple">简单</string>
@@ -729,7 +728,6 @@
     <string name="label_group">图标名称</string>
     <string name="label_card_size">大小</string>
     <string name="label_card_font">字体</string>
-    <string name="label_group_summary">%1$s · 字体：%2$s</string>
     <string name="label_card_shadow">阴影</string>
     <string name="label_card_single_line">单行显示</string>
     <string name="font_default">默认</string>
@@ -891,7 +889,6 @@
     <string name="needs_swipe_up_drawer">需要在“手势”中将“上滑”设为“打开应用抽屉”</string>
     <string name="needs_dock">需要在“Dock 栏”中开启“显示 Dock 栏”</string>
     <string name="needs_badges">需要在“图标与名称”中开启“通知角标”</string>
-    <string name="needs_two_line_labels">“主屏幕”中已开启“名称单行显示”</string>
     <string name="needs_animations">“主屏幕”中已停用动画</string>
     <string name="infinite_scroll_summary">滑过最后一页即可回到第一页；左滑/右滑手势会停用</string>
     <string name="settings_search_no_matches">没有与“%1$s”匹配的设置</string>

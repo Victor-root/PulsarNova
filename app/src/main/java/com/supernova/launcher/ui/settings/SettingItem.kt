@@ -34,11 +34,15 @@ sealed class SettingItem {
     // The row on the same page this one waits on, or null while it works:
     // it stays greyed with no reason line, and a tap scrolls to that row and
     // flashes it (a search bar's rows while its Placement is None, #323).
+    // One that waits on several leads to the first still in the way.
     var waitingOn: (LauncherPrefs) -> Int? = { null }
         private set
 
     fun waitsOn(@StringRes row: Int, waiting: (LauncherPrefs) -> Boolean): SettingItem =
-        apply { waitingOn = { prefs -> row.takeIf { waiting(prefs) } } }
+        apply {
+            val first = waitingOn
+            waitingOn = { prefs -> first(prefs) ?: row.takeIf { waiting(prefs) } }
+        }
 
     // The setting that hides the row while it is set one way, or null while
     // the row shows: the page leaves the row out, and the settings search
@@ -52,13 +56,13 @@ sealed class SettingItem {
 
     fun shownIn(prefs: LauncherPrefs): Boolean = visibleIf(prefs) && hiddenBy(prefs) == null
 
-    // How deep the row sits under the switch it depends on, 0 for none: a
-    // Toggle followed by deeper rows opens and closes them like the Label
-    // group, and they sit on its band (#227).
-    var nestLevel: Int = 0
+    // Whether the row belongs to the switch above it: a Toggle or a
+    // LabelGroup opens and closes the nested rows that follow it, and they
+    // sit with it on one tinted panel (#227).
+    var isNested: Boolean = false
         private set
 
-    fun nested(level: Int = 1): SettingItem = apply { nestLevel = level }
+    fun nested(): SettingItem = apply { isNested = true }
 
     // A row's hiding setting: its title, which way it needs to go, and its
     // page when that is not the row's own (0).
@@ -115,7 +119,13 @@ sealed class SettingItem {
         val titleText: CharSequence? = null,
         val subtitleText: ((LauncherPrefs) -> CharSequence?)? = null,
         val onOpen: (() -> Unit)? = null
-    ) : SettingItem()
+    ) : SettingItem() {
+        // A checkbox rather than a switch: an option that refines another.
+        var isBoxed: Boolean = false
+            private set
+
+        fun boxed(): Toggle = apply { isBoxed = true }
+    }
 
     class Slider(
         @StringRes override val title: Int,
@@ -205,10 +215,10 @@ sealed class SettingItem {
     ) : SettingItem()
 
     // The Label group: a switch in its row shows or hides the labels,
-    // and the rest of the row opens a band under it holding their size,
+    // and the rest of the row opens a panel under it holding their size,
     // font, shadow and single-line options. It opens and closes like an
-    // Accordion (same remembered state) but holds its controls itself, so
-    // it hides no rows after it.
+    // Accordion (same remembered state) but holds its controls itself;
+    // rows nested after it follow them on the panel.
     class LabelGroup(
         @StringRes override val title: Int,
         val shown: (LauncherPrefs) -> Boolean,
@@ -228,7 +238,13 @@ sealed class SettingItem {
         val previewSize: ((LauncherPrefs, Int) -> LauncherPrefs)? = null,
         override val searchTitles: List<Int> = emptyList(),
         override val visibleIf: (LauncherPrefs) -> Boolean = { true }
-    ) : SettingItem()
+    ) : SettingItem() {
+        // Where the labels always show, the row has no switch.
+        var alwaysShown: (LauncherPrefs) -> Boolean = { false }
+            private set
+
+        fun alwaysShownWhen(always: (LauncherPrefs) -> Boolean): LabelGroup = apply { alwaysShown = always }
+    }
 
     // A Style-tab target row with a mini strip previewing its resolved
     // surface, text and accent (F6).

@@ -728,7 +728,6 @@
     <string name="drawer_pull_to_search">Trascinare oltre la fine per cercare</string>
     <string name="folder_prioritize_first">Metti in evidenza la prima icona</string>
     <string name="folder_prioritize_first_summary">Nell’icona della cartella, la prima app è grande e le altre piccole</string>
-    <string name="label_customize">Personalizza etichette</string>
     <string name="folder_icon_scale">Dimensione delle icone</string>
     <string name="effect_none">Nessuno</string>
     <string name="effect_simple">Semplice</string>
@@ -767,7 +766,6 @@
     <string name="label_group">Etichette delle icone</string>
     <string name="label_card_size">Dimensione</string>
     <string name="label_card_font">Carattere</string>
-    <string name="label_group_summary">%1$s · Carattere: %2$s</string>
     <string name="label_card_shadow">Ombra</string>
     <string name="label_card_single_line">Una sola riga</string>
     <string name="font_default">Predefinito</string>
@@ -931,7 +929,6 @@
     <string name="needs_swipe_up_drawer">Richiede “Scorri verso l’alto” impostato su “Apri il cassetto delle app”, in “Gesti”</string>
     <string name="needs_dock">Richiede “Mostra dock”, in “Dock”</string>
     <string name="needs_badges">Richiede “Badge di notifica”, in “Icone ed etichette”</string>
-    <string name="needs_two_line_labels">L’opzione “Etichette su una riga” è attiva, in “Schermata Home”</string>
     <string name="needs_animations">Le animazioni sono disattivate, in “Schermata Home”</string>
     <string name="infinite_scroll_summary">Scorrere oltre l’ultima pagina per raggiungere la prima; i gesti verso sinistra e destra vengono disattivati</string>
     <string name="settings_search_no_matches">Nessuna impostazione corrisponde a “%1$s”</string>

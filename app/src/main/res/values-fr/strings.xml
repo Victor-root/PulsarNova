@@ -728,7 +728,6 @@
     <string name="drawer_pull_to_search">Tirer pour rechercher</string>
     <string name="folder_prioritize_first">Prioriser la première icône</string>
     <string name="folder_prioritize_first_summary">La première appli en grand dans l’icône du dossier, les autres en petit</string>
-    <string name="label_customize">Personnaliser les libellés</string>
     <string name="folder_icon_scale">Taille des icônes</string>
     <string name="effect_none">Aucun</string>
     <string name="effect_simple">Simple</string>
@@ -767,7 +766,6 @@
     <string name="label_group">Libellés des icônes</string>
     <string name="label_card_size">Taille</string>
     <string name="label_card_font">Police</string>
-    <string name="label_group_summary">%1$s · police %2$s</string>
     <string name="label_card_shadow">Ombre</string>
     <string name="label_card_single_line">Une ligne</string>
     <string name="font_default">Par défaut</string>
@@ -931,7 +929,6 @@
     <string name="needs_swipe_up_drawer">Nécessite « Balayage vers le haut » réglé sur l’ouverture du tiroir d’applications, dans Gestes</string>
     <string name="needs_dock">Nécessite le dock, dans Dock</string>
     <string name="needs_badges">Nécessite les pastilles de notification, dans Icônes et libellés</string>
-    <string name="needs_two_line_labels">« Libellés sur une seule ligne » est activé, dans Écran d’accueil</string>
     <string name="needs_animations">Les animations sont désactivées, dans Écran d’accueil</string>
     <string name="infinite_scroll_summary">Balayez au-delà de la dernière page pour atteindre la première ; désactive les gestes de balayage gauche/droite</string>
     <string name="settings_search_no_matches">Aucun paramètre ne correspond à « %1$s »</string>

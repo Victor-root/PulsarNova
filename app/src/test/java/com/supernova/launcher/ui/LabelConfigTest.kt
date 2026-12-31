@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,14 +45,33 @@ class LabelConfigTest {
     }
 
     @Test
-    fun switchedOffKeepsValuesButDrawsLikeTheDesktop() {
+    fun valuesKeptSwitchedOffDrawLikeTheDesktop() {
         val config = LabelConfig()
             .with(LabelContext.DOCK, LabelOverride(size = 12, shadow = true, off = true))
-        val back = LabelConfig.decode(config.encode())
-        assertTrue(back.of(LabelContext.DOCK).isEmpty())
-        assertEquals(12, back.stored(LabelContext.DOCK).size)
-        val on = back.with(LabelContext.DOCK, back.stored(LabelContext.DOCK).copy(off = false))
-        assertEquals(12, on.of(LabelContext.DOCK).size)
+        assertTrue(LabelConfig.decode(config.encode()).of(LabelContext.DOCK).isEmpty())
+    }
+
+    @Test
+    fun changingOneOptionLeavesTheOthersFollowingTheDesktop() {
+        val prefs = LauncherPrefs(labelSize = 12)
+        val drawer = labelConfigWith(prefs, LabelContext.DRAWER) { it.copy(size = 14) }.of(LabelContext.DRAWER)
+        assertEquals(LabelOverride(size = 14), drawer)
+    }
+
+    @Test
+    fun anOptionSetBackToTheDesktopsFollowsItAgain() {
+        val own = LabelConfig().with(LabelContext.DRAWER, LabelOverride(size = 14, shadow = true))
+        val prefs = LauncherPrefs(labelSize = 12, labelConfig = own.encode())
+        val drawer = labelConfigWith(prefs, LabelContext.DRAWER) { it.copy(size = 12) }.of(LabelContext.DRAWER)
+        assertEquals(LabelOverride(shadow = true), drawer)
+    }
+
+    @Test
+    fun aFirstChangeLeavesOutValuesKeptSwitchedOff() {
+        val kept = LabelConfig().with(LabelContext.DOCK, LabelOverride(size = 16, off = true))
+        val prefs = LauncherPrefs(labelSize = 12, labelConfig = kept.encode())
+        val dock = labelConfigWith(prefs, LabelContext.DOCK) { it.copy(singleLine = false) }.of(LabelContext.DOCK)
+        assertEquals(LabelOverride(singleLine = false), dock)
     }
 
     @Test

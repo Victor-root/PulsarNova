@@ -17,7 +17,7 @@ internal data class FolderLook(
             iconScale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale,
             labelLines = when {
                 !prefs.folderLabels -> 0
-                LabelStyler.singleLineFor(LabelContext.FOLDER, prefs) -> 1
+                labelSingleLine(LabelContext.FOLDER, prefs) -> 1
                 else -> 2
             },
             fullScreen = prefs.folderMode == FolderMode.IMMERSIVE,

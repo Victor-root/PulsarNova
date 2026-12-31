@@ -57,7 +57,7 @@ object LabelFit {
     // The room the dock keeps for its labels' lines, in dp; 0 with them off.
     fun dockLinesDp(prefs: LauncherPrefs, fontScale: Float): Float {
         if (!prefs.dockLabels) return 0f
-        val lines = if (LabelStyler.singleLineFor(LabelContext.DOCK, prefs)) 1 else 2
+        val lines = if (labelSingleLine(LabelContext.DOCK, prefs)) 1 else 2
         return lines * LabelStyler.sizeFor(LabelContext.DOCK, prefs) * LINE_DP_PER_SP * fontScale
     }
 

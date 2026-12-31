@@ -747,7 +747,6 @@
     <string name="drawer_pull_to_search">Przeciągnięcie otwiera wyszukiwanie</string>
     <string name="folder_prioritize_first">Priorytet dla pierwszej ikony</string>
     <string name="folder_prioritize_first_summary">Pierwsza aplikacja na ikonie folderu jest duża, a pozostałe są małe</string>
-    <string name="label_customize">Dostosuj etykiety</string>
     <string name="folder_icon_scale">Rozmiar ikon</string>
     <string name="effect_none">Brak</string>
     <string name="effect_simple">Prosty</string>
@@ -786,7 +785,6 @@
     <string name="label_group">Etykiety ikon</string>
     <string name="label_card_size">Rozmiar</string>
     <string name="label_card_font">Czcionka</string>
-    <string name="label_group_summary">%1$s · czcionka: %2$s</string>
     <string name="label_card_shadow">Cień</string>
     <string name="label_card_single_line">Jeden wiersz</string>
     <string name="font_default">Domyślna</string>
@@ -951,7 +949,6 @@
     <string name="needs_swipe_up_drawer">Wymaga akcji „Otwórz menu aplikacji” dla gestu „Przesunięcie w górę” (strona Gesty)</string>
     <string name="needs_dock">Wymaga docku (strona Dock)</string>
     <string name="needs_badges">Wymaga plakietek powiadomień (strona Ikony i etykiety)</string>
-    <string name="needs_two_line_labels">Włączono etykiety jednowierszowe (strona Ekran główny)</string>
     <string name="needs_animations">Animacje są wyłączone (strona Ekran główny)</string>
     <string name="infinite_scroll_summary">Przesunięcie za ostatnią stronę wraca na pierwszą; wyłącza gesty przesunięcia w lewo i w prawo</string>
     <string name="settings_search_no_matches">Brak ustawień pasujących do „%1$s”</string>

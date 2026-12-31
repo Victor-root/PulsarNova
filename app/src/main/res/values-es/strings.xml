@@ -728,7 +728,6 @@
     <string name="drawer_pull_to_search">Buscar al pasar el final de la lista</string>
     <string name="folder_prioritize_first">Destacar el primer icono</string>
     <string name="folder_prioritize_first_summary">En el icono de la carpeta, la primera app en grande y el resto en pequeño</string>
-    <string name="label_customize">Personalizar las etiquetas</string>
     <string name="folder_icon_scale">Tamaño de los iconos</string>
     <string name="effect_none">Ninguno</string>
     <string name="effect_simple">Simple</string>
@@ -767,7 +766,6 @@
     <string name="label_group">Etiquetas de los iconos</string>
     <string name="label_card_size">Tamaño</string>
     <string name="label_card_font">Fuente</string>
-    <string name="label_group_summary">%1$s · Fuente: %2$s</string>
     <string name="label_card_shadow">Sombra</string>
     <string name="label_card_single_line">Una sola línea</string>
     <string name="font_default">Predeterminada</string>
@@ -931,7 +929,6 @@
     <string name="needs_swipe_up_drawer">Requiere que “Deslizar hacia arriba” abra el cajón de aplicaciones, en Gestos</string>
     <string name="needs_dock">Requiere mostrar el dock, en Dock</string>
     <string name="needs_badges">Requiere las insignias de notificación, en Iconos y etiquetas</string>
-    <string name="needs_two_line_labels">Desactive “Etiquetas en una sola línea”, en Pantalla de inicio</string>
     <string name="needs_animations">Las animaciones están desactivadas, en Pantalla de inicio</string>
     <string name="infinite_scroll_summary">Tras la última página vuelve la primera; los gestos de deslizar a la izquierda o la derecha dejan de funcionar</string>
     <string name="settings_search_no_matches">Ningún ajuste coincide con “%1$s”</string>
