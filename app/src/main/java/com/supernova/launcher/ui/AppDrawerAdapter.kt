@@ -1,11 +1,13 @@
 package com.supernova.launcher.ui
 
-import androidx.core.content.withStyledAttributes
 import androidx.core.view.doOnAttach
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppCatalog
@@ -532,7 +534,7 @@ class AppDrawerAdapter(
             is ListHeaderHolder -> holder.bind(
                 if (displayItems[position] === PrivateHeaderItem) privateHeader else headerView
             )
-            is EmptyHolder -> emptyState?.let(holder::bind)
+            is EmptyHolder -> emptyState?.let { holder.bind(it, accent(holder.itemView.context)) }
         }
     }
 
@@ -728,23 +730,23 @@ class AppDrawerAdapter(
                 setTextColor(context.getColor(R.color.textSecondary))
                 gravity = android.view.Gravity.CENTER
             })
-            // A text button in the accent, as dialogs' are.
+            // A pill in the accent: bare accent text was lost over a drawer
+            // the wallpaper shows through.
             addView(android.widget.TextView(context).apply {
-                setTextColor(com.supernova.launcher.ui.theme.CustomAccent.of(this))
                 textSize = EMPTY_BUTTON_SP
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                 gravity = android.view.Gravity.CENTER
                 minHeight = (EMPTY_BUTTON_MIN_DP * resources.displayMetrics.density).toInt()
                 val side = (EMPTY_BUTTON_PAD_DP * resources.displayMetrics.density).toInt()
                 setPadding(side, 0, side, 0)
-                context.withStyledAttributes(attrs = intArrayOf(android.R.attr.selectableItemBackground)) {
-                    background = getDrawable(0)
-                }
                 isClickable = true
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (EMPTY_BUTTON_GAP_DP * resources.displayMetrics.density).toInt() }
             })
         }
     ) {
-        fun bind(state: EmptyState) {
+        fun bind(state: EmptyState, accent: Int) {
             val box = itemView as android.widget.LinearLayout
             (box.getChildAt(0) as android.widget.TextView).apply {
                 text = state.message
@@ -752,6 +754,18 @@ class AppDrawerAdapter(
             }
             (box.getChildAt(1) as android.widget.TextView).apply {
                 text = state.actionLabel
+                // White, as the other filled buttons, unless the accent is pale.
+                val pale = com.supernova.launcher.ui.theme.Contrast.tone(accent) > PALE_TONE
+                val onAccent = if (pale) Color.BLACK else Color.WHITE
+                setTextColor(onAccent)
+                background = android.graphics.drawable.RippleDrawable(
+                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(onAccent, EMPTY_BUTTON_RIPPLE)),
+                    android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = EMPTY_BUTTON_MIN_DP * resources.displayMetrics.density / 2
+                        setColor(accent)
+                    },
+                    null
+                )
                 setOnClickListener { state.onAction() }
             }
         }
@@ -814,9 +828,12 @@ class AppDrawerAdapter(
         private const val TYPE_WEB_ROW = 8
         private const val TYPE_PRIVATE_HEADER = 9
         private const val EMPTY_PAD_DP = 32
-        private const val EMPTY_BUTTON_SP = 16f
-        private const val EMPTY_BUTTON_MIN_DP = 48
-        private const val EMPTY_BUTTON_PAD_DP = 16
+        private const val EMPTY_BUTTON_SP = 15f
+        private const val EMPTY_BUTTON_MIN_DP = 44
+        private const val EMPTY_BUTTON_PAD_DP = 20
+        private const val EMPTY_BUTTON_GAP_DP = 16
+        private const val EMPTY_BUTTON_RIPPLE = 0x33
+        private const val PALE_TONE = 65.0
         private const val HEADER_KEY = "list-header"
         private const val PRIVATE_HEADER_KEY = "private-header"
         // Rows of spare tiles a grid keeps, and RecyclerView's own count.

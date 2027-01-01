@@ -18,6 +18,13 @@ class CalculatorTest {
     }
 
     @Test
+    fun resultsAreWrittenWithTheLanguagesDecimalMark() {
+        assertEquals("= 2,5", Calculator.evaluate("5/2", ',')?.display)
+        assertEquals("10 km = 6,214 mi", Calculator.evaluate("10 km to mi", ',')?.display)
+        assertEquals("= 42", Calculator.evaluate("21*2", ',')?.display)
+    }
+
+    @Test
     fun powerIsRightAssociative() {
         // 2^(3^2) = 512, not (2^3)^2 = 64.
         assertEquals("= 512", display("2^3^2"))

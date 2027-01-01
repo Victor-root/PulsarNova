@@ -11,9 +11,14 @@ object Calculator {
 
     data class Result(val display: String)
 
-    fun evaluate(raw: String): Result? {
-        val text = normalizeNumbers(raw.trim().lowercase()) ?: return null
-        if (text.isEmpty()) return null
+    // `decimalMark` is the one the phone's language writes numbers with.
+    fun evaluate(raw: String, decimalMark: Char = '.'): Result? =
+        evaluated(raw)?.let { Result(decimalPoint.replace(it.display, decimalMark.toString())) }
+
+    private val decimalPoint = Regex("""(?<=\d)\.(?=\d)""")
+
+    private fun evaluated(raw: String): Result? {
+        val text = normalizeNumbers(raw.trim().lowercase())?.ifEmpty { null } ?: return null
         return UnitConverter.convert(text)?.let(::Result) ?: evaluateExpression(text)
     }
 

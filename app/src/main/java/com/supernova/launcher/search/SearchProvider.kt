@@ -1,5 +1,7 @@
 package com.supernova.launcher.search
 
+import java.text.DecimalFormatSymbols
+
 // One search source feeding the global search surface. Implementations must
 // be callable off the main thread; in-memory providers (apps, calculator)
 // should return synchronously and fast, binder/content-provider sources are
@@ -70,7 +72,8 @@ class MathSearchProvider : SearchProvider {
     override val id: String = ID
 
     override fun search(query: String): List<SearchResult> {
-        val result = Calculator.evaluate(query) ?: return emptyList()
+        val decimalMark = DecimalFormatSymbols.getInstance().decimalSeparator
+        val result = Calculator.evaluate(query, decimalMark) ?: return emptyList()
         return listOf(SearchResult.Calculation(query, result.display))
     }
 
