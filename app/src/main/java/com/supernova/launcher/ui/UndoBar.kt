@@ -12,9 +12,11 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.google.android.material.snackbar.Snackbar
 
 // The bar that offers to take a change back: a small white pill in the middle
-// of the screen, over the dock, its action in the accent.
+// of the screen, over the dock, its action in the accent. A longer message
+// widens it.
 object UndoBar {
-    private const val WIDTH_DP = 216
+    private const val MIN_WIDTH_DP = 216
+    private const val SIDE_DP = 16
     private const val HEIGHT_DP = 48
     private const val RADIUS_DP = 16
     private const val BOTTOM_DP = 30
@@ -28,6 +30,7 @@ object UndoBar {
             setColor(Color.WHITE)
         }
         bar.view.minimumHeight = (HEIGHT_DP * density).toInt()
+        bar.view.minimumWidth = (MIN_WIDTH_DP * density).toInt()
         bar.view.layoutParams = placed(bar.view.layoutParams, density)
         bar.setActionTextColor(accent)
         bar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.apply {
@@ -44,19 +47,19 @@ object UndoBar {
     }
 
     private fun placed(params: ViewGroup.LayoutParams, density: Float): ViewGroup.LayoutParams {
-        val width = (WIDTH_DP * density).toInt()
+        val side = (SIDE_DP * density).toInt()
         val gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         val bottom = (BOTTOM_DP * density).toInt()
         return when (params) {
             is CoordinatorLayout.LayoutParams -> params.apply {
-                this.width = width
+                width = ViewGroup.LayoutParams.WRAP_CONTENT
                 this.gravity = gravity
-                bottomMargin = bottom
+                setMargins(side, topMargin, side, bottom)
             }
             is FrameLayout.LayoutParams -> params.apply {
-                this.width = width
+                width = ViewGroup.LayoutParams.WRAP_CONTENT
                 this.gravity = gravity
-                bottomMargin = bottom
+                setMargins(side, topMargin, side, bottom)
             }
             else -> params
         }

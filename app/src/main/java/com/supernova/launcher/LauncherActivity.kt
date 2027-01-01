@@ -3614,6 +3614,7 @@ open class LauncherActivity :
         viewModel.setAppHidden(app, true)
         Snackbar.make(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)
             .setAction(R.string.undo) { viewModel.setAppHidden(app, false) }
+            .let(::styleUndoBar)
             .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
             .show()
     }
@@ -3999,11 +4000,7 @@ open class LauncherActivity :
                     onUndo?.invoke(before)
                 }
             }
-        UndoBar.style(
-            snackbar,
-            com.supernova.launcher.ui.theme.Styles.resolve(this, viewModel.state.value.prefs)
-                .of(SurfaceId.POPUP).accent
-        )
+        styleUndoBar(snackbar)
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 // Before the check below: a bar replaced by the next removal's
@@ -4017,6 +4014,11 @@ open class LauncherActivity :
         undoSnackbar = snackbar
         snackbar.show()
     }
+
+    private fun styleUndoBar(bar: Snackbar): Snackbar = UndoBar.style(
+        bar,
+        com.supernova.launcher.ui.theme.Styles.resolve(this, viewModel.state.value.prefs).of(SurfaceId.POPUP).accent
+    )
 
     // A folder's Sort rewrites its stored order, so the order it had stays an
     // Undo away (#136). `window` is a view in the window the bar shows in
@@ -4042,8 +4044,7 @@ open class LauncherActivity :
                 viewModel.reorderFolder(folderId, manual)
                 refresh?.invoke(sorted)
             }
-        if (host === binding.root && binding.dockBar.isVisible && !phoneOnSide) bar.anchorView = binding.dockBar
-        bar.show()
+        styleUndoBar(bar).show()
     }
 
     // Move to drawer, in a home or dock folder's menus: offered on an
@@ -4133,11 +4134,9 @@ open class LauncherActivity :
                     viewModel.restorePage(removed)
                     followRemovedPages(count, removed.page)
                 }
+            styleUndoBar(snackbar)
             // In edit mode, over the peeking Widgets sheet rather than under it.
-            when {
-                ::editMode.isInitialized && editMode.isOpen -> snackbar.anchorView = binding.editWidgetSheet
-                binding.dockBar.isVisible && !phoneOnSide -> snackbar.anchorView = binding.dockBar
-            }
+            if (::editMode.isInitialized && editMode.isOpen) snackbar.anchorView = binding.editWidgetSheet
             snackbar.addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                     if (event != DISMISS_EVENT_ACTION) removed.widgets.forEach(widgets::releaseWidget)
@@ -4158,7 +4157,7 @@ open class LauncherActivity :
         }
         val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)
             .setAction(R.string.undo) { viewModel.undoFolderMove(move) }
-        if (binding.dockBar.isVisible && !phoneOnSide) snackbar.anchorView = binding.dockBar
+        styleUndoBar(snackbar)
         val page = move.items.firstNotNullOfOrNull { it.desktopPage() }
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
