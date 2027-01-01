@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A search provider held for a drag, lifted off its window. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="12dp"
+    android:insetRight="12dp">
+    <shape>
+        <solid android:color="@color/raised" />
+        <corners android:radius="14dp" />
+        <stroke
+            android:width="1dp"
+            android:color="@color/settingsDivider" />
+    </shape>
+</inset>

@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewGroup
@@ -36,8 +37,11 @@ class SearchProviderPicker(
             layoutManager = LinearLayoutManager(context)
             adapter = this@SearchProviderPicker.adapter
         }
-        touch = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+        touch = ItemTouchHelper(object : LiftedRowDrag(R.drawable.bg_provider_lifted) {
             override fun isLongPressDragEnabled() = false
+
+            override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) =
+                makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0)
 
             override fun onMove(
                 recyclerView: RecyclerView,
@@ -50,8 +54,6 @@ class SearchProviderPicker(
                 adapter.notifyItemMoved(from, to)
                 return true
             }
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
         })
         touch.attachToRecyclerView(list)
         val dialog = MaterialAlertDialogBuilder(context)
@@ -99,6 +101,7 @@ class SearchProviderPicker(
         private val box = CheckBox(context)
         private val handle = ImageView(context).apply {
             setImageResource(R.drawable.ic_drag_handle)
+            imageTintList = ColorStateList.valueOf(context.getColor(R.color.textSecondary))
             importantForAccessibility = ImageView.IMPORTANT_FOR_ACCESSIBILITY_NO
             context.dp(HANDLE_PAD_DP).let { setPadding(it, it, it, it) }
         }
