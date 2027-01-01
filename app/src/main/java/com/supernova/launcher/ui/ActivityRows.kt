@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.ActivityApp
 import com.supernova.launcher.data.ActivityCatalog
 import com.supernova.launcher.data.ActivityChoice
+import com.supernova.launcher.search.forSearch
 
 // The Activities picker's list, apart from its views: an app card for every
 // app, each open one followed by its activities.
@@ -28,23 +29,23 @@ internal object ActivityRows {
     // ones whose name or class (as its row shows it) matches, and an app left
     // with none drops out. A blank query leaves the list as it is.
     //
-    // Every name and class is lowercased once, when the list arrives, so a
+    // Every name and class is folded once, when the list arrives, so a
     // keystroke over a few thousand activities is a plain substring check.
     class Search(private val apps: List<ActivityApp>) {
 
-        private val appKeys = apps.map { it.label.lowercase() }
+        private val appKeys = apps.map { it.label.forSearch() }
 
         // An activity's name and its class in one key; the NUL between them
         // keeps a query from matching across the two.
         private val activityKeys = apps.map { app ->
             app.activities.map { choice ->
                 (choice.label + KEY_SEPARATOR + ActivityCatalog.shortClassName(app.packageName, choice.className))
-                    .lowercase()
+                    .forSearch()
             }
         }
 
         fun matching(query: String): List<ActivityApp> {
-            val q = query.trim().lowercase()
+            val q = query.trim().forSearch()
             if (q.isEmpty()) return apps
             return apps.indices.mapNotNull { i ->
                 val app = apps[i]

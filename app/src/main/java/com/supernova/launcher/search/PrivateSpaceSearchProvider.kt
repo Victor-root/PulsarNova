@@ -24,9 +24,9 @@ class PrivateSpaceSearchProvider(
         private const val MIN_QUERY = 3
 
         fun matches(name: String, query: String): Boolean {
-            val q = query.trim()
-            return q.length >= MIN_QUERY &&
-                (name.startsWith(q, ignoreCase = true) || name.split(' ').any { it.startsWith(q, ignoreCase = true) })
+            val q = query.trim().forSearch()
+            val label = name.forSearch()
+            return q.length >= MIN_QUERY && (label.startsWith(q) || label.split(' ').any { it.startsWith(q) })
         }
     }
 }

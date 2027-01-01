@@ -17,6 +17,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemWidgetPickerHeaderBinding
 import com.supernova.launcher.databinding.ItemWidgetPickerRowBinding
 import com.supernova.launcher.databinding.ItemWidgetPickerShortcutsBinding
+import com.supernova.launcher.search.forSearch
 
 // Add list: collapsible per-app cards, each expanding into its widgets, one
 // under the other, then the app's shortcuts three to a row.
@@ -83,7 +84,7 @@ class WidgetPickerAdapter(
     }
 
     fun filter(text: String) {
-        val typed = text.trim().lowercase()
+        val typed = text.trim().forSearch()
         if (typed == query) return
         query = typed
         expandedInSearch.clear()
@@ -128,16 +129,16 @@ class WidgetPickerAdapter(
             // Searching looks inside every app, so all of them get loaded.
             if (isExpanded || q.isNotEmpty()) ensureLoaded(group)
             val loaded = contents[group.key]
-            val groupMatches = q.isEmpty() || group.label.lowercase().contains(q)
+            val groupMatches = q.isEmpty() || group.label.forSearch().contains(q)
             val widgets = when {
                 loaded == null -> emptyList()
                 groupMatches -> loaded.widgets
-                else -> loaded.widgets.filter { it.label.lowercase().contains(q) }
+                else -> loaded.widgets.filter { it.label.forSearch().contains(q) }
             }
             val shortcuts = when {
                 loaded == null -> emptyList()
                 groupMatches -> loaded.shortcuts
-                else -> loaded.shortcuts.filter { it.label.lowercase().contains(q) }
+                else -> loaded.shortcuts.filter { it.label.forSearch().contains(q) }
             }
             // Not loaded yet: the app's row shows while browsing or when its
             // name matches; a match inside it shows up once it has loaded.

@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import java.text.Normalizer
+import com.supernova.launcher.search.forSearch
 
 internal enum class TvScreen { HOME, APPS, SETTINGS, SETUP, CUSTOM, WELCOME, NOTICES, NOTICE_APPS, ACCESS }
 
@@ -218,8 +218,8 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
     }
 
     val grid by derivedStateOf {
-        val wanted = fold(query)
-        val named = if (wanted.isEmpty()) visible else visible.filter { fold(it.label).contains(wanted) }
+        val wanted = query.trim().forSearch()
+        val named = if (wanted.isEmpty()) visible else visible.filter { wanted in it.label.forSearch() }
         val shown = if (picking) named.filter { it.packageName !in store.favourites } else named
         if (rail) TvLayout.panelGrid(shown) else TvLayout.grid(shown)
     }
@@ -802,9 +802,5 @@ internal class TvHomeState(val store: TvStore, val setup: TvSetup, val host: TvH
         const val RECENT_COUNT = 10
         private val FROM_SETTINGS = setOf(TvScreen.SETUP, TvScreen.NOTICE_APPS)
         private val PROGRAM_KEYS = setOf(TvStore.OptionsKey.MENU, TvStore.OptionsKey.HIDE)
-
-        // Case and accents left out, so "eco" finds "Écoute".
-        fun fold(text: String): String =
-            Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").trim()
     }
 }

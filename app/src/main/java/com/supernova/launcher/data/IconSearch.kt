@@ -1,6 +1,7 @@
 package com.supernova.launcher.data
 
 import com.supernova.launcher.search.AppMatcher
+import com.supernova.launcher.search.forSearch
 
 // The icon picker's search field. A pack icon is found by its drawable
 // name read as words ("folder_sports" is "folder sports"), anywhere in
@@ -19,9 +20,9 @@ object IconSearch {
         }
     }
 
-    // Lower case, with underscores, dashes and runs of spaces as one space.
+    // As a search compares it, with underscores, dashes and runs of spaces as one space.
     fun words(text: String): String = buildString(text.length) {
-        for (c in text.trim().lowercase()) {
+        for (c in text.trim().forSearch()) {
             val ch = if (c == '_' || c == '-' || c.isWhitespace()) ' ' else c
             if (ch != ' ' || (isNotEmpty() && last() != ' ')) append(ch)
         }

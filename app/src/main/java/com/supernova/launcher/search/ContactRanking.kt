@@ -1,7 +1,6 @@
 package com.supernova.launcher.search
 
 import com.supernova.launcher.data.LabelOrder
-import java.text.Normalizer
 import java.util.Locale
 
 // Orders the contacts provider's filter matches before the results are
@@ -32,11 +31,11 @@ object ContactRanking {
         limit: Int,
         locale: Locale = Locale.getDefault()
     ): List<Candidate> {
-        val folded = fold(query.trim())
-        if (folded.isEmpty()) return emptyList()
+        val wanted = query.trim().forSearch()
+        if (wanted.isEmpty()) return emptyList()
         return candidates
             .distinctBy { it.contactId }
-            .map { it to rank(it.name, folded) }
+            .map { it to rank(it.name, wanted) }
             .sortedWith(
                 compareBy<Pair<Candidate, Int>> { it.second }
                     .thenByDescending { it.first.starred }
@@ -46,20 +45,13 @@ object ContactRanking {
             .map { it.first }
     }
 
-    // query: already folded and trimmed.
-    fun rank(name: String, query: String): Int {
-        val folded = fold(name.trim())
-        return if (folded.equals(query, ignoreCase = true)) {
+    // query: trimmed and as forSearch leaves it. Accents aside, the way the
+    // provider matched them: "ale" finds "Álex" there, so it ranks with the
+    // other "Ale…" names here.
+    fun rank(name: String, query: String): Int =
+        if (name.trim().forSearch() == query) {
             RANK_EXACT
         } else {
-            AppMatcher.match(folded, query)?.let { it.tier + 1 } ?: RANK_OTHER
+            AppMatcher.match(name.trim(), query)?.let { it.tier + 1 } ?: RANK_OTHER
         }
-    }
-
-    // Accents aside, the way the provider matched them: "ale" finds "Álex"
-    // there, so it ranks with the other "Ale…" names here.
-    fun fold(text: String): String =
-        Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_MARKS, "")
-
-    private val COMBINING_MARKS = Regex("\\p{Mn}+")
 }

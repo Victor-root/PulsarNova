@@ -55,6 +55,7 @@ import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.search.forSearch
 import com.supernova.launcher.themes.ThemesActivity
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
@@ -1172,9 +1173,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun rootHit(query: String, @androidx.annotation.StringRes titleRes: Int, english: String, open: () -> Unit):
         SettingItem.Row? {
-        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+        val words = query.trim().forSearch().split(' ').filter { it.isNotEmpty() }
         val title = getString(titleRes)
-        val haystack = "${title.lowercase()} $english"
+        val haystack = "$title $english".forSearch()
         if (words.isEmpty() || !words.all { haystack.contains(it) }) return null
         return SettingItem.Row(
             titleRes, subtitle = { getString(R.string.settings) }, onClick = open, titleText = title

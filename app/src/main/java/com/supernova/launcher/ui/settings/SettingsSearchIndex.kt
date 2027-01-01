@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.search.forSearch
 import com.supernova.launcher.ui.LauncherViewModel
 
 // A flat, resolved-string index over every catalogue row, built once and
@@ -27,9 +28,9 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         @get:StringRes
         val itemTitleRes: Int get() = row.title
 
-        // The description's lowercased words, matched from their start.
+        // The description's words as a search compares them, matched from their start.
         internal val descriptionWords: List<String> =
-            description.lowercase().split(WORD_BREAK).filter { it.isNotEmpty() }
+            description.forSearch().split(WORD_BREAK).filter { it.isNotEmpty() }
 
         // The setting that hides the row now, if one does: the row is still
         // offered, and the hit names that setting and leads to it (#133).
@@ -47,7 +48,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
         // Each word on its own, so "dock labels" finds the Dock page's
         // Icon labels: a row's title doesn't repeat its page's name.
-        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+        val words = query.trim().forSearch().split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         val byTitle = ArrayList<Hit>()
         val byDescription = ArrayList<Hit>()
@@ -95,7 +96,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // A row's inner controls are listed under their own
                         // names but lead to the row that holds them; the
                         // row's description is the row's own, not theirs.
-                        val keywords = if (item.keywords != 0) context.getString(item.keywords).lowercase() else ""
+                        val keywords = if (item.keywords != 0) context.getString(item.keywords) else ""
                         val description = item.searchDescription.takeIf { it != 0 }?.let(context::getString).orEmpty()
                         for (titleRes in listOf(item.title) + item.searchTitles) {
                             val itemLabel = context.getString(titleRes)
@@ -105,7 +106,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                                     row = item,
                                     sectionLabel = sectionLabel,
                                     itemLabel = itemLabel,
-                                    haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
+                                    haystack = "$itemLabel $sectionLabel $keywords".forSearch(),
                                     description = if (titleRes == item.title) description else ""
                                 )
                             )

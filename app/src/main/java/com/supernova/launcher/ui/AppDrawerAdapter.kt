@@ -325,7 +325,7 @@ class AppDrawerAdapter(
     }
 
     fun filter(query: String) {
-        this.query = query.trim().lowercase()
+        this.query = query.trim()
         applyFilter()
     }
 

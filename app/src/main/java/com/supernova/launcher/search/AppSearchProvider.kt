@@ -13,7 +13,7 @@ class AppSearchProvider(
     override val id: String = ID
 
     override fun search(query: String): List<SearchResult> {
-        val trimmed = query.trim().lowercase()
+        val trimmed = query.trim()
         if (trimmed.isEmpty()) return emptyList()
         val counts = launchCounts()
         return apps()

@@ -27,6 +27,7 @@ import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
+import com.supernova.launcher.search.forSearch
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
@@ -534,7 +535,7 @@ class SearchController(
             ghost.text = null
             return
         }
-        val full = if (label.startsWith(query, ignoreCase = true)) {
+        val full = if (label.forSearch().startsWith(query.forSearch())) {
             query + label.substring(query.length)
         } else {
             "$query$COMPLETION_JOINER$label"

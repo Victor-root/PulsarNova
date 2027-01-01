@@ -41,9 +41,9 @@ object AppMatcher {
     }
 
     fun match(label: String, query: String): Match? {
-        val q = query.trim().lowercase()
+        val q = query.trim().forSearch()
         if (q.isEmpty()) return null
-        val l = label.lowercase()
+        val l = label.forSearch()
         if (l.startsWith(q)) return Match(TIER_PREFIX, listOf(0 until q.length))
         val starts = wordStarts(label)
         for (s in starts) {
@@ -54,7 +54,7 @@ object AppMatcher {
         return null
     }
 
-    private fun isSeparator(c: Char): Boolean = c == ' ' || c == '-' || c == '_' || c == '.' || c == '&' || c == '+' || c == '/'
+    private fun isSeparator(c: Char): Boolean = Character.isSpaceChar(c) || c == '-' || c == '_' || c == '.' || c == '&' || c == '+' || c == '/'
 
     // The start of the label, of each word, and of each capital that follows
     // a lower-case letter (the "Cam" of FadCam).

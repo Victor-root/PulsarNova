@@ -14,11 +14,9 @@ class FolderSearchProvider(
 
     override fun search(query: String): List<SearchResult> {
         val all = hits().filter { it.label.isNotBlank() }
-        val matched = all.filter { it.label.startsWith(query, ignoreCase = true) } +
-            all.filter {
-                !it.label.startsWith(query, ignoreCase = true) &&
-                    it.label.contains(query, ignoreCase = true)
-            }
+        val wanted = query.forSearch()
+        val (starting, others) = all.partition { it.label.forSearch().startsWith(wanted) }
+        val matched = starting + others.filter { wanted in it.label.forSearch() }
         return matched.take(MAX_RESULTS).map { hit ->
             SearchResult.Folder(hit.itemId, hit.groupId, hit.label, icon(hit))
         }

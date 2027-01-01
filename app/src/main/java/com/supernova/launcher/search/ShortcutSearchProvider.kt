@@ -54,6 +54,7 @@ class ShortcutSearchProvider(
     override fun search(query: String): List<SearchResult> {
         val trimmed = query.trim()
         if (trimmed.isEmpty() || launcherApps == null) return emptyList()
+        val wanted = trimmed.forSearch()
 
         val results = mutableListOf<SearchResult>()
         val seen = HashSet<String>()
@@ -79,7 +80,7 @@ class ShortcutSearchProvider(
             for (shortcut in shortcuts) {
                 if (results.size >= MAX_RESULTS) break
                 val label = labelOf(shortcut)
-                if (label.isEmpty() || !label.contains(trimmed, ignoreCase = true)) continue
+                if (label.isEmpty() || wanted !in label.forSearch()) continue
                 if (seen.add(keyOf(app.userSerial, shortcut))) {
                     results.add(result(app.userSerial, shortcut, label, app.label))
                 }
@@ -186,11 +187,13 @@ class ShortcutSearchProvider(
         // query, 1 when one of its words does, null otherwise. Mid-word hits
         // are left to the app's own shortcuts, or every "a" would match.
         fun nameRank(label: String, query: String): Int? {
-            val words = label.split(' ', '-', '_', '.', ',', '(', '/')
+            val name = label.forSearch()
+            val wanted = query.forSearch()
+            val words = name.split(' ', '-', '_', '.', ',', '(', '/')
             return when {
-                label.isEmpty() || query.isEmpty() -> null
-                label.startsWith(query, ignoreCase = true) -> 0
-                words.any { it.startsWith(query, ignoreCase = true) } -> 1
+                name.isEmpty() || wanted.isEmpty() -> null
+                name.startsWith(wanted) -> 0
+                words.any { it.startsWith(wanted) } -> 1
                 else -> null
             }
         }
