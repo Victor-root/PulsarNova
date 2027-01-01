@@ -173,9 +173,9 @@ object ChoiceMenu {
             // it the system pushes an oversized window back inside and drags
             // the card off its mark by the gutter's width.
             isClippingEnabled = false
-            setOnDismissListener { if (current === this) current = null }
         }
         current = popup
+        closeWithScreen(anchor.rootView, popup)
 
         labels.forEachIndexed { index, label ->
             val swatch = swatches?.let { Swatch(it.getOrNull(index)) }
@@ -249,6 +249,20 @@ object ChoiceMenu {
                 val target = content.getChildAt(selected) ?: return@post
                 card.scrollTo(0, maxOf(0, target.top - cardHeight / 2 + target.height / 2))
             }
+        }
+    }
+
+    // The menu goes with the screen it opened on: left up when that one
+    // closes, it held on to it.
+    private fun closeWithScreen(screen: View, popup: PopupWindow) {
+        val onGone = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+            override fun onViewDetachedFromWindow(v: View) = popup.dismiss()
+        }
+        screen.addOnAttachStateChangeListener(onGone)
+        popup.setOnDismissListener {
+            screen.removeOnAttachStateChangeListener(onGone)
+            if (current === popup) current = null
         }
     }
 
