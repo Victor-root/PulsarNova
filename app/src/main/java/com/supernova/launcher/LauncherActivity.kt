@@ -803,9 +803,7 @@ open class LauncherActivity :
         if (::search.isInitialized) search.onWindowResized()
         // The wallpaper's scroll step is per-page across the new width.
         lastWallpaperPages = -1
-        binding.workspacePager.post {
-            updateWallpaperOffset(binding.workspacePager.currentItem.toFloat())
-        }
+        binding.workspacePager.post(::settleWallpaper)
     }
 
     private fun observeBadges() {
@@ -1531,14 +1529,16 @@ open class LauncherActivity :
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
                 val realPage = workspaceAdapter.realPage(position)
-                updateWallpaperOffset(
-                    WallpaperScrollMode.scrollPosition(
-                        realPage,
-                        positionOffset,
-                        workspaceAdapter.realPageCount,
-                        workspaceAdapter.wrapsAfter(position),
+                if (WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs) != WallpaperScrollMode.OFF) {
+                    updateWallpaperOffset(
+                        WallpaperScrollMode.scrollPosition(
+                            realPage,
+                            positionOffset,
+                            workspaceAdapter.realPageCount,
+                            workspaceAdapter.wrapsAfter(position),
+                        )
                     )
-                )
+                }
                 binding.pageIndicator.onPageScrolled(realPage, positionOffset)
                 workspaceAdapter.claimWidgetsInView()
             }
@@ -1574,11 +1574,9 @@ open class LauncherActivity :
     // Parallax for live and static wallpapers: report our scroll position as a
     // 0..1 offset so the wallpaper pans with the pages.
     private fun updateWallpaperOffset(scrollPosition: Float) {
-        val mode = WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs)
-        if (mode == WallpaperScrollMode.OFF) return
         val token = binding.root.windowToken ?: return
         val pages = workspaceAdapter.realPageCount
-        val offset = mode.offset(scrollPosition, pages)
+        val offset = WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs).offset(scrollPosition, pages)
         // Steps depend only on the page count, so they go only when it moves.
         val step = if (pages != lastWallpaperPages) {
             lastWallpaperPages = pages
@@ -1587,6 +1585,14 @@ open class LauncherActivity :
             null
         }
         com.supernova.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
+    }
+
+    // The wallpaper where the page at rest has it: after a change of its
+    // scrolling, of the number of pages or of the window.
+    private fun settleWallpaper() {
+        val pager = binding.workspacePager
+        if (pager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) return
+        updateWallpaperOffset(workspaceAdapter.realPage(pager.currentItem).toFloat())
     }
 
     private fun setupDrawer() {
@@ -2097,8 +2103,9 @@ open class LauncherActivity :
                     }
                     // And in an open folder, which draws its icons only once.
                     if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
-                    workspaceAdapter.refresh()
+                    workspaceAdapter.refresh(binding.workspacePager)
                     workspaceAdapter.recenterIfNeeded(binding.workspacePager)
+                    settleWallpaper()
                     drag.carryOverToNewPage()
                     pendingPageAfterRemoval?.let { pending ->
                         pendingPageAfterRemoval = null

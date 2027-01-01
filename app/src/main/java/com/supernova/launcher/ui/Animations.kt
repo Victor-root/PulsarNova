@@ -191,8 +191,10 @@ enum class WallpaperScrollMode {
     }
 
     // Where across the wallpaper (0..1) the screen sits at this scroll
-    // position, in pages: a one-page home screen sits in the middle.
+    // position, in pages: a one-page home screen sits in the middle, and so
+    // does one whose wallpaper stays put.
     fun offset(scrollPosition: Float, pages: Int): Float {
+        if (this == OFF) return ONE_PAGE_OFFSET
         val turns = maxOf(MIN_TURNS, pages - 1)
         val forward = if (pages <= 1) ONE_PAGE_OFFSET else (scrollPosition / turns).coerceIn(0f, 1f)
         return if (this == REVERSE) 1f - forward else forward

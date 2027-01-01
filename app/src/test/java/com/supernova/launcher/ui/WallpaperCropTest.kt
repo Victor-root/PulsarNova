@@ -91,6 +91,7 @@ class WallpaperCropTest {
         assertEquals(0f, WallpaperScrollMode.ON.offset(0f, 3), delta)
         assertEquals(0.5f, WallpaperScrollMode.ON.offset(1f, 3), delta)
         assertEquals(1f, WallpaperScrollMode.REVERSE.offset(0f, 3), delta)
+        assertEquals(0.5f, WallpaperScrollMode.OFF.offset(0f, 3), delta)
     }
 
     @Test
