@@ -569,7 +569,7 @@ class AppDrawerAdapter(
         }
     }
 
-    // A row taller than its tile keeps the icon and label in its middle; a
+    // A row taller than its tiles keeps the tallest in its middle; a
     // shorter one fits the tile into it (DrawerTileFit). Runs after the
     // label is styled.
     private fun applyTileFit(tile: ItemDrawerAppBinding, baseIconPx: Int) {

@@ -599,7 +599,13 @@ class LauncherViewModel(
 
     fun appCatalog(): AppCatalog = catalog
 
+    // The page on screen, for a home screen built again by a theme or
+    // language change; null before any was shown.
+    var shownPage: Int? = null
+        private set
+
     fun setCurrentPage(page: Int) {
+        shownPage = page
         currentPageFlow.value = page
     }
 

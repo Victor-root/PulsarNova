@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -11,9 +10,9 @@ import kotlin.math.roundToInt
 
 // How a drawer tile fits a grid row of a set height: the vertical grid with
 // Rows set shares the list's height out between that many rows. A row with
-// room keeps the tile's padding around its icon and label, centred. A
-// shorter one gives the padding up first; past that the vertical grid
-// shrinks icon and label alike. A page's tile instead puts the label on one
+// room keeps the tile's padding around its icon and label, its tallest tile
+// centred. A shorter one gives the padding up first; past that the vertical
+// grid shrinks icon and label alike. A page's tile instead puts the label on one
 // line, then shrinks the label into what the icon leaves, and only a row
 // shorter than the icon itself shrinks the icon (#383). Before, the row
 // stopped shrinking at the tile's own height, so a dense grid showed fewer
@@ -26,7 +25,11 @@ data class DrawerTileFit(
     // Icon size, 1 at its own.
     val iconScale: Float,
     // Gap and label size, 1 at their own.
-    val labelScale: Float = iconScale
+    val labelScale: Float = iconScale,
+    // What stands over the icon: a row's spare height is halved around its
+    // tallest tile, so the icons of a row line up whatever lines each label
+    // takes.
+    val topPx: Int = paddingPx
 ) {
     companion object {
         // A grid row's height when the list's `heightPx` is shared out
@@ -52,8 +55,10 @@ data class DrawerTileFit(
             val compact = compactPx.takeIf { it in 1..contentPx } ?: contentPx
             return when {
                 rowPx <= 0 || contentPx <= 0 -> DrawerTileFit(paddingPx, singleLine = false, iconScale = 1f)
-                spare >= 0 -> DrawerTileFit(minOf(paddingPx, spare / 2), singleLine = false, iconScale = 1f)
-                rowPx >= compact -> DrawerTileFit(0, singleLine = true, iconScale = 1f)
+                spare >= 0 ->
+                    DrawerTileFit(minOf(paddingPx, spare / 2), singleLine = false, iconScale = 1f, topPx = spare / 2)
+                rowPx >= compact ->
+                    DrawerTileFit(0, singleLine = true, iconScale = 1f, topPx = (rowPx - compact) / 2)
                 else -> shrunk(rowPx, compact, iconPx.coerceIn(0, compact))
             }
         }
@@ -90,10 +95,8 @@ data class DrawerTileFit(
             val root = tile.root
             val height = if (rowPx > 0) rowPx else ViewGroup.LayoutParams.WRAP_CONTENT
             if (root.layoutParams.height != height) root.layoutParams = root.layoutParams.apply { this.height = height }
-            val gravity = if (rowPx > 0) Gravity.CENTER else Gravity.CENTER_HORIZONTAL
-            if (root.gravity != gravity) root.gravity = gravity
-            if (root.paddingTop != fit.paddingPx || root.paddingBottom != fit.paddingPx) {
-                root.setPadding(root.paddingLeft, fit.paddingPx, root.paddingRight, fit.paddingPx)
+            if (root.paddingTop != fit.topPx || root.paddingBottom != fit.paddingPx) {
+                root.setPadding(root.paddingLeft, fit.topPx, root.paddingRight, fit.paddingPx)
             }
             val box = (iconPx * fit.iconScale).roundToInt().coerceAtLeast(1)
             val icon = tile.appIcon.layoutParams

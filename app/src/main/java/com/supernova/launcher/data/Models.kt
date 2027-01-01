@@ -561,7 +561,6 @@ data class LauncherPrefs(
     val popupItemsHome: String = "",
     val popupItemsDrawer: String = "",
     // Top drop-target bar (Remove / App info / Uninstall) during item drags.
-    // Top drop-target bar (Remove / App info / Uninstall) during item drags.
     // Off by default: it was removed once by choice, so it returns opt-in.
     val dropTargets: Boolean = false,
     // Undo snackbar after a workspace item removal.

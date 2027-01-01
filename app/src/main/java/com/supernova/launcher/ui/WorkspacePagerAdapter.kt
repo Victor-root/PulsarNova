@@ -222,8 +222,9 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     // A change of the looping or of the number of pages renumbers the
-    // positions: the pager is put back on the page it showed.
-    fun refresh(pager: ViewPager2) {
+    // positions: the pager is put back on the page it showed, or on
+    // `firstPage` when it has shown none yet.
+    fun refresh(pager: ViewPager2, firstPage: Int) {
         val state = host.state()
         val model = state.model
         val itemMax = model.items
@@ -238,14 +239,14 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         bindable = true
 
         if (becameBindable || newCount != pageCount || newLooping != looping) {
-            val shown = realPage(pager.currentItem)
+            val shown = if (becameBindable) firstPage else realPage(pager.currentItem)
             pageCount = newCount
             looping = newLooping
             if (addSlot && pageCount >= LauncherRepository.MAX_PAGES) {
                 addSlot = false
                 slotRemovalPending = false
             }
-            if (becameBindable) notifyDataSetChanged() else rebuildAround(pager, shown)
+            rebuildAround(pager, shown)
             return
         }
 

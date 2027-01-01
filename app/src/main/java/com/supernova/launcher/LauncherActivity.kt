@@ -1478,6 +1478,9 @@ open class LauncherActivity :
     private fun setupWorkspace() {
         workspaceAdapter = WorkspacePagerAdapter(this)
         binding.workspacePager.adapter = workspaceAdapter
+        // The saved position counts the copies of a looping home screen,
+        // which may not loop any more: the page is the view model's to keep.
+        binding.workspacePager.isSaveFromParentEnabled = false
         // Build the neighbour page before the fling starts instead of during
         // it, and stop the default cross-fade on page rebinds.
         binding.workspacePager.offscreenPageLimit = 1
@@ -2103,7 +2106,7 @@ open class LauncherActivity :
                     }
                     // And in an open folder, which draws its icons only once.
                     if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
-                    workspaceAdapter.refresh(binding.workspacePager)
+                    workspaceAdapter.refresh(binding.workspacePager, viewModel.shownPage ?: state.model.defaultPage)
                     workspaceAdapter.recenterIfNeeded(binding.workspacePager)
                     settleWallpaper()
                     drag.carryOverToNewPage()

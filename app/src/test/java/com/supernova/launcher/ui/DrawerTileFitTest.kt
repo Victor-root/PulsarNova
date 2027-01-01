@@ -37,7 +37,7 @@ class DrawerTileFitTest {
 
     @Test
     fun roomyRowKeepsPadding() {
-        assertEquals(DrawerTileFit(pad, false, 1f), DrawerTileFit.of(400, pad, content, compact))
+        assertEquals(DrawerTileFit(pad, false, 1f, topPx = 75), DrawerTileFit.of(400, pad, content, compact))
     }
 
     @Test
@@ -54,6 +54,8 @@ class DrawerTileFitTest {
         assertEquals(1f, fit.iconScale)
         assertEquals(1f, fit.labelScale)
         assertEquals(0, fit.paddingPx)
+        // The 20px the one-line tile leaves, halved.
+        assertEquals(10, fit.topPx)
     }
 
     // The 48dp icon box in those: 135px of the 200px one-line tile.
