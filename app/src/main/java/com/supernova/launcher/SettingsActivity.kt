@@ -368,21 +368,31 @@ class SettingsActivity : AppCompatActivity() {
             // row, as from any section.
             styleFromList && currentTab == Tab.STYLE && currentSection == null -> {
                 selectTab(Tab.SETTINGS)
-                scrollRootTo(R.string.style_tab)
+                returnToRoot(R.string.style_tab)
             }
             // From a group's own page back to the groups.
             onGroupsPage() && groupsPane?.handleBack() == true -> Unit
-            // Back onto the row that opened the page, not the top.
-            parent != null -> navigateTo(parent, currentSection?.title ?: 0, flash = false)
+            // Back where the page was opened from, not the top.
+            parent != null -> {
+                navigateTo(parent, currentSection?.title ?: 0, flash = false)
+                places.restore(pageKey(Tab.SETTINGS to parent))
+            }
             else -> {
                 val left = currentSection?.title
                 currentSection = null
                 render()
-                // The root list comes back on the section just left.
-                left?.let(::scrollRootTo)
+                left?.let(::returnToRoot)
             }
         }
     }
+
+    // Back on the root list: where it was left, or on the row of the page just
+    // left when that one was not opened from the list (a search, a link).
+    private fun returnToRoot(@androidx.annotation.StringRes left: Int) {
+        if (!places.restore(pageKey(Tab.SETTINGS to null))) scrollRootTo(left)
+    }
+
+    private fun pageKey(page: Pair<Tab, Int?>): String = "${page.first.name}/${page.second ?: 0}"
 
     private var navBottom = 0
     private var navButtonsBottom = 0
@@ -663,6 +673,7 @@ class SettingsActivity : AppCompatActivity() {
             // That scroll is a row position, so the accordions open then are
             // opened again before the first render lays the rows out.
             state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openAccordions = it }
+            state.getBundle(STATE_PLACES)?.let { places.saved = it }
         }
         // A fresh open brings back the sections left open last time (#254).
         if (savedInstanceState == null) adapter.openAccordions = loadOpenAccordions()
@@ -874,6 +885,7 @@ class SettingsActivity : AppCompatActivity() {
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openAccordions)
+        outState.putBundle(STATE_PLACES, places.saved)
     }
 
     override fun onStop() {
@@ -1202,6 +1214,10 @@ class SettingsActivity : AppCompatActivity() {
     // the pill stays where it is while it is typed into.
     private var shownPage: Pair<Tab, Int?>? = null
 
+    private val places by lazy {
+        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler, binding.settingsAppBar)
+    }
+
     private fun applyHeader(section: SettingsSection?) {
         val root = section == null
         binding.rootTitle.isVisible = root
@@ -1225,6 +1241,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsPreviewButton.isVisible = !searchActive && section?.let(::previewScene) != null
         val page = currentTab to section?.title
         if (page != shownPage) {
+            shownPage?.let { places.keep(pageKey(it)) }
             shownPage = page
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
@@ -2785,6 +2802,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val STATE_SECTION = "settings_section"
         private const val STATE_GROUP = "settings_group"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
+        private const val STATE_PLACES = "settings_places"
         private const val UI_STATE_PREFS = "settings_ui_state"
         private const val KEY_OPEN_ACCORDIONS = "open_accordions"
 
