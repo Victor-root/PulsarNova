@@ -2977,9 +2977,11 @@ class DrawerController(
                 adapter.sizePool(recycler.recycledViewPool, columns)
                 adapter.prefillPool(recycler, columns)
                 refreshGridRows(prefs)
-                // Before the first layout there is no height to share out.
+                // Before the first layout there is no height to share out. The
+                // new one waits for the pass to end: asked for inside it, the
+                // tiles kept their own height until the next opening.
                 if (setRows(prefs) > 0 && recycler.height == 0) {
-                    recycler.doOnLayout { refreshGridRows(viewModel.state.value.prefs) }
+                    recycler.doOnLayout { it.post { refreshGridRows(viewModel.state.value.prefs) } }
                 }
                 setListLayout(
                     recycler,
