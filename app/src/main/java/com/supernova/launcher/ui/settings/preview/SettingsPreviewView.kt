@@ -100,6 +100,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Search preview: the result rows keyed by the toggle that owns them, so a
     // tick can show and hide them without rebuilding the window.
     private val searchRows = mutableMapOf<String, View>()
+    private var searchText = 0
     private var searchAppsSecondRow: View? = null
     // Desktop search bar preview: the bar itself, and the surface it wears,
     // resolved once at bind so a slider frame only re-applies the config.
@@ -335,8 +336,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchRows["shortcut"]?.visibility = if (prefs.searchShortcuts) VISIBLE else GONE
         searchRows["folder"]?.visibility = if (prefs.searchFolders) VISIBLE else GONE
         searchRows["card"]?.visibility = if (prefs.searchCards) VISIBLE else GONE
-        // The window's tiles are the drawer's, on its surface.
+        // The window's tiles are the drawer's, in the window's own text.
         styleLabels(prefs, visible = true, context = LabelContext.DRAWER)
+        labelViews.forEach { it.setTextColor(searchText) }
     }
 
     private fun tickDrawer(prefs: LauncherPrefs) {
@@ -472,8 +474,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun buildDrawerField(prefs: LauncherPrefs) {
         val styles = Styles.resolve(context, prefs)
         val surface = styles.of(SurfaceId.DRAWER_SEARCH_BAR)
-        // On the drawer's own background, as it sits there.
-        setBackgroundColor(styles.of(SurfaceId.DRAWER).surface or android.graphics.Color.BLACK)
+        // On the drawer's own background, as it sits there: over the wallpaper
+        // where that lets it through.
+        setBackgroundColor(styles.of(SurfaceId.DRAWER).surface)
         addView(
             newDrawerField(prefs, surface),
             LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP), Gravity.CENTER_VERTICAL).apply {
@@ -991,28 +994,32 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Search demo: the window as it opens, with a stock query and
     // the result kinds each provider toggle contributes.
     private fun buildSearch(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
-        // As SearchController styles the window: the drawer's surface under
-        // the results, the search bar's on the pill (#334).
+        // As SearchController styles it: a window on its own surface with the
+        // field bare on it, or the drawer's surface with the search bar's on
+        // the pill (#334).
         val styles = Styles.resolve(context, prefs)
-        val resolved = styles.of(SurfaceId.DRAWER)
-        val bar = styles.of(SurfaceId.SEARCH_BAR)
-        surfaceRgb = resolved.surface and 0xFFFFFF
-        val density = resources.displayMetrics.density
         // Its window floats, an inset rounded card; the drawer's fills the screen.
         val windowMode = SearchBarConfig.searchesInWindow(prefs)
+        val resolved = styles.of(if (windowMode) SurfaceId.SEARCH_WINDOW else SurfaceId.DRAWER)
+        surfaceRgb = resolved.surface and 0xFFFFFF
+        searchText = resolved.text
+        val density = resources.displayMetrics.density
         searchFillsScreen = !windowMode
 
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, if (windowMode) 24f * density else 0f
+                resolved.surface,
+                resolved.cornerRadiiDp?.takeIf { windowMode }
+                    ?.let { radii -> FloatArray(radii.size) { radii[it] * density } },
+                if (windowMode) SEARCH_WINDOW_CORNER_DP * density else 0f
             )
             val pad = dp(12)
             setPadding(pad, pad, pad, pad)
         }
         surfaceBg = panel.background
 
-        panel.addView(searchField(prefs, bar))
+        panel.addView(if (windowMode) windowField(resolved) else searchField(prefs, styles.of(SurfaceId.SEARCH_BAR)))
         panel.addView(searchAppResults(viewModel))
         searchRows["calc"] = searchResultRow(
             resolved, R.drawable.ic_menu_info, context.getString(R.string.search_demo_calc)
@@ -1083,6 +1090,23 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         return marks
     }
+
+    // The window's field: the app search mark and the text, on the panel.
+    private fun windowField(resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(4), dp(4), dp(12))
+            val logo = ImageView(context)
+            HomeBarButtons.showLogo(logo, SearchBarLogo.APPS, resolved, monochrome = false)
+            addView(logo, LinearLayout.LayoutParams(dp(DRAWER_APPS_LOGO_DP), dp(DRAWER_ICON_DP)).apply {
+                marginEnd = dp(DRAWER_ICON_GAP_DP)
+            })
+            addView(TextView(context).apply {
+                text = SEARCH_DEMO_QUERY
+                setTextColor(resolved.text)
+                maxLines = 1
+            })
+        }
 
     private fun searchField(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
         val row = LinearLayout(context).apply {
@@ -1699,6 +1723,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FOLDER_ELEVATION_DP = 8
         // bg_folder's built-in radius, the fallback the real window uses.
         const val DEFAULT_FOLDER_RADIUS_DP = 24f
+        // SearchController's own corner for the window.
+        const val SEARCH_WINDOW_CORNER_DP = 16f
         const val IMMERSIVE_STAGE_SCRIM = -0x4D000000
         const val SEARCH_DEMO_COLS = 5
         // The Home and drawer strips' heights.
