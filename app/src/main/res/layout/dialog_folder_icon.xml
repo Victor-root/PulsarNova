@@ -83,7 +83,7 @@
         android:minHeight="56dp"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_lg"
-        android:paddingEnd="@dimen/space_sm">
+        android:paddingEnd="@dimen/space_md">
 
         <TextView
             android:layout_width="0dp"
@@ -94,7 +94,7 @@
             android:textColor="@color/textPrimary"
             android:textSize="@dimen/text_body" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/outlineCheck"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -118,7 +118,7 @@
         android:minHeight="56dp"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_lg"
-        android:paddingEnd="@dimen/space_sm">
+        android:paddingEnd="@dimen/space_md">
 
         <TextView
             android:layout_width="0dp"
@@ -129,7 +129,7 @@
             android:textColor="@color/textPrimary"
             android:textSize="@dimen/text_body" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/matchColorCheck"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

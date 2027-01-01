@@ -18,7 +18,7 @@
         <item name="borderlessButtonStyle">@style/Widget.Supernova.Button.Text</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
-        <item name="switchStyle">@style/Widget.Supernova.Switch</item>
+        <item name="materialSwitchStyle">@style/Widget.Supernova.Switch</item>
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
         <item name="android:textColorPrimary">@color/textPrimary</item>
         <item name="android:textColorSecondary">@color/textSecondary</item>
@@ -52,7 +52,7 @@
         <item name="borderlessButtonStyle">@style/Widget.Supernova.Button.Text</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
-        <item name="switchStyle">@style/Widget.Supernova.Switch</item>
+        <item name="materialSwitchStyle">@style/Widget.Supernova.Switch</item>
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
         <item name="android:textColorPrimary">@color/textPrimary</item>
         <item name="android:textColorSecondary">@color/textSecondary</item>
@@ -307,7 +307,7 @@
         <item name="borderlessButtonStyle">@style/Widget.Supernova.Button.Text</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
-        <item name="switchStyle">@style/Widget.Supernova.Switch</item>
+        <item name="materialSwitchStyle">@style/Widget.Supernova.Switch</item>
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
     </style>
 
@@ -461,8 +461,26 @@
         <item name="android:colorControlHighlight">@color/settingsPageHighlight</item>
     </style>
 
-    <style name="Widget.Supernova.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+    <!-- The Material 3 switch in the app's own colours: its stock ones are
+         attributes this theme does not have. -->
+    <style name="Widget.Supernova.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/switch_thumb</item>
+        <item name="thumbIconTint">@null</item>
+        <item name="trackTint">@color/switch_track</item>
+        <item name="trackDecorationTint">@color/switch_outline</item>
+        <item name="android:textAppearance">@style/TextAppearance.Supernova.Switch</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Supernova.Switch</item>
+    </style>
+
+    <style name="TextAppearance.Supernova.Switch" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textColor">@color/textPrimary</item>
+    </style>
+
+    <!-- The colour the switch's outline is drawn with before its tint: with
+         none, as in this theme, it is not drawn at all. -->
+    <style name="ThemeOverlay.Supernova.Switch" parent="ThemeOverlay.Material3.MaterialSwitch">
+        <item name="colorOutline">@color/settingsBox</item>
     </style>
 
     <!-- Text fields: outlined, rounded to match the plates they sit on. -->

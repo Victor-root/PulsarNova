@@ -35,7 +35,7 @@
             app:drawableEndCompat="@drawable/ic_fold_triangle"
             app:drawableTint="@color/settingsText" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/labelSwitch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
