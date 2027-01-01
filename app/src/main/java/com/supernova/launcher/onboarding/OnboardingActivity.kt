@@ -138,6 +138,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = WideScreen.uprightOrientation(this)
         ThemeEngine.applyAccent(this, viewModel.state.value.prefs.accentColor)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)

@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.content.pm.ActivityInfo
+import com.supernova.launcher.data.DeviceProfile
 import kotlin.math.min
 
 // A reading column for the screens that are lists and forms - settings,
@@ -17,6 +19,17 @@ object WideScreen {
     private const val PORTRAIT_COLUMN_DP = 640
     private const val LANDSCAPE_COLUMN_OF_HEIGHT = 1.35f
     private const val LANDSCAPE_COLUMN_MAX_DP = 760
+
+    // For the screens laid out for a phone held upright: portrait there, and
+    // the system's auto-rotate on a tablet, which sits in a stand or a
+    // keyboard case as often as in a hand (Android 16 ignores a portrait pin
+    // on large screens anyway).
+    fun uprightOrientation(context: Context): Int =
+        if (DeviceProfile.isWide(context)) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
 
     // The horizontal padding to add on each side of content that has
     // `availableWidthPx` of window to fill; zero on any screen narrower than

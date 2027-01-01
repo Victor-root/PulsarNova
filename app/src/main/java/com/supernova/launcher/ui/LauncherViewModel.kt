@@ -1833,7 +1833,13 @@ class LauncherViewModel(
     }
 
     internal suspend fun importPicked(picked: PickedBackup, preview: Boolean = false): LauncherRepository.ImportResult =
-        withContext(Dispatchers.IO) { importPickedNow(picked, preview) }
+        withContext(Dispatchers.IO) {
+            val result = importPickedNow(picked, preview)
+            // A home screen was brought back: the first run has nothing left
+            // to set up, and must not open over it at the next start.
+            if (!preview && result.scope != ExportScope.SETTINGS) markOnboardingDone()
+            result
+        }
 
     private suspend fun importPickedNow(picked: PickedBackup, preview: Boolean): LauncherRepository.ImportResult =
         when (picked) {
