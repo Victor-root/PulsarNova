@@ -132,7 +132,7 @@
     <string name="not_now">Nicht jetzt</string>
     <string name="continue_label">Weiter</string>
     <string name="accessibility_needed_title">Bedienungshilfen-API verwenden?</string>
-    <string name="accessibility_needed_message">PulsarNova nutzt die Bedienungshilfen-API (Accessibility API) von Android nur, um den Bildschirm zu sperren und um „Letzte Apps“ oder die Schnelleinstellungen zu öffnen, wenn Sie eine entsprechend belegte Geste verwendest.\n\nPulsarNova liest weder den Bildschirminhalt noch Ihre Eingaben und erhebt keine Daten. PulsarNova hat keinen Internetzugriff, deshalb verlässt nichts dieses Gerät.\n\nWenn Sie zustimmen, aktivieren Sie PulsarNova auf dem nächsten Bildschirm. Dort können Sie es jederzeit wieder deaktivieren.</string>
+    <string name="accessibility_needed_message">PulsarNova nutzt die Bedienungshilfen-API (Accessibility API) von Android nur, um den Bildschirm zu sperren und um „Letzte Apps“ oder die Schnelleinstellungen zu öffnen, wenn Sie eine entsprechend belegte Geste verwenden.\n\nPulsarNova liest weder den Bildschirminhalt noch Ihre Eingaben und erhebt keine Daten. Auf einem Smartphone stellt PulsarNova nie eine Internetverbindung her, deshalb verlässt nichts das Gerät.\n\nWenn Sie zustimmen, aktivieren Sie PulsarNova auf dem nächsten Bildschirm. Dort können Sie es jederzeit wieder deaktivieren.</string>
     <string name="accessibility_agree">Zustimmen</string>
     <string name="accessibility_decline">Ablehnen</string>
     <string name="gestures_need_accessibility">Bedienungshilfen-Dienst nötig</string>

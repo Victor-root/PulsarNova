@@ -148,7 +148,7 @@
     <string name="not_now">Nie teraz</string>
     <string name="continue_label">Kontynuuj</string>
     <string name="accessibility_needed_title">Użyć interfejsu API ułatwień dostępu?</string>
-    <string name="accessibility_needed_message">PulsarNova używa interfejsu API ułatwień dostępu w Androidzie tylko do blokowania ekranu oraz otwierania ostatnich aplikacji i szybkich ustawień, gdy wykonywany jest gest z przypisaną jedną z tych akcji.\n\nNie odczytuje zawartości ekranu ani tego, co jest wpisywane, i nie zbiera żadnych danych. PulsarNova nie ma dostępu do internetu, więc nic nie opuszcza tego telefonu.\n\nW razie zgody należy włączyć usługę PulsarNova na następnym ekranie. Można ją tam w każdej chwili wyłączyć.</string>
+    <string name="accessibility_needed_message">PulsarNova używa interfejsu API ułatwień dostępu w Androidzie tylko do blokowania ekranu oraz otwierania ostatnich aplikacji i szybkich ustawień, gdy wykonywany jest gest z przypisaną jedną z tych akcji.\n\nNie odczytuje zawartości ekranu ani tego, co jest wpisywane, i nie zbiera żadnych danych. Na telefonie PulsarNova nigdy nie łączy się z internetem, więc nic go nie opuszcza.\n\nW razie zgody należy włączyć usługę PulsarNova na następnym ekranie. Można ją tam w każdej chwili wyłączyć.</string>
     <string name="accessibility_agree">Zgadzam się</string>
     <string name="accessibility_decline">Odrzuć</string>
     <string name="gestures_need_accessibility">Wymaga usługi ułatwień dostępu</string>

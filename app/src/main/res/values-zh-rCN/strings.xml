@@ -124,7 +124,7 @@
     <string name="not_now">以后再说</string>
     <string name="continue_label">继续</string>
     <string name="accessibility_needed_title">要使用无障碍 API 吗？</string>
-    <string name="accessibility_needed_message">PulsarNova 使用 Android 的无障碍 API，仅用于在您使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或您输入的内容，也不会收集任何数据。PulsarNova 没有互联网访问权限，因此任何内容都不会离开这部手机。\n\n如果您同意，请在下一个界面中开启 PulsarNova。您可以随时在那里将其关闭。</string>
+    <string name="accessibility_needed_message">PulsarNova 使用 Android 的无障碍 API，仅用于在您使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或您输入的内容，也不会收集任何数据。在手机上，PulsarNova 从不连接互联网，因此任何内容都不会离开手机。\n\n如果您同意，请在下一个界面中开启 PulsarNova。您可以随时在那里将其关闭。</string>
     <string name="accessibility_agree">同意</string>
     <string name="accessibility_decline">拒绝</string>
     <string name="gestures_need_accessibility">需要无障碍服务</string>

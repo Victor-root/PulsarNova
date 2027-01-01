@@ -140,7 +140,7 @@
     <string name="not_now">Non ora</string>
     <string name="continue_label">Continua</string>
     <string name="accessibility_needed_title">Usare l’API di accessibilità?</string>
-    <string name="accessibility_needed_message">PulsarNova usa l’API di accessibilità di Android solo per bloccare lo schermo, aprire le app recenti e aprire le impostazioni rapide quando viene usato un gesto impostato su una di queste azioni.\n\nNon legge ciò che è sullo schermo né ciò che viene digitato e non raccoglie alcun dato. PulsarNova non ha accesso a Internet, quindi nulla lascia questo telefono.\n\nIn caso di consenso, attivare PulsarNova nella schermata successiva. Da lì è possibile disattivarla in qualsiasi momento.</string>
+    <string name="accessibility_needed_message">PulsarNova usa l’API di accessibilità di Android solo per bloccare lo schermo, aprire le app recenti e aprire le impostazioni rapide quando viene usato un gesto impostato su una di queste azioni.\n\nNon legge ciò che è sullo schermo né ciò che viene digitato e non raccoglie alcun dato. Su un telefono PulsarNova non si connette mai a Internet, quindi nulla ne esce.\n\nIn caso di consenso, attivare PulsarNova nella schermata successiva. Da lì è possibile disattivarla in qualsiasi momento.</string>
     <string name="accessibility_agree">Accetta</string>
     <string name="accessibility_decline">Rifiuta</string>
     <string name="gestures_need_accessibility">Richiede il servizio di accessibilità</string>

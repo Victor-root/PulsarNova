@@ -145,7 +145,7 @@
     <string name="not_now">Not now</string>
     <string name="continue_label">Continue</string>
     <string name="accessibility_needed_title">Use the Accessibility API?</string>
-    <string name="accessibility_needed_message">PulsarNova uses Android’s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. PulsarNova has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on PulsarNova on the next screen. You can turn it off there at any time.</string>
+    <string name="accessibility_needed_message">PulsarNova uses Android’s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. On a phone PulsarNova never connects to the internet, so nothing leaves it.\n\nIf you agree, turn on PulsarNova on the next screen. You can turn it off there at any time.</string>
     <string name="accessibility_agree">Agree</string>
     <string name="accessibility_decline">Decline</string>
     <string name="gestures_need_accessibility">Needs the accessibility service</string>
