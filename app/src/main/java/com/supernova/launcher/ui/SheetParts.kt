@@ -17,7 +17,6 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
-import com.supernova.launcher.R
 
 // The pieces of the bottom-sheet long-press menu (PopupMenuStyle.SHEET): a
 // grab handle, the item's name over its icon, and the actions as labelled
@@ -52,34 +51,6 @@ internal object SheetParts {
     private const val HEAD_GAP_DP = 12
     private const val TILE_SIDE_DP = 2
     private const val LABEL_GAP_DP = 4
-
-    // The sheet's own line drawings of the launcher's menu glyphs.
-    private val GLYPHS = mapOf(
-        R.drawable.ic_menu_edit to R.drawable.ic_sheet_edit,
-        R.drawable.ic_menu_info to R.drawable.ic_sheet_info,
-        R.drawable.ic_menu_widgets to R.drawable.ic_sheet_widgets,
-        R.drawable.ic_menu_remove to R.drawable.ic_sheet_remove,
-        R.drawable.ic_menu_remove_item to R.drawable.ic_sheet_remove_item,
-        R.drawable.ic_menu_sort to R.drawable.ic_sheet_sort,
-        R.drawable.ic_menu_resize to R.drawable.ic_sheet_resize,
-        R.drawable.ic_menu_large_icon to R.drawable.ic_sheet_large_icon,
-        R.drawable.ic_menu_uninstall to R.drawable.ic_sheet_uninstall,
-        R.drawable.ic_menu_hide to R.drawable.ic_sheet_hide,
-        R.drawable.ic_menu_show to R.drawable.ic_sheet_show,
-        R.drawable.ic_menu_store to R.drawable.ic_sheet_store,
-        R.drawable.ic_menu_close_app to R.drawable.ic_sheet_close_app,
-        R.drawable.ic_menu_relaunch to R.drawable.ic_sheet_relaunch,
-        R.drawable.ic_menu_save to R.drawable.ic_sheet_save,
-        R.drawable.ic_menu_export to R.drawable.ic_sheet_save,
-        R.drawable.ic_menu_open to R.drawable.ic_sheet_open,
-        R.drawable.ic_menu_add to R.drawable.ic_sheet_add,
-        R.drawable.ic_menu_select_apps to R.drawable.ic_sheet_select_apps,
-        R.drawable.ic_menu_settings to R.drawable.ic_sheet_settings,
-        R.drawable.ic_menu_paste to R.drawable.ic_sheet_paste
-    )
-
-    @DrawableRes
-    fun glyph(@DrawableRes menuIcon: Int): Int = GLYPHS[menuIcon] ?: menuIcon
 
     private fun ripple(context: Context): Drawable? {
         val value = TypedValue()
@@ -157,7 +128,7 @@ internal object SheetParts {
         contentDescription = label
         addView(
             ImageView(context).apply {
-                setImageResource(glyph(icon))
+                setImageResource(icon)
                 imageTintList = ColorStateList.valueOf(textColor)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             },

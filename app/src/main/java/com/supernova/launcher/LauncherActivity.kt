@@ -576,7 +576,7 @@ open class LauncherActivity :
     // The item as it sits on the home screen, on a transparent background.
     private fun addExportPngRow(menu: SupernovaPopupMenu, view: View, name: String) {
         if (!viewModel.state.value.prefs.labsExportPng) return
-        menu.addRow(getString(R.string.export_png), R.drawable.ic_menu_export, extra = true) {
+        menu.addRow(getString(R.string.export_png), R.drawable.ic_menu_save, extra = true) {
             viewModel.pendingExportPng = runLogged("draw icon for PNG export") {
                 view.drawToBitmap()
             }.getOrNull() ?: return@addRow
@@ -4045,7 +4045,7 @@ open class LauncherActivity :
     private fun addMoveToDrawerRow(menu: SupernovaPopupMenu, folder: LauncherItem, first: () -> Unit = {}) {
         val movable = FolderToDrawer.movable(viewModel.folderLeaves(folder.id))
         if (desktopLocked || movable.isEmpty()) return
-        menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_export, extra = true) {
+        menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_to_drawer, extra = true) {
             first()
             promptMoveFolderToDrawer(folder)
         }
