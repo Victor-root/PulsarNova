@@ -3123,7 +3123,11 @@ class DrawerController(
 
     // And sit in rows as close as its own (the vertical grid with Rows set).
     fun tileLook(rowPx: Int): AppDrawerAdapter.TileLook? =
-        if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context, rowPx) else null
+        if (currentStyle == DrawerStyle.VERTICAL_GRID) {
+            adapter.searchTileLook(binding.drawerRecycler, rowPx, viewModel.state.value.prefs)
+        } else {
+            null
+        }
 
     // The drawer's own icon size, or the desktop's when it follows that.
     private fun iconScale(prefs: LauncherPrefs): Float =

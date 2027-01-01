@@ -14,6 +14,7 @@ import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ItemDrawerAppBinding
 import com.supernova.launcher.databinding.ItemDrawerAppRowBinding
 import kotlin.math.roundToInt
@@ -179,11 +180,16 @@ class AppDrawerAdapter(
     }
 
     // How a grid tile with an `iconPx` icon box sits in a row `rowPx` tall.
-    private fun tileFit(density: Float, iconPx: Int, rowPx: Int): DrawerTileFit = DrawerTileFit.of(
+    private fun tileFit(
+        density: Float,
+        iconPx: Int,
+        rowPx: Int,
+        contentPx: Int = tileContentPx
+    ): DrawerTileFit = DrawerTileFit.of(
         rowPx,
         (TILE_PADDING_V_DP * density).toInt(),
-        tileContentPx,
-        if (verticalTiles) tileContentPx else tileCompactPx,
+        contentPx,
+        if (verticalTiles) contentPx else tileCompactPx,
         if (verticalTiles) 0 else iconPx
     )
 
@@ -200,6 +206,37 @@ class AppDrawerAdapter(
         val density = context.resources.displayMetrics.density
         val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), 0, 0, keepInsideTile = true)
         return TileLook(row, box, tileFit(density, box, row))
+    }
+
+    // The same for the search window, which always names its apps and may give
+    // the names other lines than the drawer does: what the tile holds is then
+    // not what the drawer measured.
+    fun searchTileLook(parent: ViewGroup, rowPx: Int, prefs: LauncherPrefs): TileLook? {
+        val look = tileLook(parent.context, rowPx)
+        val single = labelSingleLine(LabelContext.SEARCH, prefs)
+        val asDrawer = showLabels && single == labelSingleLine(LabelContext.DRAWER, prefs)
+        if (look == null || asDrawer) return look
+        val key = listOf(look.iconPx, look.rowPx, single, prefs.labelConfig, prefs.labelSize, prefs.labelFont)
+        val (_, fitted) = searchLook?.takeIf { it.first == key }
+            ?: (key to fitSearchLabels(look, parent, prefs, if (single) 1 else 2)).also { searchLook = it }
+        return fitted
+    }
+
+    private fun fitSearchLabels(look: TileLook, parent: ViewGroup, prefs: LauncherPrefs, lines: Int): TileLook {
+        val density = parent.resources.displayMetrics.density
+        val content = look.iconPx + searchLabelPx(parent, prefs, lines)
+        return TileLook(look.rowPx, look.iconPx, tileFit(density, look.iconPx, look.rowPx, content))
+    }
+
+    private var searchLook: Pair<List<Any>, TileLook>? = null
+
+    // A search tile's label and its gap, `lines` lines tall.
+    private fun searchLabelPx(parent: ViewGroup, prefs: LauncherPrefs, lines: Int): Int {
+        val label = ItemDrawerAppBinding.inflate(LayoutInflater.from(parent.context), parent, false).appLabel
+        LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.SEARCH)
+        label.setLines(lines)
+        label.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        return label.measuredHeight + (label.layoutParams as ViewGroup.MarginLayoutParams).topMargin
     }
 
     // A grid's spare tiles: RecyclerView keeps five of a kind by default, and

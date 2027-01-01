@@ -337,7 +337,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchRows["folder"]?.visibility = if (prefs.searchFolders) VISIBLE else GONE
         searchRows["card"]?.visibility = if (prefs.searchCards) VISIBLE else GONE
         // The window's tiles are the drawer's, in the window's own text.
-        styleLabels(prefs, visible = true, context = LabelContext.DRAWER)
+        styleLabels(prefs, visible = true, context = LabelContext.SEARCH)
         labelViews.forEach { it.setTextColor(searchText) }
     }
 
@@ -1157,7 +1157,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             repeat(SEARCH_DEMO_COLS) { col ->
                 val (app, icon) = apps.getOrNull(rowIndex * SEARCH_DEMO_COLS + col) ?: return@repeat
-                val tile = iconColumn(icon.copied(resources), app.label, keepInsideSlot = true)
+                val tile = iconColumn(icon.copied(resources), app.label, labelLines = 2, keepInsideSlot = true)
                 tile.setPadding(dp(2), 0, dp(2), 0)
                 row.addView(tile, slotParams())
             }

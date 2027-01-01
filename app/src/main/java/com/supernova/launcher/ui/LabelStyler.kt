@@ -69,7 +69,7 @@ object LabelStyler {
     ) {
         val override = LabelConfig.decode(prefs.labelConfig).of(context)
         val surface = when (context) {
-            LabelContext.DRAWER -> SurfaceId.DRAWER
+            LabelContext.DRAWER, LabelContext.SEARCH -> SurfaceId.DRAWER
             LabelContext.FOLDER -> SurfaceId.FOLDER
             LabelContext.DOCK ->
                 SurfaceId.DOCK.takeIf { prefs.dockBgStyle != DockBgStyle.NONE }
@@ -124,7 +124,7 @@ object LabelStyler {
     // of varying height; the desktop and dock place icons by cell.
     // Each page has its own switch, under its labels.
     fun evenRows(context: LabelContext, prefs: LauncherPrefs): Boolean = when (context) {
-        LabelContext.DRAWER -> prefs.drawerEvenRows || prefs.labelEvenRows
+        LabelContext.DRAWER, LabelContext.SEARCH -> prefs.drawerEvenRows || prefs.labelEvenRows
         LabelContext.FOLDER -> prefs.folderEvenRows || prefs.labelEvenRows
         else -> false
     }

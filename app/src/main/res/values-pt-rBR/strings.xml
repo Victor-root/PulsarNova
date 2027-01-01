@@ -604,6 +604,8 @@
     <string name="search_play_store">Pesquisar na Play Store</string>
     <string name="search_apps_one_row">Limitar apps a uma linha</string>
     <string name="search_apps_one_row_summary">Os apps encontrados aparecem em uma linha que rola para os lados</string>
+    <string name="search_labels_two_lines">Rótulos em duas linhas</string>
+    <string name="search_labels_two_lines_summary">Nomes longos de apps passam para uma segunda linha em vez de serem cortados</string>
     <string name="contact_call">Ligar</string>
     <string name="contact_message">Mensagem</string>
     <string name="search_contact_cards">Mostrar contatos em cartões</string>

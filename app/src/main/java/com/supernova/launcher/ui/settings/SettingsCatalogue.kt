@@ -49,6 +49,7 @@ import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.labelShadowed
+import com.supernova.launcher.ui.labelSingleLine
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
@@ -1169,6 +1170,12 @@ object SettingsCatalogue {
                     get = { it.searchAppsOneRow },
                     set = { viewModel.set(Pref.searchAppsOneRow, it) },
                     subtitle = R.string.search_apps_one_row_summary
+                ),
+                SettingItem.Toggle(
+                    R.string.search_labels_two_lines,
+                    get = { !labelSingleLine(LabelContext.SEARCH, it) },
+                    set = { on -> viewModel.updateLabelOverride(LabelContext.SEARCH) { it.copy(singleLine = !on) } },
+                    subtitle = R.string.search_labels_two_lines_summary
                 ),
                 SettingItem.Toggle(
                     R.string.search_window_hint_text,

@@ -604,6 +604,8 @@
     <string name="search_play_store">Cerca sul Play Store</string>
     <string name="search_apps_one_row">Mostra le app su una sola riga</string>
     <string name="search_apps_one_row_summary">Le app trovate su un’unica riga che scorre di lato</string>
+    <string name="search_labels_two_lines">Etichette su due righe</string>
+    <string name="search_labels_two_lines_summary">I nomi lunghi delle app continuano su una seconda riga invece di essere troncati</string>
     <string name="contact_call">Chiama</string>
     <string name="contact_message">Messaggio</string>
     <string name="search_contact_cards">Mostra i contatti in riquadri</string>

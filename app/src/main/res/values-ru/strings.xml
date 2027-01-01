@@ -621,6 +621,8 @@
     <string name="search_play_store">Искать в Google Play</string>
     <string name="search_apps_one_row">Приложения в один ряд</string>
     <string name="search_apps_one_row_summary">Найденные приложения в одном ряду с прокруткой вбок</string>
+    <string name="search_labels_two_lines">Подписи в две строки</string>
+    <string name="search_labels_two_lines_summary">Длинные названия приложений переносятся на вторую строку, а не обрезаются</string>
     <string name="contact_call">Позвонить</string>
     <string name="contact_message">Написать</string>
     <string name="search_contact_cards">Контакты в виде карточек</string>

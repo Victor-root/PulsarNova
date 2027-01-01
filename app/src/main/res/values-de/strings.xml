@@ -587,6 +587,8 @@
     <string name="search_play_store">Im Play Store suchen</string>
     <string name="search_apps_one_row">Apps auf eine Reihe begrenzen</string>
     <string name="search_apps_one_row_summary">Gefundene Apps in einer Reihe, die seitlich scrollt</string>
+    <string name="search_labels_two_lines">Zweizeilige Beschriftungen</string>
+    <string name="search_labels_two_lines_summary">Lange App-Namen laufen in einer zweiten Zeile weiter, statt gekürzt zu werden</string>
     <string name="contact_call">Anrufen</string>
     <string name="contact_message">Nachricht senden</string>
     <string name="search_contact_cards">Kontakte als Karten anzeigen</string>

@@ -6,9 +6,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // Which surface a label is being drawn on. DESKTOP is the base the global
-// label prefs describe; the other contexts can override it per field.
+// label prefs describe; the other contexts can override it per field. The
+// search window's tiles are the drawer's, but for their lines.
 enum class LabelContext(val onWallpaper: Boolean) {
-    DESKTOP(true), DOCK(true), DRAWER(false), FOLDER(false)
+    DESKTOP(true), DOCK(true), DRAWER(false), FOLDER(false), SEARCH(false)
 }
 
 // One context's overrides. Every null field inherits the desktop value, so an
@@ -38,7 +39,9 @@ data class LabelOverride(
 data class LabelConfig(
     val dock: LabelOverride = LabelOverride(),
     val drawer: LabelOverride = LabelOverride(),
-    val folder: LabelOverride = LabelOverride()
+    val folder: LabelOverride = LabelOverride(),
+    // The search window's own choice of lines; null follows the drawer.
+    val searchSingleLine: Boolean? = null
 ) {
 
     // The override labels draw with: an empty one while switched off.
@@ -49,6 +52,7 @@ data class LabelConfig(
         LabelContext.DOCK -> dock
         LabelContext.DRAWER -> drawer
         LabelContext.FOLDER -> folder
+        LabelContext.SEARCH -> of(LabelContext.DRAWER).let { it.copy(singleLine = searchSingleLine ?: it.singleLine) }
     }
 
     fun with(context: LabelContext, override: LabelOverride): LabelConfig = when (context) {
@@ -56,10 +60,11 @@ data class LabelConfig(
         LabelContext.DOCK -> copy(dock = override)
         LabelContext.DRAWER -> copy(drawer = override)
         LabelContext.FOLDER -> copy(folder = override)
+        LabelContext.SEARCH -> copy(searchSingleLine = override.singleLine)
     }
 
     fun encode(): String =
-        if (dock.isEmpty() && drawer.isEmpty() && folder.isEmpty()) {
+        if (listOf(dock, drawer, folder).all { it.isEmpty() } && searchSingleLine == null) {
             ""
         } else {
             json.encodeToString(serializer(), this)
@@ -107,9 +112,13 @@ private fun inheritedShadow(context: LabelContext, prefs: LauncherPrefs): Boolea
 // The dock is a row of narrow slots sized to fit however many icons the
 // dockCount pref asks for, so a wrapped label there reads as a broken word
 // ("Chro" over "me") and doubles the dock's height: it keeps to one line
-// unless told otherwise, while every other surface follows the home screen.
-private fun inheritedSingleLine(context: LabelContext, prefs: LauncherPrefs): Boolean =
-    context == LabelContext.DOCK || prefs.labelSingleLine
+// unless told otherwise, while every other surface follows the home screen,
+// the search window by way of the drawer.
+private fun inheritedSingleLine(context: LabelContext, prefs: LauncherPrefs): Boolean = when (context) {
+    LabelContext.DOCK -> true
+    LabelContext.SEARCH -> labelSingleLine(LabelContext.DRAWER, prefs)
+    else -> prefs.labelSingleLine
+}
 
 // The label document after one surface's options change. A value set back to
 // what the surface would inherit is dropped, so it follows the home screen

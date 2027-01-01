@@ -570,6 +570,8 @@
     <string name="search_play_store">在 Play 商店中搜索</string>
     <string name="search_apps_one_row">应用只显示一行</string>
     <string name="search_apps_one_row_summary">应用结果排成一行，可左右滑动</string>
+    <string name="search_labels_two_lines">名称两行显示</string>
+    <string name="search_labels_two_lines_summary">较长的应用名称换到第二行，不再被截断</string>
     <string name="contact_call">拨打电话</string>
     <string name="contact_message">发短信</string>
     <string name="search_contact_cards">联系人卡片视图</string>

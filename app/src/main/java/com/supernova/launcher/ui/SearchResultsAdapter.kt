@@ -428,7 +428,7 @@ class SearchResultsAdapter(
                     tile.appIcon.setImageResource(R.drawable.ic_folder)
                 }
                 prefs?.let {
-                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
                 }
                 tile.appLabel.text = folder.label
                 tile.appLabel.setTextColor(textColor)
@@ -447,7 +447,7 @@ class SearchResultsAdapter(
                 tile.root.alpha = 1f
                 tile.appIcon.setImageDrawable(iconFor(app))
                 prefs?.let {
-                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
                 }
                 tile.appLabel.text = highlighted(app.label, result.highlight)
                 tile.appLabel.setTextColor(textColor)
@@ -781,8 +781,15 @@ class SearchResultsAdapter(
                         callbacks.onFrequentApp(anchor, app)
                     }
                 },
-                textColor, columns, sidePaddingDp = gridSideDp()
+                textColor, columns, sidePaddingDp = gridSideDp(), look = frequentLook(view.context)
             )
+        }
+
+        // The grid's icons, and its labels' lines.
+        private fun frequentLook(context: Context): FrequentAppsRowView.CellLook? = prefs?.let { prefs ->
+            FrequentAppsRowView.CellLook(context.dp(AppDrawerAdapter.TILE_ICON_DP)) { label ->
+                LabelStyler.capLines(label, if (labelSingleLine(LabelContext.SEARCH, prefs)) 1 else 2)
+            }
         }
     }
 
