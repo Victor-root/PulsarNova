@@ -293,7 +293,7 @@ open class LauncherActivity :
                 // the card's own click listeners.
                 @android.annotation.SuppressLint("ClickableViewAccessibility")
                 override fun onShown(card: android.widget.PopupWindow, adapter: FolderMemberAdapter) {
-                    zoomForFolder(open = true)
+                    onFolderShown(open = true)
                     // As in a folder: a held app and its menu go through the
                     // item gesture, the card being a window of its own.
                     cardSwipeClose.onCardShown()
@@ -317,7 +317,7 @@ open class LauncherActivity :
                         activeFolderPopup = null
                         activeFolderAdapter = null
                     }
-                    zoomForFolder(open = false)
+                    onFolderShown(open = false)
                 }
             }
         )
@@ -424,9 +424,11 @@ open class LauncherActivity :
     // Guard so system-chrome window calls run only when the prefs change.
     private var appliedSystemChrome: List<Any>? = null
     // The bars' icon tints as last set (applyBarIcons), and whether the
-    // drawer covers the bars now: Automatic reads its surface then.
+    // drawer or a full-screen folder covers the bars now: Automatic reads its
+    // surface then.
     private var appliedBarIcons: Pair<Boolean, Boolean>? = null
     private var drawerOverBars = false
+    private var folderOverBars = false
 
     // Save-APK flow: the SAF launcher is registered up front; the popup row
     // parks the source path here until the document is picked.
@@ -2265,15 +2267,15 @@ open class LauncherActivity :
     }
 
     // The status and navigation bar icon tints, from what is under the bars:
-    // the open drawer, or the home screen. Guarded, as every wallpaper read
+    // the open folder or drawer, or the home screen. Guarded, as every wallpaper read
     // and prefs emission asks; force sets them again whatever was set.
     private fun applyBarIcons(prefs: LauncherPrefs, force: Boolean = false) {
-        val surface = if (drawerOverBars) {
-            com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(SurfaceId.DRAWER).surface
-        } else {
-            null
+        val covering = when {
+            folderOverBars -> SurfaceId.FOLDER
+            drawerOverBars -> SurfaceId.DRAWER
+            else -> null
         }
+        val surface = covering?.let { com.supernova.launcher.ui.theme.Styles.resolve(this, prefs).of(it).surface }
         val icons = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs, surface) to
             com.supernova.launcher.ui.SystemBarIcons.lightNavBar(this, prefs, surface)
         if (!force && icons == appliedBarIcons) return
@@ -2785,12 +2787,16 @@ open class LauncherActivity :
 
     // A folder zooms the wallpaper out only full screen, and a closing one lets
     // the zoom go unless the drawer or edit mode, still open under it, holds it.
-    private fun zoomForFolder(open: Boolean) {
+    // Full screen with no card of its own, its colour is also under the bars.
+    private fun onFolderShown(open: Boolean) {
+        val prefs = viewModel.state.value.prefs
+        folderOverBars = open && prefs.folderMode == FolderMode.IMMERSIVE && !prefs.folderCardBackground
+        applyBarIcons(prefs)
         val held = drawer.isExpanded || (::editMode.isInitialized && editMode.isOpen)
         when {
             held -> Unit
             !open -> animateWallpaperZoom(0f)
-            viewModel.state.value.prefs.folderMode == FolderMode.IMMERSIVE -> animateWallpaperZoom(1f)
+            prefs.folderMode == FolderMode.IMMERSIVE -> animateWallpaperZoom(1f)
         }
     }
 
@@ -4556,7 +4562,7 @@ open class LauncherActivity :
         folderAdapter = adapter
         adapter.hiddenItemId = carried?.id
 
-        zoomForFolder(open = true)
+        onFolderShown(open = true)
         val prefs = viewModel.state.value.prefs
         val surface = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(SurfaceId.FOLDER)
@@ -4630,7 +4636,7 @@ open class LauncherActivity :
                 drag.onWindowDismissed(popup)
                 activeFolderPopup = null
                 activeFolderAdapter = null
-                zoomForFolder(open = false)
+                onFolderShown(open = false)
             }
         )
         // Every touch on the card goes through the item gesture first: an
@@ -4801,6 +4807,7 @@ open class LauncherActivity :
                 }
             }
         }
+        onFolderShown(open = true)
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,
@@ -4844,7 +4851,7 @@ open class LauncherActivity :
                 drag.onWindowDismissed(popup)
                 activeFolderPopup = null
                 activeFolderAdapter = null
-                zoomForFolder(open = false)
+                onFolderShown(open = false)
             }
         )
         // Every touch on the card goes through the item gesture first: an
